@@ -1,11 +1,7 @@
-# Policy Fixtures Redacted
+# AXIS policy publication status
 
-Public demo signature:
+Runnable policy fixtures have not been published in this directory yet. Selected outcomes in the historical evidence are not a complete policy bundle or current policy specification.
 
-```text
-VARUX-AXIS-PUBLIC-DEMO-REDLINE-2026
-```
+The developer preview will need synthetic example policies and their integrity metadata. Real deployment or customer policies must be reviewed before publication.
 
-Production and pilot policy fixtures are intentionally withheld from this public demo repository.
-
-Selected policy outcomes remain visible in the evidence files and documentation.
+This published placeholder follows the repository's [license](../LICENSE).

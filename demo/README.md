@@ -6,7 +6,7 @@ Public demo signature:
 VARUX-AXIS-PUBLIC-DEMO-REDLINE-2026
 ```
 
-This directory contains public demo-only and reviewer-facing assets. Runnable demo source code and containers are intentionally withheld from this public repository.
+This directory contains public evidence and reviewer-facing assets. Runnable demo source code and containers are intentionally withheld from this public repository.
 
 ## Contents
 
@@ -41,3 +41,7 @@ The runnable AXIS engine, Docker stacks, Control Plane, sample business applicat
 Request private access from VARUX:
 
 https://varuxcyber.com/
+
+## License
+
+Published project-authored material follows [AGPL-3.0-only](../LICENSE). See [licensing scope](../LICENSING.md). The historical demo marker is not an additional restriction.

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) 2026 VARUX.
 """Verify AXIS Pilot Evidence Package v1.
 
 VARUX public demo signature: VARUX-AXIS-PUBLIC-DEMO-REDLINE-2026.

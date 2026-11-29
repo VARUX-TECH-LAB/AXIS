@@ -1,44 +1,9 @@
-# AXIS Public Demo Redaction Notice
+# AXIS public package scope
 
-This repository is a public demonstration surface for AXIS. It is not the full AXIS product repository and it is not an open source release.
+The public package is moving from its historical demo-only terms to AGPL-3.0-only licensing for project-authored material published in this revision. See [LICENSE](LICENSE), [NOTICE](NOTICE), and [LICENSING.md](LICENSING.md).
 
-Public demo signature:
+This is a licensing and documentation transition, not the release of the private AXIS runtime. Current files support review of historical evidence and running the evidence consistency checker. Runtime enforcement code, the policy evaluator, protocol implementations, deployment/build files, and the Control Plane implementation are not included in this checkout.
 
-```text
-VARUX-AXIS-PUBLIC-DEMO-REDLINE-2026
-```
+The historical marker `VARUX-AXIS-PUBLIC-DEMO-REDLINE-2026` remains in some captured materials. It identifies the earlier package and does not impose additional restrictions on material now offered under AGPL.
 
-## What Is Included
-
-- Public README and reviewer notes.
-- Demo and reviewer documentation.
-- Pre-generated evidence fixtures.
-- Captured pilot evidence summaries and selected responses.
-- A lightweight evidence verification script.
-- High-level architecture, limitation, and presentation documents.
-
-## What Is Intentionally Withheld
-
-- Runtime enforcement source code.
-- Policy evaluator internals.
-- SQL classifier and parser bypass internals.
-- Approval-store implementation.
-- Audit WAL/hash-chain implementation.
-- Native PostgreSQL wire implementation notes and source.
-- Control Plane application source.
-- Sample business application source.
-- Test, regression, stress, benchmark, and deployment scripts.
-- Build files and Docker runtime artifacts.
-- Production policy fixtures and private deployment material.
-
-## Why These Parts Are Missing
-
-AXIS must be visible for review, but the public repository must not expose enough implementation detail to reconstruct the product. Reviewers can inspect the public evidence and claims boundary here; runnable demos, deeper source review, and commercial evaluation require explicit written permission from VARUX.
-
-## License Boundary
-
-The repository is governed by [LICENSE](LICENSE). The license is proprietary, demo-only, and does not grant open source, commercial, redistribution, or production use rights.
-
-For formal access:
-
-https://varuxcyber.com/
+A runnable developer preview is planned after source selection and release checks. Claims and test results in the captured evidence apply to their recorded environment and scope; they do not certify today's private development branch or a future public release.

@@ -1,13 +1,7 @@
-# AXIS Runtime Source Redacted
+# AXIS runtime publication status
 
-Public demo signature:
+The runtime implementation has not been published in this directory yet. This checkout cannot build or run the AXIS proxy.
 
-```text
-VARUX-AXIS-PUBLIC-DEMO-REDLINE-2026
-```
+The planned developer preview will need runtime, policy, protocol, test, and build inputs that can be independently checked. A directory placeholder is not implementation evidence.
 
-The AXIS runtime source code is intentionally withheld from this public demo repository.
-
-Withheld material includes the enforcement path, policy evaluator, SQL classifier, audit chain, approval store, PostgreSQL integration, native wire research code, and production hardening logic.
-
-This directory exists only to make the redaction explicit. Nothing in this public repository grants permission to reconstruct, redistribute, or commercially use withheld AXIS internals.
+This published placeholder is covered by the repository's [AGPL license](../LICENSE). It adds no restriction on studying or implementing database security ideas. The license does not grant access to unpublished files.

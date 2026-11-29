@@ -1,27 +1,17 @@
-AXIS Public Demo Notice
+AXIS
+Copyright (c) 2026 VARUX.
 
-AXIS is a VARUX project.
+Project-authored material in this revision is offered under the GNU Affero
+General Public License, version 3 only (AGPL-3.0-only), unless explicitly
+identified otherwise. The complete license is in LICENSE.
 
-Copyright (c) 2026 VARUX. All rights reserved.
+Preserve applicable copyright, license, and attribution notices in accordance
+with the license. Third-party material retains its own applicable notices
+and terms; no ownership of third-party work is claimed.
 
-Public demo signature:
+VARUX and AXIS names and logos identify the project. The copyright license
+does not grant trademark permission or imply endorsement of modified or
+redistributed versions.
 
-VARUX-AXIS-PUBLIC-DEMO-REDLINE-2026
-
-This repository is intentionally source-redacted. The public files are
-provided for demonstration and evaluation only under the VARUX AXIS Public
-Demonstration and Evaluation License v1.0.
-
-The following are not granted by this repository:
-
-- production use rights;
-- commercial use rights;
-- open source reuse rights;
-- redistribution rights;
-- reverse engineering rights;
-- rights to rebuild withheld AXIS internals; or
-- rights to use VARUX or AXIS marks except for accurate reference.
-
-Website:
-
-https://varuxcyber.com/
+This notice does not add a non-commercial, evaluation-only, or competing-use
+restriction to the AGPL. See LICENSING.md for release scope and history.

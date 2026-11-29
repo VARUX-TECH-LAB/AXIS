@@ -1,11 +1,5 @@
-# AXIS Control Plane Source Redacted
+# AXIS Control Plane publication status
 
-Public demo signature:
+The Control Plane implementation is not included in this checkout. Public evidence may show its operator workflow, but screenshots and documentation are not the application source.
 
-```text
-VARUX-AXIS-PUBLIC-DEMO-REDLINE-2026
-```
-
-The AXIS Control Plane implementation is intentionally withheld from the public demo repository.
-
-Public materials may describe the operator workflow and show captured evidence, but the UI source, API client internals, policy lifecycle screens, and operational integration code are not included here.
+This published placeholder follows the repository's [license](../LICENSE). It does not determine the license of an unpublished UI, desktop application, or future combined distribution.
