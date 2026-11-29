@@ -1,0 +1,9 @@
+{
+  "name": "prisma-axis-test",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "prisma": "^6.19.3"
+  }
+}

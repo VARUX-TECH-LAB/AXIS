@@ -56,7 +56,6 @@
 
 - No full RBAC.
 - No SSO.
-- No TLS/mTLS story in the v0.6 package.
 - No distributed consensus.
 - No external KMS.
 - No tamper-proof external ledger.

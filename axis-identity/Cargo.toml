@@ -1,0 +1,18 @@
+[package]
+name = "axis-identity"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-only"
+description = "Existing AXIS operator proof verification and process-local replay protection"
+
+[features]
+test-support = ["dep:uuid"]
+
+[dependencies]
+jsonwebtoken = "9"
+serde = { version = "1.0", features = ["derive"] }
+uuid = { version = "1.0", features = ["v4"], optional = true }
+
+[dev-dependencies]
+uuid = { version = "1.0", features = ["v4"] }

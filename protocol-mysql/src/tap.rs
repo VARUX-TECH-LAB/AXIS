@@ -1,0 +1,3161 @@
+//! Bileşen 4 - Tap / relay döngüsü (tap.rs)
+//! Phase A: transparent relay + parallel decode-log tap
+//! Phase B: active proxy for COM_QUERY (policy decision, BLOCK/REQUIRE_APPROVAL synth ERR)
+//! Phase D: session model with pending state (COM_INIT_DB, COM_RESET_CONNECTION, charset/sql_mode/txn)
+//! Phase E: engine metadata resolution (E1), mixed-engine detection (E2),
+//!          implicit-commit boundaries (E3) and pre-execution approval holds (E4).
+//!          E1-E4 are active only when `TapConfig.engine_safety.enabled == true`;
+//!          Phase A-D fixtures keep byte-identical behavior otherwise.
+
+use std::collections::{HashSet, VecDeque};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
+use std::time::Instant;
+
+use sha2::{Digest, Sha256};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::mpsc;
+use tracing::{debug, info, warn};
+
+use crate::approval::{
+    ApprovalGate, ApprovalOutcome, ApprovalPayload, ApprovalReview, ApprovalScope,
+    ApprovalWaitResult,
+};
+use crate::audit::{ApprovalAuditBinding, ApprovalAuditOutcome, AuditEvent};
+use crate::audit_transport::{MysqlAuditRecord, MysqlAuditSink};
+use crate::catalog_effects::{catalog_charset_known, may_shadow_relations};
+use crate::charset::decode_sql_bytes;
+use crate::com_query::{decide_com_query_with_catalog, Decision};
+use crate::command::CommandCode;
+use crate::connection_state::{ConnectionState, Direction};
+use crate::engine_metadata::{EngineMetadataResolver, EngineSafetyConfig, ResolutionSource};
+use crate::engine_safety::{
+    assess_write, extract_referenced_tables, TableEngine, TransactionEngineTracker,
+};
+use crate::error::{synthesize_approval_required, synthesize_policy_block};
+use crate::framing::{FrameDecoder, MAX_PAYLOAD_PER_PACKET};
+use crate::implicit_commit::{is_implicit_commit_statement, ImplicitCommitKind};
+use crate::observed_event::{build_observed_event_with_plugins, ObservedEvent};
+use crate::policy_bridge::{MysqlDecisionPhase, MysqlPolicyOptions, MysqlPolicyRuntime};
+use crate::prepared_enforce::{
+    decide_execute_with_policy, decide_prepare_with_policy, evaluate_prepared_catalog,
+    fingerprint_sql,
+};
+use crate::prepared_registry::PreparedRegistry;
+use crate::session::{charset_id_to_name, parse_handshake_response, MySqlSessionState};
+use crate::tls_stream::{ClientStream, UpstreamStream};
+
+// ---- Phase D pending session changes ----
+#[derive(Debug, Clone)]
+pub enum PendingKind {
+    Database(String), // USE
+    InitDb(String),   // COM_INIT_DB
+    Charset(u8, String),
+    SqlMode(String),
+    Autocommit(bool),
+    TransactionBegin,
+    TransactionCommit,
+    TransactionRollback,
+    ResetConnection,
+    Prepare(String), // PREPARE sql
+    // ---- Phase E ----
+    /// Record executed (upstream OK) table engine categories for mixed detection.
+    EngineTrack {
+        tables: Vec<TableEngine>,
+    },
+    /// §15.3.3 implicit-commit boundary crossed when this statement's OK arrives.
+    ImplicitCommit {
+        kind: ImplicitCommitKind,
+        tx_was_active: bool,
+        statement_digest: String,
+    },
+}
+
+pub fn is_database_allowed(db: &str) -> bool {
+    crate::policy_bridge::mysql_database_security_hard_deny(db).is_none()
+}
+
+#[derive(Debug, Clone)]
+pub struct TapConfig {
+    pub max_logical_message_size: usize,
+    pub event_channel_capacity: usize,
+    pub log_events: bool,
+    pub default_db: String,
+    /// Test-only override: when true, allow WRITE to tx_test table for ITEM 3
+    /// This is isolated to the TapConfig instance of that test, not global.
+    pub test_allow_tx_write: bool,
+    /// Phase E engine-safety config (default: disabled).
+    pub engine_safety: EngineSafetyConfig,
+    /// Phase E test-policy affordance: writes touching these tables flip BLOCK ->
+    /// ALLOW (models a permissive allow-rule policy so engine-safety escalation
+    /// can be exercised on top of an ALLOW decision).
+    pub test_allow_write_tables: Vec<String>,
+    /// Phase E test-policy affordance: writes touching these tables flip
+    /// ALLOW -> REQUIRE_APPROVAL (models an approval policy).
+    pub test_require_approval_write_tables: Vec<String>,
+    /// Phase E test affordance: DDL decisions become ALLOW (needed for E3
+    /// evidence where the implicit-commit DDL must actually execute upstream).
+    pub test_allow_ddl: bool,
+    /// FAZ F (F2) test-policy affordance: FileIo BLOCK decisions flip to
+    /// REQUIRE_APPROVAL so the approval-grant (executes) / reject (denied)
+    /// paths can be proven against a real server. Isolated to this TapConfig
+    /// instance (Faz D `test_allow_tx_write` deseni); default false keeps the
+    /// production default (FileIo -> BLOCK).
+    pub test_file_io_require_approval: bool,
+    /// FAZ G.1.2 strict TLS enforcement — since the 2026-09-04 decision this
+    /// flag controls ONLY the plaintext-HandshakeResponse rejection (opt-in,
+    /// default false keeps plaintext-relay deployments working).
+    ///
+    /// The SSLRequest rejection is NO LONGER gated by this flag: it is
+    /// unconditional (see the deny block in `drain_client_buffer_active`).
+    /// The downstream greeting also no longer advertises CLIENT_SSL (see
+    /// `rewrite_server_handshake_downstream_strip`), so a spec-following
+    /// client never sends an SSLRequest in the first place; any SSLRequest
+    /// is an undocumented upgrade attempt and gets ERR 1047 + close with 0
+    /// bytes forwarded upstream.
+    ///
+    /// v1 honest scope note: the tap is a plaintext relay — it cannot
+    /// terminate TLS (no certs). This is NOT X.509 client-certificate
+    /// validation; real TLS termination is Faz H work. The name mirrors
+    /// axis-core's `AXIS_TLS_REQUIRE_CLIENT_CERT` vocabulary for the strict
+    /// profile.
+    ///
+    /// FAZ H (O-G1-TLS): the semantics above are UNCHANGED. mTLS (real X.509
+    /// client-certificate validation) lives on the NEW `tls` config below.
+    pub require_client_cert: bool,
+    /// FAZ H (O-G1-TLS): real TLS termination. `None` (default) keeps the
+    /// byte-identical plaintext profile of all prior phases (SSLRequest
+    /// denied unconditionally, CLIENT_SSL stripped from the downstream
+    /// greeting). `Some(cfg)` (built via `TapTlsConfig::load`, fail-closed)
+    /// enables: a downstream TLS server (optional mTLS through the client
+    /// CA bundle), upstream re-encryption to MySQL (K2), CLIENT_SSL kept
+    /// advertised downstream (K3), and the SSLRequest relay + dual upgrade.
+    pub tls: Option<Arc<crate::tls::TapTlsConfig>>,
+    /// Phase 4 shared policy runtime. A failed load remains represented here
+    /// and causes every SQL command to fail closed; there is no hardcoded
+    /// decision fallback.
+    pub mysql_policy: MysqlPolicyRuntime,
+    /// Trusted in-process recipient for held approvals and secondary SQL evidence.
+    pub approval_review_tx: Option<mpsc::Sender<ApprovalReview>>,
+    /// Signed WAL transport installed by the hosting application.
+    pub audit_sink: Option<Arc<dyn MysqlAuditSink>>,
+}
+
+impl Default for TapConfig {
+    fn default() -> Self {
+        Self {
+            max_logical_message_size: 16 * 1024 * 1024,
+            event_channel_capacity: 1024,
+            log_events: true,
+            default_db: "testdb".to_string(),
+            test_allow_tx_write: false,
+            engine_safety: EngineSafetyConfig::default(),
+            test_allow_write_tables: Vec::new(),
+            test_require_approval_write_tables: Vec::new(),
+            test_allow_ddl: false,
+            test_file_io_require_approval: false,
+            require_client_cert: false,
+            tls: None,
+            mysql_policy: MysqlPolicyRuntime::default(),
+            approval_review_tx: None,
+            audit_sink: None,
+        }
+    }
+}
+
+fn mysql_policy_options(config: &TapConfig) -> MysqlPolicyOptions {
+    MysqlPolicyOptions {
+        allow_tx_write: config.test_allow_tx_write,
+        allow_write_tables: config.test_allow_write_tables.clone(),
+        require_approval_write_tables: config.test_require_approval_write_tables.clone(),
+        allow_ddl: config.test_allow_ddl,
+        file_io_require_approval: config.test_file_io_require_approval,
+    }
+}
+
+/// Phase E per-session shared handles (resolver + approval gate + evidence
+/// counter + structured audit channel). Created automatically by `relay_session`
+/// when engine-safety is enabled, or supplied explicitly by tests via
+/// `relay_session_linked`.
+pub struct TapSessionLinks {
+    pub resolver: Arc<EngineMetadataResolver>,
+    pub gate: Arc<ApprovalGate>,
+    /// Total upstream-forwarded byte count for this session (E4 evidence:
+    /// must be 0 while a statement is held pending approval).
+    pub upstream_forward_bytes: Arc<AtomicU64>,
+    /// Structured Phase E audit events (implicit_commit_boundary, approval_*,
+    /// engine_*). None when the caller does not collect them.
+    pub audit_tx: Option<mpsc::Sender<AuditEvent>>,
+    pub audit_sink: Option<Arc<dyn MysqlAuditSink>>,
+    /// Engine-safety snapshot (timeout, bounds).
+    pub config: EngineSafetyConfig,
+}
+
+fn emit_audit(links: &TapSessionLinks, ev: AuditEvent) {
+    let json = ev.to_json();
+    info!(target: "axis_mysql_audit", event = %json, "phase_e_audit_event");
+    if let Some(sink) = &links.audit_sink {
+        if let Err(error) = sink.observe(MysqlAuditRecord::Protocol(ev.clone())) {
+            warn!(%error, "mysql audit observation lost; transport counts the gap");
+        }
+    } else {
+        warn!("mysql audit sink unconfigured; signed evidence unavailable");
+    }
+    if let Some(tx) = &links.audit_tx {
+        if let Err(error) = tx.try_send(ev) {
+            warn!(%error, "mysql audit observer channel unavailable; WAL transport is independent");
+        }
+    }
+}
+
+async fn commit_approval_audit(links: &TapSessionLinks, event: AuditEvent) -> bool {
+    let Some(sink) = &links.audit_sink else {
+        warn!("mysql approval audit sink unconfigured; resolution denied");
+        return false;
+    };
+    if let Err(error) = sink.commit(event.clone()).await {
+        warn!(%error, "mysql approval audit uncommitted; resolution denied");
+        return false;
+    }
+    if let Some(tx) = &links.audit_tx {
+        if let Err(error) = tx.try_send(event) {
+            warn!(%error, "mysql audit observer unavailable after durable approval commit");
+        }
+    }
+    true
+}
+
+fn observe_packet(config: &TapConfig, event: &ObservedEvent) {
+    if let Some(sink) = &config.audit_sink {
+        if let Err(error) = sink.observe(MysqlAuditRecord::Observed(event.clone())) {
+            debug!(%error, "mysql packet observation lost; transport counts the gap");
+        }
+    }
+}
+
+/// Split "host:port" (or "[v6]:port") into (host, port).
+fn split_host_port(addr: &str) -> (String, u16) {
+    match addr.rsplit_once(':') {
+        Some((h, p)) => {
+            let host = h.trim_matches(|c| c == '[' || c == ']').to_string();
+            let port = p.parse().unwrap_or(3306);
+            (host, port)
+        }
+        None => (addr.to_string(), 3306),
+    }
+}
+
+/// FAZ H relay-loop outcome: either the session closed, or the client's
+/// SSLRequest was relayed and the dual TLS upgrade must run before any
+/// further reads.
+enum RelayOutcome {
+    Closed,
+    UpgradeClient,
+}
+
+/// FAZ H (O-G1-TLS): perform the dual TLS upgrade after the client's
+/// SSLRequest packet was relayed upstream verbatim.
+///
+/// Order and failure semantics (fail-closed everywhere, the G.1 silent-
+/// downgrade bug class is structurally impossible):
+/// 1. Upstream residual check — the real server must have nothing queued
+///    beyond the greeting; unexpected plaintext bytes -> deny + close.
+/// 2. Downstream rustls handshake (server side). Any TLS records pipelined
+///    behind the SSLRequest in the same TCP segment are pre-fed into a fresh
+///    ServerConnection so no byte is lost. Handshake failure -> audit +
+///    close (no plaintext channel exists anymore to answer with).
+/// 3. Upstream rustls handshake (client side, re-encryption, K2). Failure ->
+///    audit + ERR to the client OVER the established downstream TLS + close.
+///
+/// Returns (possibly upgraded) streams and whether the session may continue.
+/// On failure the corresponding socket has been consumed by the failed rustls
+/// handshake and is dropped (connection closes) - the Option is None for that
+/// leg, and the caller MUST close the session (ok == false). Fail-closed
+/// everywhere: no plaintext fallback exists in any failure path.
+#[allow(clippy::too_many_arguments)]
+async fn perform_tls_upgrade(
+    client_stream: ClientStream,
+    upstream_stream: UpstreamStream,
+    client_buf: &mut Vec<u8>,
+    server_buf: &mut [u8],
+    state: &mut ConnectionState,
+    session: &MySqlSessionState,
+    links: Option<&TapSessionLinks>,
+    tls: &Arc<crate::tls::TapTlsConfig>,
+) -> (Option<ClientStream>, Option<UpstreamStream>, bool) {
+    let active_db = session.active_database.clone();
+
+    // 1. Upstream residual plaintext check (fail-closed). Both sockets are
+    // still healthy here; they are returned (caller closes them).
+    if !server_buf.is_empty() {
+        warn!(
+            residual = server_buf.len(),
+            "FAZ H: unexpected plaintext bytes from upstream behind greeting during TLS upgrade - closing (fail-closed)"
+        );
+        if let Some(lks) = links {
+            emit_audit(
+                lks,
+                AuditEvent::SecurityBlocked {
+                    kind: "tls_upgrade_residual_bytes".to_string(),
+                    detail: format!(
+                        "upstream pipelined {} plaintext bytes behind the greeting",
+                        server_buf.len()
+                    ),
+                    statement_digest: None,
+                    active_database: active_db.clone(),
+                },
+            );
+        }
+        return (Some(client_stream), Some(upstream_stream), false);
+    }
+
+    // 2. Downstream TLS handshake. Any TLS records pipelined behind the
+    // SSLRequest (same TCP segment) are pre-fed into the ServerConnection
+    // via the accept_with config callback, so no byte is lost and record
+    // boundaries never need guessing. Invalid pipelined records fail the
+    // handshake (fail-closed).
+    let plain_client = match client_stream {
+        ClientStream::Plain(t) => t,
+        ClientStream::Tls(_) => {
+            unreachable!("perform_tls_upgrade called with downstream already TLS")
+        }
+    };
+    let acceptor = tls.tls_acceptor();
+    // The accept_with callback cannot return an error, so a read_tls failure
+    // on pre-fed records is carried out via this cell and turns into the
+    // explicit fail-closed return below (the handshake result is also
+    // rejected in that case).
+    let prefeed_error = std::cell::Cell::new(None::<String>);
+    let handshake_result = acceptor
+        .accept_with(plain_client, |conn| {
+            let mut slice: &[u8] = client_buf;
+            while !slice.is_empty() {
+                match conn.read_tls(&mut slice) {
+                    Ok(0) => break,
+                    Ok(_) => {}
+                    Err(e) => {
+                        prefeed_error.set(Some(format!(
+                            "pipelined bytes behind SSLRequest rejected as TLS records: {e}"
+                        )));
+                        break;
+                    }
+                }
+            }
+            // read_tls queues records. Process them before accept_with polls
+            // the socket again, since the client is waiting for our response.
+            if let Err(error) = conn.process_new_packets() {
+                prefeed_error.set(Some(format!(
+                    "pipelined TLS records failed validation: {error}"
+                )));
+            }
+        })
+        .await;
+    client_buf.clear();
+    if let Some(pe) = prefeed_error.take() {
+        warn!(error = %pe, "FAZ H: TLS upgrade failed - closing (fail-closed, no plaintext fallback)");
+        if let Some(lks) = links {
+            emit_audit(
+                lks,
+                AuditEvent::SecurityBlocked {
+                    kind: "tls_upgrade_residual_bytes".to_string(),
+                    detail: pe,
+                    statement_digest: None,
+                    active_database: active_db.clone(),
+                },
+            );
+        }
+        return (None, Some(upstream_stream), false);
+    }
+    let tls_client = match handshake_result {
+        Ok(t) => ClientStream::Tls(Box::new(t)),
+        Err(e) => {
+            warn!(error = %e, "FAZ H: downstream TLS handshake failed - closing (fail-closed, no plaintext fallback)");
+            if let Some(lks) = links {
+                emit_audit(
+                    lks,
+                    AuditEvent::SecurityBlocked {
+                        kind: "tls_handshake_failed".to_string(),
+                        detail: e.to_string(),
+                        statement_digest: None,
+                        active_database: active_db.clone(),
+                    },
+                );
+            }
+            // The client socket was consumed by the failed handshake and is
+            // dropped; the upstream socket is still open (caller closes it).
+            return (None, Some(upstream_stream), false);
+        }
+    };
+    let (d_version, d_cipher, client_cert_present) = tls_client
+        .tls_info()
+        .unwrap_or_else(|| ("unknown".to_string(), "unknown".to_string(), false));
+
+    // 3. Upstream TLS re-encryption (K2). The SSLRequest was already relayed
+    // upstream verbatim, so the server is waiting for TLS ClientHello now.
+    let plain_upstream = match upstream_stream {
+        UpstreamStream::Plain(t) => t,
+        UpstreamStream::Tls(_) => {
+            unreachable!("perform_tls_upgrade called with upstream already TLS")
+        }
+    };
+    let name = tls.upstream_server_name().clone();
+    match tls.upstream_connector().connect(name, plain_upstream).await {
+        Ok(tls_upstream) => {
+            state.observe(crate::connection_state::ConnectionEvent::TlsHandshakeCompleted);
+            let tls_upstream_stream = UpstreamStream::Tls(Box::new(tls_upstream));
+            let (u_version, u_cipher) = tls_upstream_stream
+                .tls_info()
+                .unwrap_or_else(|| ("unknown".to_string(), "unknown".to_string()));
+            if let Some(lks) = links {
+                emit_audit(
+                    lks,
+                    AuditEvent::TlsEstablished {
+                        leg: "downstream".to_string(),
+                        negotiated_version: d_version,
+                        cipher_suite: d_cipher,
+                        client_cert_present,
+                        // rustls 0.23 does not surface the client SNI from a
+                        // ServerConnection after the handshake; SNI selection
+                        // behavior is proven by certificate-selection tests
+                        // (evidence report) instead of this audit field.
+                        server_name: None,
+                    },
+                );
+                emit_audit(
+                    lks,
+                    AuditEvent::TlsEstablished {
+                        leg: "upstream".to_string(),
+                        negotiated_version: u_version,
+                        cipher_suite: u_cipher,
+                        client_cert_present: false,
+                        server_name: Some(tls.upstream_server_name().to_str().into_owned()),
+                    },
+                );
+            }
+            info!(
+                client_cert = client_cert_present,
+                "FAZ H: dual TLS upgrade complete (downstream + upstream re-encryption)"
+            );
+            (Some(tls_client), Some(tls_upstream_stream), true)
+        }
+        Err(e) => {
+            warn!(error = %e, "FAZ H: upstream TLS connect failed - denying session (fail-closed, no plaintext fallback)");
+            if let Some(lks) = links {
+                emit_audit(
+                    lks,
+                    AuditEvent::SecurityBlocked {
+                        kind: "upstream_tls_failed".to_string(),
+                        detail: e.to_string(),
+                        statement_digest: None,
+                        active_database: active_db.clone(),
+                    },
+                );
+            }
+            // Client answered the greeting at seq 2 (greeting 0, SSLRequest 1):
+            // answer with a handshake-phase ERR over the ESTABLISHED TLS, then
+            // close. The failed upstream socket was consumed by connect() and
+            // is dropped (None).
+            let mut cs = tls_client;
+            let err = crate::error::encode_err_packet(
+                1047,
+                "HY000",
+                "BLOCKED by AXIS: upstream TLS upgrade failed - connection denied (no plaintext fallback)",
+                2,
+            );
+            let _ = cs.write_all(&err).await;
+            let _ = cs.flush().await;
+            (Some(cs), None, false)
+        }
+    }
+}
+
+pub(crate) struct HoldOutcome {
+    pub forward: bool,
+    pub err: Option<Vec<u8>>,
+    pub close: bool,
+}
+
+/// E4 pre-execution hold: register the statement on the gate, emit
+/// ApprovalRequested, then wait. Approved -> forward the ORIGINAL packet.
+/// Rejected -> deny ERR. Timed out -> deny ERR + close connection (SPEC DECISION).
+struct HeldCommand<'a> {
+    payload: ApprovalPayload,
+    sql_evidence: &'a [String],
+    reason_code: &'a str,
+    err_seq: u8,
+}
+
+async fn run_approval_hold(
+    links: &TapSessionLinks,
+    review_tx: Option<&mpsc::Sender<ApprovalReview>>,
+    command: HeldCommand<'_>,
+    session: &MySqlSessionState,
+) -> HoldOutcome {
+    let HeldCommand {
+        payload,
+        sql_evidence,
+        reason_code,
+        err_seq,
+    } = command;
+    let digest = payload.statement_digest.clone();
+    let audit_binding = ApprovalAuditBinding::new(&payload);
+    let started = Instant::now();
+    match links.gate.create_bound(payload, reason_code.to_string()) {
+        Some((approval_id, rx)) => {
+            if let Some(tx) = review_tx {
+                let request = ApprovalReview {
+                    payload: links
+                        .gate
+                        .pending_payload(approval_id)
+                        .expect("new approval"),
+                    sql_evidence: sql_evidence.to_vec(),
+                    id: approval_id,
+                    gate: Arc::clone(&links.gate),
+                };
+                if tx.try_send(request).is_err() {
+                    links.gate.cancel(approval_id);
+                    return HoldOutcome {
+                        forward: false,
+                        err: Some(synthesize_policy_block(
+                            err_seq,
+                            "BLOCKED by AXIS: approval reviewer unavailable",
+                        )),
+                        close: false,
+                    };
+                }
+            }
+            emit_audit(
+                links,
+                AuditEvent::ApprovalRequested {
+                    approval_id,
+                    reason_code: reason_code.to_string(),
+                    statement_digest: digest,
+                    active_database: session.active_database.clone(),
+                    transaction_active: session.transaction_active,
+                },
+            );
+            let bytes_before = links.upstream_forward_bytes.load(Ordering::Relaxed);
+            match ApprovalGate::wait(rx, started, links.config.approval_timeout).await {
+                ApprovalWaitResult::Resolved(mut resolution) => {
+                    let evidence = Some(audit_binding.evidence(
+                        resolution.outcome.into(),
+                        resolution.operator_identity.as_ref(),
+                    ));
+                    let event = match resolution.outcome {
+                        ApprovalOutcome::Approved => AuditEvent::ApprovalGranted {
+                            approval_id,
+                            hold_ms: started.elapsed().as_millis(),
+                            upstream_bytes_before_forward: bytes_before,
+                            evidence,
+                        },
+                        ApprovalOutcome::Rejected => AuditEvent::ApprovalRejected {
+                            approval_id,
+                            hold_ms: started.elapsed().as_millis(),
+                            evidence,
+                        },
+                    };
+                    let committed = resolution.operator_identity.is_some()
+                        && commit_approval_audit(links, event).await;
+                    resolution.confirm(committed);
+                    if !committed {
+                        return HoldOutcome {
+                            forward: false,
+                            err: Some(synthesize_policy_block(
+                                err_seq,
+                                "BLOCKED by AXIS: approval audit commit unavailable",
+                            )),
+                            close: false,
+                        };
+                    }
+                    if resolution.outcome == ApprovalOutcome::Approved {
+                        HoldOutcome {
+                            forward: true,
+                            err: None,
+                            close: false,
+                        }
+                    } else {
+                        let msg = format!("BLOCKED by AXIS: approval REJECTED ({})", reason_code);
+                        HoldOutcome {
+                            forward: false,
+                            err: Some(crate::error::encode_err_packet(
+                                1142, "42000", &msg, err_seq,
+                            )),
+                            close: false,
+                        }
+                    }
+                }
+                ApprovalWaitResult::TimedOut => {
+                    let meta = links.gate.pending_metadata(approval_id);
+                    links.gate.cancel(approval_id);
+                    let (digest, hold_start) = match &meta {
+                        Some((d, _, started)) => (Some(d.clone()), *started),
+                        None => (None, started),
+                    };
+                    let committed = commit_approval_audit(
+                        links,
+                        AuditEvent::ApprovalTimeoutDenied {
+                            approval_id,
+                            timeout_ms: hold_start
+                                .elapsed()
+                                .as_millis()
+                                .max(links.config.approval_timeout.as_millis()),
+                            connection_closed: true,
+                            statement_digest: digest,
+                            evidence: Some(
+                                audit_binding.evidence(ApprovalAuditOutcome::Timeout, None),
+                            ),
+                        },
+                    )
+                    .await;
+                    if !committed {
+                        warn!(approval_id, "mysql timeout remains unresolved in WAL; command denied and connection closed");
+                    }
+                    HoldOutcome {
+                        forward: false,
+                        err: Some(crate::error::encode_err_packet(1142, "42000", "BLOCKED by AXIS: approval TIMEOUT - statement denied, connection will be closed", err_seq)),
+                        close: true,
+                    }
+                }
+            }
+        }
+        None => {
+            emit_audit(
+                links,
+                AuditEvent::ApprovalBoundExceeded {
+                    max_pending: links.config.max_pending_approvals_per_connection,
+                    statement_digest: digest,
+                },
+            );
+            HoldOutcome {
+                forward: false,
+                err: Some(crate::error::encode_err_packet(
+                    1142,
+                    "42000",
+                    "BLOCKED by AXIS: approval bound exceeded",
+                    err_seq,
+                )),
+                close: false,
+            }
+        }
+    }
+}
+
+pub async fn relay_session(
+    client: TcpStream,
+    upstream: TcpStream,
+    config: TapConfig,
+    event_tx: mpsc::Sender<ObservedEvent>,
+) -> std::io::Result<()> {
+    // Phase E: when engine-safety is enabled, auto-build per-session links from
+    // the upstream peer address (resolver connects there with the configured
+    // service account).
+    let links = if config.engine_safety.enabled
+        || config.approval_review_tx.is_some()
+        || (config.engine_safety.introspection_user.is_some()
+            && config.engine_safety.introspection_password.is_some())
+    {
+        let peer = upstream
+            .peer_addr()
+            .map(|a| a.to_string())
+            .unwrap_or_default();
+        let (host, port) = split_host_port(&peer);
+        info!(upstream = %peer, engine_safety_enabled = config.engine_safety.enabled, "building MySQL session links");
+        Some(TapSessionLinks {
+            resolver: EngineMetadataResolver::new(host, port, &config.engine_safety),
+            gate: Arc::new(ApprovalGate::new(
+                config.engine_safety.max_pending_approvals_per_connection,
+            )),
+            upstream_forward_bytes: Arc::new(AtomicU64::new(0)),
+            audit_tx: None,
+            audit_sink: config.audit_sink.clone(),
+            config: config.engine_safety.clone(),
+        })
+    } else {
+        None
+    };
+    relay_session_linked(client, upstream, config, event_tx, links).await
+}
+
+/// relay_session with explicit Phase E links (tests share the gate/resolver/
+/// counter/audit channel this way).
+pub async fn relay_session_linked(
+    client: TcpStream,
+    upstream: TcpStream,
+    config: TapConfig,
+    event_tx: mpsc::Sender<ObservedEvent>,
+    links: Option<TapSessionLinks>,
+) -> std::io::Result<()> {
+    let mut config = config;
+    if config.audit_sink.is_none() {
+        config.audit_sink = links.as_ref().and_then(|links| links.audit_sink.clone());
+    }
+    if config.audit_sink.is_none() {
+        warn!("mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed");
+    }
+    // Faz E.2 (O9): route resolver-emitted IntrospectionHealth events into the
+    // session audit channel when one is attached. The resolver is shared per
+    // listener, so the last registrant receives the transitions; the resolver's
+    // bounded raw log remains the authoritative record either way.
+    if let Some(lks) = &links {
+        if let Some(tx) = &lks.audit_tx {
+            lks.resolver.set_audit_channel(tx.clone());
+        }
+        if let Some(sink) = &lks.audit_sink {
+            lks.resolver.set_audit_sink(sink.clone());
+        }
+    }
+    // FAZ H (O-G1-TLS): the legs are upgradeable streams. The default
+    // profile (config.tls = None) keeps them Plain for the whole session -
+    // byte-identical behavior to all prior phases. With TLS configured, the
+    // client's SSLRequest triggers ONE mid-loop dual upgrade (downstream
+    // rustls server handshake + upstream re-encryption). The Options express
+    // ownership: after a failed upgrade a consumed socket is genuinely None.
+    let mut client_stream: Option<ClientStream> = Some(ClientStream::Plain(client));
+    let mut upstream_stream: Option<UpstreamStream> = Some(UpstreamStream::Plain(upstream));
+    let mut tls_upgrade_requested = false;
+
+    let mut client_decoder = FrameDecoder::new(config.max_logical_message_size);
+    let mut server_decoder = FrameDecoder::new(config.max_logical_message_size);
+    let mut conn_state = ConnectionState::new();
+    let mut session_state = MySqlSessionState::default();
+    let mut prepared_registry = PreparedRegistry::default();
+    let mut catalog_scope_tainted = false;
+    let mut engine_tracker = TransactionEngineTracker::default();
+    // Faz E.3 (O8-FRESH): tables authoritatively (freshly) resolved during the
+    // CURRENT explicit transaction of this session. Non-empty only while
+    // `transaction_active`; cleared at every transaction boundary so a memo
+    // entry can never outlive the transaction whose fresh resolve produced it.
+    let mut fresh_resolve_memo: HashSet<(String, String)> = HashSet::new();
+    let mut global_next_seq: u8 = 0;
+    let mut pending_queue: VecDeque<PendingKind> = VecDeque::new();
+    let mut close_requested = false;
+    let long_data_max: usize = 16 * 1024 * 1024;
+
+    let mut client_buf: Vec<u8> = Vec::with_capacity(8192);
+    let mut server_buf: Vec<u8> = Vec::with_capacity(8192);
+
+    server_decoder.reset_sequence();
+    client_decoder.reset_sequence();
+
+    let mut client_tmp = vec![0u8; 8192];
+    let mut server_tmp = vec![0u8; 8192];
+
+    // FAZ H connection loop: one iteration per transport layer. Normally a
+    // single iteration (plaintext); with TLS termination a second iteration
+    // runs the same relay loop over the TLS transports after the upgrade.
+    // The Option holders make ownership explicit: after a failed upgrade the
+    // corresponding socket was consumed by rustls and is genuinely gone.
+    'conn: loop {
+        let cur_client = client_stream
+            .take()
+            .expect("loop invariant: client stream present");
+        let cur_upstream = upstream_stream
+            .take()
+            .expect("loop invariant: upstream stream present");
+        let (mut client_read, mut client_write) = tokio::io::split(cur_client);
+        let (mut upstream_read, mut upstream_write) = tokio::io::split(cur_upstream);
+
+        let outcome = 'relay: loop {
+            tokio::select! {
+                res = client_read.read(&mut client_tmp) => {
+                    match res {
+                        Ok(0) => { debug!("client closed"); break 'relay RelayOutcome::Closed; }
+                        Ok(n) => {
+                            let chunk = &client_tmp[..n];
+                            client_buf.extend_from_slice(chunk);
+                            if let Err(e) = drain_client_buffer_active(DrainClientCtx {
+                                buf: &mut client_buf,
+                                decoder: &mut client_decoder,
+                                state: &mut conn_state,
+                                session: &mut session_state,
+                                registry: &mut prepared_registry,
+                                catalog_scope_tainted: &mut catalog_scope_tainted,
+                                pending_queue: &mut pending_queue,
+                                long_data_max,
+                                global_next: &mut global_next_seq,
+                                upstream_writer: &mut upstream_write,
+                                client_writer: &mut client_write,
+                                tx: &event_tx,
+                                config: &config,
+                                links: links.as_ref(),
+                                tracker: &mut engine_tracker,
+                                fresh_memo: &mut fresh_resolve_memo,
+                                close_requested: &mut close_requested,
+                                tls_upgrade_requested: &mut tls_upgrade_requested,
+                            })
+                            .await
+                            {
+                                warn!(error=%e, "client buffer drain error");
+                            }
+                            if close_requested {
+                                info!("E4: close requested (approval timeout) - terminating relay loop");
+                                break 'relay RelayOutcome::Closed;
+                            }
+                            if tls_upgrade_requested {
+                                break 'relay RelayOutcome::UpgradeClient;
+                            }
+                        }
+                        Err(e) => { warn!(error=%e, "client read error"); break 'relay RelayOutcome::Closed; }
+                    }
+                }
+                res = upstream_read.read(&mut server_tmp) => {
+                    match res {
+                        Ok(0) => { debug!("upstream closed"); break 'relay RelayOutcome::Closed; }
+                        Ok(n) => {
+                            let chunk = &server_tmp[..n];
+                            server_buf.extend_from_slice(chunk);
+                            if let Err(e) = drain_server_buffer_active(DrainServerCtx {
+                                buf: &mut server_buf,
+                                decoder: &mut server_decoder,
+                                state: &mut conn_state,
+                                session: &mut session_state,
+                                registry: &mut prepared_registry,
+                                pending_queue: &mut pending_queue,
+                                global_next: &mut global_next_seq,
+                                client_writer: &mut client_write,
+                                tx: &event_tx,
+                                config: &config,
+                                links: links.as_ref(),
+                                tracker: &mut engine_tracker,
+                                fresh_memo: &mut fresh_resolve_memo,
+                            })
+                            .await
+                            {
+                                warn!(error=%e, "server buffer drain error");
+                            }
+                        }
+                        Err(e) => { warn!(error=%e, "upstream read error"); break 'relay RelayOutcome::Closed; }
+                    }
+                }
+            }
+        };
+
+        match outcome {
+            RelayOutcome::Closed => {
+                client_stream = Some(client_read.unsplit(client_write));
+                upstream_stream = Some(upstream_read.unsplit(upstream_write));
+                break 'conn;
+            }
+            RelayOutcome::UpgradeClient => {
+                // Consume the flag: without this reset the next 'relay
+                // iteration would re-trigger the upgrade immediately (the
+                // flag is checked after every client read).
+                tls_upgrade_requested = false;
+                client_stream = Some(client_read.unsplit(client_write));
+                upstream_stream = Some(upstream_read.unsplit(upstream_write));
+                let tls_cfg = match &config.tls {
+                    Some(t) => Arc::clone(t),
+                    None => {
+                        warn!("FAZ H: TLS upgrade requested without TLS config - closing (fail-closed)");
+                        break 'conn;
+                    }
+                };
+                let (new_client, new_upstream, ok) = perform_tls_upgrade(
+                    client_stream.take().expect("just restored client stream"),
+                    upstream_stream
+                        .take()
+                        .expect("just restored upstream stream"),
+                    &mut client_buf,
+                    &mut server_buf,
+                    &mut conn_state,
+                    &session_state,
+                    links.as_ref(),
+                    &tls_cfg,
+                )
+                .await;
+                if !ok {
+                    // Fail-closed: sockets consumed/dropped inside the failed
+                    // upgrade; session must not continue in any other mode.
+                    break 'conn;
+                }
+                client_stream = Some(new_client.expect("ok=true implies client stream"));
+                upstream_stream = Some(new_upstream.expect("ok=true implies upstream stream"));
+                // Continue 'conn: the next iteration re-splits both legs over
+                // the TLS transports and re-enters the unchanged relay loop.
+            }
+        }
+    }
+
+    // Drain remaining (skipped when E4 requested a hard close so held/queued
+    // client data can never reach upstream after a denial). Also skipped when
+    // a failed TLS upgrade consumed a socket (Option is None).
+    if !close_requested {
+        let (cur_client, cur_upstream) = match (client_stream.take(), upstream_stream.take()) {
+            (Some(c), Some(u)) => (c, u),
+            _ => {
+                debug!("FAZ H: socket consumed by failed TLS upgrade - nothing left to drain");
+                return Ok(());
+            }
+        };
+        let (_client_read, mut client_write) = tokio::io::split(cur_client);
+        let (_upstream_read, mut upstream_write) = tokio::io::split(cur_upstream);
+        tls_upgrade_requested = false;
+        let _ = drain_client_buffer_active(DrainClientCtx {
+            buf: &mut client_buf,
+            decoder: &mut client_decoder,
+            state: &mut conn_state,
+            session: &mut session_state,
+            registry: &mut prepared_registry,
+            catalog_scope_tainted: &mut catalog_scope_tainted,
+            pending_queue: &mut pending_queue,
+            long_data_max,
+            global_next: &mut global_next_seq,
+            upstream_writer: &mut upstream_write,
+            client_writer: &mut client_write,
+            tx: &event_tx,
+            config: &config,
+            links: links.as_ref(),
+            tracker: &mut engine_tracker,
+            fresh_memo: &mut fresh_resolve_memo,
+            close_requested: &mut close_requested,
+            tls_upgrade_requested: &mut tls_upgrade_requested,
+        })
+        .await;
+        let _ = drain_server_buffer_active(DrainServerCtx {
+            buf: &mut server_buf,
+            decoder: &mut server_decoder,
+            state: &mut conn_state,
+            session: &mut session_state,
+            registry: &mut prepared_registry,
+            pending_queue: &mut pending_queue,
+            global_next: &mut global_next_seq,
+            client_writer: &mut client_write,
+            tx: &event_tx,
+            config: &config,
+            links: links.as_ref(),
+            tracker: &mut engine_tracker,
+            fresh_memo: &mut fresh_resolve_memo,
+        })
+        .await;
+        // Split halves drop here (no unsplit needed): both halves dropping
+        // closes the stream, which is exactly what the session end means.
+    }
+
+    Ok(())
+}
+
+pub struct DrainClientCtx<'a> {
+    pub buf: &'a mut Vec<u8>,
+    pub decoder: &'a mut FrameDecoder,
+    pub state: &'a mut ConnectionState,
+    pub session: &'a mut MySqlSessionState,
+    pub registry: &'a mut PreparedRegistry,
+    pub catalog_scope_tainted: &'a mut bool,
+    pub pending_queue: &'a mut VecDeque<PendingKind>,
+    pub long_data_max: usize,
+    pub global_next: &'a mut u8,
+    pub upstream_writer: &'a mut crate::tls_stream::UpstreamWriteHalf,
+    pub client_writer: &'a mut crate::tls_stream::ClientWriteHalf,
+    pub tx: &'a mpsc::Sender<ObservedEvent>,
+    pub config: &'a TapConfig,
+    /// Phase E links (None when engine-safety disabled).
+    pub links: Option<&'a TapSessionLinks>,
+    pub tracker: &'a mut TransactionEngineTracker,
+    /// Faz E.3 (O8-FRESH): per-transaction set of tables already resolved
+    /// authoritatively (see relay_session_linked). Shared with DrainServerCtx
+    /// so tx-boundary handlers can clear it.
+    pub fresh_memo: &'a mut HashSet<(String, String)>,
+    pub close_requested: &'a mut bool,
+    /// FAZ H: set when the client's SSLRequest was relayed upstream (TLS
+    /// termination configured); the drain then returns so the relay loop can
+    /// run the dual TLS upgrade before any further plaintext reads.
+    pub tls_upgrade_requested: &'a mut bool,
+}
+
+async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<()> {
+    let DrainClientCtx {
+        buf,
+        decoder,
+        state,
+        session,
+        registry,
+        catalog_scope_tainted,
+        pending_queue,
+        long_data_max,
+        global_next,
+        upstream_writer,
+        client_writer,
+        tx,
+        config,
+        links,
+        tracker,
+        fresh_memo,
+        close_requested,
+        tls_upgrade_requested,
+    } = ctx;
+    loop {
+        if buf.len() < 4 {
+            if let Ok(None) = decoder.decode(buf) {
+                break;
+            }
+            break;
+        }
+        let actual = buf[3];
+        let phase = state.phase();
+        let is_new_command_reset =
+            phase == crate::connection_state::ConnectionPhase::CommandReady && actual == 0;
+        let expected = if is_new_command_reset {
+            0
+        } else {
+            *global_next
+        };
+        let seq_mismatch = if is_new_command_reset {
+            false
+        } else {
+            actual != expected
+        };
+        decoder.set_expected_sequence(actual);
+        match decoder.decode(buf) {
+            Ok(Some((packet, consumed))) => {
+                let phase_before = state.phase();
+                let is_command_phase =
+                    phase_before == crate::connection_state::ConnectionPhase::CommandReady;
+                let (recognized, unknown) = if is_command_phase && !packet.payload.is_empty() {
+                    let raw = packet.payload[0];
+                    match CommandCode::from_byte(raw) {
+                        Some(c) => (Some(c), false),
+                        None => (None, true),
+                    }
+                } else {
+                    (None, false)
+                };
+
+                let should_forward: bool;
+                let mut synthesized_err: Option<Vec<u8>> = None;
+                let mut event_override: Option<crate::connection_state::ConnectionEvent> = None;
+                // FAZ F (F1): when set, forward this rewritten client payload
+                // instead of the raw bytes (capability stripping).
+                let mut rewritten_forward: Option<Vec<u8>> = None;
+
+                // Classify event (may be overridden for deny cases)
+                let event =
+                    state.classify_packet(Direction::ClientToServer, &packet.payload, recognized);
+                // Handshake-leg TLS handling. Two INDEPENDENT triggers:
+                //
+                // 1. SSLRequest — conditionally accepted since Faz H
+                //    (O-G1-TLS): with `config.tls = Some` the packet is
+                //    relayed upstream verbatim and the dual TLS upgrade runs
+                //    (see the branch below and `perform_tls_upgrade`).
+                //    WITHOUT TLS config (default profile) the SSLRequest is
+                //    still denied unconditionally: the tap is a plaintext
+                //    relay, the downstream greeting does not advertise
+                //    CLIENT_SSL, and an upgrade attempt is an undocumented
+                //    client behavior denied fail-closed.
+                //
+                // 2. plaintext HandshakeResponse (client skipped TLS) — still
+                //    opt-in via `require_client_cert` (default false keeps
+                //    plaintext-relay deployments working; semantics UNCHANGED
+                //    in Faz H, mTLS is a separate mechanism).
+                let mut tls_enforced_deny: Option<Vec<u8>> = None;
+                if matches!(
+                    event,
+                    crate::connection_state::ConnectionEvent::ClientSslRequest
+                ) && config.tls.is_some()
+                {
+                    // FAZ H (O-G1-TLS): TLS termination IS configured. The
+                    // SSLRequest is relayed upstream VERBATIM (seq symmetry:
+                    // greeting 0, SSLRequest 1, HandshakeResponse 2 on BOTH
+                    // legs - no seq rewriting needed anywhere), the state
+                    // machine moves ServerHandshakeSent -> TlsUpgradeRequested
+                    // via the normal observe below, and the drain returns so
+                    // the relay loop can run the dual TLS upgrade
+                    // (downstream accept + upstream re-encryption) before any
+                    // further bytes are read. Bytes pipelined behind the
+                    // SSLRequest in the same TCP segment are pre-fed into the
+                    // rustls ServerConnection (no byte loss; invalid records
+                    // fail the handshake -> fail-closed).
+                    *tls_upgrade_requested = true;
+                    info!("FAZ H: SSLRequest accepted (TLS termination configured) - relaying upstream verbatim, starting dual TLS upgrade");
+                } else if matches!(
+                    event,
+                    crate::connection_state::ConnectionEvent::ClientSslRequest
+                ) {
+                    let err_seq = packet.sequence_id.wrapping_add(1);
+                    let msg = "BLOCKED by AXIS: TLS upgrade denied - tap cannot terminate TLS (SSLRequest always rejected in v1)";
+                    tls_enforced_deny =
+                        Some(crate::error::encode_err_packet(1047, "HY000", msg, err_seq));
+                    if let Some(lks) = links {
+                        emit_audit(
+                            lks,
+                            AuditEvent::SecurityBlocked {
+                                kind: "ssl_request_denied".to_string(),
+                                detail: msg.to_string(),
+                                statement_digest: None,
+                                active_database: session.active_database.clone(),
+                            },
+                        );
+                    }
+                    info!(
+                        decision = "BLOCK",
+                        close = true,
+                        "SSLRequest denied unconditionally (ERR+close, 0 bytes upstream)"
+                    );
+                    *close_requested = true;
+                } else if config.require_client_cert
+                    && matches!(
+                        event,
+                        crate::connection_state::ConnectionEvent::ClientHandshakeResponse
+                    )
+                {
+                    let err_seq = packet.sequence_id.wrapping_add(1);
+                    let msg = "BLOCKED by AXIS: plaintext handshake denied - TLS required (require_client_cert=true)";
+                    tls_enforced_deny =
+                        Some(crate::error::encode_err_packet(1047, "HY000", msg, err_seq));
+                    if let Some(lks) = links {
+                        emit_audit(
+                            lks,
+                            AuditEvent::SecurityBlocked {
+                                kind: "tls_required".to_string(),
+                                detail: msg.to_string(),
+                                statement_digest: None,
+                                active_database: session.active_database.clone(),
+                            },
+                        );
+                    }
+                    info!(decision = "BLOCK", close = true, "FAZ G.1.2: strict TLS enforcement denied plaintext handshake (ERR+close, 0 bytes upstream)");
+                    *close_requested = true;
+                }
+                // If this is a handshake response, extract caps/charset/db and update session
+                // (skipped entirely under G.1.2 enforcement-deny: no session
+                // mutation for a handshake that will never reach upstream).
+                if tls_enforced_deny.is_none()
+                    && matches!(
+                        event,
+                        crate::connection_state::ConnectionEvent::ClientHandshakeResponse
+                    )
+                {
+                    if let Some((caps, charset, db)) = parse_handshake_response(&packet.payload) {
+                        session.client_capabilities = caps;
+                        session.effective_capabilities = caps; // simplified
+                        session.charset_client = charset;
+                        session.character_set_client_str = charset_id_to_name(charset).to_string();
+                        if let Some(db_name) = db {
+                            session.active_database = Some(db_name);
+                        }
+                        info!(caps=%caps, charset=%charset, db=?session.active_database, "handshake response parsed");
+                    }
+                    // FAZ F (F1 upstream leg, MUST): clear CLIENT_LOCAL_FILES
+                    // before the bytes reach upstream, even when both ends
+                    // advertise it. The session view is updated to the
+                    // stripped set so effective_caps never claims LOCAL.
+                    if let Some(stripped) =
+                        crate::security::rewrite_client_handshake_payload_strip_local(
+                            &packet.payload,
+                        )
+                    {
+                        if let Some((caps2, _, _)) = parse_handshake_response(&stripped) {
+                            session.client_capabilities = caps2;
+                            session.effective_capabilities = caps2;
+                        } else {
+                            session.client_capabilities &= !crate::session::CLIENT_LOCAL_FILES;
+                            session.effective_capabilities &= !crate::session::CLIENT_LOCAL_FILES;
+                        }
+                        if let Some(lks) = links {
+                            emit_audit(
+                                lks,
+                                AuditEvent::SecurityBlocked {
+                                    kind: "capability_stripped".to_string(),
+                                    detail: "CLIENT_LOCAL_FILES cleared (client handshake)"
+                                        .to_string(),
+                                    statement_digest: None,
+                                    active_database: session.active_database.clone(),
+                                },
+                            );
+                        }
+                        info!("FAZ F: stripped CLIENT_LOCAL_FILES from client handshake response (upstream leg)");
+                        // Re-frame: same length, same seq, new payload.
+                        let seq = packet.sequence_id;
+                        let len = stripped.len();
+                        let mut raw = Vec::with_capacity(4 + len);
+                        raw.push((len & 0xFF) as u8);
+                        raw.push(((len >> 8) & 0xFF) as u8);
+                        raw.push(((len >> 16) & 0xFF) as u8);
+                        raw.push(seq);
+                        raw.extend_from_slice(&stripped);
+                        rewritten_forward = Some(raw);
+                    }
+                }
+                // NOTE: the former F1 "strip CLIENT_LOCAL_FILES from an SSL
+                // request forwarded upstream" block is GONE: SSLRequest is now
+                // denied unconditionally above, so an SSL request can never
+                // reach upstream and there is nothing left to rewrite.
+
+                // Phase B/C/D: intercept commands in command phase
+                if is_command_phase && (packet.is_continuation || !pending_queue.is_empty()) {
+                    should_forward = false;
+                    *close_requested = true;
+                    synthesized_err = Some(synthesize_policy_block(
+                        packet.sequence_id.wrapping_add(1),
+                        "BLOCKED by AXIS: incomplete command or command pending upstream response",
+                    ));
+                } else if is_command_phase {
+                    match recognized {
+                        Some(code)
+                            if crate::policy_bridge::mysql_command_security_hard_deny(code)
+                                == Some("mysql.change_user_hard_deny") =>
+                        {
+                            // Part 04 §12: DENY
+                            should_forward = false;
+                            let err_seq = packet.sequence_id.wrapping_add(1);
+                            let msg = "BLOCKED by AXIS: COM_CHANGE_USER denied in v1 - require new connection";
+                            let err_pkt =
+                                crate::error::encode_err_packet(1047, "HY000", msg, err_seq);
+                            synthesized_err = Some(err_pkt);
+                            // Override event to avoid AuthInProgress transition
+                            event_override =
+                                Some(crate::connection_state::ConnectionEvent::ClientCommand {
+                                    raw_byte: Some(0x11),
+                                });
+                            info!(
+                                decision = "BLOCK",
+                                command = "COM_CHANGE_USER",
+                                "denied COM_CHANGE_USER"
+                            );
+                        }
+                        Some(CommandCode::Ping) => {
+                            let sql = "COM_PING".to_owned();
+                            let effects = crate::effects::ping_effects();
+                            let mut cls = crate::classifier::classify_mysql_sql("SELECT 1", "")
+                                .expect("constant valid health query");
+                            cls.sql_normalized.clone_from(&sql);
+                            let result = config.mysql_policy.evaluate_effects(
+                                &cls,
+                                &sql,
+                                MysqlDecisionPhase::ComQuery,
+                                &MysqlPolicyOptions::default(),
+                                effects,
+                            );
+                            should_forward =
+                                packet.payload.len() == 1 && result.decision == Decision::Allow;
+                            if !should_forward {
+                                synthesized_err = Some(synthesize_policy_block(
+                                    packet.sequence_id.wrapping_add(1),
+                                    "BLOCKED by AXIS: COM_PING denied or malformed",
+                                ));
+                            }
+                        }
+                        Some(CommandCode::InitDb) => {
+                            // COM_INIT_DB payload: 0x02 + db name bytes
+                            let db_bytes = if packet.payload.len() > 1 {
+                                &packet.payload[1..]
+                            } else {
+                                &[][..]
+                            };
+                            let decoded = decode_sql_bytes(db_bytes, session.charset_client);
+                            match decoded {
+                                Ok(db_name) => {
+                                    if let Some(deny) =
+                                        crate::policy_bridge::mysql_database_security_hard_deny(
+                                            &db_name,
+                                        )
+                                    {
+                                        should_forward = false;
+                                        let err_seq = packet.sequence_id.wrapping_add(1);
+                                        let msg = format!(
+                                            "BLOCKED by AXIS invariant: database '{}' not allowed ({})",
+                                            db_name, deny.reason_code
+                                        );
+                                        let err_pkt = crate::error::encode_err_packet(
+                                            1044, "42000", &msg, err_seq,
+                                        );
+                                        synthesized_err = Some(err_pkt);
+                                        info!(
+                                            decision = "BLOCK",
+                                            reason_code = deny.reason_code,
+                                            matched_rule = deny.matched_rule,
+                                            db = %db_name,
+                                            "COM_INIT_DB database invariant denied"
+                                        );
+                                    } else {
+                                        let mut target = axis_contract::Target::new(
+                                            axis_contract::TargetKind::Schema,
+                                            &db_name,
+                                        );
+                                        target.db = Some(db_name.clone());
+                                        let effects = crate::effects::wire_effect(
+                                            target,
+                                            axis_contract::Effect::SessionState,
+                                        );
+                                        let mut cls =
+                                            crate::classifier::classify_mysql_sql("USE db", "")
+                                                .expect("constant valid session query");
+                                        cls.sql_normalized = "COM_INIT_DB".to_owned();
+                                        let result = config.mysql_policy.evaluate_effects(
+                                            &cls,
+                                            "COM_INIT_DB",
+                                            MysqlDecisionPhase::ComQuery,
+                                            &MysqlPolicyOptions::default(),
+                                            effects,
+                                        );
+                                        should_forward = result.decision == Decision::Allow;
+                                        if should_forward {
+                                            pending_queue.push_back(PendingKind::InitDb(db_name));
+                                        } else {
+                                            synthesized_err = Some(synthesize_policy_block(
+                                                packet.sequence_id.wrapping_add(1),
+                                                &format!(
+                                                    "BLOCKED by AXIS: COM_INIT_DB {}",
+                                                    result.reason_code
+                                                ),
+                                            ));
+                                        }
+                                    }
+                                }
+                                Err(e) => {
+                                    should_forward = false;
+                                    let err_seq = packet.sequence_id.wrapping_add(1);
+                                    let err_pkt = crate::error::encode_err_packet(
+                                        1044,
+                                        "42000",
+                                        &format!("BLOCKED by AXIS: charset decode failed: {}", e),
+                                        err_seq,
+                                    );
+                                    synthesized_err = Some(err_pkt);
+                                }
+                            }
+                        }
+                        Some(CommandCode::Query) => {
+                            let payload_with_cmd = &packet.payload;
+                            let policy_options = mysql_policy_options(config);
+                            match decide_com_query_with_catalog(
+                                payload_with_cmd,
+                                session,
+                                &config.mysql_policy,
+                                &policy_options,
+                                links
+                                    .filter(|_| !*catalog_scope_tainted)
+                                    .map(|lks| lks.resolver.as_ref()),
+                            )
+                            .await
+                            {
+                                Ok(mut decision) => {
+                                    // ---- Faz E.1: Engine Safety Contract ----
+                                    // Placed AFTER every test/policy override so
+                                    // nothing can flip it: O4/O7 hard denies are
+                                    // owned by the crate while engine_safety is
+                                    // enabled (helper takes no policy input).
+                                    if let Some(deny_reason) =
+                                        crate::engine_safety::engine_safety_hard_deny(
+                                            config.engine_safety.enabled,
+                                            decision.statements.len(),
+                                            decision.category,
+                                        )
+                                    {
+                                        info!(
+                                            reason = %deny_reason,
+                                            statements = decision.statements.len(),
+                                            "PHASE E.1: engine safety hard-deny (policy-independent)"
+                                        );
+                                        if let Some(lks) = links {
+                                            emit_audit(
+                                                lks,
+                                                AuditEvent::EngineSafetyHardDeny {
+                                                    kind: if deny_reason
+                                                        == "engine.multi_statement_hard_deny"
+                                                    {
+                                                        "multi_statement".to_string()
+                                                    } else {
+                                                        "unsupported_statement".to_string()
+                                                    },
+                                                    statement_count: Some(
+                                                        decision.statements.len(),
+                                                    ),
+                                                    statement_digest: fingerprint_sql(
+                                                        &decision.sql,
+                                                    ),
+                                                    active_database: session
+                                                        .active_database
+                                                        .clone(),
+                                                },
+                                            );
+                                        }
+                                        decision.decision = Decision::Block;
+                                        decision.reason_code = deny_reason.to_string();
+                                        decision.matched_rule =
+                                            "engine_safety.hard_deny".to_string();
+                                    }
+
+                                    info!(
+                                        target: "axis_mysql_policy_evidence",
+                                        ir_version = axis_contract::IR_VERSION,
+                                        wire_hash = %format!("{:x}", Sha256::digest(&buf[..consumed])),
+                                        packet_decision = decision.decision.as_str(),
+                                        packet_rule = %decision.matched_rule,
+                                        statement_decisions = %serde_json::to_string(&decision.statement_decisions).expect("serialize statement decisions"),
+                                        "mysql statement policy evidence",
+                                    );
+
+                                    match decision.decision {
+                                        Decision::Allow | Decision::RequireApproval => {
+                                            let pending_count = pending_queue.len();
+                                            let mut approval_reason = (decision.decision
+                                                == Decision::RequireApproval)
+                                                .then(|| decision.reason_code.clone());
+                                            let sql = decision.sql.clone();
+                                            if let Some((cid, name)) =
+                                                crate::session::parse_set_names(&sql)
+                                            {
+                                                pending_queue.push_back(PendingKind::Charset(
+                                                    cid,
+                                                    name.clone(),
+                                                ));
+                                                info!(charset=%name, id=%cid, "SET NAMES queued pending");
+                                            } else if let Some((cid, name)) =
+                                                crate::session::parse_set_character_set(&sql)
+                                            {
+                                                pending_queue.push_back(PendingKind::Charset(
+                                                    cid,
+                                                    name.clone(),
+                                                ));
+                                                info!(charset=%name, id=%cid, "SET CHARACTER SET queued pending");
+                                            } else if let Some(mode) =
+                                                crate::session::parse_sql_mode(&sql)
+                                            {
+                                                pending_queue
+                                                    .push_back(PendingKind::SqlMode(mode.clone()));
+                                                info!(sql_mode=%mode, "SET sql_mode queued pending");
+                                            } else if let Some(ac) =
+                                                crate::session::parse_autocommit(&sql)
+                                            {
+                                                // Phase E3: SET autocommit=1 while a
+                                                // transaction is active is a §15.3.3
+                                                // implicit-commit boundary.
+                                                if ac
+                                                    && session.transaction_active
+                                                    && links.is_some()
+                                                {
+                                                    pending_queue.push_back(
+                                                        PendingKind::ImplicitCommit {
+                                                            kind: ImplicitCommitKind::AutocommitEnable,
+                                                            tx_was_active: session
+                                                                .transaction_active,
+                                                            statement_digest:
+                                                                fingerprint_sql(&sql),
+                                                        },
+                                                    );
+                                                    info!("SET autocommit=1 inside active tx: implicit commit boundary queued");
+                                                } else {
+                                                    pending_queue
+                                                        .push_back(PendingKind::Autocommit(ac));
+                                                    info!(autocommit=%ac, "SET autocommit queued pending");
+                                                }
+                                            } else if let Some(db) =
+                                                crate::session::is_use_statement(&sql)
+                                            {
+                                                debug_assert!(is_database_allowed(&db));
+                                                pending_queue
+                                                    .push_back(PendingKind::Database(db.clone()));
+                                                info!(db=%db, "USE db queued pending scope transition");
+                                            } else if crate::session::is_begin_statement(&sql) {
+                                                // Phase E3: BEGIN while a transaction
+                                                // is active commits the current tx and
+                                                // starts a new one (§15.3.3).
+                                                if session.transaction_active && links.is_some() {
+                                                    pending_queue.push_back(
+                                                        PendingKind::ImplicitCommit {
+                                                            kind: ImplicitCommitKind::TransactionStart,
+                                                            tx_was_active: session
+                                                                .transaction_active,
+                                                            statement_digest:
+                                                                fingerprint_sql(&sql),
+                                                        },
+                                                    );
+                                                    info!("BEGIN inside active tx: implicit commit boundary queued (prior tx committed, new tx starts)");
+                                                } else {
+                                                    pending_queue
+                                                        .push_back(PendingKind::TransactionBegin);
+                                                    info!("BEGIN queued pending");
+                                                }
+                                            } else if crate::session::is_commit_statement(&sql) {
+                                                pending_queue
+                                                    .push_back(PendingKind::TransactionCommit);
+                                                info!("COMMIT queued pending");
+                                            } else if crate::session::is_rollback_statement(&sql) {
+                                                pending_queue
+                                                    .push_back(PendingKind::TransactionRollback);
+                                                info!("ROLLBACK queued pending");
+                                            } else {
+                                                // generic ALLOW without session change
+                                                // ---- Phase E: E1/E2/E3/E4 engine-safety
+                                                // evaluation for write/DDL/implicit-commit
+                                                // statements (only when links present).
+                                                if let Some(lks) =
+                                                    links.filter(|_| config.engine_safety.enabled)
+                                                {
+                                                    let implicit = if session.transaction_active {
+                                                        is_implicit_commit_statement(&sql)
+                                                    } else {
+                                                        None
+                                                    };
+                                                    let risky_class = decision.category
+                                                        == crate::classifier::MysqlCategory::Write
+                                                        || decision.category
+                                                            == crate::classifier::MysqlCategory::Ddl
+                                                        || implicit.is_some();
+                                                    if risky_class {
+                                                        // E1: resolve engines for referenced tables
+                                                        let refs = extract_referenced_tables(&sql);
+                                                        let mut tables: Vec<TableEngine> =
+                                                            Vec::new();
+                                                        let mut introspection_unavailable = false;
+                                                        for r in &refs {
+                                                            let schema = r
+                                                                .schema
+                                                                .clone()
+                                                                .or_else(|| {
+                                                                    session.active_database.clone()
+                                                                })
+                                                                .unwrap_or_else(|| {
+                                                                    config.default_db.clone()
+                                                                });
+                                                            // Faz E.3 (O8-FRESH): write-path
+                                                            // decisions use an authoritative
+                                                            // fresh resolve on first touch per
+                                                            // explicit transaction (autocommit
+                                                            // statements are their own tx ->
+                                                            // always fresh). Memo hit -> the tx's
+                                                            // earlier authoritative value is
+                                                            // reused (cache-served). The fresh
+                                                            // override itself degrades to
+                                                            // cache-first while the breaker is not
+                                                            // Closed (O9 SPEC-lock, see
+                                                            // resolve_fresh).
+                                                            let memo_key = (
+                                                                schema.to_ascii_lowercase(),
+                                                                r.table.to_ascii_lowercase(),
+                                                            );
+                                                            let res = if let Some(resolution) =
+                                                                decision.catalog.engine_resolution(
+                                                                    &schema, &r.table,
+                                                                ) {
+                                                                resolution.clone()
+                                                            } else if session.transaction_active
+                                                                && fresh_memo.contains(&memo_key)
+                                                            {
+                                                                lks.resolver
+                                                                    .resolve(&schema, &r.table)
+                                                                    .await
+                                                            } else {
+                                                                lks.resolver
+                                                                    .resolve_fresh(
+                                                                        &schema, &r.table,
+                                                                    )
+                                                                    .await
+                                                            };
+                                                            if res.source
+                                                                == ResolutionSource::Introspection
+                                                                && session.transaction_active
+                                                            {
+                                                                fresh_memo.insert(memo_key);
+                                                            }
+                                                            if res.source
+                                                                == ResolutionSource::BreakerOpen
+                                                            {
+                                                                introspection_unavailable = true;
+                                                            }
+                                                            if res.source != ResolutionSource::Cache
+                                                            {
+                                                                emit_audit(
+                                                                    lks,
+                                                                    AuditEvent::EngineResolved {
+                                                                        schema: res.schema.clone(),
+                                                                        table: res.table.clone(),
+                                                                        engine: res.engine.clone(),
+                                                                        category: res
+                                                                            .category
+                                                                            .as_str()
+                                                                            .to_string(),
+                                                                        source: res
+                                                                            .source
+                                                                            .as_str()
+                                                                            .to_string(),
+                                                                        elapsed_ms: res.elapsed_ms,
+                                                                    },
+                                                                );
+                                                            }
+                                                            tables.push(TableEngine {
+                                                                schema: Some(schema),
+                                                                table: r.table.clone(),
+                                                                engine: res.engine,
+                                                                category: res.category,
+                                                            });
+                                                        }
+                                                        // ---- Faz E.2 (O9): circuit breaker Open ----
+                                                        // A referenced engine category could not be
+                                                        // resolved because the introspection breaker
+                                                        // is open: deny NOW with reject-path semantics.
+                                                        // SPEC (değiştirilemez): anında deny ERR,
+                                                        // approval hold'a hiç girmez, pending slot
+                                                        // tüketilmez, bağlantı AÇIK kalır. DDL
+                                                        // invalidation da atlanır — statement
+                                                        // çalışmayacağı için schema değişmez ve
+                                                        // cache geçerli kalır.
+                                                        if introspection_unavailable {
+                                                            emit_audit(
+                                                                lks,
+                                                                AuditEvent::IntrospectionFailClosedDeny {
+                                                                    statement_digest: fingerprint_sql(&sql),
+                                                                    active_database: session
+                                                                        .active_database
+                                                                        .clone(),
+                                                                },
+                                                            );
+                                                            info!(
+                                                                sql = %sql,
+                                                                "PHASE E.2 (O9): introspection breaker open - write denied fail-closed (no hold, connection alive)"
+                                                            );
+                                                            let err_seq =
+                                                                packet.sequence_id.wrapping_add(1);
+                                                            synthesized_err = Some(
+                                                                crate::error::encode_err_packet(
+                                                                    1142,
+                                                                    "42000",
+                                                                    "BLOCKED by AXIS: engine.introspection_unavailable_fail_closed (introspection circuit breaker open; statement denied, connection alive)",
+                                                                    err_seq,
+                                                                ),
+                                                            );
+                                                        } else {
+                                                            // E1(c): synchronous invalidation for
+                                                            // DDL BEFORE forward.
+                                                            if decision.category
+                                                            == crate::classifier::MysqlCategory::Ddl
+                                                        {
+                                                            for t in &tables {
+                                                                if lks.resolver.invalidate(
+                                                                    t.schema.as_deref().unwrap_or(""),
+                                                                    &t.table,
+                                                                ) {
+                                                                    emit_audit(
+                                                                        lks,
+                                                                        AuditEvent::EngineCacheInvalidated {
+                                                                            schema: t.schema.clone().unwrap_or_default(),
+                                                                            table: t.table.clone(),
+                                                                        },
+                                                                    );
+                                                                    info!(db=%t.schema.clone().unwrap_or_default(), table=%t.table, "PHASE E1(c): engine cache invalidated by DDL before forward");
+                                                                }
+                                                            }
+                                                        }
+                                                            // E2 + E3: assess against tx tracker
+                                                            let assessment = assess_write(
+                                                                tracker, &tables, implicit,
+                                                            );
+                                                            if assessment.escalate {
+                                                                approval_reason = Some(
+                                                                    assessment
+                                                                        .reason_codes
+                                                                        .join(","),
+                                                                );
+                                                            }
+                                                            if let Some(kind) = implicit {
+                                                                pending_queue.push_back(PendingKind::ImplicitCommit {
+                                                                    kind,
+                                                                    tx_was_active: session.transaction_active,
+                                                                    statement_digest: fingerprint_sql(&sql),
+                                                                });
+                                                            } else if decision.category == crate::classifier::MysqlCategory::Write {
+                                                                pending_queue.push_back(PendingKind::EngineTrack { tables });
+                                                            }
+                                                        } // end: breaker-open deny else (E.2 O9)
+                                                    }
+                                                }
+                                            }
+                                            if let Some(reason) = approval_reason
+                                                .filter(|_| synthesized_err.is_none())
+                                            {
+                                                let err_seq = packet.sequence_id.wrapping_add(1);
+                                                if let (Some(lks), Some(policy_id)) =
+                                                    (links, decision.effective_policy_id.clone())
+                                                {
+                                                    let approval = ApprovalPayload::new(
+                                                        &buf[..consumed],
+                                                        &decision.statements,
+                                                        decision.statement_decisions.iter().map(
+                                                            |item| {
+                                                                (
+                                                                    item.statement_index,
+                                                                    item.effects.clone(),
+                                                                )
+                                                            },
+                                                        ),
+                                                        policy_id,
+                                                        ApprovalScope::QueryPacket,
+                                                        lks.config.approval_timeout,
+                                                    );
+                                                    let hold = run_approval_hold(
+                                                        lks,
+                                                        config.approval_review_tx.as_ref(),
+                                                        HeldCommand {
+                                                            payload: approval,
+                                                            sql_evidence: &decision.statements,
+                                                            reason_code: &reason,
+                                                            err_seq,
+                                                        },
+                                                        session,
+                                                    )
+                                                    .await;
+                                                    synthesized_err = hold.err;
+                                                    *close_requested = hold.close;
+                                                } else {
+                                                    synthesized_err = Some(synthesize_approval_required(
+                                                        err_seq, &format!("REQUIRE_APPROVAL by AXIS policy: {reason}"),
+                                                    ));
+                                                }
+                                            }
+                                            should_forward = synthesized_err.is_none();
+                                            if should_forward
+                                                && decision
+                                                    .statement_decisions
+                                                    .iter()
+                                                    .any(|item| may_shadow_relations(&item.effects))
+                                            {
+                                                *catalog_scope_tainted = true;
+                                            }
+                                            if !should_forward {
+                                                pending_queue.truncate(pending_count);
+                                            }
+                                        }
+                                        Decision::Block => {
+                                            should_forward = false;
+                                            let err_seq = packet.sequence_id.wrapping_add(1);
+                                            let prefix = if decision.matched_rule
+                                                == "engine_safety.hard_deny"
+                                            {
+                                                "BLOCKED by AXIS engine safety"
+                                            } else {
+                                                "BLOCKED by AXIS policy"
+                                            };
+                                            let msg = format!(
+                                                "{}: {} ({})",
+                                                prefix, decision.reason_code, decision.matched_rule
+                                            );
+                                            let err_pkt = synthesize_policy_block(err_seq, &msg);
+                                            synthesized_err = Some(err_pkt);
+                                            // FAZ F audit: FileIo / LOCAL INFILE
+                                            // upstream denies are security-relevant.
+                                            if decision.category
+                                                == crate::classifier::MysqlCategory::FileIo
+                                            {
+                                                let is_local = crate::security::is_load_data_local(
+                                                    &decision.sql,
+                                                );
+                                                if let Some(lks) = links {
+                                                    emit_audit(
+                                                        lks,
+                                                        AuditEvent::SecurityBlocked {
+                                                            kind: if is_local {
+                                                                "local_infile_upstream".to_string()
+                                                            } else {
+                                                                "file_io".to_string()
+                                                            },
+                                                            detail: decision.reason_code.clone(),
+                                                            statement_digest: Some(
+                                                                fingerprint_sql(&decision.sql),
+                                                            ),
+                                                            active_database: session
+                                                                .active_database
+                                                                .clone(),
+                                                        },
+                                                    );
+                                                }
+                                                info!(
+                                                    decision = "BLOCK",
+                                                    category = "FILE_IO",
+                                                    is_local = is_local,
+                                                    sql = %decision.sql,
+                                                    "FAZ F: blocked FileIo/LOCAL INFILE upstream (COM_QUERY)"
+                                                );
+                                            }
+                                        }
+                                    }
+                                }
+                                Err(e) => {
+                                    should_forward = false;
+                                    let err_seq = packet.sequence_id.wrapping_add(1);
+                                    let msg = format!("BLOCKED by AXIS: classified error {:?}", e);
+                                    let err_pkt = synthesize_policy_block(err_seq, &msg);
+                                    synthesized_err = Some(err_pkt);
+                                }
+                            }
+                        }
+                        Some(CommandCode::StmtPrepare) => {
+                            let policy_options = mysql_policy_options(config);
+                            match decide_prepare_with_policy(
+                                &packet.payload,
+                                session,
+                                "",
+                                &config.mysql_policy,
+                                &policy_options,
+                            ) {
+                                Ok(mut dec) => {
+                                    if let Some(lks) = links.filter(|_| {
+                                        !*catalog_scope_tainted
+                                            && catalog_charset_known(session, &dec.sql)
+                                    }) {
+                                        if let Some(result) = evaluate_prepared_catalog(
+                                            &lks.resolver,
+                                            &config.mysql_policy,
+                                            &policy_options,
+                                            MysqlDecisionPhase::Prepare,
+                                            &dec.sql,
+                                            &dec.effects,
+                                        )
+                                        .await
+                                        {
+                                            dec.decision = result.decision;
+                                            dec.reason_code = result.reason_code;
+                                            dec.matched_rule = result.matched_rule;
+                                            dec.effective_policy_id = result.effective_policy_id;
+                                            dec.effects = result.effects;
+                                        }
+                                    }
+                                    // Faz E.1: Engine Safety Contract for prepared
+                                    // statements (Unsupported is crate-owned deny).
+                                    if let Some(deny_reason) =
+                                        crate::engine_safety::engine_safety_hard_deny(
+                                            config.engine_safety.enabled,
+                                            1,
+                                            dec.category,
+                                        )
+                                    {
+                                        info!(reason = %deny_reason, "PHASE E.1: engine safety hard-deny at PREPARE");
+                                        if let Some(lks) = links {
+                                            emit_audit(
+                                                lks,
+                                                AuditEvent::EngineSafetyHardDeny {
+                                                    kind: "unsupported_statement".to_string(),
+                                                    statement_count: Some(1),
+                                                    statement_digest: fingerprint_sql(&dec.sql),
+                                                    active_database: session
+                                                        .active_database
+                                                        .clone(),
+                                                },
+                                            );
+                                        }
+                                        dec.decision = Decision::Block;
+                                        dec.reason_code = deny_reason.to_string();
+                                    }
+                                    match dec.decision {
+                                        Decision::Allow => {
+                                            should_forward = true;
+                                            pending_queue
+                                                .push_back(PendingKind::Prepare(dec.sql.clone()));
+                                        }
+                                        Decision::RequireApproval if links.is_some() => {
+                                            let lks = links.expect("matched session links");
+                                            let approval = ApprovalPayload::new(
+                                                &buf[..consumed],
+                                                std::slice::from_ref(&dec.sql),
+                                                [(0, dec.effects.clone())],
+                                                dec.effective_policy_id
+                                                    .clone()
+                                                    .expect("approval requires loaded policy"),
+                                                ApprovalScope::Prepare,
+                                                lks.config.approval_timeout,
+                                            );
+                                            let hold = run_approval_hold(
+                                                lks,
+                                                config.approval_review_tx.as_ref(),
+                                                HeldCommand {
+                                                    payload: approval,
+                                                    sql_evidence: std::slice::from_ref(&dec.sql),
+                                                    reason_code: &dec.reason_code,
+                                                    err_seq: packet.sequence_id.wrapping_add(1),
+                                                },
+                                                session,
+                                            )
+                                            .await;
+                                            should_forward = hold.forward;
+                                            synthesized_err = hold.err;
+                                            *close_requested = hold.close;
+                                            if should_forward {
+                                                pending_queue
+                                                    .push_back(PendingKind::Prepare(dec.sql));
+                                            }
+                                        }
+                                        Decision::Block | Decision::RequireApproval => {
+                                            should_forward = false;
+                                            let err_seq = packet.sequence_id.wrapping_add(1);
+                                            let msg = if dec.decision == Decision::Block {
+                                                format!(
+                                                    "BLOCKED by AXIS policy: {} ({})",
+                                                    dec.reason_code,
+                                                    dec.category.as_str()
+                                                )
+                                            } else {
+                                                format!(
+                                                    "AXIS approval required: {} ({})",
+                                                    dec.reason_code,
+                                                    dec.category.as_str()
+                                                )
+                                            };
+                                            let code = 1142;
+                                            let state_code = if dec.decision == Decision::Block {
+                                                "42000"
+                                            } else {
+                                                "HY000"
+                                            };
+                                            let err_pkt = crate::error::encode_err_packet(
+                                                code, state_code, &msg, err_seq,
+                                            );
+                                            synthesized_err = Some(err_pkt);
+                                            // FAZ F (F1/F2): prepared FileIo never
+                                            // reaches upstream (stronger than hold).
+                                            if dec.category
+                                                == crate::classifier::MysqlCategory::FileIo
+                                            {
+                                                if let Some(lks) = links {
+                                                    emit_audit(
+                                                        lks,
+                                                        AuditEvent::SecurityBlocked {
+                                                            kind: "local_infile_upstream"
+                                                                .to_string(),
+                                                            detail: format!(
+                                                                "prepare denied: {}",
+                                                                dec.reason_code
+                                                            ),
+                                                            statement_digest: Some(
+                                                                fingerprint_sql(&dec.sql),
+                                                            ),
+                                                            active_database: session
+                                                                .active_database
+                                                                .clone(),
+                                                        },
+                                                    );
+                                                }
+                                                info!(
+                                                    decision = "BLOCK",
+                                                    category = "FILE_IO",
+                                                    sql = %dec.sql,
+                                                    "FAZ F: blocked FileIo/LOCAL INFILE at PREPARE (COM_QUERY dışı yol)"
+                                                );
+                                            }
+                                        }
+                                    }
+                                }
+                                Err(e) => {
+                                    should_forward = false;
+                                    let err_seq = packet.sequence_id.wrapping_add(1);
+                                    let err_pkt = synthesize_policy_block(
+                                        err_seq,
+                                        &format!("BLOCKED prepare: {}", e),
+                                    );
+                                    synthesized_err = Some(err_pkt);
+                                }
+                            }
+                        }
+                        Some(CommandCode::StmtExecute) => {
+                            let policy_options = mysql_policy_options(config);
+                            match decide_execute_with_policy(
+                                &packet.payload,
+                                registry,
+                                session,
+                                "",
+                                &config.mysql_policy,
+                                &policy_options,
+                            ) {
+                                Ok(mut dec) => {
+                                    if let Some(lks) = links.filter(|_| {
+                                        !*catalog_scope_tainted
+                                            && catalog_charset_known(session, &dec.sql)
+                                    }) {
+                                        if let Some(result) = evaluate_prepared_catalog(
+                                            &lks.resolver,
+                                            &config.mysql_policy,
+                                            &policy_options,
+                                            MysqlDecisionPhase::Execute,
+                                            &dec.sql,
+                                            &dec.effects,
+                                        )
+                                        .await
+                                        {
+                                            dec.decision = result.decision;
+                                            dec.reason_code = result.reason_code;
+                                            dec.matched_rule = result.matched_rule;
+                                            dec.effective_policy_id = result.effective_policy_id;
+                                            dec.effects = result.effects;
+                                        }
+                                    }
+                                    // Faz E.1: Engine Safety Contract at EXECUTE
+                                    // (canonical_sql is re-classified here).
+                                    if let Some(deny_reason) =
+                                        crate::engine_safety::engine_safety_hard_deny(
+                                            config.engine_safety.enabled,
+                                            1,
+                                            dec.category,
+                                        )
+                                    {
+                                        info!(reason = %deny_reason, "PHASE E.1: engine safety hard-deny at EXECUTE");
+                                        if let Some(lks) = links {
+                                            emit_audit(
+                                                lks,
+                                                AuditEvent::EngineSafetyHardDeny {
+                                                    kind: "unsupported_statement".to_string(),
+                                                    statement_count: Some(1),
+                                                    statement_digest: fingerprint_sql(&dec.sql),
+                                                    active_database: session
+                                                        .active_database
+                                                        .clone(),
+                                                },
+                                            );
+                                        }
+                                        dec.decision = Decision::Block;
+                                        dec.reason_code = deny_reason.to_string();
+                                    }
+                                    match dec.decision {
+                                        Decision::Allow => {
+                                            should_forward = true;
+                                        }
+                                        Decision::Block => {
+                                            should_forward = false;
+                                            let err_seq = packet.sequence_id.wrapping_add(1);
+                                            let err_pkt = crate::error::encode_err_packet(
+                                                1142,
+                                                "42000",
+                                                &format!(
+                                                    "BLOCKED by AXIS policy: {} (drift={})",
+                                                    dec.reason_code, dec.drift_detected
+                                                ),
+                                                err_seq,
+                                            );
+                                            synthesized_err = Some(err_pkt);
+                                            if dec.category
+                                                == crate::classifier::MysqlCategory::FileIo
+                                            {
+                                                if let Some(lks) = links {
+                                                    emit_audit(
+                                                        lks,
+                                                        AuditEvent::SecurityBlocked {
+                                                            kind: "local_infile_upstream"
+                                                                .to_string(),
+                                                            detail: format!(
+                                                                "execute denied: {}",
+                                                                dec.reason_code
+                                                            ),
+                                                            statement_digest: Some(
+                                                                fingerprint_sql(&dec.sql),
+                                                            ),
+                                                            active_database: session
+                                                                .active_database
+                                                                .clone(),
+                                                        },
+                                                    );
+                                                }
+                                                info!(
+                                                    decision = "BLOCK",
+                                                    category = "FILE_IO",
+                                                    sql = %dec.sql,
+                                                    "FAZ F: blocked FileIo at EXECUTE"
+                                                );
+                                            }
+                                        }
+                                        Decision::RequireApproval => {
+                                            if let Some(lks) = links {
+                                                // Phase E4: pre-execution hold for
+                                                // prepared statements too.
+                                                let approval = ApprovalPayload::new(
+                                                    &buf[..consumed],
+                                                    std::slice::from_ref(&dec.sql),
+                                                    [(0, dec.effects.clone())],
+                                                    dec.effective_policy_id
+                                                        .clone()
+                                                        .expect("approval requires loaded policy"),
+                                                    ApprovalScope::Execute,
+                                                    lks.config.approval_timeout,
+                                                );
+                                                let hold = run_approval_hold(
+                                                    lks,
+                                                    config.approval_review_tx.as_ref(),
+                                                    HeldCommand {
+                                                        payload: approval,
+                                                        sql_evidence: std::slice::from_ref(
+                                                            &dec.sql,
+                                                        ),
+                                                        reason_code: &dec.reason_code,
+                                                        err_seq: packet.sequence_id.wrapping_add(1),
+                                                    },
+                                                    session,
+                                                )
+                                                .await;
+                                                if hold.forward {
+                                                    should_forward = true;
+                                                } else {
+                                                    should_forward = false;
+                                                    synthesized_err = hold.err;
+                                                    *close_requested = hold.close;
+                                                }
+                                            } else {
+                                                should_forward = false;
+                                                let err_seq = packet.sequence_id.wrapping_add(1);
+                                                let err_pkt = crate::error::encode_err_packet(
+                                                    1142,
+                                                    "HY000",
+                                                    &format!(
+                                                        "AXIS approval required: {}",
+                                                        dec.reason_code
+                                                    ),
+                                                    err_seq,
+                                                );
+                                                synthesized_err = Some(err_pkt);
+                                            }
+                                        }
+                                    }
+                                    if should_forward && may_shadow_relations(&dec.effects) {
+                                        *catalog_scope_tainted = true;
+                                    }
+                                }
+                                Err(e) => {
+                                    should_forward = false;
+                                    let err_seq = packet.sequence_id.wrapping_add(1);
+                                    let (code, state_code) = if e.contains("unknown_statement") {
+                                        (1243, "HY000")
+                                    } else {
+                                        (1142, "42000")
+                                    };
+                                    let err_pkt = crate::error::encode_err_packet(
+                                        code,
+                                        state_code,
+                                        &format!("BLOCKED by AXIS: {}", e),
+                                        err_seq,
+                                    );
+                                    synthesized_err = Some(err_pkt);
+                                }
+                            }
+                        }
+                        Some(CommandCode::StmtClose) => {
+                            if packet.payload.len() >= 5 {
+                                let sid = u32::from_le_bytes([
+                                    packet.payload[1],
+                                    packet.payload[2],
+                                    packet.payload[3],
+                                    packet.payload[4],
+                                ]);
+                                registry.remove(sid);
+                            }
+                            should_forward = true;
+                        }
+                        Some(CommandCode::StmtReset) => {
+                            if packet.payload.len() >= 5 {
+                                let sid = u32::from_le_bytes([
+                                    packet.payload[1],
+                                    packet.payload[2],
+                                    packet.payload[3],
+                                    packet.payload[4],
+                                ]);
+                                if let Some(entry) = registry.get_mut(sid) {
+                                    entry.long_data.clear();
+                                }
+                            }
+                            should_forward = true;
+                        }
+                        Some(CommandCode::StmtSendLongData) => {
+                            if packet.payload.len() < 7 {
+                                should_forward = false;
+                                let err_seq = packet.sequence_id.wrapping_add(1);
+                                let err_pkt = synthesize_policy_block(
+                                    err_seq,
+                                    "BLOCKED: malformed COM_STMT_SEND_LONG_DATA",
+                                );
+                                synthesized_err = Some(err_pkt);
+                            } else {
+                                let sid = u32::from_le_bytes([
+                                    packet.payload[1],
+                                    packet.payload[2],
+                                    packet.payload[3],
+                                    packet.payload[4],
+                                ]);
+                                let param_id =
+                                    u16::from_le_bytes([packet.payload[5], packet.payload[6]]);
+                                let data = &packet.payload[7..];
+                                let entry = registry.get_mut(sid);
+                                if let Some(ent) = entry {
+                                    let existing_len: usize =
+                                        ent.long_data.values().map(|v| v.len()).sum();
+                                    if existing_len + data.len() > long_data_max {
+                                        should_forward = false;
+                                        let err_seq = packet.sequence_id.wrapping_add(1);
+                                        let err_pkt = synthesize_policy_block(
+                                            err_seq,
+                                            "BLOCKED: long data exceeds limit",
+                                        );
+                                        synthesized_err = Some(err_pkt);
+                                    } else {
+                                        ent.long_data
+                                            .entry(param_id)
+                                            .or_default()
+                                            .extend_from_slice(data);
+                                        should_forward = true;
+                                    }
+                                } else {
+                                    should_forward = true;
+                                }
+                            }
+                        }
+                        Some(CommandCode::StmtFetch) => {
+                            should_forward = false;
+                            let err_seq = packet.sequence_id.wrapping_add(1);
+                            let err_pkt = crate::error::encode_err_packet(
+                                1295,
+                                "HY000",
+                                "BLOCKED by AXIS: COM_STMT_FETCH denied in v1",
+                                err_seq,
+                            );
+                            synthesized_err = Some(err_pkt);
+                        }
+                        Some(CommandCode::ResetConnection) => {
+                            // Queue for after upstream OK (Part 04 §22)
+                            pending_queue.push_back(PendingKind::ResetConnection);
+                            should_forward = true;
+                            info!("COM_RESET_CONNECTION queued pending reset");
+                        }
+                        Some(code)
+                            if crate::policy_bridge::mysql_command_security_hard_deny(code)
+                                == Some("mysql.replication_command_hard_deny") =>
+                        {
+                            // FAZ F (F3): replication data-plane denied in v1
+                            // (Part 06 §24, Part 03 §8). Reject-path: deny ERR,
+                            // 0 bytes upstream, connection stays alive, no
+                            // pending slot consumed.
+                            should_forward = false;
+                            let err_seq = packet.sequence_id.wrapping_add(1);
+                            let msg = format!(
+                                "BLOCKED by AXIS: replication command {} denied in v1 (unsupported_protocol_mode=replication)",
+                                code.as_str()
+                            );
+                            let err_pkt =
+                                crate::error::encode_err_packet(1142, "42000", &msg, err_seq);
+                            synthesized_err = Some(err_pkt);
+                            if let Some(lks) = links {
+                                emit_audit(
+                                    lks,
+                                    AuditEvent::SecurityBlocked {
+                                        kind: "replication".to_string(),
+                                        detail: code.as_str().to_string(),
+                                        statement_digest: None,
+                                        active_database: session.active_database.clone(),
+                                    },
+                                );
+                            }
+                            info!(
+                                decision = "BLOCK",
+                                command = %code.as_str(),
+                                "FAZ F: denied replication command"
+                            );
+                        }
+                        Some(_) => {
+                            should_forward = true;
+                        }
+                        None => {
+                            if unknown {
+                                should_forward = false;
+                                let err_seq = packet.sequence_id.wrapping_add(1);
+                                let msg = format!(
+                                    "BLOCKED by AXIS: unknown command 0x{:02X}",
+                                    packet.payload[0]
+                                );
+                                let err_pkt = synthesize_policy_block(err_seq, &msg);
+                                synthesized_err = Some(err_pkt);
+                            } else {
+                                should_forward = true;
+                            }
+                        }
+                    }
+                } else if let Some(err_pkt) = tls_enforced_deny {
+                    // FAZ G.1.2: strict-mode handshake-leg deny (ERR+close,
+                    // 0 bytes upstream; `close_requested` already set above).
+                    should_forward = false;
+                    synthesized_err = Some(err_pkt);
+                } else {
+                    should_forward = true;
+                }
+
+                // Determine event to observe (override for ChangeUser deny)
+                let event = if let Some(ov) = event_override {
+                    ov
+                } else {
+                    event
+                };
+
+                let was_continuation = packet.is_continuation;
+                let phase_violation_raw =
+                    state.observe_with_payload(event.clone(), &packet.payload);
+                let phase_violation = phase_violation_raw || seq_mismatch;
+
+                let (factor_count, auth_plugins) = if state.phase()
+                    == crate::connection_state::ConnectionPhase::AuthInProgress
+                    || phase_before == crate::connection_state::ConnectionPhase::AuthInProgress
+                    || phase_before
+                        == crate::connection_state::ConnectionPhase::HandshakeResponseReceived
+                {
+                    let plugins = state.auth_plugin_per_factor();
+                    let fc = if plugins.is_empty() {
+                        None
+                    } else {
+                        Some(plugins.len() as u32)
+                    };
+                    let opt = if plugins.is_empty() {
+                        None
+                    } else {
+                        Some(plugins)
+                    };
+                    (fc, opt)
+                } else if state.phase() == crate::connection_state::ConnectionPhase::CommandReady
+                    && !state.auth_plugin_per_factor().is_empty()
+                {
+                    let plugins = state.auth_plugin_per_factor();
+                    (Some(plugins.len() as u32), Some(plugins))
+                } else {
+                    (None, None)
+                };
+
+                let observed = build_observed_event_with_plugins(
+                    crate::observed_event::BuildObservedEventArgs {
+                        direction: Direction::ClientToServer,
+                        phase: phase_before,
+                        packet_seq: packet.sequence_id,
+                        payload: &packet.payload,
+                        phase_violation,
+                        factor_attempt_count: factor_count,
+                        auth_plugin_per_factor: auth_plugins,
+                        is_continuation: was_continuation,
+                    },
+                );
+                let mut observed = observed;
+                if is_command_phase && unknown {
+                    observed.unknown_command = true;
+                    observed.recognized_command = None;
+                    if observed.raw_command_byte.is_none() {
+                        observed.raw_command_byte = Some(packet.payload[0]);
+                    }
+                }
+
+                *global_next = packet.sequence_id.wrapping_add(1);
+                decoder.set_expected_sequence(*global_next);
+
+                if config.log_events {
+                    info!(event = %observed.to_json(), "observed client_to_server");
+                }
+                observe_packet(config, &observed);
+                if let Err(error) = tx.try_send(observed) {
+                    debug!(%error, "mysql packet observer unavailable; signed transport is independent");
+                }
+
+                // Forward or synthesize
+                if should_forward {
+                    if let Some(rewritten) = rewritten_forward {
+                        if let Some(lks) = links {
+                            lks.upstream_forward_bytes
+                                .fetch_add(rewritten.len() as u64, Ordering::Relaxed);
+                        }
+                        if let Err(e) = upstream_writer.write_all(&rewritten).await {
+                            warn!(error=%e, "upstream write failed in drain (rewritten)");
+                            buf.drain(..consumed);
+                            break;
+                        }
+                        if let Err(e) = upstream_writer.flush().await {
+                            warn!(error=%e, "upstream flush failed");
+                        }
+                    } else {
+                        let raw_packet = &buf[..consumed];
+                        if let Some(lks) = links {
+                            // Phase E4 evidence counter: every upstream-forwarded byte.
+                            lks.upstream_forward_bytes
+                                .fetch_add(raw_packet.len() as u64, Ordering::Relaxed);
+                        }
+                        if let Err(e) = upstream_writer.write_all(raw_packet).await {
+                            warn!(error=%e, "upstream write failed in drain");
+                            buf.drain(..consumed);
+                            break;
+                        }
+                        if let Err(e) = upstream_writer.flush().await {
+                            warn!(error=%e, "upstream flush failed");
+                        }
+                    }
+                } else if let Some(err_pkt) = synthesized_err {
+                    let err_seq = err_pkt[3];
+                    *global_next = err_seq.wrapping_add(1);
+                    if let Err(e) = client_writer.write_all(&err_pkt).await {
+                        warn!(error=%e, "client write ERR failed");
+                    }
+                    if let Err(e) = client_writer.flush().await {
+                        warn!(error=%e, "client flush ERR failed");
+                    }
+                    info!(decision="BLOCK", raw_byte=?recognized.map(|c| c as u8), "blocked command synthesized ERR");
+                }
+
+                buf.drain(..consumed);
+                if *close_requested {
+                    return Ok(());
+                }
+                if *tls_upgrade_requested {
+                    // FAZ H: stop draining so the relay loop can run the dual
+                    // TLS upgrade before any further (TLS handshake) bytes.
+                    // Anything already in buf is pipelined TLS record data and
+                    // gets pre-fed into the rustls ServerConnection.
+                    return Ok(());
+                }
+            }
+            Ok(None) => break,
+            Err(e) => {
+                warn!(error=%e, "client frame decode error");
+                if buf.len() >= 4 {
+                    let len =
+                        (buf[0] as usize) | ((buf[1] as usize) << 8) | ((buf[2] as usize) << 16);
+                    let seq = buf[3];
+                    let factor = if state.phase()
+                        == crate::connection_state::ConnectionPhase::AuthInProgress
+                    {
+                        Some(state.factor_attempt_count)
+                    } else {
+                        None
+                    };
+                    let ev = ObservedEvent::new(crate::observed_event::ObservedEventArgs {
+                        direction: Direction::ClientToServer,
+                        phase: state.phase(),
+                        sequence_id: seq,
+                        raw_command_byte: None,
+                        recognized: None,
+                        payload_len: len,
+                        phase_violation: true,
+                        unknown_command: false,
+                        factor_attempt_count: factor,
+                        auth_plugin_per_factor: None,
+                        is_continuation: len == MAX_PAYLOAD_PER_PACKET,
+                    });
+                    observe_packet(config, &ev);
+                    if let Err(error) = tx.try_send(ev) {
+                        debug!(%error, "mysql packet observer unavailable; signed transport is independent");
+                    }
+                }
+                if buf.len() >= 4 {
+                    let len =
+                        (buf[0] as usize) | ((buf[1] as usize) << 8) | ((buf[2] as usize) << 16);
+                    let total = len.checked_add(4).unwrap_or(4);
+                    if buf.len() >= total && total <= buf.len() && len <= 0xFFFFFF {
+                        let raw = buf[..total.min(buf.len())].to_vec();
+                        let _ = upstream_writer.write_all(&raw).await;
+                        let _ = upstream_writer.flush().await;
+                        buf.drain(..total.min(buf.len()));
+                    } else {
+                        buf.drain(..4.min(buf.len()));
+                    }
+                }
+                break;
+            }
+        }
+    }
+    Ok(())
+}
+
+pub struct DrainServerCtx<'a> {
+    pub buf: &'a mut Vec<u8>,
+    pub decoder: &'a mut FrameDecoder,
+    pub state: &'a mut ConnectionState,
+    pub session: &'a mut MySqlSessionState,
+    pub registry: &'a mut PreparedRegistry,
+    pub pending_queue: &'a mut VecDeque<PendingKind>,
+    pub global_next: &'a mut u8,
+    pub client_writer: &'a mut crate::tls_stream::ClientWriteHalf,
+    pub tx: &'a mpsc::Sender<ObservedEvent>,
+    pub config: &'a TapConfig,
+    /// Phase E links (None when engine-safety disabled).
+    pub links: Option<&'a TapSessionLinks>,
+    pub tracker: &'a mut TransactionEngineTracker,
+    /// Faz E.3 (O8-FRESH): cleared at every transaction boundary.
+    pub fresh_memo: &'a mut HashSet<(String, String)>,
+}
+
+async fn drain_server_buffer_active(ctx: DrainServerCtx<'_>) -> std::io::Result<()> {
+    let DrainServerCtx {
+        buf,
+        decoder,
+        state,
+        session,
+        registry,
+        pending_queue,
+        global_next,
+        client_writer,
+        tx,
+        config,
+        links,
+        tracker,
+        fresh_memo,
+    } = ctx;
+    loop {
+        if buf.len() < 4 {
+            if let Ok(None) = decoder.decode(buf) {
+                break;
+            }
+            break;
+        }
+        let actual = buf[3];
+        let expected = *global_next;
+        let seq_mismatch = actual != expected;
+        decoder.set_expected_sequence(actual);
+        match decoder.decode(buf) {
+            Ok(Some((packet, consumed))) => {
+                let phase_before = state.phase();
+                // FAZ F (F1 downstream leg): block server LOCAL INFILE
+                // requests (0xFB) before they reach the client. The client
+                // must never see a file-request packet, so its file content
+                // can never be exfiltrated upstream. Reject-path: ERR to
+                // client with the SAME seq, 0 bytes of file content upstream,
+                // connection stays alive.
+                if phase_before == crate::connection_state::ConnectionPhase::CommandReady
+                    && crate::security::is_local_infile_request(&packet.payload)
+                {
+                    let err_seq = packet.sequence_id;
+                    let err_pkt = crate::error::encode_err_packet(
+                        1142,
+                        "42000",
+                        "BLOCKED by AXIS: LOCAL INFILE request from upstream denied (client file read blocked)",
+                        err_seq,
+                    );
+                    if let Some(lks) = links {
+                        emit_audit(
+                            lks,
+                            AuditEvent::SecurityBlocked {
+                                kind: "local_infile_downstream".to_string(),
+                                detail: "LOCAL INFILE Request (0xFB) from upstream blocked"
+                                    .to_string(),
+                                statement_digest: None,
+                                active_database: session.active_database.clone(),
+                            },
+                        );
+                    }
+                    info!(
+                        decision = "BLOCK",
+                        seq = err_seq,
+                        "FAZ F: blocked downstream LOCAL INFILE Request (0xFB)"
+                    );
+                    // Still observe the blocked packet for forensics.
+                    let event =
+                        state.classify_packet(Direction::ServerToClient, &packet.payload, None);
+                    let was_continuation = packet.is_continuation;
+                    let phase_violation_raw =
+                        state.observe_with_payload(event.clone(), &packet.payload);
+                    let phase_violation = phase_violation_raw || seq_mismatch;
+                    let observed = build_observed_event_with_plugins(
+                        crate::observed_event::BuildObservedEventArgs {
+                            direction: Direction::ServerToClient,
+                            phase: phase_before,
+                            packet_seq: packet.sequence_id,
+                            payload: &packet.payload,
+                            phase_violation,
+                            factor_attempt_count: None,
+                            auth_plugin_per_factor: None,
+                            is_continuation: was_continuation,
+                        },
+                    );
+                    let mut observed = observed;
+                    observed.recognized_command = None;
+                    observed.raw_command_byte = None;
+                    observed.unknown_command = false;
+                    *global_next = packet.sequence_id.wrapping_add(1);
+                    decoder.set_expected_sequence(*global_next);
+                    if config.log_events {
+                        info!(event = %observed.to_json(), "observed server_to_client (blocked 0xFB)");
+                    }
+                    observe_packet(config, &observed);
+                    if let Err(error) = tx.try_send(observed) {
+                        debug!(%error, "mysql packet observer unavailable; signed transport is independent");
+                    }
+                    if let Err(e) = client_writer.write_all(&err_pkt).await {
+                        warn!(error=%e, "client write failed for blocked 0xFB");
+                        buf.drain(..consumed);
+                        break;
+                    }
+                    if let Err(e) = client_writer.flush().await {
+                        warn!(error=%e, "client flush failed for blocked 0xFB");
+                    }
+                    buf.drain(..consumed);
+                    continue;
+                }
+                // Downstream greeting rewrite (server -> client leg ONLY):
+                // strip capability bits the tap cannot honestly advertise —
+                // CLIENT_LOCAL_FILES always (FAZ F downstream SHOULD), and
+                // CLIENT_SSL only when TLS termination is NOT configured.
+                // With Faz H TLS termination the bit stays advertised so a
+                // spec-following client sends SSLRequest and gets a real TLS
+                // upgrade. The upstream leg is never modified.
+                let mut rewritten_server_forward: Option<Vec<u8>> = None;
+                if phase_before == crate::connection_state::ConnectionPhase::TcpAccepted {
+                    if let Some((stripped, cleared)) =
+                        crate::security::rewrite_server_handshake_downstream_strip(
+                            &packet.payload,
+                            config.tls.is_some(),
+                        )
+                    {
+                        let cleared_joined = cleared.join("+");
+                        info!(cleared = %cleared_joined, "downstream greeting capability strip (upstream untouched)");
+                        if let Some(lks) = links {
+                            emit_audit(
+                                lks,
+                                AuditEvent::SecurityBlocked {
+                                    kind: "capability_stripped".to_string(),
+                                    detail: format!(
+                                        "downstream greeting cleared: {cleared_joined}"
+                                    ),
+                                    statement_digest: None,
+                                    active_database: session.active_database.clone(),
+                                },
+                            );
+                        }
+                        let seq = packet.sequence_id;
+                        let len = stripped.len();
+                        let mut raw = Vec::with_capacity(4 + len);
+                        raw.push((len & 0xFF) as u8);
+                        raw.push(((len >> 8) & 0xFF) as u8);
+                        raw.push(((len >> 16) & 0xFF) as u8);
+                        raw.push(seq);
+                        raw.extend_from_slice(&stripped);
+                        rewritten_server_forward = Some(raw);
+                    }
+                }
+                let event = state.classify_packet(Direction::ServerToClient, &packet.payload, None);
+                let was_continuation = packet.is_continuation;
+                let phase_violation_raw = state.observe_with_payload(event, &packet.payload);
+                let phase_violation = phase_violation_raw || seq_mismatch;
+                let (factor_count, auth_plugins) = if state.phase()
+                    == crate::connection_state::ConnectionPhase::AuthInProgress
+                    || phase_before == crate::connection_state::ConnectionPhase::AuthInProgress
+                    || phase_before
+                        == crate::connection_state::ConnectionPhase::HandshakeResponseReceived
+                {
+                    let plugins = state.auth_plugin_per_factor();
+                    let fc = if plugins.is_empty() {
+                        None
+                    } else {
+                        Some(plugins.len() as u32)
+                    };
+                    let opt = if plugins.is_empty() {
+                        None
+                    } else {
+                        Some(plugins)
+                    };
+                    (fc, opt)
+                } else {
+                    (None, None)
+                };
+                let mut observed = build_observed_event_with_plugins(
+                    crate::observed_event::BuildObservedEventArgs {
+                        direction: Direction::ServerToClient,
+                        phase: phase_before,
+                        packet_seq: packet.sequence_id,
+                        payload: &packet.payload,
+                        phase_violation,
+                        factor_attempt_count: factor_count,
+                        auth_plugin_per_factor: auth_plugins,
+                        is_continuation: was_continuation,
+                    },
+                );
+                observed.recognized_command = None;
+                observed.raw_command_byte = None;
+                observed.unknown_command = false;
+
+                // ---- Phase D: apply pending session changes only after upstream success ----
+                let is_ok = packet.payload.first() == Some(&0x00);
+                let is_err = packet.payload.first() == Some(&0xFF);
+                if !pending_queue.is_empty() && (is_ok || is_err) {
+                    let front = pending_queue.front().cloned();
+                    if front.is_some() {
+                        // For Prepare, we need to ensure this packet looks like PREPARE_OK before consuming?
+                        // But FIFO ensures order; we just pop and handle.
+                        // If pending is Prepare and packet is generic OK for earlier session change, order would be wrong only if pipelined.
+                        // Assume no pipelining misorder; pop and handle.
+                        let popped = pending_queue.pop_front().unwrap();
+                        match popped {
+                            PendingKind::Prepare(sql) => {
+                                if is_ok && packet.payload.len() >= 12 {
+                                    let stmt_id = u32::from_le_bytes([
+                                        packet.payload[1],
+                                        packet.payload[2],
+                                        packet.payload[3],
+                                        packet.payload[4],
+                                    ]);
+                                    let num_columns =
+                                        u16::from_le_bytes([packet.payload[5], packet.payload[6]]);
+                                    let num_params =
+                                        u16::from_le_bytes([packet.payload[7], packet.payload[8]]);
+                                    let mut entry =
+                                        crate::prepared_enforce::create_entry_from_prepare(
+                                            stmt_id,
+                                            sql.clone(),
+                                            num_params,
+                                            session,
+                                        );
+                                    entry.column_count = num_columns;
+                                    entry.parameter_count = num_params;
+                                    let _ = registry.insert(entry);
+                                    info!(stmt_id=%stmt_id, sql=%sql, "PREPARE registry inserted after upstream OK");
+                                } else if is_err {
+                                    info!(sql=%sql, "PREPARE failed upstream, not inserted");
+                                } else {
+                                    // Unexpected packet type for Prepare - shouldn't happen
+                                    warn!(
+                                        "PREPARE pending but server packet not OK/ERR as expected"
+                                    );
+                                }
+                            }
+                            _ => {
+                                if is_ok {
+                                    match popped {
+                                        PendingKind::Database(db) | PendingKind::InitDb(db) => {
+                                            let old = session.active_database.clone();
+                                            session.apply_scope_transition(db.clone());
+                                            info!(old_db=?old, new_db=%db, "scope transition applied after upstream OK (unified)");
+                                        }
+                                        PendingKind::Charset(id, name) => {
+                                            session.apply_charset_update(id, name.clone());
+                                            info!(charset=%name, id=%id, "charset applied after upstream OK");
+                                        }
+                                        PendingKind::SqlMode(mode) => {
+                                            session.apply_sql_mode_update(mode.clone());
+                                            info!(sql_mode=%mode, "sql_mode applied after upstream OK");
+                                        }
+                                        PendingKind::Autocommit(ac) => {
+                                            session.apply_autocommit_update(ac);
+                                            info!(autocommit=%ac, txn_active=%session.transaction_active, "autocommit applied after upstream OK");
+                                        }
+                                        PendingKind::TransactionBegin => {
+                                            session.apply_transaction_begin();
+                                            // O8-FRESH: a new transaction starts with an
+                                            // empty authoritative-resolution memo.
+                                            fresh_memo.clear();
+                                            info!(txn_active=%session.transaction_active, "transaction BEGIN applied after upstream OK (fresh-resolve memo cleared)");
+                                        }
+                                        PendingKind::TransactionCommit => {
+                                            session.apply_transaction_commit();
+                                            // Phase E2: transaction ended - tracker reset.
+                                            tracker.clear();
+                                            // O8-FRESH: the tx's authoritative memo dies with it.
+                                            fresh_memo.clear();
+                                            info!(txn_active=%session.transaction_active, "transaction COMMIT applied after upstream OK");
+                                        }
+                                        PendingKind::TransactionRollback => {
+                                            session.apply_transaction_rollback();
+                                            // Phase E2: transaction ended - tracker reset.
+                                            tracker.clear();
+                                            // O8-FRESH: the tx's authoritative memo dies with it.
+                                            fresh_memo.clear();
+                                            info!(txn_active=%session.transaction_active, "transaction ROLLBACK applied after upstream OK");
+                                        }
+                                        PendingKind::ResetConnection => {
+                                            session.reset_for_com_reset_connection();
+                                            registry.clear();
+                                            tracker.clear();
+                                            // O8-FRESH: session reset clears the memo.
+                                            fresh_memo.clear();
+                                            // Also clear any remaining pending (should be none, but handle)
+                                            // Note: pending_queue already popped Reset, but there could be leftover items that were queued before Reset and not yet popped? They would have been popped earlier by earlier OKs.
+                                            // However to be safe per spec, ensure long data cleared via registry.clear and pending queue cleared if any stray
+                                            pending_queue.clear();
+                                            info!("COM_RESET_CONNECTION applied: session reset to defaults, registry cleared");
+                                        }
+                                        PendingKind::Prepare(_) => unreachable!(),
+                                        // ---- Phase E pending handlers ----
+                                        PendingKind::EngineTrack { tables } => {
+                                            if is_ok {
+                                                for t in &tables {
+                                                    tracker.record(
+                                                        t.schema.as_deref(),
+                                                        &t.table,
+                                                        t.category,
+                                                    );
+                                                }
+                                                if let Some(lks) = links {
+                                                    emit_audit(
+                                                        lks,
+                                                        AuditEvent::EngineTransactionState {
+                                                            categories: tracker
+                                                                .categories()
+                                                                .iter()
+                                                                .map(|c| c.as_str().to_string())
+                                                                .collect(),
+                                                            mixed_detected: tracker
+                                                                .mixed_detected(),
+                                                            touched_tables: tracker.len(),
+                                                        },
+                                                    );
+                                                }
+                                                info!(
+                                                    mixed = tracker.mixed_detected(),
+                                                    touched = tracker.len(),
+                                                    "PHASE E2: engine track applied after upstream OK"
+                                                );
+                                            } else if is_err {
+                                                info!("PHASE E2: engine track discarded (upstream ERR, no state advance)");
+                                            }
+                                        }
+                                        PendingKind::ImplicitCommit {
+                                            kind,
+                                            tx_was_active,
+                                            statement_digest,
+                                        } => {
+                                            if is_ok {
+                                                // E3: separate event type - MUST NOT be
+                                                // merged into transaction state events.
+                                                if let Some(lks) = links {
+                                                    emit_audit(
+                                                        lks,
+                                                        AuditEvent::ImplicitCommitBoundary {
+                                                            statement_class: kind
+                                                                .as_str()
+                                                                .to_string(),
+                                                            statement_digest: statement_digest
+                                                                .clone(),
+                                                            transaction_was_active: tx_was_active,
+                                                            new_transaction_started: kind
+                                                                .starts_new_transaction(),
+                                                            active_database: session
+                                                                .active_database
+                                                                .clone(),
+                                                        },
+                                                    );
+                                                }
+                                                tracker.clear();
+                                                // O8-FRESH: the implicit commit ends the tx
+                                                // (or starts a new one) - the previous tx's
+                                                // authoritative memo must not leak into it.
+                                                fresh_memo.clear();
+                                                match kind {
+                                                    ImplicitCommitKind::TransactionStart => {
+                                                        session.apply_transaction_begin();
+                                                    }
+                                                    ImplicitCommitKind::AutocommitEnable => {
+                                                        session.apply_autocommit_update(true);
+                                                    }
+                                                    _ => {
+                                                        session.apply_transaction_commit();
+                                                    }
+                                                }
+                                                info!(
+                                                    class = kind.as_str(),
+                                                    new_tx = kind.starts_new_transaction(),
+                                                    txn_active = session.transaction_active,
+                                                    "PHASE E3: implicit commit boundary applied after upstream OK"
+                                                );
+                                            } else if is_err {
+                                                // Crate invariant: no state advance on
+                                                // upstream ERR. Note (documented in the
+                                                // Faz E report): MySQL commits the active
+                                                // transaction BEFORE executing the
+                                                // statement, so a mid-execution failure
+                                                // may still have committed it; we stay
+                                                // conservative and keep the session
+                                                // state unchanged.
+                                                // Faz E.4 (O11): the upstream-ERR path
+                                                // for this marker is handled in the
+                                                // OUTER generic ERR branch below — the
+                                                // only reachable one (this inner match
+                                                // runs only when is_ok).
+                                            }
+                                        }
+                                    }
+                                } else if is_err {
+                                    // Faz E.4 (O11): implicit-commit-class statement
+                                    // failed upstream. This OUTER branch is the only
+                                    // reachable ERR path for non-Prepare markers (the
+                                    // inner per-kind match above is guarded by
+                                    // `if is_ok`). Crate invariant: state unchanged
+                                    // (O11-AMBIG) — but the ambiguity is now DISCLOSED:
+                                    // MySQL commits BEFORE executing the statement, so
+                                    // a mid-execution failure may still have committed
+                                    // it while a pre-execution rejection may not have;
+                                    // the wire ERR cannot distinguish.
+                                    if let PendingKind::ImplicitCommit {
+                                        tx_was_active,
+                                        statement_digest,
+                                        ..
+                                    } = popped
+                                    {
+                                        if tx_was_active {
+                                            if let Some(lks) = links {
+                                                emit_audit(
+                                                    lks,
+                                                    AuditEvent::ImplicitCommitAmbiguous {
+                                                        statement_digest,
+                                                        assumed_transaction_active: session
+                                                            .transaction_active,
+                                                        reason: "commit_pre_statement_uncertain"
+                                                            .to_string(),
+                                                    },
+                                                );
+                                            }
+                                            info!(
+                                                assumed_txn_active = session.transaction_active,
+                                                "PHASE E4 (O11): implicit-commit AMBIGUITY marker emitted (upstream ERR, state unchanged, commit pre-statement uncertain)"
+                                            );
+                                        } else {
+                                            info!("PHASE E3: implicit commit marker discarded (upstream ERR, no active tx -> boundary was a no-op, nothing ambiguous)");
+                                        }
+                                    } else {
+                                        info!(pending=?popped, "pending session change discarded due to upstream ERR (no state advance)");
+                                        // For ResetConnection, ERR means no reset
+                                        // For InitDb/Database, no scope change
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else if !pending_queue.is_empty() && !is_ok && !is_err {
+                    // Server sent result set / column metadata while pending queue not empty - leave queue for next OK
+                    // This can happen for SELECT after SET etc, but since we only queue for SET/BEGIN etc which return OK, not result set, this is okay.
+                    // If we get non-OK while pending, keep pending for next packet.
+                }
+
+                // Phase E3: implicit-commit handling is now explicit - the client
+                // drain queues PendingKind::ImplicitCommit markers when an E3
+                // statement is forwarded inside an active transaction, and the
+                // handler above applies the boundary + emits the dedicated
+                // implicit_commit_boundary audit event after upstream OK.
+
+                *global_next = packet.sequence_id.wrapping_add(1);
+                decoder.set_expected_sequence(*global_next);
+                if config.log_events {
+                    info!(event = %observed.to_json(), "observed server_to_client");
+                }
+                observe_packet(config, &observed);
+                if let Err(error) = tx.try_send(observed) {
+                    debug!(%error, "mysql packet observer unavailable; signed transport is independent");
+                }
+
+                if let Some(rewritten) = rewritten_server_forward {
+                    if let Err(e) = client_writer.write_all(&rewritten).await {
+                        warn!(error=%e, "client write failed for rewritten server packet");
+                        buf.drain(..consumed);
+                        break;
+                    }
+                    if let Err(e) = client_writer.flush().await {
+                        warn!(error=%e, "client flush failed");
+                    }
+                } else {
+                    let raw_packet = &buf[..consumed];
+                    if let Err(e) = client_writer.write_all(raw_packet).await {
+                        warn!(error=%e, "client write failed for server packet");
+                        buf.drain(..consumed);
+                        break;
+                    }
+                    if let Err(e) = client_writer.flush().await {
+                        warn!(error=%e, "client flush failed");
+                    }
+                }
+                buf.drain(..consumed);
+            }
+            Ok(None) => break,
+            Err(e) => {
+                warn!(error=%e, "server frame decode error");
+                if buf.len() >= 4 {
+                    let len =
+                        (buf[0] as usize) | ((buf[1] as usize) << 8) | ((buf[2] as usize) << 16);
+                    let seq = buf[3];
+                    let factor = if state.phase()
+                        == crate::connection_state::ConnectionPhase::AuthInProgress
+                    {
+                        Some(state.factor_attempt_count)
+                    } else {
+                        None
+                    };
+                    let ev = ObservedEvent::new(crate::observed_event::ObservedEventArgs {
+                        direction: Direction::ServerToClient,
+                        phase: state.phase(),
+                        sequence_id: seq,
+                        raw_command_byte: None,
+                        recognized: None,
+                        payload_len: len,
+                        phase_violation: true,
+                        unknown_command: false,
+                        factor_attempt_count: factor,
+                        auth_plugin_per_factor: None,
+                        is_continuation: len == MAX_PAYLOAD_PER_PACKET,
+                    });
+                    observe_packet(config, &ev);
+                    if let Err(error) = tx.try_send(ev) {
+                        debug!(%error, "mysql packet observer unavailable; signed transport is independent");
+                    }
+                }
+                if buf.len() >= 4 {
+                    let len =
+                        (buf[0] as usize) | ((buf[1] as usize) << 8) | ((buf[2] as usize) << 16);
+                    let total = len.checked_add(4).unwrap_or(4);
+                    if buf.len() >= total && total <= buf.len() && len <= 0xFFFFFF {
+                        let raw = buf[..total.min(buf.len())].to_vec();
+                        let _ = client_writer.write_all(&raw).await;
+                        let _ = client_writer.flush().await;
+                        buf.drain(..total.min(buf.len()));
+                    } else {
+                        buf.drain(..4.min(buf.len()));
+                    }
+                }
+                break;
+            }
+        }
+    }
+    Ok(())
+}
+
+pub struct MySqlTapListener {
+    pub listen_addr: String,
+    pub upstream_addr: String,
+    pub config: TapConfig,
+}
+
+impl MySqlTapListener {
+    pub fn new(listen_addr: String, upstream_addr: String, config: TapConfig) -> Self {
+        Self {
+            listen_addr,
+            upstream_addr,
+            config,
+        }
+    }
+    pub async fn run(self, event_tx: mpsc::Sender<ObservedEvent>) -> std::io::Result<()> {
+        let listener = TcpListener::bind(&self.listen_addr).await?;
+        info!(listen_addr = %self.listen_addr, upstream_addr = %self.upstream_addr, "MySQL tap listener started");
+        let config = Arc::new(self.config);
+        let upstream_addr = self.upstream_addr;
+        loop {
+            let (client, peer) = listener.accept().await?;
+            info!(peer=%peer, "accepted client");
+            let upstream_addr = upstream_addr.clone();
+            let config = config.clone();
+            let tx = event_tx.clone();
+            tokio::spawn(async move {
+                match TcpStream::connect(&upstream_addr).await {
+                    Ok(upstream) => {
+                        if let Err(e) = relay_session(client, upstream, (*config).clone(), tx).await
+                        {
+                            warn!(error=%e, peer=%peer, "relay session ended with error");
+                        } else {
+                            debug!(peer=%peer, "relay session closed cleanly");
+                        }
+                    }
+                    Err(e) => {
+                        warn!(error=%e, upstream=%upstream_addr, "upstream connect failed");
+                    }
+                }
+            });
+        }
+    }
+    pub async fn relay_once(
+        client: TcpStream,
+        upstream: TcpStream,
+        config: TapConfig,
+    ) -> (
+        mpsc::Receiver<ObservedEvent>,
+        tokio::task::JoinHandle<std::io::Result<()>>,
+    ) {
+        let (tx, rx) = mpsc::channel(config.event_channel_capacity);
+        let handle = tokio::spawn(async move { relay_session(client, upstream, config, tx).await });
+        (rx, handle)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::framing::encode_packet;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::TcpListener;
+
+    #[tokio::test]
+    async fn relay_transparent_bytes_unchanged() {
+        let upstream_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let upstream_addr = upstream_listener.local_addr().unwrap();
+        tokio::spawn(async move {
+            let (mut s, _) = upstream_listener.accept().await.unwrap();
+            let mut buf = vec![0u8; 8192];
+            let _ = s.read(&mut buf).await.unwrap();
+            let ok_payload = vec![0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00];
+            let ok_packet = encode_packet(&ok_payload, 1);
+            s.write_all(&ok_packet).await.unwrap();
+            s.flush().await.unwrap();
+            let _ = s.read(&mut buf).await;
+        });
+        let tap_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let tap_addr = tap_listener.local_addr().unwrap();
+        let config = TapConfig::default();
+        let (event_tx, mut event_rx) = mpsc::channel(100);
+        tokio::spawn(async move {
+            let (client, _) = tap_listener.accept().await.unwrap();
+            let upstream = TcpStream::connect(upstream_addr).await.unwrap();
+            let _ = relay_session(client, upstream, config, event_tx).await;
+        });
+        let mut client = TcpStream::connect(tap_addr).await.unwrap();
+        let payload = vec![0x03, b'S', b'E', b'L', b'E', b'C', b'T', b' ', b'1'];
+        let pkt = encode_packet(&payload, 0);
+        client.write_all(&pkt).await.unwrap();
+        client.flush().await.unwrap();
+        let mut resp = vec![0u8; 1024];
+        let n = tokio::time::timeout(std::time::Duration::from_secs(2), client.read(&mut resp))
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(n >= 4);
+        let len = (resp[0] as usize) | ((resp[1] as usize) << 8) | ((resp[2] as usize) << 16);
+        assert!(len > 0);
+        assert!(n >= 4 + len);
+        let mut events = Vec::new();
+        for _ in 0..5 {
+            if let Ok(ev) =
+                tokio::time::timeout(std::time::Duration::from_millis(200), event_rx.recv()).await
+            {
+                if let Some(e) = ev {
+                    events.push(e);
+                } else {
+                    break;
+                }
+            } else {
+                break;
+            }
+        }
+        assert!(!events.is_empty());
+        let c2s: Vec<_> = events
+            .iter()
+            .filter(|e| e.direction == "client_to_server")
+            .collect();
+        assert!(!c2s.is_empty());
+    }
+
+    #[tokio::test]
+    async fn unknown_command_flags_in_tap() {
+        assert!(crate::command::CommandCode::from_byte(0x99).is_none());
+        assert!(crate::command::CommandCode::from_byte(0x03).is_some());
+    }
+
+    #[tokio::test]
+    async fn database_allowed_block() {
+        const LEGACY_TEST_FIXTURE_DATABASES: &[&str] = &["blocked_db", "forbidden_db"];
+        assert!(is_database_allowed("testdb"));
+        assert!(is_database_allowed("otherdb"));
+        for fixture in LEGACY_TEST_FIXTURE_DATABASES {
+            assert!(is_database_allowed(fixture));
+        }
+        assert!(!is_database_allowed("mysql"));
+        assert!(!is_database_allowed("information_schema"));
+        assert!(!is_database_allowed("performance_schema"));
+        assert!(!is_database_allowed("sys"));
+        assert!(!is_database_allowed(""));
+    }
+
+    #[tokio::test]
+    async fn session_apply_and_reset() {
+        let mut s = MySqlSessionState::default();
+        s.active_database = Some("testdb".to_string());
+        s.charset_client = 8;
+        s.character_set_client_str = "latin1".to_string();
+        s.sql_mode = "STRICT".to_string();
+        s.autocommit = false;
+        s.transaction_active = true;
+        // apply unified scope transition
+        s.apply_scope_transition("otherdb".to_string());
+        assert_eq!(s.active_database, Some("otherdb".to_string()));
+        s.reset_for_com_reset_connection();
+        assert_eq!(s.active_database, None);
+        assert_eq!(s.charset_client, 45);
+        assert_eq!(s.character_set_client_str, "utf8mb4");
+        assert!(s.sql_mode.is_empty());
+        assert!(s.autocommit);
+        assert!(!s.transaction_active);
+    }
+}

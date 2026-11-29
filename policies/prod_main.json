@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "policy_version": "prod_main@2026-05-01.1",
+  "defaults": {
+    "read": "ALLOW",
+    "write": "BLOCK",
+    "ddl": "REQUIRE_APPROVAL"
+  },
+  "write_rules": [
+    {
+      "id": "prod_ddl_requires_approval",
+      "enabled": true,
+      "match": {
+        "env": ["prod"],
+        "operation": ["DDL"]
+      },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "ddl_requires_approval",
+      "approval": {
+        "approver_group": "dba_oncall",
+        "timeout_sec": 900,
+        "quorum": 1
+      }
+    },
+    {
+      "id": "prod_delete_without_where_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod"],
+        "operation": ["DELETE"],
+        "risk_signals": ["delete_without_where"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "delete_without_where_blocked"
+    },
+    {
+      "id": "prod_bulk_update_requires_approval",
+      "enabled": true,
+      "match": {
+        "env": ["prod"],
+        "operation": ["UPDATE"],
+        "scope": ["batch"]
+      },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "bulk_update_requires_approval",
+      "approval": {
+        "approver_group": "dba_oncall",
+        "timeout_sec": 900,
+        "quorum": 1
+      }
+    },
+    {
+      "id": "allow_migration_cleanup_orders",
+      "enabled": true,
+      "match": {
+        "env": ["prod"],
+        "actor": ["migration-bot"],
+        "app": ["release"],
+        "tenant": ["acme"],
+        "operation": ["DELETE"],
+        "scope": ["batch"],
+        "target": {
+          "db": ["prod_main"],
+          "schema": ["public"],
+          "table": ["orders"]
+        }
+      },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "migration_cleanup_requires_approval",
+      "approval": {
+        "approver_group": "release_managers",
+        "timeout_sec": 1200,
+        "quorum": 2
+      }
+    },
+    {
+      "id": "prod_bulk_delete_requires_approval",
+      "enabled": true,
+      "match": {
+        "env": ["prod"],
+        "operation": ["DELETE"],
+        "scope": ["batch"]
+      },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "bulk_delete_requires_approval",
+      "approval": {
+        "approver_group": "dba_oncall",
+        "timeout_sec": 900,
+        "quorum": 1
+      }
+    },
+    {
+      "id": "allow_webapp_single_order_update",
+      "enabled": true,
+      "match": {
+        "env": ["prod"],
+        "app": ["webapp"],
+        "tenant": ["acme"],
+        "role": ["admin", "service"],
+        "operation": ["UPDATE"],
+        "scope": ["single"],
+        "target": {
+          "db": ["prod_main"],
+          "schema": ["public"],
+          "table": ["orders"]
+        }
+      },
+      "decision": "ALLOW",
+      "reason_code": "policy_allow"
+    }
+  ],
+  "risk_tags": [
+    {
+      "tag": "prod_write",
+      "description": "Write attempt targets production environment"
+    },
+    {
+      "tag": "ddl_operation",
+      "description": "DDL operation can change database structure"
+    },
+    {
+      "tag": "bulk_operation",
+      "description": "Write operation appears to affect multiple rows"
+    },
+    {
+      "tag": "delete_without_where",
+      "description": "DELETE statement has no WHERE clause"
+    },
+    {
+      "tag": "unknown_target",
+      "description": "Gate could not determine the target database object"
+    },
+    {
+      "tag": "unknown_scope",
+      "description": "Gate could not estimate write impact scope"
+    },
+    {
+      "tag": "cross_schema",
+      "description": "Write targets a non-default schema"
+    },
+    {
+      "tag": "requires_approval",
+      "description": "Write requires explicit human approval"
+    },
+    {
+      "tag": "shadow_mode",
+      "description": "Shadow mode records the policy result without blocking"
+    },
+    {
+      "tag": "emergency_bypass",
+      "description": "Emergency bypass allowed a policy-blocked write"
+    }
+  ]
+}

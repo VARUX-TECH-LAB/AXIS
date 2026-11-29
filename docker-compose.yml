@@ -1,0 +1,156 @@
+services:
+  # Local-development compose only. It intentionally permits lab plaintext
+  # PostgreSQL/native-pgwire settings for workstation demos; production uses
+  # docker-compose.enterprise.yml. If AXIS_RUNTIME_PROFILE is forced to
+  # production here, the checked-in insecure DATABASE_URL/native TLS settings
+  # are expected to fail closed in the application config.
+  dbguard:
+    build:
+      context: .
+      args:
+        AXIS_GIT_COMMIT: "${AXIS_GIT_COMMIT:?Set AXIS_GIT_COMMIT to git rev-parse HEAD}"
+        AXIS_SOURCE_DIGEST: "${AXIS_SOURCE_DIGEST:?Set AXIS_SOURCE_DIGEST to the same git SHA}"
+        AXIS_SOURCE_URL: "${AXIS_SOURCE_URL:?Set AXIS_SOURCE_URL to the source repository URL}"
+        AXIS_BUILD_UTC: "${AXIS_BUILD_UTC:?Set AXIS_BUILD_UTC to an RFC3339 UTC timestamp}"
+        AXIS_WORKTREE_STATUS: "${AXIS_WORKTREE_STATUS:?Set AXIS_WORKTREE_STATUS to clean or dirty}"
+    image: axis-dbguard:local
+    ports:
+      - "${AXIS_PGWIRE_HOST_PORT:-6543}:6543"
+      - "${AXIS_PGWIRE_FALLBACK_HOST_PORT:-6544}:6543"
+      - "${AXIS_NATIVE_PGWIRE_HOST_PORT:-16546}:6546"
+    environment:
+      LISTEN_ADDR: "0.0.0.0:6543"
+      DATABASE_URL: "host=postgres port=5432 user=varux password=varux dbname=prod_main"
+      DB_NAME: "prod_main"
+      APP_ENV: "prod"
+      OPERATING_MODE: "enforce"
+      AXIS_RUNTIME_PROFILE: "${AXIS_RUNTIME_PROFILE:-local}"
+      AXIS_OPERATOR_TOKEN: "${AXIS_OPERATOR_TOKEN:-axis-local-dev-only-operator-token-000000000000}"
+      AXIS_OPERATOR_IDENTITY_SECRET: "${AXIS_OPERATOR_IDENTITY_SECRET:-axis-local-dev-only-identity-secret-000000000000}"
+      AXIS_REQUEST_TIMEOUT_MS: "${AXIS_REQUEST_TIMEOUT_MS:-10000}"
+      AXIS_DB_QUERY_TIMEOUT_MS: "${AXIS_DB_QUERY_TIMEOUT_MS:-8000}"
+      AXIS_DB_CONNECT_TIMEOUT_MS: "${AXIS_DB_CONNECT_TIMEOUT_MS:-5000}"
+      AXIS_DB_POOL_MAX_CONNECTIONS: "${AXIS_DB_POOL_MAX_CONNECTIONS:-10}"
+      AXIS_DB_POOL_ACQUIRE_TIMEOUT_MS: "${AXIS_DB_POOL_ACQUIRE_TIMEOUT_MS:-3000}"
+      AXIS_MAX_BODY_BYTES: "${AXIS_MAX_BODY_BYTES:-1048576}"
+      AXIS_MAX_SQL_BYTES: "${AXIS_MAX_SQL_BYTES:-262144}"
+      AXIS_PGWIRE_ENABLED: "true"
+      AXIS_PGWIRE_LISTEN_ADDR: "0.0.0.0:6546"
+      AXIS_PGWIRE_BACKEND_ADDR: "postgres:5432"
+      AXIS_PGWIRE_LAB_MODE: "true"
+      AXIS_PGWIRE_UPSTREAM_TLS_MODE: "disable"
+      AXIS_RATE_LIMIT_ENABLED: "${AXIS_RATE_LIMIT_ENABLED:-true}"
+      AXIS_RATE_LIMIT_REQUESTS_PER_MINUTE: "${AXIS_RATE_LIMIT_REQUESTS_PER_MINUTE:-120}"
+      AXIS_RATE_LIMIT_BURST: "${AXIS_RATE_LIMIT_BURST:-30}"
+      AXIS_AUDIT_EXPORT_REQUIRES_OPERATOR: "${AXIS_AUDIT_EXPORT_REQUIRES_OPERATOR:-false}"
+      AXIS_EVIDENCE_SIGNING_ENABLED: "${AXIS_EVIDENCE_SIGNING_ENABLED:-false}"
+      AXIS_EVIDENCE_SIGNING_KEY_ID: "${AXIS_EVIDENCE_SIGNING_KEY_ID:-}"
+      AXIS_EVIDENCE_SIGNING_PRIVATE_KEY_B64: "${AXIS_EVIDENCE_SIGNING_PRIVATE_KEY_B64:-}"
+      AXIS_EVIDENCE_SIGNING_PUBLIC_KEY_B64: "${AXIS_EVIDENCE_SIGNING_PUBLIC_KEY_B64:-}"
+      AXIS_POLICY_DIR: "/app/policies"
+      AXIS_POLICY_MANIFEST: "/app/policies/policy_manifest.json"
+      POLICY_PATH: "/app/policies/prod_main.json"
+      AXIS_ENABLE_POLICY_RELOAD: "false"
+      AUDIT_WAL_PATH: "/app/data/audit.wal"
+      AUDIT_LOG_PATH: "/app/data/audit.log"
+      AUDIT_INDEX_PATH: "/app/data/index/audit_index_v1.json"
+      AXIS_APPROVAL_DB_PATH: "/app/data/approvals.sqlite"
+      AXIS_APPROVAL_TTL_SECONDS: "900"
+      AXIS_APPROVAL_EXECUTING_STALE_SECONDS: "300"
+      AXIS_AUDIT_SIGNING_KEY_SRC: "/app/keys-src/axis-evidence-ed25519.private.json"
+    volumes:
+      - ./policies:/app/policies:ro
+      - ./keys/axis-evidence-ed25519.private.json:/app/keys-src/axis-evidence-ed25519.private.json:ro
+      - dbguard_data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:6543/health >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 6
+
+  postgres:
+    image: postgres:16-alpine
+    command: ["postgres", "-c", "max_connections=250"]
+    ports:
+      - "${AXIS_POSTGRES_HOST_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: "varux"
+      POSTGRES_PASSWORD: "varux"
+      POSTGRES_DB: "prod_main"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U varux -d prod_main"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  dbguard-production-like:
+    profiles: ["production-like"]
+    build:
+      context: .
+      args:
+        AXIS_GIT_COMMIT: "${AXIS_GIT_COMMIT:?Set AXIS_GIT_COMMIT to git rev-parse HEAD}"
+        AXIS_SOURCE_DIGEST: "${AXIS_SOURCE_DIGEST:?Set AXIS_SOURCE_DIGEST to the same git SHA}"
+        AXIS_SOURCE_URL: "${AXIS_SOURCE_URL:?Set AXIS_SOURCE_URL to the source repository URL}"
+        AXIS_BUILD_UTC: "${AXIS_BUILD_UTC:?Set AXIS_BUILD_UTC to an RFC3339 UTC timestamp}"
+        AXIS_WORKTREE_STATUS: "${AXIS_WORKTREE_STATUS:?Set AXIS_WORKTREE_STATUS to clean or dirty}"
+    image: axis-dbguard:local
+    ports:
+      - "6545:6543"
+    environment:
+      LISTEN_ADDR: "0.0.0.0:6543"
+      DATABASE_URL: "host=postgres port=5432 user=${DB_USER:-varux} password=${DB_PASS:-REPLACE_WITH_PRODUCTION_LIKE_DB_PASSWORD} dbname=${DB_NAME:-prod_main}"
+      DB_NAME: "${DB_NAME:-prod_main}"
+      APP_ENV: "prod"
+      OPERATING_MODE: "${OPERATING_MODE:-enforce}"
+      AXIS_RUNTIME_PROFILE: "production"
+      AXIS_OPERATOR_TOKEN: "${AXIS_OPERATOR_TOKEN:-axis-local-dev-only-token-rejected-by-production-profile}"
+      AXIS_OPERATOR_IDENTITY_SECRET: "${AXIS_OPERATOR_IDENTITY_SECRET:-axis-local-dev-only-identity-secret-rejected-by-production-profile}"
+      AXIS_REQUEST_TIMEOUT_MS: "${AXIS_REQUEST_TIMEOUT_MS:-10000}"
+      AXIS_DB_QUERY_TIMEOUT_MS: "${AXIS_DB_QUERY_TIMEOUT_MS:-8000}"
+      AXIS_DB_CONNECT_TIMEOUT_MS: "${AXIS_DB_CONNECT_TIMEOUT_MS:-5000}"
+      AXIS_DB_POOL_MAX_CONNECTIONS: "${AXIS_DB_POOL_MAX_CONNECTIONS:-10}"
+      AXIS_DB_POOL_ACQUIRE_TIMEOUT_MS: "${AXIS_DB_POOL_ACQUIRE_TIMEOUT_MS:-3000}"
+      AXIS_MAX_BODY_BYTES: "${AXIS_MAX_BODY_BYTES:-1048576}"
+      AXIS_MAX_SQL_BYTES: "${AXIS_MAX_SQL_BYTES:-262144}"
+      AXIS_RATE_LIMIT_ENABLED: "${AXIS_RATE_LIMIT_ENABLED:-true}"
+      AXIS_RATE_LIMIT_REQUESTS_PER_MINUTE: "${AXIS_RATE_LIMIT_REQUESTS_PER_MINUTE:-120}"
+      AXIS_RATE_LIMIT_BURST: "${AXIS_RATE_LIMIT_BURST:-30}"
+      AXIS_AUDIT_EXPORT_REQUIRES_OPERATOR: "${AXIS_AUDIT_EXPORT_REQUIRES_OPERATOR:-true}"
+      AXIS_EVIDENCE_SIGNING_ENABLED: "${AXIS_EVIDENCE_SIGNING_ENABLED:-false}"
+      AXIS_EVIDENCE_SIGNING_KEY_ID: "${AXIS_EVIDENCE_SIGNING_KEY_ID:-}"
+      AXIS_EVIDENCE_SIGNING_PRIVATE_KEY_B64: "${AXIS_EVIDENCE_SIGNING_PRIVATE_KEY_B64:-}"
+      AXIS_EVIDENCE_SIGNING_PUBLIC_KEY_B64: "${AXIS_EVIDENCE_SIGNING_PUBLIC_KEY_B64:-}"
+      AXIS_POLICY_DIR: "/app/policies"
+      AXIS_POLICY_MANIFEST: "/app/policies/policy_manifest.json"
+      POLICY_PATH: "/app/policies/prod_main.json"
+      AXIS_ENABLE_POLICY_RELOAD: "false"
+      AUDIT_WAL_PATH: "/app/data/audit.wal"
+      AUDIT_LOG_PATH: "/app/data/audit.log"
+      AUDIT_INDEX_PATH: "/app/data/index/audit_index_v1.json"
+      AXIS_APPROVAL_DB_PATH: "/app/data/approvals.sqlite"
+      AXIS_APPROVAL_TTL_SECONDS: "900"
+      AXIS_APPROVAL_EXECUTING_STALE_SECONDS: "300"
+    volumes:
+      - ./policies:/app/policies:ro
+      - dbguard_prod_like_data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:6543/health >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 6
+
+volumes:
+  pgdata:
+  dbguard_data:
+  dbguard_prod_like_data:

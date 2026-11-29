@@ -1,0 +1,2 @@
+-- expected: PARSE_REJECTED_UNTRUSTED_INPUT
+-- raw bytes used by the test: 53 45 4c 45 43 54 20 c0 af

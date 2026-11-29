@@ -1,0 +1,4667 @@
+use std::collections::VecDeque;
+use std::fs::{self, OpenOptions};
+use std::io::{self, Write};
+use std::path::PathBuf;
+use std::sync::{Arc, RwLock};
+use std::time::{Duration, Instant};
+
+use serde_json::Value;
+use tokio::io::{AsyncReadExt, AsyncWriteExt, DuplexStream};
+use tokio::net::{TcpListener, TcpStream};
+use uuid::Uuid;
+
+use super::cancel::{
+    CancelKey, CancelRegistry, CANCEL_DUPLICATE_WINDOW, CANCEL_RATE_LIMIT_PER_SOURCE,
+    CANCEL_RATE_LIMIT_WINDOW, CANCEL_RESPONSE_FLOOR,
+};
+use super::extended::messages::{
+    build_bind_frame, build_close_portal_frame, build_describe_portal_frame, build_execute_frame,
+    build_flush_frame, build_parse_frame, build_sync_frame,
+};
+use super::forwarder::{
+    backend_message, read_backend_frame, BackendFrame, BackendIoFuture, BackendTransport,
+};
+use super::interceptor::{
+    build_simple_query_frame, classify_startup, FrontendFrame, StartupKind, StartupPacket,
+    CANCEL_REQUEST_CODE,
+};
+use super::responder::{parse_error_response_fields, PgErrorResponse};
+use super::session::{PgwireSession, SessionControl};
+use super::state::PgSessionState;
+use super::PgwireServices;
+use crate::approval::store::ApprovalStore;
+use crate::audit::logger::AuditLogger;
+use crate::audit::verifier::verify_audit_log;
+use crate::config::{OperatingMode, PgwireConfig, PgwireUpstreamTlsMode, TlsConfig};
+use crate::pgwire::errors::{pg_error, PgwireErrorKind};
+use crate::pgwire::upstream::PgwireUpstreamConnector;
+use crate::policy::evaluator::Decision;
+use crate::policy::loader::{Policy, PolicyDefaults};
+use crate::policy::manifest::{ActivePolicy, ActivePolicyMetadata};
+
+#[test]
+fn backend_tcp_dial_is_centralized_in_upstream_connector() {
+    let src = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut violations = Vec::new();
+    collect_backend_dial_violations(&src, &mut violations);
+    assert!(
+        violations.is_empty(),
+        "direct backend TCP dials outside pgwire/upstream.rs: {violations:?}"
+    );
+}
+
+fn collect_backend_dial_violations(dir: &std::path::Path, violations: &mut Vec<PathBuf>) {
+    for entry in fs::read_dir(dir).expect("read source directory") {
+        let entry = entry.expect("read source entry");
+        let path = entry.path();
+        if path.is_dir() {
+            collect_backend_dial_violations(&path, violations);
+            continue;
+        }
+        if path.extension().and_then(|ext| ext.to_str()) != Some("rs")
+            || path.file_name().and_then(|name| name.to_str()) == Some("tests.rs")
+            || path.ends_with("pgwire/upstream.rs")
+        {
+            continue;
+        }
+        let source = fs::read_to_string(&path).expect("read Rust source");
+        if source.contains("TcpStream::connect") {
+            violations.push(path);
+        }
+    }
+}
+
+#[tokio::test]
+async fn simple_query_allow_forwards_original_bytes_and_audits_order() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let sql = "SELECT 1";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(4096);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("handle query");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert_eq!(backend.written, frame);
+    let client_bytes = read_available(&mut client_peer).await;
+    assert!(client_bytes.starts_with(&backend_message(b'C', b"SELECT 1\0")));
+    assert!(client_bytes.ends_with(&backend_message(b'Z', b"I")));
+
+    assert_event_order(
+        &fixture.events(),
+        &[
+            "AXIS_QUERY_RECEIVED",
+            "AXIS_POLICY_EVALUATED",
+            "AXIS_DECISION_APPLIED",
+            "AXIS_BACKEND_DISPATCH_INTENT",
+            "AXIS_BACKEND_DISPATCHED",
+            "AXIS_BACKEND_COMPLETED",
+            "AXIS_CLIENT_RESPONSE_EMITTED",
+        ],
+    );
+    let report = verify_audit_log(&fixture.wal_path).expect("verify PG wire audit WAL");
+    assert!(report.ok, "PG wire audit events must verify: {report:?}");
+}
+
+#[tokio::test]
+async fn test_simple_query_multistatement_all_statements_classified_separately() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Block,
+    ));
+    let sql = "SELECT 1; UPDATE orders SET status = 'done' WHERE id = 1";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'C', b"UPDATE 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("handle multistatement");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert_eq!(backend.written, frame);
+    let client_tags = frontend_tags(&read_available(&mut client_peer).await);
+    assert_eq!(client_tags, vec![b'C', b'C', b'Z']);
+
+    let events = fixture.events();
+    let policy_events: Vec<&Value> = events
+        .iter()
+        .filter(|event| event["event_type"] == "AXIS_POLICY_EVALUATED")
+        .collect();
+    assert_eq!(policy_events.len(), 2);
+    assert_eq!(policy_events[0]["sql"]["operation"], "Read");
+    assert_eq!(policy_events[1]["sql"]["operation"], "Update");
+}
+
+#[tokio::test]
+async fn test_simple_query_hidden_delete_after_select_is_denied() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let sql = "SELECT 1; DELETE FROM orders WHERE amount > 50000";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("deny hidden delete");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert!(backend.written.is_empty());
+    let client_bytes = read_available(&mut client_peer).await;
+    let frames = split_frames(&client_bytes);
+    assert_eq!(frontend_tags(&client_bytes), vec![b'E', b'Z']);
+    let fields = parse_error_response_fields(&frames[0]);
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    assert_eq!(
+        fields.get(&b'M'),
+        Some(&"query blocked by policy".to_string())
+    );
+
+    let events = fixture.events();
+    assert!(events.iter().any(|event| {
+        event["event_type"] == "AXIS_POLICY_EVALUATED" && event["sql"]["operation"] == "Delete"
+    }));
+    assert_no_event(&events, "AXIS_BACKEND_DISPATCHED");
+}
+
+#[tokio::test]
+async fn test_simple_query_hidden_drop_after_harmless_select_is_denied() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Block,
+    ));
+    let sql = "SELECT 1; DROP TABLE orders";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("deny hidden drop");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert!(backend.written.is_empty());
+    let client_bytes = read_available(&mut client_peer).await;
+    let frames = split_frames(&client_bytes);
+    let fields = parse_error_response_fields(&frames[0]);
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    assert!(fixture.events().iter().any(|event| {
+        event["event_type"] == "AXIS_POLICY_EVALUATED" && event["sql"]["operation"] == "Ddl"
+    }));
+}
+
+#[tokio::test]
+async fn test_simple_query_first_statement_denied_second_never_reaches_backend() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let sql = "DELETE FROM orders WHERE amount > 50000; SELECT 1";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("deny first statement");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert!(backend.written.is_empty());
+    let client_bytes = read_available(&mut client_peer).await;
+    let frames = split_frames(&client_bytes);
+    let fields = parse_error_response_fields(&frames[0]);
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    assert!(!bytes_contain(&backend.written, b"SELECT 1"));
+}
+
+#[tokio::test]
+async fn test_simple_query_empty_statements_between_semicolons_not_misclassified() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let sql = "; SELECT 1;; ; SELECT 2; ";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("empty statements are harmless");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert_eq!(backend.written, frame);
+    assert_eq!(
+        frontend_tags(&read_available(&mut client_peer).await),
+        vec![b'C', b'C', b'Z']
+    );
+    let policy_events: Vec<Value> = fixture
+        .events()
+        .into_iter()
+        .filter(|event| event["event_type"] == "AXIS_POLICY_EVALUATED")
+        .collect();
+    assert_eq!(policy_events.len(), 2);
+    assert!(policy_events
+        .iter()
+        .all(|event| event["sql"]["operation"] == "Read"));
+}
+
+#[tokio::test]
+async fn test_simple_query_comment_between_statements_does_not_hide_second_statement() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let sql = "SELECT 1; /* DELETE FROM orders; */ DELETE FROM orders WHERE id = 1";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("comment does not hide delete");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert!(backend.written.is_empty());
+    let client_bytes = read_available(&mut client_peer).await;
+    let fields = parse_error_response_fields(&split_frames(&client_bytes)[0]);
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    assert!(fixture.events().iter().any(|event| {
+        event["event_type"] == "AXIS_POLICY_EVALUATED" && event["sql"]["operation"] == "Delete"
+    }));
+}
+
+#[tokio::test]
+async fn test_simple_query_multistatement_allow_all_executes_all() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    let sql = "SELECT 1; UPDATE orders SET status = 'checked' WHERE id = 1";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'C', b"UPDATE 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("allow all multistatement");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert_eq!(backend.written, frame);
+    assert_eq!(
+        frontend_tags(&read_available(&mut client_peer).await),
+        vec![b'C', b'C', b'Z']
+    );
+}
+
+#[tokio::test]
+async fn test_simple_query_multistatement_deny_recovers_connection_after_sync_equivalent() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let denied_sql = "SELECT 1; DELETE FROM orders WHERE amount > 50000";
+    let denied_frame = simple_query(denied_sql);
+    let control = session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(denied_sql, &denied_frame),
+        )
+        .await
+        .expect("deny multistatement");
+    assert_eq!(control, SessionControl::Continue);
+    assert!(backend.written.is_empty());
+    assert_eq!(
+        frontend_tags(&read_available(&mut client_peer).await),
+        vec![b'E', b'Z']
+    );
+
+    let safe_sql = "SELECT 1";
+    let safe_frame = simple_query(safe_sql);
+    let control = session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(safe_sql, &safe_frame),
+        )
+        .await
+        .expect("connection recovers");
+    assert_eq!(control, SessionControl::Continue);
+    assert_eq!(backend.written, safe_frame);
+    assert_eq!(
+        frontend_tags(&read_available(&mut client_peer).await),
+        vec![b'C', b'Z']
+    );
+}
+
+#[tokio::test]
+async fn test_pgwire_multistatement_set_application_name_then_set_role_denies_before_backend_forward(
+) {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let sql = "SET application_name = 'axis'; SET ROLE admin";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("set role denied");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert!(backend.written.is_empty());
+    assert_eq!(
+        frontend_tags(&read_available(&mut client_peer).await),
+        vec![b'E', b'Z']
+    );
+    assert_no_event(&fixture.events(), "AXIS_BACKEND_DISPATCHED");
+}
+
+#[tokio::test]
+async fn test_pgwire_multistatement_set_role_then_set_application_name_denies_both_before_backend_forward(
+) {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let sql = "SET ROLE admin; SET application_name = 'axis'";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("set role denied first");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert!(backend.written.is_empty());
+    assert_eq!(
+        frontend_tags(&read_available(&mut client_peer).await),
+        vec![b'E', b'Z']
+    );
+    assert_no_event(&fixture.events(), "AXIS_BACKEND_DISPATCHED");
+}
+
+#[tokio::test]
+async fn simple_transaction_control_is_forwarded_and_tracks_ready_status() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let sql = "BEGIN";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"BEGIN\0"),
+        backend_frame(b'Z', b"T"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(4096);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("handle transaction control");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert_eq!(backend.written, frame);
+    assert_eq!(session.transaction_state(), PgSessionState::InTransaction);
+    let client_tags = frontend_tags(&read_available(&mut client_peer).await);
+    assert_eq!(client_tags, vec![b'C', b'Z']);
+}
+
+#[tokio::test]
+async fn simple_commit_in_failed_transaction_is_forwarded_to_backend() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let sql = "COMMIT";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::FailedTransaction);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"ROLLBACK\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(4096);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("handle commit");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert_eq!(backend.written, frame);
+    assert_eq!(session.transaction_state(), PgSessionState::Idle);
+    let client_tags = frontend_tags(&read_available(&mut client_peer).await);
+    assert_eq!(client_tags, vec![b'C', b'Z']);
+}
+
+#[tokio::test]
+async fn simple_commit_with_semicolon_is_forwarded_to_backend() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let sql = "COMMIT;";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::FailedTransaction);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"ROLLBACK\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(4096);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("handle commit with semicolon");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert_eq!(backend.written, frame);
+    assert_eq!(session.transaction_state(), PgSessionState::Idle);
+    let client_tags = frontend_tags(&read_available(&mut client_peer).await);
+    assert_eq!(client_tags, vec![b'C', b'Z']);
+}
+
+#[tokio::test]
+async fn pgwire_savepoint_stack_tracks_simple_successful_commands() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::InTransaction);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"SAVEPOINT\0"),
+        backend_frame(b'Z', b"T"),
+        backend_frame(b'C', b"SAVEPOINT\0"),
+        backend_frame(b'Z', b"T"),
+        backend_frame(b'C', b"ROLLBACK\0"),
+        backend_frame(b'Z', b"T"),
+        backend_frame(b'C', b"COMMIT\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    for sql in ["SAVEPOINT a", "SAVEPOINT b", "ROLLBACK TO SAVEPOINT a"] {
+        let frame = simple_query(sql);
+        session
+            .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+            .await
+            .expect("savepoint command");
+        let _ = read_available(&mut client_peer).await;
+    }
+    assert_eq!(session.savepoint_names(), vec!["a"]);
+    assert_eq!(session.transaction_state(), PgSessionState::InTransaction);
+
+    let commit = "COMMIT";
+    let frame = simple_query(commit);
+    session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(commit, &frame),
+        )
+        .await
+        .expect("commit");
+    let _ = read_available(&mut client_peer).await;
+    assert_eq!(session.transaction_state(), PgSessionState::Idle);
+    assert_eq!(session.savepoint_count(), 0);
+}
+
+#[tokio::test]
+async fn test_rollback_to_savepoint_not_blocked_in_failed_transaction() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::InTransaction);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"SAVEPOINT\0"),
+        backend_frame(b'Z', b"T"),
+        backend_frame(b'1', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"E"),
+        backend_frame(b'C', b"ROLLBACK\0"),
+        backend_frame(b'Z', b"T"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let savepoint = "SAVEPOINT axis_sp";
+    session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(savepoint, &simple_query(savepoint)),
+        )
+        .await
+        .expect("savepoint");
+    let _ = read_available(&mut client_peer).await;
+    assert_eq!(session.savepoint_names(), vec!["axis_sp"]);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "danger_sp",
+                "DELETE FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse danger");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "danger_sp_portal",
+                "danger_sp",
+                &[0],
+                &[Some(b"72001")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("deny bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync deny");
+    let _ = read_available(&mut client_peer).await;
+    assert_eq!(
+        session.transaction_state(),
+        PgSessionState::FailedTransaction
+    );
+    assert_eq!(session.savepoint_names(), vec!["axis_sp"]);
+
+    let rollback_to = "ROLLBACK TO SAVEPOINT axis_sp";
+    session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(rollback_to, &simple_query(rollback_to)),
+        )
+        .await
+        .expect("rollback to savepoint");
+    let _ = read_available(&mut client_peer).await;
+    assert_eq!(session.transaction_state(), PgSessionState::InTransaction);
+    assert_eq!(session.savepoint_names(), vec!["axis_sp"]);
+}
+
+#[tokio::test]
+async fn test_policy_deny_without_savepoint_requires_full_rollback() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::InTransaction);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"E"),
+        backend_frame(b'C', b"ROLLBACK\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "danger_no_sp",
+                "DELETE FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse danger");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "danger_no_sp_portal",
+                "danger_no_sp",
+                &[0],
+                &[Some(b"72002")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("deny bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync deny");
+    let _ = read_available(&mut client_peer).await;
+
+    assert_eq!(
+        session.transaction_state(),
+        PgSessionState::FailedTransaction
+    );
+    assert_eq!(session.savepoint_count(), 0);
+
+    let rollback = "ROLLBACK";
+    session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(rollback, &simple_query(rollback)),
+        )
+        .await
+        .expect("rollback");
+    let _ = read_available(&mut client_peer).await;
+
+    assert_eq!(session.transaction_state(), PgSessionState::Idle);
+    assert_eq!(session.savepoint_count(), 0);
+    assert!(!bytes_contain(&backend.written, b"72002"));
+}
+
+#[tokio::test]
+async fn test_policy_deny_with_savepoint_allows_rollback_to_savepoint_recovery() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::InTransaction);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"SAVEPOINT\0"),
+        backend_frame(b'Z', b"T"),
+        backend_frame(b'1', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"E"),
+        backend_frame(b'C', b"ROLLBACK\0"),
+        backend_frame(b'Z', b"T"),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"T"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let savepoint = "SAVEPOINT axis_sp";
+    session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(savepoint, &simple_query(savepoint)),
+        )
+        .await
+        .expect("savepoint");
+    let _ = read_available(&mut client_peer).await;
+    assert_eq!(session.savepoint_names(), vec!["axis_sp"]);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "danger_with_sp",
+                "DELETE FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse danger");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "danger_with_sp_portal",
+                "danger_with_sp",
+                &[0],
+                &[Some(b"72003")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("deny bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync deny");
+    let _ = read_available(&mut client_peer).await;
+    assert_eq!(
+        session.transaction_state(),
+        PgSessionState::FailedTransaction
+    );
+
+    let rollback_to = "ROLLBACK TO SAVEPOINT axis_sp";
+    session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(rollback_to, &simple_query(rollback_to)),
+        )
+        .await
+        .expect("rollback to savepoint");
+    let _ = read_available(&mut client_peer).await;
+
+    assert_eq!(session.transaction_state(), PgSessionState::InTransaction);
+    assert_eq!(session.savepoint_names(), vec!["axis_sp"]);
+
+    let select = "SELECT 1";
+    session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(select, &simple_query(select)),
+        )
+        .await
+        .expect("select after savepoint recovery");
+    let _ = read_available(&mut client_peer).await;
+
+    assert_eq!(session.transaction_state(), PgSessionState::InTransaction);
+    assert!(!bytes_contain(&backend.written, b"72003"));
+}
+
+#[tokio::test]
+async fn test_rollback_to_savepoint_not_discarded_by_stale_wire_cycle_flag() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::InTransaction);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"SAVEPOINT\0"),
+        backend_frame(b'Z', b"T"),
+        backend_frame(b'1', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"E"),
+        backend_frame(b'C', b"ROLLBACK\0"),
+        backend_frame(b'Z', b"T"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let savepoint = "SAVEPOINT axis_sp";
+    session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(savepoint, &simple_query(savepoint)),
+        )
+        .await
+        .expect("savepoint");
+    let _ = read_available(&mut client_peer).await;
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "danger_stale_flag",
+                "DELETE FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse danger");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "danger_stale_flag_portal",
+                "danger_stale_flag",
+                &[0],
+                &[Some(b"72004")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("deny bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("danger_stale_flag_portal", 0)),
+        )
+        .await
+        .expect("discard denied execute");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync deny");
+    let _ = read_available(&mut client_peer).await;
+    assert_eq!(
+        session.transaction_state(),
+        PgSessionState::FailedTransaction
+    );
+
+    let before_rollback_bytes = backend.written.len();
+    let rollback_to = "ROLLBACK TO SAVEPOINT axis_sp";
+    session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(rollback_to, &simple_query(rollback_to)),
+        )
+        .await
+        .expect("rollback to savepoint");
+    let _ = read_available(&mut client_peer).await;
+
+    assert!(backend.written.len() > before_rollback_bytes);
+    assert!(String::from_utf8_lossy(&backend.written).contains(rollback_to));
+    assert_eq!(session.transaction_state(), PgSessionState::InTransaction);
+    assert_eq!(session.savepoint_names(), vec!["axis_sp"]);
+    assert!(!bytes_contain(&backend.written, b"72004"));
+}
+
+#[tokio::test]
+async fn test_ready_for_query_status_remains_authoritative() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::InTransaction);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"ROLLBACK\0"),
+        backend_frame(b'Z', b"E"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(4096);
+    let sql = "ROLLBACK";
+    let frame = simple_query(sql);
+
+    session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("rollback");
+    let _ = read_available(&mut client_peer).await;
+
+    assert_eq!(
+        session.transaction_state(),
+        PgSessionState::FailedTransaction
+    );
+}
+
+#[tokio::test]
+async fn simple_query_block_writes_zero_backend_bytes() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let sql = "DELETE FROM accounts";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(4096);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("handle query");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert!(backend.written.is_empty());
+    let client_bytes = read_available(&mut client_peer).await;
+    let fields = parse_error_response_fields(&client_bytes);
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    assert!(client_bytes.ends_with(&backend_message(b'Z', b"I")));
+
+    let events = fixture.events();
+    assert_no_event(&events, "AXIS_BACKEND_DISPATCHED");
+    let block = event(&events, "AXIS_BLOCK_APPLIED");
+    assert_eq!(block["payload"]["backend_forwarded"], false);
+    assert_eq!(block["payload"]["tcp_bytes_forwarded"], 0);
+}
+
+#[tokio::test]
+async fn test_execute_prepared_uses_inner_sql_template_for_policy() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let prepare_sql = "PREPARE risky_delete AS DELETE FROM orders WHERE amount > $1";
+    let prepare_frame = simple_query(prepare_sql);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"PREPARE\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(prepare_sql, &prepare_frame),
+        )
+        .await
+        .expect("prepare");
+    let _ = read_available(&mut client_peer).await;
+    assert!(session.has_prepared_sql("risky_delete"));
+
+    backend.frames.clear();
+    backend.written.clear();
+    let execute_sql = "EXECUTE risky_delete(50000)";
+    let execute_frame = simple_query(execute_sql);
+    session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(execute_sql, &execute_frame),
+        )
+        .await
+        .expect("execute denied");
+
+    assert!(backend.written.is_empty());
+    let client_bytes = read_available(&mut client_peer).await;
+    let fields = parse_error_response_fields(&client_bytes);
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+
+    let events = fixture.events();
+    let received = events
+        .iter()
+        .find(|event| event["payload"]["query_mode"] == "sql_prepared_execute")
+        .expect("sql prepared execute query event");
+    assert_eq!(received["payload"]["query_mode"], "sql_prepared_execute");
+    assert_eq!(
+        received["payload"]["sql_prepared_execute"]["prepared_name"],
+        "risky_delete"
+    );
+    assert_eq!(
+        received["payload"]["sql_prepared_execute"]["sql_template"],
+        "DELETE FROM orders WHERE amount > $1"
+    );
+    assert_eq!(
+        received["payload"]["sql_prepared_execute"]["command_kind"],
+        "Delete"
+    );
+    assert!(!serde_json::to_string(&events)
+        .expect("events json")
+        .contains("50000"));
+}
+
+#[tokio::test]
+async fn test_execute_unknown_prepared_does_not_bypass_policy() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(4096);
+    let sql = "EXECUTE missing_statement(1)";
+    let frame = simple_query(sql);
+
+    session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("unknown execute");
+
+    assert!(backend.written.is_empty());
+    let client_bytes = read_available(&mut client_peer).await;
+    let fields = parse_error_response_fields(&client_bytes);
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    let events = fixture.events();
+    let evaluated = event(&events, "AXIS_POLICY_EVALUATED");
+    assert_eq!(evaluated["reason_code"], "unknown_prepared_execute_target");
+}
+
+#[tokio::test]
+async fn test_deallocate_named_removes_only_one_prepared_statement() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"PREPARE\0"),
+        backend_frame(b'Z', b"I"),
+        backend_frame(b'C', b"PREPARE\0"),
+        backend_frame(b'Z', b"I"),
+        backend_frame(b'C', b"DEALLOCATE\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    for sql in [
+        "PREPARE a AS SELECT 1",
+        "PREPARE b AS SELECT 2",
+        "DEALLOCATE a",
+    ] {
+        let frame = simple_query(sql);
+        session
+            .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+            .await
+            .expect("prepared lifecycle");
+        let _ = read_available(&mut client_peer).await;
+    }
+
+    assert_eq!(session.prepared_sql_count(), 1);
+    assert!(!session.has_prepared_sql("a"));
+    assert!(session.has_prepared_sql("b"));
+}
+
+#[tokio::test]
+async fn test_deallocate_all_clears_prepared_statement_store() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"PREPARE\0"),
+        backend_frame(b'Z', b"I"),
+        backend_frame(b'C', b"PREPARE\0"),
+        backend_frame(b'Z', b"I"),
+        backend_frame(b'C', b"DEALLOCATE ALL\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    for sql in [
+        "PREPARE a AS SELECT 1",
+        "PREPARE b AS SELECT 2",
+        "DEALLOCATE ALL",
+    ] {
+        let frame = simple_query(sql);
+        session
+            .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+            .await
+            .expect("prepared lifecycle");
+        let _ = read_available(&mut client_peer).await;
+    }
+
+    assert_eq!(session.prepared_sql_count(), 0);
+}
+
+#[tokio::test]
+async fn test_prepare_execute_raw_args_never_logged() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"PREPARE\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+    let prepare_sql = "PREPARE marker_select AS SELECT $1::text";
+    let prepare_frame = simple_query(prepare_sql);
+    session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(prepare_sql, &prepare_frame),
+        )
+        .await
+        .expect("prepare");
+    let _ = read_available(&mut client_peer).await;
+
+    backend.written.clear();
+    let marker = "AXIS_SECRET_EXECUTE_MARKER_12345";
+    let execute_sql = format!("EXECUTE marker_select('{marker}')");
+    let execute_frame = simple_query(&execute_sql);
+    backend.frames = vec![
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]
+    .into();
+    session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(&execute_sql, &execute_frame),
+        )
+        .await
+        .expect("execute");
+
+    assert!(session.has_prepared_sql("marker_select"));
+    assert!(!serde_json::to_string(&fixture.events())
+        .expect("events json")
+        .contains(marker));
+}
+
+#[tokio::test]
+async fn approval_required_writes_zero_backend_bytes_and_creates_ticket() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::RequireApproval,
+        Decision::RequireApproval,
+    ));
+    let sql = "INSERT INTO customer_feedback (tenant_id, user_id, score) VALUES ('acme', 42, 5)";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(4096);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("handle query");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert!(backend.written.is_empty());
+    assert_eq!(fixture.approval_store.list().len(), 1);
+    let approval_id = fixture.approval_store.list()[0].approval_id.clone();
+    let client_bytes = read_available(&mut client_peer).await;
+    let fields = parse_error_response_fields(&client_bytes);
+    assert_eq!(fields.get(&b'C'), Some(&"P0001".to_string()));
+    assert!(fields
+        .get(&b'D')
+        .is_some_and(|detail| detail.contains(&approval_id)));
+
+    let events = fixture.events();
+    assert_no_event(&events, "AXIS_BACKEND_DISPATCHED");
+    let approval = event(&events, "AXIS_APPROVAL_ISSUED");
+    assert_eq!(approval["payload"]["backend_forwarded"], false);
+    assert_eq!(approval["payload"]["tcp_bytes_forwarded"], 0);
+}
+
+#[tokio::test]
+async fn malformed_extended_query_fails_closed_without_backend_forward() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(4096);
+    let frame = FrontendFrame {
+        tag: b'P',
+        raw: vec![b'P', 0, 0, 0, 4],
+        payload: vec![],
+    };
+
+    let control = session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frame)
+        .await
+        .expect("unsupported frame");
+
+    assert_eq!(control, SessionControl::Close);
+    assert!(backend.written.is_empty());
+    let client_bytes = read_available(&mut client_peer).await;
+    let fields = parse_error_response_fields(&client_bytes);
+    assert_eq!(fields.get(&b'C'), Some(&"08P01".to_string()));
+}
+
+#[tokio::test]
+async fn extended_query_allow_forwards_parse_bind_execute_sync() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    assert!(session.extended_pipelining_support());
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let parse = build_parse_frame("stmt1", "SELECT * FROM accounts WHERE id = $1", &[23]);
+    let bind = build_bind_frame("portal1", "stmt1", &[0], &[Some(b"71001")], &[0]);
+    let execute = build_execute_frame("portal1", 0);
+    let sync = build_sync_frame();
+
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(parse))
+        .await
+        .expect("parse");
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(bind))
+        .await
+        .expect("bind");
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(execute))
+        .await
+        .expect("execute");
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(sync))
+        .await
+        .expect("sync");
+
+    assert_eq!(
+        frontend_tags(&backend.written),
+        vec![b'P', b'B', b'E', b'S']
+    );
+    let client_tags = frontend_tags(&read_available(&mut client_peer).await);
+    assert_eq!(client_tags, vec![b'1', b'2', b'C', b'Z']);
+
+    let events = fixture.events();
+    let received = event(&events, "AXIS_QUERY_RECEIVED");
+    assert_eq!(received["payload"]["query_mode"], "extended");
+    assert_eq!(received["payload"]["extended_query"]["parameter_count"], 1);
+    assert!(received["payload"]["extended_query"]["parameters_hash"]
+        .as_str()
+        .is_some_and(|hash| hash.starts_with("sha256:")));
+    assert!(!serde_json::to_string(&events)
+        .expect("events json")
+        .contains("71001"));
+}
+
+#[tokio::test]
+async fn extended_query_allows_parse_bind_describe_execute_sync_cycle() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'T', b""),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "stmt_describe",
+                "SELECT * FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "portal_describe",
+                "stmt_describe",
+                &[0],
+                &[Some(b"71002")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_describe_portal_frame("portal_describe")),
+        )
+        .await
+        .expect("describe");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("portal_describe", 0)),
+        )
+        .await
+        .expect("execute");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync");
+
+    assert_eq!(
+        frontend_tags(&backend.written),
+        vec![b'P', b'B', b'D', b'E', b'S']
+    );
+    let client_tags = frontend_tags(&read_available(&mut client_peer).await);
+    assert_eq!(client_tags, vec![b'1', b'2', b'T', b'C', b'Z']);
+}
+
+#[tokio::test]
+async fn extended_query_describe_close_and_flush_are_forwarded_when_not_discarding() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'T', b""),
+        backend_frame(b'3', b""),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame("stmt1", "SELECT 1", &[])),
+        )
+        .await
+        .expect("parse");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame("portal1", "stmt1", &[], &[], &[])),
+        )
+        .await
+        .expect("bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_describe_portal_frame("portal1")),
+        )
+        .await
+        .expect("describe");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_close_portal_frame("portal1")),
+        )
+        .await
+        .expect("close");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_flush_frame()),
+        )
+        .await
+        .expect("flush");
+
+    assert_eq!(
+        frontend_tags(&backend.written),
+        vec![b'P', b'B', b'D', b'C', b'H']
+    );
+    let client_tags = frontend_tags(&read_available(&mut client_peer).await);
+    assert_eq!(client_tags, vec![b'1', b'2', b'T', b'3']);
+}
+
+#[tokio::test]
+async fn extended_query_policy_deny_uses_fake_abort_and_discards_until_sync() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let parse = build_parse_frame("danger", "DELETE FROM accounts WHERE id = $1", &[23]);
+    let bind = build_bind_frame("danger_portal", "danger", &[0], &[Some(b"72005")], &[0]);
+    let real_execute = build_execute_frame("danger_portal", 0);
+    let close = build_close_portal_frame("danger_portal");
+    let flush = build_flush_frame();
+    let sync = build_sync_frame();
+
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(parse))
+        .await
+        .expect("parse");
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(bind))
+        .await
+        .expect("bind deny");
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(real_execute))
+        .await
+        .expect("discard execute");
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(close))
+        .await
+        .expect("discard close");
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(flush))
+        .await
+        .expect("discard flush");
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(sync))
+        .await
+        .expect("sync");
+
+    let backend_tags = frontend_tags(&backend.written);
+    assert_eq!(backend_tags, vec![b'P', b'E', b'S']);
+    assert!(std::str::from_utf8(&backend.written)
+        .unwrap_or_default()
+        .contains(super::extended::RESERVED_POLICY_DENY_PORTAL_PREFIX));
+    assert!(!bytes_contain(&backend.written, b"72005"));
+
+    let client_bytes = read_available(&mut client_peer).await;
+    let frames = split_frames(&client_bytes);
+    let error = frames
+        .iter()
+        .find(|frame| frame.first() == Some(&b'E'))
+        .expect("policy error response");
+    let fields = parse_error_response_fields(error);
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    assert_eq!(
+        fields.get(&b'M'),
+        Some(&"query blocked by policy".to_string())
+    );
+    assert!(!String::from_utf8_lossy(error).contains("portal does not exist"));
+    assert!(!String::from_utf8_lossy(&client_bytes).contains("72005"));
+    assert_eq!(frames.last().and_then(|frame| frame.first()), Some(&b'Z'));
+
+    assert!(!serde_json::to_string(&fixture.events())
+        .expect("events json")
+        .contains("72005"));
+}
+
+#[tokio::test]
+async fn extended_query_oid_less_bind_inferred_text_allowed_and_audited() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let parse = build_parse_frame("stmt_noid", "SELECT * FROM accounts WHERE id = $1", &[]);
+    let bind = build_bind_frame("portal_noid", "stmt_noid", &[0], &[Some(b"71010")], &[0]);
+    let execute = build_execute_frame("portal_noid", 0);
+    let sync = build_sync_frame();
+
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(parse))
+        .await
+        .expect("parse");
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(bind))
+        .await
+        .expect("bind");
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(execute))
+        .await
+        .expect("execute");
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(sync))
+        .await
+        .expect("sync");
+
+    assert_eq!(
+        frontend_tags(&backend.written),
+        vec![b'P', b'B', b'E', b'S']
+    );
+    let client_tags = frontend_tags(&read_available(&mut client_peer).await);
+    assert_eq!(client_tags, vec![b'1', b'2', b'C', b'Z']);
+
+    let events = fixture.events();
+    let received = event(&events, "AXIS_QUERY_RECEIVED");
+    assert_eq!(
+        received["payload"]["extended_query"]["parameter_type_oids"],
+        serde_json::json!([])
+    );
+    assert_eq!(
+        received["payload"]["extended_query"]["parameter_types_inferred"],
+        serde_json::json!(true)
+    );
+    assert_eq!(
+        received["payload"]["extended_query"]["parameter_type_oids_effective"],
+        serde_json::json!([25])
+    );
+    assert!(!serde_json::to_string(&fixture.events())
+        .expect("events json")
+        .contains("71010"));
+}
+
+#[tokio::test]
+async fn extended_query_oid_less_bind_inferred_text_does_not_bypass_policy_deny() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let parse = build_parse_frame("noid_danger", "DELETE FROM accounts WHERE id = $1", &[]);
+    let bind = build_bind_frame(
+        "noid_danger_portal",
+        "noid_danger",
+        &[0],
+        &[Some(b"72011")],
+        &[0],
+    );
+    let execute = build_execute_frame("noid_danger_portal", 0);
+    let sync = build_sync_frame();
+
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(parse))
+        .await
+        .expect("parse");
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(bind))
+        .await
+        .expect("bind deny");
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(execute))
+        .await
+        .expect("discard execute");
+    session
+        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(sync))
+        .await
+        .expect("sync");
+
+    assert_eq!(frontend_tags(&backend.written), vec![b'P', b'E', b'S']);
+    assert!(!bytes_contain(&backend.written, b"72011"));
+
+    let client_bytes = read_available(&mut client_peer).await;
+    let frames = split_frames(&client_bytes);
+    let error = frames
+        .iter()
+        .find(|frame| frame.first() == Some(&b'E'))
+        .expect("policy error response");
+    let fields = parse_error_response_fields(error);
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    assert_eq!(
+        fields.get(&b'M'),
+        Some(&"query blocked by policy".to_string())
+    );
+    assert!(!String::from_utf8_lossy(&client_bytes).contains("72011"));
+
+    let events = fixture.events();
+    assert!(events.iter().any(|event| {
+        event["event_type"] == "AXIS_POLICY_EVALUATED" && event["sql"]["operation"] == "Delete"
+    }));
+    assert!(events.iter().any(|event| {
+        event["event_type"] == "AXIS_DECISION_APPLIED" && event["payload"]["decision"] == "BLOCK"
+    }));
+    let received = event(&events, "AXIS_QUERY_RECEIVED");
+    assert_eq!(
+        received["payload"]["extended_query"]["parameter_types_inferred"],
+        serde_json::json!(true)
+    );
+    assert_eq!(
+        received["payload"]["extended_query"]["parameter_type_oids_effective"],
+        serde_json::json!([25])
+    );
+    assert!(!serde_json::to_string(&events)
+        .expect("events json")
+        .contains("72011"));
+}
+
+#[tokio::test]
+async fn extended_query_recovers_after_deny_sync_and_ready() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"I"),
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "danger",
+                "DELETE FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("deny parse");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "danger_portal",
+                "danger",
+                &[0],
+                &[Some(b"72006")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("deny bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("deny sync");
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame("safe", "SELECT 1", &[])),
+        )
+        .await
+        .expect("safe parse");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame("safe_portal", "safe", &[], &[], &[])),
+        )
+        .await
+        .expect("safe bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("safe_portal", 0)),
+        )
+        .await
+        .expect("safe execute");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("safe sync");
+
+    assert_eq!(
+        frontend_tags(&backend.written),
+        vec![b'P', b'E', b'S', b'P', b'B', b'E', b'S']
+    );
+    let client_tags = frontend_tags(&read_available(&mut client_peer).await);
+    assert_eq!(client_tags, vec![b'1', b'E', b'Z', b'1', b'2', b'C', b'Z']);
+}
+
+#[tokio::test]
+async fn extended_query_deny_passes_through_failed_transaction_ready_status() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::InTransaction);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"E"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "danger",
+                "DELETE FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "danger_portal",
+                "danger",
+                &[0],
+                &[Some(b"72007")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("deny bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync");
+
+    assert_eq!(
+        session.transaction_state(),
+        PgSessionState::FailedTransaction
+    );
+    let frames = split_frames(&read_available(&mut client_peer).await);
+    let failed_ready = backend_message(b'Z', b"E");
+    assert_eq!(
+        frames.last().map(Vec::as_slice),
+        Some(failed_ready.as_slice())
+    );
+}
+
+#[tokio::test]
+async fn test_prepare_via_extended_query_has_zero_wire_parameters() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"PREPARE\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "prep_stmt",
+                "PREPARE risky_ext AS DELETE FROM orders WHERE amount > $1",
+                &[],
+            )),
+        )
+        .await
+        .expect("parse prepare");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame("prep_portal", "prep_stmt", &[], &[], &[])),
+        )
+        .await
+        .expect("bind prepare");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("prep_portal", 0)),
+        )
+        .await
+        .expect("execute prepare");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync prepare");
+
+    assert!(session.has_prepared_sql("risky_ext"));
+    assert_eq!(session.prepared_sql_parameter_count("risky_ext"), Some(1));
+    let _ = read_available(&mut client_peer).await;
+    let events = fixture.events();
+    let received = events
+        .iter()
+        .find(|event| {
+            event["payload"]["extended_query"]["sql_template"]
+                .as_str()
+                .is_some_and(|sql| sql.starts_with("PREPARE risky_ext"))
+        })
+        .expect("extended prepare query event");
+    assert_eq!(received["payload"]["extended_query"]["parameter_count"], 0);
+}
+
+#[tokio::test]
+async fn pgwire_savepoint_stack_tracks_extended_successful_commands() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::InTransaction);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"SAVEPOINT\0"),
+        backend_frame(b'Z', b"T"),
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"RELEASE\0"),
+        backend_frame(b'Z', b"T"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    for (index, (statement, portal, sql)) in [
+        ("sp_stmt", "sp_portal", "SAVEPOINT ext_sp"),
+        ("rel_stmt", "rel_portal", "RELEASE SAVEPOINT ext_sp"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        session
+            .handle_frontend_frame(
+                &mut axis_client,
+                &mut backend,
+                frontend_frame(build_parse_frame(statement, sql, &[])),
+            )
+            .await
+            .expect("parse");
+        session
+            .handle_frontend_frame(
+                &mut axis_client,
+                &mut backend,
+                frontend_frame(build_bind_frame(portal, statement, &[], &[], &[])),
+            )
+            .await
+            .expect("bind");
+        session
+            .handle_frontend_frame(
+                &mut axis_client,
+                &mut backend,
+                frontend_frame(build_execute_frame(portal, 0)),
+            )
+            .await
+            .expect("execute");
+        session
+            .handle_frontend_frame(
+                &mut axis_client,
+                &mut backend,
+                frontend_frame(build_sync_frame()),
+            )
+            .await
+            .expect("sync");
+        let _ = read_available(&mut client_peer).await;
+        if index == 0 {
+            assert_eq!(session.savepoint_names(), vec!["ext_sp"]);
+        }
+    }
+
+    assert_eq!(session.transaction_state(), PgSessionState::InTransaction);
+    assert!(session.savepoint_names().is_empty());
+}
+
+#[tokio::test]
+async fn test_extended_query_execute_prepared_uses_bind_parameters_redacted() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    session.insert_prepared_sql_for_test(
+        super::sql_prepared::PreparedSqlState::new(
+            "risky_ext",
+            "DELETE FROM orders WHERE amount > $1",
+            vec![],
+            0,
+            "prod_main",
+        )
+        .expect("prepared state"),
+    );
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "exec_stmt",
+                "EXECUTE risky_ext($1)",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse execute wrapper");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "exec_portal",
+                "exec_stmt",
+                &[0],
+                &[Some(b"50000")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("bind denied");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("exec_portal", 0)),
+        )
+        .await
+        .expect("execute discarded");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync");
+
+    assert_eq!(frontend_tags(&backend.written), vec![b'P', b'E', b'S']);
+    assert!(!bytes_contain(&backend.written, b"50000"));
+    let client_bytes = read_available(&mut client_peer).await;
+    let fields = split_frames(&client_bytes)
+        .iter()
+        .find(|frame| frame.first() == Some(&b'E'))
+        .map(|frame| parse_error_response_fields(frame))
+        .expect("policy error");
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    let events = fixture.events();
+    let received = events
+        .iter()
+        .find(|event| event["payload"]["query_mode"] == "sql_prepared_execute")
+        .expect("sql prepared execute event");
+    assert_eq!(
+        received["payload"]["sql_prepared_execute"]["sql_template"],
+        "DELETE FROM orders WHERE amount > $1"
+    );
+    assert_eq!(
+        received["payload"]["sql_prepared_execute"]["argument_count"],
+        1
+    );
+    assert!(!serde_json::to_string(&events)
+        .expect("events json")
+        .contains("50000"));
+}
+
+#[tokio::test]
+async fn test_execute_prepared_multi_param_position_mapping_extended_query() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    session.insert_prepared_sql_for_test(
+        super::sql_prepared::PreparedSqlState::new(
+            "pair_ext",
+            "SELECT $1::text, $2::int",
+            vec!["text".to_string(), "int".to_string()],
+            2,
+            "prod_main",
+        )
+        .expect("prepared state"),
+    );
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "exec_pair",
+                "EXECUTE pair_ext($1, $2)",
+                &[25, 23],
+            )),
+        )
+        .await
+        .expect("parse execute");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "pair_portal",
+                "exec_pair",
+                &[0, 0],
+                &[Some(b"AXIS_SECRET_PAIR_A"), Some(b"AXIS_SECRET_PAIR_B")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("bind execute");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("pair_portal", 0)),
+        )
+        .await
+        .expect("execute");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync");
+
+    assert_eq!(
+        frontend_tags(&backend.written),
+        vec![b'P', b'B', b'E', b'S']
+    );
+    let _ = read_available(&mut client_peer).await;
+    let events = fixture.events();
+    let received = events
+        .iter()
+        .find(|event| event["payload"]["query_mode"] == "sql_prepared_execute")
+        .expect("sql prepared execute event");
+    assert_eq!(
+        received["payload"]["sql_prepared_execute"]["parameter_count"],
+        2
+    );
+    assert_eq!(
+        received["payload"]["sql_prepared_execute"]["argument_count"],
+        2
+    );
+    assert!(
+        received["payload"]["sql_prepared_execute"]["parameters_hash"]
+            .as_str()
+            .is_some_and(|hash| hash.starts_with("sha256:"))
+    );
+    let events_json = serde_json::to_string(&events).expect("events json");
+    assert!(!events_json.contains("AXIS_SECRET_PAIR_A"));
+    assert!(!events_json.contains("AXIS_SECRET_PAIR_B"));
+}
+
+#[tokio::test]
+async fn extended_query_allows_multiple_binds_before_sync() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "stmt1",
+                "SELECT * FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "portal1",
+                "stmt1",
+                &[0],
+                &[Some(b"71003")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("first bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "portal2",
+                "stmt1",
+                &[0],
+                &[Some(b"71004")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("second bind allowed");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync");
+
+    assert_eq!(
+        frontend_tags(&backend.written),
+        vec![b'P', b'B', b'B', b'S']
+    );
+    assert!(bytes_contain(&backend.written, b"71004"));
+    let client_tags = frontend_tags(&read_available(&mut client_peer).await);
+    assert_eq!(client_tags, vec![b'1', b'2', b'2', b'Z']);
+    let events = fixture.events();
+    let policy_events: Vec<&Value> = events
+        .iter()
+        .filter(|event| event["event_type"] == "AXIS_POLICY_EVALUATED")
+        .collect();
+    assert_eq!(policy_events.len(), 2);
+    assert_eq!(
+        policy_events[0]["payload"]["extended_query"]["batch_item_index"],
+        1
+    );
+    assert_eq!(
+        policy_events[1]["payload"]["extended_query"]["batch_item_index"],
+        2
+    );
+    assert!(!serde_json::to_string(&events)
+        .expect("events json")
+        .contains("71004"));
+}
+
+#[tokio::test]
+async fn extended_query_reuses_prepared_statement_across_sync_cycles() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "stmt_reuse",
+                "SELECT * FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "portal_reuse_1",
+                "stmt_reuse",
+                &[0],
+                &[Some(b"71005")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("first bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("portal_reuse_1", 0)),
+        )
+        .await
+        .expect("first execute");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("first sync");
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "portal_reuse_2",
+                "stmt_reuse",
+                &[0],
+                &[Some(b"71006")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("second bind after sync");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("portal_reuse_2", 0)),
+        )
+        .await
+        .expect("second execute after sync");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("second sync");
+
+    assert_eq!(
+        frontend_tags(&backend.written),
+        vec![b'P', b'B', b'E', b'S', b'B', b'E', b'S']
+    );
+    let client_tags = frontend_tags(&read_available(&mut client_peer).await);
+    assert_eq!(client_tags, vec![b'1', b'2', b'C', b'Z', b'2', b'C', b'Z']);
+}
+
+#[tokio::test]
+async fn extended_query_allows_bind_execute_bind_execute_before_sync() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "stmt_pipeline",
+                "SELECT * FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "portal_pipeline_1",
+                "stmt_pipeline",
+                &[0],
+                &[Some(b"71007")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("first bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("portal_pipeline_1", 0)),
+        )
+        .await
+        .expect("first execute");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "portal_pipeline_2",
+                "stmt_pipeline",
+                &[0],
+                &[Some(b"71008")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("second bind allowed");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("portal_pipeline_2", 0)),
+        )
+        .await
+        .expect("second execute allowed");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync");
+
+    assert_eq!(
+        frontend_tags(&backend.written),
+        vec![b'P', b'B', b'E', b'B', b'E', b'S']
+    );
+    assert!(bytes_contain(&backend.written, b"71008"));
+    let client_tags = frontend_tags(&read_available(&mut client_peer).await);
+    assert_eq!(client_tags, vec![b'1', b'2', b'C', b'2', b'C', b'Z']);
+}
+
+#[tokio::test]
+async fn extended_query_allows_second_parse_after_execute_before_sync() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "stmt_pipeline_1",
+                "SELECT * FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("first parse");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "portal_pipeline_1",
+                "stmt_pipeline_1",
+                &[0],
+                &[Some(b"71009")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("first bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("portal_pipeline_1", 0)),
+        )
+        .await
+        .expect("first execute");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "stmt_pipeline_2",
+                "SELECT * FROM accounts WHERE name = $1",
+                &[25],
+            )),
+        )
+        .await
+        .expect("second parse allowed");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "portal_pipeline_2",
+                "stmt_pipeline_2",
+                &[0],
+                &[Some(b"parse-second-secret")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("second bind allowed");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("portal_pipeline_2", 0)),
+        )
+        .await
+        .expect("second execute allowed");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync");
+
+    assert_eq!(
+        frontend_tags(&backend.written),
+        vec![b'P', b'B', b'E', b'P', b'B', b'E', b'S']
+    );
+    assert!(bytes_contain(
+        &backend.written,
+        b"SELECT * FROM accounts WHERE name = $1"
+    ));
+    assert!(bytes_contain(&backend.written, b"parse-second-secret"));
+    let client_tags = frontend_tags(&read_available(&mut client_peer).await);
+    assert_eq!(client_tags, vec![b'1', b'2', b'C', b'1', b'2', b'C', b'Z']);
+}
+
+#[tokio::test]
+async fn extended_pipeline_first_item_deny_discards_remaining_and_malformed_until_sync() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "deny_first",
+                "DELETE FROM orders WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse denied statement");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "deny_first_portal",
+                "deny_first",
+                &[0],
+                &[Some(b"72008")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("first bind denied");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "discarded_select",
+                "SELECT * FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("discard parse");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            FrontendFrame {
+                tag: b'B',
+                raw: vec![b'B', 0, 0, 0, 4],
+                payload: vec![],
+            },
+        )
+        .await
+        .expect("malformed discarded bind is not decoded");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("discarded_select_portal", 0)),
+        )
+        .await
+        .expect("discard execute");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync");
+
+    assert_eq!(frontend_tags(&backend.written), vec![b'P', b'E', b'S']);
+    assert!(!bytes_contain(&backend.written, b"72008"));
+    assert!(!bytes_contain(&backend.written, b"discarded_select"));
+    let client_bytes = read_available(&mut client_peer).await;
+    let frames = split_frames(&client_bytes);
+    assert_eq!(frontend_tags(&client_bytes), vec![b'1', b'E', b'Z']);
+    let error = frames
+        .iter()
+        .find(|frame| frame.first() == Some(&b'E'))
+        .expect("synthetic policy error");
+    let fields = parse_error_response_fields(error);
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    assert!(fields
+        .get(&b'D')
+        .is_some_and(|detail| detail.contains("batch_item_index=1")));
+    assert!(!String::from_utf8_lossy(&client_bytes).contains("portal does not exist"));
+
+    let events = fixture.events();
+    let discarded: Vec<&Value> = events
+        .iter()
+        .filter(|event| {
+            event["event_type"] == "AXIS_UNSUPPORTED_PROTOCOL"
+                && event["payload"]["reason"] == "frontend_discard_until_sync"
+        })
+        .collect();
+    assert_eq!(discarded.len(), 3);
+    assert!(discarded
+        .iter()
+        .any(|event| event["payload"]["discarded_without_decoding"] == true));
+}
+
+#[tokio::test]
+async fn extended_pipeline_last_item_deny_preserves_earlier_successes() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'1', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    for index in 1..=2 {
+        session
+            .handle_frontend_frame(
+                &mut axis_client,
+                &mut backend,
+                frontend_frame(build_parse_frame(
+                    &format!("allow_stmt_{index}"),
+                    "SELECT * FROM accounts WHERE id = $1",
+                    &[23],
+                )),
+            )
+            .await
+            .expect("allow parse");
+        session
+            .handle_frontend_frame(
+                &mut axis_client,
+                &mut backend,
+                frontend_frame(build_bind_frame(
+                    &format!("allow_portal_{index}"),
+                    &format!("allow_stmt_{index}"),
+                    &[0],
+                    &[Some(format!("{}", 71020 + index).as_bytes())],
+                    &[0],
+                )),
+            )
+            .await
+            .expect("allow bind");
+        session
+            .handle_frontend_frame(
+                &mut axis_client,
+                &mut backend,
+                frontend_frame(build_execute_frame(&format!("allow_portal_{index}"), 0)),
+            )
+            .await
+            .expect("allow execute");
+    }
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "deny_last",
+                "DELETE FROM orders WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("deny parse");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "deny_last_portal",
+                "deny_last",
+                &[0],
+                &[Some(b"72009")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("deny bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("deny_last_portal", 0)),
+        )
+        .await
+        .expect("discard denied execute");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync");
+
+    assert_eq!(
+        frontend_tags(&backend.written),
+        vec![b'P', b'B', b'E', b'P', b'B', b'E', b'P', b'E', b'S']
+    );
+    let client_bytes = read_available(&mut client_peer).await;
+    assert_eq!(
+        frontend_tags(&client_bytes),
+        vec![b'1', b'2', b'C', b'1', b'2', b'C', b'1', b'E', b'Z']
+    );
+    let fields = split_frames(&client_bytes)
+        .iter()
+        .find(|frame| frame.first() == Some(&b'E'))
+        .map(|frame| parse_error_response_fields(frame))
+        .expect("synthetic deny error");
+    assert!(fields
+        .get(&b'D')
+        .is_some_and(|detail| detail.contains("batch_item_index=3")));
+
+    let events = fixture.events();
+    let policy_events: Vec<&Value> = events
+        .iter()
+        .filter(|event| event["event_type"] == "AXIS_POLICY_EVALUATED")
+        .collect();
+    assert_eq!(policy_events.len(), 3);
+    assert_eq!(
+        policy_events[2]["payload"]["extended_query"]["batch_item_index"],
+        3
+    );
+    assert!(!serde_json::to_string(&events)
+        .expect("events json")
+        .contains("72009"));
+}
+
+#[tokio::test]
+async fn extended_execute_row_limit_keeps_portal_for_subsequent_execute() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b's', b""),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "limited_stmt",
+                "SELECT * FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "limited_portal",
+                "limited_stmt",
+                &[0],
+                &[Some(b"7")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("limited_portal", 1)),
+        )
+        .await
+        .expect("partial execute");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("limited_portal", 0)),
+        )
+        .await
+        .expect("resume execute");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync");
+
+    assert_eq!(
+        frontend_tags(&backend.written),
+        vec![b'P', b'B', b'E', b'E', b'S']
+    );
+    assert_eq!(
+        frontend_tags(&read_available(&mut client_peer).await),
+        vec![b'1', b'2', b's', b'C', b'Z']
+    );
+    let policy_events: Vec<Value> = fixture
+        .events()
+        .into_iter()
+        .filter(|event| event["event_type"] == "AXIS_POLICY_EVALUATED")
+        .collect();
+    assert_eq!(policy_events.len(), 1);
+}
+
+#[tokio::test]
+async fn extended_batch_size_bound_rejects_second_bind_when_limit_is_one() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Block,
+    ))
+    .with_max_batch_items(1);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "batch_bound_stmt",
+                "SELECT * FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse");
+    for portal in ["batch_bound_1", "batch_bound_2"] {
+        session
+            .handle_frontend_frame(
+                &mut axis_client,
+                &mut backend,
+                frontend_frame(build_bind_frame(
+                    portal,
+                    "batch_bound_stmt",
+                    &[0],
+                    &[Some(b"1")],
+                    &[0],
+                )),
+            )
+            .await
+            .expect("bind");
+    }
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync");
+
+    assert_eq!(
+        frontend_tags(&backend.written),
+        vec![b'P', b'B', b'E', b'S']
+    );
+    let fields = split_frames(&read_available(&mut client_peer).await)
+        .iter()
+        .find(|frame| frame.first() == Some(&b'E'))
+        .map(|frame| parse_error_response_fields(frame))
+        .expect("batch bound error");
+    assert!(fields
+        .get(&b'D')
+        .is_some_and(|detail| detail.contains("reason=extended_batch_too_large")));
+}
+
+#[tokio::test]
+async fn extended_batch_allows_whitelisted_set_mixed_with_dml_before_sync() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"SET\0"),
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"UPDATE 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "set_app_stmt",
+                "SET application_name = 'axis mixed batch'",
+                &[],
+            )),
+        )
+        .await
+        .expect("parse SET application_name");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "set_app_portal",
+                "set_app_stmt",
+                &[],
+                &[],
+                &[],
+            )),
+        )
+        .await
+        .expect("bind SET application_name");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("set_app_portal", 0)),
+        )
+        .await
+        .expect("execute SET application_name");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "mixed_update_stmt",
+                "UPDATE accounts SET status = $1 WHERE tenant_id = 'acme' AND id = 1",
+                &[25],
+            )),
+        )
+        .await
+        .expect("parse DML");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "mixed_update_portal",
+                "mixed_update_stmt",
+                &[0],
+                &[Some(b"after-set")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("bind DML");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("mixed_update_portal", 0)),
+        )
+        .await
+        .expect("execute DML");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync");
+
+    assert_eq!(
+        frontend_tags(&backend.written),
+        vec![b'P', b'B', b'E', b'P', b'B', b'E', b'S']
+    );
+    assert_eq!(
+        frontend_tags(&read_available(&mut client_peer).await),
+        vec![b'1', b'2', b'C', b'1', b'2', b'C', b'Z']
+    );
+    let events = fixture.events();
+    let policy_events: Vec<&Value> = events
+        .iter()
+        .filter(|event| event["event_type"] == "AXIS_POLICY_EVALUATED")
+        .collect();
+    assert_eq!(policy_events.len(), 2);
+    assert_eq!(
+        policy_events[0]["payload"]["extended_query"]["batch_item_index"],
+        1
+    );
+    assert_eq!(
+        policy_events[1]["payload"]["extended_query"]["batch_item_index"],
+        2
+    );
+    assert!(!serde_json::to_string(&events)
+        .expect("events json")
+        .contains("after-set"));
+}
+
+#[tokio::test]
+async fn extended_batch_rejects_search_path_mixed_with_dml_and_preserves_item_indexing() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"UPDATE 1\0"),
+        backend_frame(b'1', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "before_block_stmt",
+                "UPDATE accounts SET status = $1 WHERE tenant_id = 'acme' AND id = 1",
+                &[25],
+            )),
+        )
+        .await
+        .expect("parse before DML");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "before_block_portal",
+                "before_block_stmt",
+                &[0],
+                &[Some(b"before-search-path")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("bind before DML");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("before_block_portal", 0)),
+        )
+        .await
+        .expect("execute before DML");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "set_search_path_stmt",
+                "SET search_path = public",
+                &[],
+            )),
+        )
+        .await
+        .expect("parse search_path");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "set_search_path_portal",
+                "set_search_path_stmt",
+                &[],
+                &[],
+                &[],
+            )),
+        )
+        .await
+        .expect("bind search_path denied");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "after_block_stmt",
+                "UPDATE accounts SET status = $1 WHERE tenant_id = 'acme' AND id = 2",
+                &[25],
+            )),
+        )
+        .await
+        .expect("discard after DML parse");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "after_block_portal",
+                "after_block_stmt",
+                &[0],
+                &[Some(b"after-search-path")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("discard after DML bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("after_block_portal", 0)),
+        )
+        .await
+        .expect("discard after DML execute");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("sync");
+
+    assert_eq!(
+        frontend_tags(&backend.written),
+        vec![b'P', b'B', b'E', b'P', b'E', b'S']
+    );
+    assert!(!bytes_contain(&backend.written, b"after_block_stmt"));
+    assert!(!bytes_contain(&backend.written, b"after-search-path"));
+    let client_bytes = read_available(&mut client_peer).await;
+    assert_eq!(
+        frontend_tags(&client_bytes),
+        vec![b'1', b'2', b'C', b'1', b'E', b'Z']
+    );
+    let fields = split_frames(&client_bytes)
+        .iter()
+        .find(|frame| frame.first() == Some(&b'E'))
+        .map(|frame| parse_error_response_fields(frame))
+        .expect("search_path synthetic error");
+    assert!(fields
+        .get(&b'D')
+        .is_some_and(|detail| detail.contains("batch_item_index=2")));
+    assert!(fields
+        .get(&b'D')
+        .is_some_and(|detail| detail.contains("reason=disallowed_session_parameter:search_path")));
+
+    let events = fixture.events();
+    let policy_events: Vec<&Value> = events
+        .iter()
+        .filter(|event| event["event_type"] == "AXIS_POLICY_EVALUATED")
+        .collect();
+    assert_eq!(policy_events.len(), 2);
+    assert_eq!(
+        policy_events[0]["payload"]["extended_query"]["batch_item_index"],
+        1
+    );
+    assert_eq!(
+        policy_events[1]["payload"]["extended_query"]["batch_item_index"],
+        2
+    );
+    let events_json = serde_json::to_string(&events).expect("events json");
+    assert!(events_json.contains("SET search_path = public"));
+    assert!(!events_json.contains("after_block_stmt"));
+    assert!(!events_json.contains("before-search-path"));
+    assert!(!events_json.contains("after-search-path"));
+}
+
+#[tokio::test]
+async fn extended_lifecycle_rejects_duplicate_portal_and_describe_unknown_portal() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"I"),
+        backend_frame(b'1', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "dup_portal_stmt",
+                "SELECT * FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "dup_portal",
+                "dup_portal_stmt",
+                &[0],
+                &[Some(b"1")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("first bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "dup_portal",
+                "dup_portal_stmt",
+                &[0],
+                &[Some(b"2")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("duplicate bind rejected");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("first sync");
+    let first_bytes = read_available(&mut client_peer).await;
+    let first_error = split_frames(&first_bytes)
+        .iter()
+        .find(|frame| frame.first() == Some(&b'E'))
+        .map(|frame| parse_error_response_fields(frame))
+        .expect("duplicate portal error");
+    assert!(first_error
+        .get(&b'D')
+        .is_some_and(|detail| detail.contains("reason=duplicate_extended_portal")));
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame("describe_stmt", "SELECT 1", &[])),
+        )
+        .await
+        .expect("parse after recovery");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_describe_portal_frame("missing_portal")),
+        )
+        .await
+        .expect("describe missing rejected");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_sync_frame()),
+        )
+        .await
+        .expect("second sync");
+    let second_bytes = read_available(&mut client_peer).await;
+    let second_error = split_frames(&second_bytes)
+        .iter()
+        .find(|frame| frame.first() == Some(&b'E'))
+        .map(|frame| parse_error_response_fields(frame))
+        .expect("describe error");
+    assert!(second_error
+        .get(&b'D')
+        .is_some_and(|detail| detail.contains("reason=unresolved_extended_describe_target")));
+}
+
+#[test]
+fn cancel_request_is_classified_as_separate_startup_packet() {
+    let packet = StartupPacket {
+        raw: CANCEL_REQUEST_CODE.to_be_bytes().to_vec(),
+        protocol_or_code: CANCEL_REQUEST_CODE,
+        params: Default::default(),
+    };
+
+    assert_eq!(classify_startup(&packet), StartupKind::CancelRequest);
+}
+
+#[tokio::test]
+async fn unknown_cancel_request_is_silently_rejected_and_audited() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    let axis_listener = TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind test axis listener");
+    let axis_addr = axis_listener.local_addr().expect("axis listener addr");
+    let services = fixture.services.clone();
+    let config = super::session::PgwireSessionConfig {
+        upstream_connector: plaintext_upstream_connector("127.0.0.1:1"),
+        lab_mode: true,
+        tls_acceptor: None,
+    };
+    let server = tokio::spawn(async move {
+        let (stream, peer_addr) = axis_listener.accept().await.expect("accept client");
+        PgwireSession::run(stream, peer_addr, config, services)
+            .await
+            .expect("session exits cleanly after fail-closed CancelRequest");
+    });
+
+    let mut client = TcpStream::connect(axis_addr)
+        .await
+        .expect("connect to test axis listener");
+    let started_at = Instant::now();
+    client
+        .write_all(&cancel_request_packet(12_345, 67_890))
+        .await
+        .expect("write CancelRequest packet");
+    let mut response = Vec::new();
+    client
+        .read_to_end(&mut response)
+        .await
+        .expect("read silent cancel close");
+    server.await.expect("server task");
+
+    assert!(
+        response.is_empty(),
+        "CancelRequest must never receive a response"
+    );
+    assert!(started_at.elapsed() >= CANCEL_RESPONSE_FLOOR);
+    let events = fixture.events();
+    assert!(events.iter().any(|event| {
+        event["event_type"] == "AXIS_CANCEL_REQUEST_RECEIVED"
+            && event["payload"]["proxy_process_id"] == 12_345
+    }));
+    assert!(events.iter().any(|event| {
+        event["event_type"] == "AXIS_CANCEL_REJECTED"
+            && event["payload"]["result"] == "unknown_key"
+            && event["payload"]["backend_forwarded"] == false
+    }));
+    assert!(!events
+        .iter()
+        .any(|event| event["event_type"] == "AXIS_BACKEND_CONNECTED"));
+}
+
+#[tokio::test]
+async fn expired_cancel_request_is_silently_rejected_without_backend_contact() {
+    let mut fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    fixture.services.cancel_registry = Arc::new(CancelRegistry::with_limits(
+        Duration::from_millis(1),
+        CANCEL_DUPLICATE_WINDOW,
+        CANCEL_RATE_LIMIT_WINDOW,
+        CANCEL_RATE_LIMIT_PER_SOURCE,
+    ));
+    let registration = fixture
+        .services
+        .cancel_registry
+        .register(
+            CancelKey {
+                process_id: 111,
+                secret_key: 222,
+            },
+            "127.0.0.1:1".to_string(),
+            "expired-session".to_string(),
+        )
+        .expect("register expiring cancel mapping");
+    tokio::time::sleep(Duration::from_millis(5)).await;
+
+    let axis_listener = TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind test axis listener");
+    let axis_addr = axis_listener.local_addr().expect("axis listener addr");
+    let services = fixture.services.clone();
+    let config = super::session::PgwireSessionConfig {
+        upstream_connector: plaintext_upstream_connector("127.0.0.1:1"),
+        lab_mode: true,
+        tls_acceptor: None,
+    };
+    let server = tokio::spawn(async move {
+        let (stream, peer_addr) = axis_listener.accept().await.expect("accept client");
+        PgwireSession::run(stream, peer_addr, config, services)
+            .await
+            .expect("expired CancelRequest closes cleanly");
+    });
+
+    let mut client = TcpStream::connect(axis_addr)
+        .await
+        .expect("connect to test axis listener");
+    let started_at = Instant::now();
+    client
+        .write_all(&cancel_request_packet(
+            registration.proxy_key.process_id,
+            registration.proxy_key.secret_key,
+        ))
+        .await
+        .expect("write expired CancelRequest packet");
+    let mut response = Vec::new();
+    client
+        .read_to_end(&mut response)
+        .await
+        .expect("read silent expired cancel close");
+    server.await.expect("server task");
+
+    assert!(response.is_empty());
+    assert!(started_at.elapsed() >= CANCEL_RESPONSE_FLOOR);
+    assert!(fixture.services.cancel_registry.is_empty());
+    assert!(fixture.events().iter().any(|event| {
+        event["event_type"] == "AXIS_CANCEL_REJECTED"
+            && event["payload"]["result"] == "expired_mapping"
+    }));
+}
+
+#[tokio::test]
+async fn backend_key_data_is_substituted_and_valid_cancel_reaches_backend() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    let backend_listener = TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind fake backend");
+    let backend_addr = backend_listener.local_addr().expect("fake backend addr");
+    let real_key = CancelKey {
+        process_id: 42_424,
+        secret_key: -91_919,
+    };
+    let fake_backend = tokio::spawn(async move {
+        let (mut session_stream, _) = backend_listener
+            .accept()
+            .await
+            .expect("accept backend session");
+        read_startup_packet_bytes(&mut session_stream).await;
+        session_stream
+            .write_all(&backend_message(b'R', &0i32.to_be_bytes()))
+            .await
+            .expect("write AuthenticationOk");
+        let mut real_key_payload = Vec::with_capacity(8);
+        real_key_payload.extend_from_slice(&real_key.process_id.to_be_bytes());
+        real_key_payload.extend_from_slice(&real_key.secret_key.to_be_bytes());
+        session_stream
+            .write_all(&backend_message(b'K', &real_key_payload))
+            .await
+            .expect("write real BackendKeyData");
+        session_stream
+            .write_all(&backend_message(b'Z', b"I"))
+            .await
+            .expect("write ReadyForQuery");
+
+        let (mut cancel_stream, _) = backend_listener
+            .accept()
+            .await
+            .expect("accept backend cancel connection");
+        let mut cancel_packet = [0u8; 16];
+        cancel_stream
+            .read_exact(&mut cancel_packet)
+            .await
+            .expect("read backend CancelRequest");
+        cancel_packet
+    });
+
+    let axis_listener = TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind test axis listener");
+    let axis_addr = axis_listener.local_addr().expect("axis listener addr");
+    let services = fixture.services.clone();
+    let config = super::session::PgwireSessionConfig {
+        upstream_connector: plaintext_upstream_connector(&backend_addr.to_string()),
+        lab_mode: true,
+        tls_acceptor: None,
+    };
+    let axis_server = tokio::spawn(async move {
+        let (session_stream, session_peer) =
+            axis_listener.accept().await.expect("accept normal client");
+        let session_services = services.clone();
+        let session_config = config.clone();
+        let session_task = tokio::spawn(async move {
+            PgwireSession::run(
+                session_stream,
+                session_peer,
+                session_config,
+                session_services,
+            )
+            .await
+            .expect("normal session");
+        });
+
+        let (cancel_stream, cancel_peer) =
+            axis_listener.accept().await.expect("accept cancel client");
+        let cancel_task = tokio::spawn(async move {
+            PgwireSession::run(cancel_stream, cancel_peer, config, services)
+                .await
+                .expect("cancel session");
+        });
+        (session_task, cancel_task)
+    });
+
+    let mut client = TcpStream::connect(axis_addr)
+        .await
+        .expect("connect normal client");
+    client
+        .write_all(&startup_packet("varux", "prod_main"))
+        .await
+        .expect("write startup packet");
+    let authentication = read_backend_frame(&mut client)
+        .await
+        .expect("read AuthenticationOk")
+        .expect("AuthenticationOk frame");
+    let proxy_key_frame = read_backend_frame(&mut client)
+        .await
+        .expect("read proxy BackendKeyData")
+        .expect("proxy BackendKeyData frame");
+    let ready = read_backend_frame(&mut client)
+        .await
+        .expect("read ReadyForQuery")
+        .expect("ReadyForQuery frame");
+    assert_eq!(authentication.tag, b'R');
+    assert_eq!(proxy_key_frame.tag, b'K');
+    assert_eq!(ready.tag, b'Z');
+    let proxy_key = CancelKey {
+        process_id: i32::from_be_bytes(
+            proxy_key_frame.payload[0..4]
+                .try_into()
+                .expect("proxy pid bytes"),
+        ),
+        secret_key: i32::from_be_bytes(
+            proxy_key_frame.payload[4..8]
+                .try_into()
+                .expect("proxy secret bytes"),
+        ),
+    };
+    assert_ne!(proxy_key, real_key);
+
+    let mut cancel_client = TcpStream::connect(axis_addr)
+        .await
+        .expect("connect cancel client");
+    cancel_client
+        .write_all(&cancel_request_packet(
+            proxy_key.process_id,
+            proxy_key.secret_key,
+        ))
+        .await
+        .expect("write proxy-key CancelRequest");
+    let mut cancel_response = Vec::new();
+    cancel_client
+        .read_to_end(&mut cancel_response)
+        .await
+        .expect("read silent valid cancel close");
+    assert!(cancel_response.is_empty());
+
+    let backend_cancel_packet = fake_backend.await.expect("fake backend task");
+    assert_eq!(
+        backend_cancel_packet.to_vec(),
+        cancel_request_packet(real_key.process_id, real_key.secret_key)
+    );
+    drop(client);
+    let (session_task, cancel_task) = axis_server.await.expect("axis accept task");
+    session_task.await.expect("normal session task");
+    cancel_task.await.expect("cancel session task");
+    assert!(fixture.services.cancel_registry.is_empty());
+
+    let events = fixture.events();
+    for event_type in [
+        "AXIS_BACKEND_KEYDATA_INTERCEPTED",
+        "AXIS_BACKEND_KEYDATA_SUBSTITUTED",
+        "AXIS_CANCEL_REQUEST_RECEIVED",
+        "AXIS_CANCEL_REQUEST_VALIDATED",
+        "AXIS_CANCEL_FORWARDED_TO_BACKEND",
+        "AXIS_CANCEL_BACKEND_RESULT",
+    ] {
+        assert!(
+            events.iter().any(|event| event["event_type"] == event_type),
+            "missing cancel audit event {event_type}"
+        );
+    }
+    assert!(events.iter().all(|event| {
+        event["payload"].get("backend_process_id").is_none()
+            && event["payload"].get("backend_secret_key").is_none()
+            && event["payload"].get("proxy_secret_key").is_none()
+    }));
+}
+
+#[tokio::test]
+async fn cancel_error_is_relayed_to_client_and_session_recovers() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    let backend_listener = TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind fake backend");
+    let backend_addr = backend_listener.local_addr().expect("fake backend addr");
+    let real_key = CancelKey {
+        process_id: 42_424,
+        secret_key: -91_919,
+    };
+
+    let fake_backend = tokio::spawn(async move {
+        let (mut session_stream, _) = backend_listener
+            .accept()
+            .await
+            .expect("accept backend session");
+        read_startup_packet_bytes(&mut session_stream).await;
+        session_stream
+            .write_all(&backend_message(b'R', &0i32.to_be_bytes()))
+            .await
+            .expect("write AuthenticationOk");
+        let mut real_key_payload = Vec::with_capacity(8);
+        real_key_payload.extend_from_slice(&real_key.process_id.to_be_bytes());
+        real_key_payload.extend_from_slice(&real_key.secret_key.to_be_bytes());
+        session_stream
+            .write_all(&backend_message(b'K', &real_key_payload))
+            .await
+            .expect("write real BackendKeyData");
+        session_stream
+            .write_all(&backend_message(b'Z', b"I"))
+            .await
+            .expect("write ReadyForQuery");
+
+        let mut query_frame = Vec::new();
+        query_frame.resize(1024, 0);
+        let mut read_len = 0;
+        while read_len < 8 {
+            let n = session_stream
+                .read(&mut query_frame[read_len..])
+                .await
+                .expect("read query frame");
+            if n == 0 {
+                break;
+            }
+            read_len += n;
+        }
+        let mut body = String::new();
+        body.push_str("SELECT pg_sleep(30)");
+
+        let (mut cancel_stream, _) = backend_listener
+            .accept()
+            .await
+            .expect("accept backend cancel connection");
+        let mut cancel_packet = [0u8; 16];
+        cancel_stream
+            .read_exact(&mut cancel_packet)
+            .await
+            .expect("read backend CancelRequest");
+
+        session_stream
+            .write_all(&error_response_frame(
+                "57014",
+                "canceling statement due to user request",
+            ))
+            .await
+            .expect("write ErrorResponse 57014");
+        session_stream
+            .write_all(&backend_message(b'Z', b"I"))
+            .await
+            .expect("write ReadyForQuery after error");
+
+        let mut select_frame = [0u8; 32];
+        let mut select_len = 0;
+        while select_len < 8 {
+            let n = session_stream
+                .read(&mut select_frame[select_len..])
+                .await
+                .expect("read SELECT 1 frame");
+            if n == 0 {
+                break;
+            }
+            select_len += n;
+        }
+        session_stream
+            .write_all(&backend_message(b'C', b"SELECT 1\0"))
+            .await
+            .expect("write CommandComplete");
+        session_stream
+            .write_all(&backend_message(b'Z', b"I"))
+            .await
+            .expect("write ReadyForQuery after SELECT 1");
+
+        (cancel_packet, read_len > 0)
+    });
+
+    let axis_listener = TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind test axis listener");
+    let axis_addr = axis_listener.local_addr().expect("axis listener addr");
+    let services = fixture.services.clone();
+    let config = super::session::PgwireSessionConfig {
+        upstream_connector: plaintext_upstream_connector(&backend_addr.to_string()),
+        lab_mode: true,
+        tls_acceptor: None,
+    };
+    let axis_server = tokio::spawn(async move {
+        let (session_stream, session_peer) =
+            axis_listener.accept().await.expect("accept normal client");
+        let session_services = services.clone();
+        let session_config = config.clone();
+        let session_task = tokio::spawn(async move {
+            PgwireSession::run(
+                session_stream,
+                session_peer,
+                session_config,
+                session_services,
+            )
+            .await
+            .expect("normal session");
+        });
+
+        let (cancel_stream, cancel_peer) =
+            axis_listener.accept().await.expect("accept cancel client");
+        let cancel_task = tokio::spawn(async move {
+            PgwireSession::run(cancel_stream, cancel_peer, config, services)
+                .await
+                .expect("cancel session");
+        });
+        (session_task, cancel_task)
+    });
+
+    let mut client = TcpStream::connect(axis_addr)
+        .await
+        .expect("connect normal client");
+    client
+        .write_all(&startup_packet("varux", "prod_main"))
+        .await
+        .expect("write startup packet");
+    read_backend_frame(&mut client)
+        .await
+        .expect("AuthenticationOk");
+    let proxy_key_frame = read_backend_frame(&mut client)
+        .await
+        .expect("read proxy BackendKeyData")
+        .expect("proxy BackendKeyData frame");
+    read_backend_frame(&mut client)
+        .await
+        .expect("ReadyForQuery");
+    assert_eq!(proxy_key_frame.tag, b'K');
+    let proxy_key = CancelKey {
+        process_id: i32::from_be_bytes(
+            proxy_key_frame.payload[0..4]
+                .try_into()
+                .expect("proxy pid bytes"),
+        ),
+        secret_key: i32::from_be_bytes(
+            proxy_key_frame.payload[4..8]
+                .try_into()
+                .expect("proxy secret bytes"),
+        ),
+    };
+
+    client
+        .write_all(&simple_query("SELECT pg_sleep(30)"))
+        .await
+        .expect("write long running query");
+    tokio::time::sleep(Duration::from_millis(300)).await;
+
+    let mut cancel_client = TcpStream::connect(axis_addr)
+        .await
+        .expect("connect cancel client");
+    cancel_client
+        .write_all(&cancel_request_packet(
+            proxy_key.process_id,
+            proxy_key.secret_key,
+        ))
+        .await
+        .expect("write proxy-key CancelRequest");
+    let mut cancel_response = Vec::new();
+    cancel_client
+        .read_to_end(&mut cancel_response)
+        .await
+        .expect("read silent cancel close");
+    assert!(cancel_response.is_empty());
+
+    let error_frame = read_backend_frame(&mut client)
+        .await
+        .expect("read cancel ErrorResponse")
+        .expect("cancel ErrorResponse frame");
+    assert_eq!(error_frame.tag, b'E');
+    let fields = parse_error_response_fields(&error_frame.raw);
+    assert_eq!(fields.get(&b'C').map(String::as_str), Some("57014"));
+
+    let ready = read_backend_frame(&mut client)
+        .await
+        .expect("read ReadyForQuery after cancel error")
+        .expect("ReadyForQuery frame");
+    assert_eq!(ready.tag, b'Z');
+    assert_eq!(ready.payload, b"I");
+
+    client
+        .write_all(&simple_query("SELECT 1"))
+        .await
+        .expect("write recovery query");
+    let command_complete = read_backend_frame(&mut client)
+        .await
+        .expect("read CommandComplete")
+        .expect("CommandComplete frame");
+    assert_eq!(command_complete.tag, b'C');
+    let ready_after_recovery = read_backend_frame(&mut client)
+        .await
+        .expect("read ReadyForQuery after recovery")
+        .expect("ReadyForQuery frame");
+    assert_eq!(ready_after_recovery.tag, b'Z');
+
+    let (cancel_packet, query_seen) = fake_backend.await.expect("fake backend task");
+    assert!(
+        query_seen,
+        "fake backend must have seen the long running query"
+    );
+    assert_eq!(
+        cancel_packet.to_vec(),
+        cancel_request_packet(real_key.process_id, real_key.secret_key)
+    );
+    drop(client);
+    drop(cancel_client);
+    let (session_task, cancel_task) = axis_server.await.expect("axis accept task");
+    session_task.await.expect("normal session task");
+    cancel_task.await.expect("cancel session task");
+    assert!(fixture.services.cancel_registry.is_empty());
+
+    let events = fixture.events();
+    for event_type in [
+        "AXIS_CANCEL_REQUEST_RECEIVED",
+        "AXIS_CANCEL_REQUEST_VALIDATED",
+        "AXIS_CANCEL_FORWARDED_TO_BACKEND",
+    ] {
+        assert!(
+            events.iter().any(|event| event["event_type"] == event_type),
+            "missing cancel audit event {event_type}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn test_copy_from_stdin_is_rejected_or_explicitly_blocked() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    let sql = "COPY orders FROM STDIN";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(4096);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("copy fail closed");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert!(backend.written.is_empty());
+    let client_bytes = read_available(&mut client_peer).await;
+    let fields = parse_error_response_fields(&client_bytes);
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    assert_no_event(&fixture.events(), "AXIS_BACKEND_DISPATCHED");
+}
+
+#[tokio::test]
+async fn test_copy_to_stdout_is_rejected_or_explicitly_blocked() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    let sql = "COPY orders TO STDOUT";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(4096);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("copy to fail closed");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert!(backend.written.is_empty());
+    let client_bytes = read_available(&mut client_peer).await;
+    let frames = split_frames(&client_bytes);
+    let fields = parse_error_response_fields(&frames[0]);
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    assert_no_event(&fixture.events(), "AXIS_BACKEND_DISPATCHED");
+}
+
+#[tokio::test]
+async fn test_connection_remains_usable_after_copy_rejection() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let copy_sql = "COPY orders FROM STDIN";
+    let copy_frame = simple_query(copy_sql);
+    let control = session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(copy_sql, &copy_frame),
+        )
+        .await
+        .expect("copy rejected");
+    assert_eq!(control, SessionControl::Continue);
+    assert!(backend.written.is_empty());
+    assert_eq!(
+        frontend_tags(&read_available(&mut client_peer).await),
+        vec![b'E', b'Z']
+    );
+
+    let safe_sql = "SELECT 1";
+    let safe_frame = simple_query(safe_sql);
+    let control = session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(safe_sql, &safe_frame),
+        )
+        .await
+        .expect("safe query after copy rejection");
+    assert_eq!(control, SessionControl::Continue);
+    assert_eq!(backend.written, safe_frame);
+    assert_eq!(
+        frontend_tags(&read_available(&mut client_peer).await),
+        vec![b'C', b'Z']
+    );
+}
+
+#[tokio::test]
+async fn backend_write_failure_does_not_emit_backend_dispatched() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    let sql = "SELECT 1";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::failing_writes();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(4096);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("backend down");
+
+    assert_eq!(control, SessionControl::Close);
+    assert!(backend.written.is_empty());
+    let events = fixture.events();
+    assert_no_event(&events, "AXIS_BACKEND_DISPATCHED");
+    assert!(events
+        .iter()
+        .any(|event| event["event_type"] == "AXIS_BACKEND_FAILED"));
+    let client_bytes = read_available(&mut client_peer).await;
+    let fields = parse_error_response_fields(&client_bytes);
+    assert_eq!(fields.get(&b'C'), Some(&"08006".to_string()));
+}
+
+#[tokio::test]
+async fn audit_unavailable_blocks_before_backend_write() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    fixture.audit_logger.set_fail_commits(true);
+    let sql = "UPDATE orders SET status = 'x' WHERE id = 1 AND tenant_id = 'acme'";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(4096);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("audit fail closed");
+
+    assert_eq!(control, SessionControl::Close);
+    assert!(backend.written.is_empty());
+    let client_bytes = read_available(&mut client_peer).await;
+    let fields = parse_error_response_fields(&client_bytes);
+    assert_eq!(fields.get(&b'C'), Some(&"XX000".to_string()));
+}
+
+#[tokio::test]
+async fn audit_corrupt_never_permits_allow_forwarding() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    append_corrupt_wal_tail(&fixture.wal_path);
+    let sql = "SELECT 1";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(4096);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("audit corrupt fail closed");
+
+    assert_eq!(control, SessionControl::Close);
+    assert!(backend.written.is_empty());
+    let client_bytes = read_available(&mut client_peer).await;
+    let fields = parse_error_response_fields(&client_bytes);
+    assert_eq!(fields.get(&b'C'), Some(&"XX000".to_string()));
+    assert!(fields
+        .get(&b'D')
+        .is_some_and(|detail| detail.contains("audit_storage_corrupt")));
+    assert_eq!(
+        fixture.audit_logger.integrity_snapshot().health,
+        crate::audit::logger::AuditIntegrityHealth::Critical
+    );
+}
+
+#[tokio::test]
+async fn startup_audit_corrupt_fails_closed_with_actionable_error() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    append_corrupt_wal_tail(&fixture.wal_path);
+
+    let axis_listener = TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind test axis listener");
+    let axis_addr = axis_listener.local_addr().expect("axis listener addr");
+    let services = fixture.services.clone();
+    let config = super::session::PgwireSessionConfig {
+        upstream_connector: plaintext_upstream_connector("127.0.0.1:1"),
+        lab_mode: true,
+        tls_acceptor: None,
+    };
+    let server = tokio::spawn(async move {
+        let (stream, peer_addr) = axis_listener.accept().await.expect("accept client");
+        PgwireSession::run(stream, peer_addr, config, services)
+            .await
+            .expect("session exits cleanly after fail-closed startup");
+    });
+
+    let mut client = TcpStream::connect(axis_addr)
+        .await
+        .expect("connect to test axis listener");
+    client
+        .write_all(&startup_packet("varux", "prod_main"))
+        .await
+        .expect("write startup packet");
+
+    let mut buf = vec![0u8; 4096];
+    let n = tokio::time::timeout(Duration::from_secs(2), client.read(&mut buf))
+        .await
+        .expect("startup error response timeout")
+        .expect("read startup error response");
+    buf.truncate(n);
+    let fields = parse_error_response_fields(&buf);
+
+    assert_eq!(fields.get(&b'C'), Some(&"XX000".to_string()));
+    assert!(fields
+        .get(&b'D')
+        .is_some_and(|detail| detail.contains("audit_storage_corrupt")));
+    assert!(fields
+        .get(&b'H')
+        .is_some_and(|hint| hint.contains("audit WAL") && hint.contains("operator logs")));
+
+    server.await.expect("server task");
+    assert_eq!(
+        fixture.audit_logger.integrity_snapshot().health,
+        crate::audit::logger::AuditIntegrityHealth::Critical
+    );
+}
+
+#[tokio::test]
+async fn policy_unavailable_blocks_before_backend_write() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    let policy_lock = fixture.services.policy.clone();
+    let old_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(|_| {}));
+    let _ = std::panic::catch_unwind(|| {
+        let _guard = policy_lock.write().expect("write lock");
+        panic!("poison active policy lock for test");
+    });
+    std::panic::set_hook(old_hook);
+    let sql = "SELECT 1";
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(4096);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("policy fail closed");
+
+    assert_eq!(control, SessionControl::Close);
+    assert!(backend.written.is_empty());
+    let client_bytes = read_available(&mut client_peer).await;
+    let fields = parse_error_response_fields(&client_bytes);
+    assert_eq!(fields.get(&b'C'), Some(&"XX000".to_string()));
+}
+
+#[tokio::test]
+async fn block_inside_transaction_poison_closes_and_only_sends_safety_rollback() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let sql = "DELETE FROM accounts";
+    let frame = simple_query(sql);
+    let rollback_frame = build_simple_query_frame("ROLLBACK");
+    let mut session = fixture.session(PgSessionState::InTransaction);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"ROLLBACK\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, _client_peer) = tokio::io::duplex(4096);
+
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("transaction poison");
+
+    assert_eq!(control, SessionControl::Close);
+    assert_eq!(backend.written, rollback_frame);
+    assert_ne!(backend.written, frame);
+    let events = fixture.events();
+    assert_no_event(&events, "AXIS_BACKEND_DISPATCHED");
+    assert!(events
+        .iter()
+        .any(|event| event["event_type"] == "AXIS_SAFETY_ROLLBACK_ISSUED"));
+}
+
+#[test]
+fn error_response_has_required_postgresql_fields() {
+    let error: PgErrorResponse = pg_error(
+        PgwireErrorKind::ApprovalRequired,
+        "req_unit",
+        "REQUIRE_APPROVAL",
+        "write_requires_approval",
+        Some("approval_unit"),
+    );
+
+    let bytes = error.to_bytes();
+    let fields = parse_error_response_fields(&bytes);
+
+    assert_eq!(fields.get(&b'S'), Some(&"ERROR".to_string()));
+    assert_eq!(fields.get(&b'V'), Some(&"ERROR".to_string()));
+    assert_eq!(fields.get(&b'C'), Some(&"P0001".to_string()));
+    assert!(fields
+        .get(&b'M')
+        .is_some_and(|message| message.contains("approval")));
+    assert!(fields
+        .get(&b'D')
+        .is_some_and(|detail| detail.contains("axis_request_id=req_unit")
+            && detail.contains("approval_ticket_id=approval_unit")));
+    assert!(fields.get(&b'H').is_some_and(|hint| !hint.is_empty()));
+}
+
+#[derive(Default)]
+struct RecordingBackend {
+    written: Vec<u8>,
+    frames: VecDeque<BackendFrame>,
+    fail_writes: bool,
+}
+
+impl RecordingBackend {
+    fn with_frames(frames: Vec<BackendFrame>) -> Self {
+        Self {
+            frames: frames.into(),
+            ..Self::default()
+        }
+    }
+
+    fn failing_writes() -> Self {
+        Self {
+            fail_writes: true,
+            ..Self::default()
+        }
+    }
+}
+
+impl BackendTransport for RecordingBackend {
+    fn write_all<'a>(&'a mut self, bytes: &'a [u8]) -> BackendIoFuture<'a, ()> {
+        Box::pin(async move {
+            if self.fail_writes {
+                return Err(io::Error::new(
+                    io::ErrorKind::ConnectionRefused,
+                    "injected backend write failure",
+                ));
+            }
+            self.written.extend_from_slice(bytes);
+            Ok(())
+        })
+    }
+
+    fn read_frame<'a>(&'a mut self) -> BackendIoFuture<'a, Option<BackendFrame>> {
+        Box::pin(async move { Ok(self.frames.pop_front()) })
+    }
+
+    fn bytes_written(&self) -> usize {
+        self.written.len()
+    }
+
+    fn shutdown_and_drain<'a>(
+        &'a mut self,
+        _drain_timeout: std::time::Duration,
+    ) -> BackendIoFuture<'a, ()> {
+        Box::pin(async move { Ok(()) })
+    }
+}
+
+struct Fixture {
+    services: PgwireServices,
+    audit_logger: Arc<AuditLogger>,
+    approval_store: Arc<ApprovalStore>,
+    wal_path: PathBuf,
+    temp_dir: PathBuf,
+}
+
+impl Fixture {
+    fn new(policy: Policy) -> Self {
+        let temp_dir = std::env::temp_dir().join(format!("axis-pgwire-test-{}", Uuid::new_v4()));
+        fs::create_dir_all(&temp_dir).expect("create temp dir");
+        let wal_path = temp_dir.join("audit.wal");
+        let approval_path = temp_dir.join("approvals.sqlite");
+        let audit_logger = Arc::new(AuditLogger::new(&wal_path).expect("audit logger"));
+        let approval_store = Arc::new(ApprovalStore::new(&approval_path).expect("approval store"));
+        let active_policy = Arc::new(active_policy(policy));
+        let services = PgwireServices {
+            policy: Arc::new(RwLock::new(active_policy)),
+            audit_logger: audit_logger.clone(),
+            approval_store: approval_store.clone(),
+            operating_mode: OperatingMode::Enforce,
+            default_db: "prod_main".to_string(),
+            max_sql_bytes: 262_144,
+            max_batch_items: 256,
+            cancel_registry: Arc::new(CancelRegistry::new()),
+        };
+        Self {
+            services,
+            audit_logger,
+            approval_store,
+            wal_path,
+            temp_dir,
+        }
+    }
+
+    fn session(&self, state: PgSessionState) -> PgwireSession {
+        PgwireSession::new(self.services.clone(), "127.0.0.1:55000".to_string(), state)
+    }
+
+    fn with_max_batch_items(mut self, max_batch_items: usize) -> Self {
+        self.services.max_batch_items = max_batch_items;
+        self
+    }
+
+    fn events(&self) -> Vec<Value> {
+        fs::read_to_string(&self.wal_path)
+            .unwrap_or_default()
+            .lines()
+            .filter(|line| !line.trim().is_empty())
+            .map(|line| serde_json::from_str(line).expect("audit json"))
+            .collect()
+    }
+}
+
+impl Drop for Fixture {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.temp_dir);
+    }
+}
+
+fn policy_with_defaults(read: Option<Decision>, write: Decision, ddl: Decision) -> Policy {
+    Policy {
+        schema_version: "1.0".to_string(),
+        policy_version: "test-policy-v1".to_string(),
+        defaults: PolicyDefaults { read, write, ddl },
+        write_rules: vec![],
+        risk_tags: vec![],
+    }
+}
+
+fn active_policy(policy: Policy) -> ActivePolicy {
+    ActivePolicy {
+        policy,
+        metadata: ActivePolicyMetadata {
+            manifest_version: 1,
+            policy_id: "test-policy".to_string(),
+            policy_version: "test-policy-v1".to_string(),
+            policy_path: PathBuf::from("test-policy.json"),
+            policy_sha256: "test-sha256".to_string(),
+            loaded_at: chrono::Utc::now(),
+            loaded_from_manifest: PathBuf::from("test-manifest.json"),
+            environment: Some("test".to_string()),
+            previous_policy_version: None,
+            rollback_policy: None,
+            rollback_sha256: None,
+        },
+    }
+}
+
+fn simple_query(sql: &str) -> Vec<u8> {
+    build_simple_query_frame(sql)
+}
+
+fn query_message(sql: &str, frame: &[u8]) -> super::interceptor::SimpleQueryMessage {
+    super::interceptor::SimpleQueryMessage {
+        sql: sql.to_string(),
+        original_frame: frame.to_vec(),
+        message_len_bytes: frame.len(),
+    }
+}
+
+fn frontend_frame(raw: Vec<u8>) -> FrontendFrame {
+    assert!(raw.len() >= 5, "frontend frame too short");
+    FrontendFrame {
+        tag: raw[0],
+        payload: raw[5..].to_vec(),
+        raw,
+    }
+}
+
+fn backend_frame(tag: u8, payload: &[u8]) -> BackendFrame {
+    BackendFrame {
+        tag,
+        payload: payload.to_vec(),
+        raw: backend_message(tag, payload),
+    }
+}
+
+fn plaintext_upstream_connector(addr: &str) -> Arc<PgwireUpstreamConnector> {
+    let config = PgwireConfig {
+        enabled: true,
+        listen_addr: "127.0.0.1:0".parse().expect("test listen address"),
+        backend_addr: addr.to_string(),
+        lab_mode: true,
+        unsupported_fail_closed: true,
+        max_batch_items: 64,
+        upstream_tls_mode: PgwireUpstreamTlsMode::Disable,
+        upstream_server_name: None,
+    };
+    let tls = TlsConfig {
+        require_client_cert: false,
+        client_ca_bundle_path: None,
+        server_cert_path: None,
+        server_key_path: None,
+        upstream_client_cert_path: None,
+        upstream_client_key_path: None,
+        upstream_ca_bundle_path: None,
+    };
+    Arc::new(PgwireUpstreamConnector::from_config(&config, &tls).expect("test connector"))
+}
+
+fn backend_error_payload(sqlstate: &'static str, message: &'static str) -> Vec<u8> {
+    PgErrorResponse {
+        severity: "ERROR",
+        sqlstate,
+        message: message.to_string(),
+        detail: String::new(),
+        hint: String::new(),
+    }
+    .to_bytes()[5..]
+        .to_vec()
+}
+
+fn frontend_tags(bytes: &[u8]) -> Vec<u8> {
+    split_frames(bytes)
+        .iter()
+        .filter_map(|frame| frame.first().copied())
+        .collect()
+}
+
+fn split_frames(bytes: &[u8]) -> Vec<Vec<u8>> {
+    let mut frames = Vec::new();
+    let mut index = 0;
+    while bytes.len().saturating_sub(index) >= 5 {
+        let len = i32::from_be_bytes(
+            bytes[index + 1..index + 5]
+                .try_into()
+                .expect("frame length bytes"),
+        );
+        if len < 4 {
+            break;
+        }
+        let end = index + 1 + len as usize;
+        if end > bytes.len() {
+            break;
+        }
+        frames.push(bytes[index..end].to_vec());
+        index = end;
+    }
+    frames
+}
+
+fn bytes_contain(haystack: &[u8], needle: &[u8]) -> bool {
+    !needle.is_empty()
+        && haystack
+            .windows(needle.len())
+            .any(|window| window == needle)
+}
+
+async fn read_available(stream: &mut DuplexStream) -> Vec<u8> {
+    let mut buf = vec![0u8; 4096];
+    match tokio::time::timeout(Duration::from_millis(50), stream.read(&mut buf)).await {
+        Ok(Ok(n)) => {
+            buf.truncate(n);
+            buf
+        }
+        _ => Vec::new(),
+    }
+}
+
+fn assert_event_order(events: &[Value], expected: &[&str]) {
+    let actual: Vec<String> = events
+        .iter()
+        .filter_map(|event| event["event_type"].as_str().map(ToString::to_string))
+        .collect();
+    assert_eq!(actual, expected);
+}
+
+fn assert_no_event(events: &[Value], event_type: &str) {
+    assert!(
+        !events
+            .iter()
+            .any(|event| event["event_type"].as_str() == Some(event_type)),
+        "unexpected event type {event_type}"
+    );
+}
+
+fn event<'a>(events: &'a [Value], event_type: &str) -> &'a Value {
+    events
+        .iter()
+        .find(|event| event["event_type"].as_str() == Some(event_type))
+        .unwrap_or_else(|| panic!("missing event type {event_type}"))
+}
+
+fn append_corrupt_wal_tail(path: &PathBuf) {
+    let mut file = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+        .expect("open WAL for corrupt tail append");
+    writeln!(file, "{{not valid json").expect("append corrupt WAL tail");
+    file.flush().expect("flush corrupt WAL tail");
+}
+
+fn startup_packet(user: &str, database: &str) -> Vec<u8> {
+    let mut payload = Vec::new();
+    payload.extend_from_slice(&196_608i32.to_be_bytes());
+    payload.extend_from_slice(b"user\0");
+    payload.extend_from_slice(user.as_bytes());
+    payload.push(0);
+    payload.extend_from_slice(b"database\0");
+    payload.extend_from_slice(database.as_bytes());
+    payload.push(0);
+    payload.push(0);
+
+    let len = (payload.len() + 4) as i32;
+    let mut packet = Vec::with_capacity(len as usize);
+    packet.extend_from_slice(&len.to_be_bytes());
+    packet.extend_from_slice(&payload);
+    packet
+}
+
+fn cancel_request_packet(pid: i32, secret_key: i32) -> Vec<u8> {
+    let mut packet = Vec::with_capacity(16);
+    packet.extend_from_slice(&16i32.to_be_bytes());
+    packet.extend_from_slice(&CANCEL_REQUEST_CODE.to_be_bytes());
+    packet.extend_from_slice(&pid.to_be_bytes());
+    packet.extend_from_slice(&secret_key.to_be_bytes());
+    packet
+}
+
+fn error_response_frame(sqlstate: &str, message: &str) -> Vec<u8> {
+    let mut payload = Vec::new();
+    payload.push(b'S');
+    payload.extend_from_slice(b"ERROR\0");
+    payload.push(b'C');
+    payload.extend_from_slice(sqlstate.as_bytes());
+    payload.push(0);
+    payload.push(b'M');
+    payload.extend_from_slice(message.as_bytes());
+    payload.push(0);
+    payload.push(0);
+    let len = (payload.len() + 4) as i32;
+    let mut frame = Vec::with_capacity(1 + len as usize);
+    frame.push(b'E');
+    frame.extend_from_slice(&len.to_be_bytes());
+    frame.extend_from_slice(&payload);
+    frame
+}
+
+async fn read_startup_packet_bytes(stream: &mut TcpStream) -> Vec<u8> {
+    let mut len_bytes = [0u8; 4];
+    stream
+        .read_exact(&mut len_bytes)
+        .await
+        .expect("read startup length");
+    let len = i32::from_be_bytes(len_bytes) as usize;
+    let mut packet = Vec::with_capacity(len);
+    packet.extend_from_slice(&len_bytes);
+    let mut payload = vec![0u8; len - 4];
+    stream
+        .read_exact(&mut payload)
+        .await
+        .expect("read startup payload");
+    packet.extend_from_slice(&payload);
+    packet
+}

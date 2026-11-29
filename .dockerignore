@@ -1,6 +1,70 @@
-target
-.git
+# Root Docker build context needs only: Cargo.toml, Cargo.lock, src/,
+# protocol-mysql/, policies/, docker/entrypoint.sh (see Dockerfile COPY lines).
+# demo/docker-compose.{pilot,reviewer}.yml also build root Dockerfile with
+# context `..` — everything below is safe to exclude there too.
+
+# VCS / CI
+.git/
+.github/
+
+# Rust build artifacts
+target/
+*.exe
+*.pdb
+
+# Node / Next.js / Electron outputs
+node_modules/
+**/node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+control-plane/playwright-report/
+control-plane/test-results/
+desktop/release*/
+
+# Web & desktop app trees (separate apps, not part of root image)
+control-plane/
+desktop/
+
+# Local env & secrets
 .env
+.env.*
+!.env.example
+keys/
+*.key
+*.private.json
+jwt.txt
+pki/
+
+# Runtime state & local data
+data/
+*.sqlite
+*.wal
 *.log
+*.err
 approvals.jsonl
+archive/
+.mimosa/
+**/.mimosa/
+
+# Docs, demo, evidence and verification trees
+docs/
+demo/
+verification-tools/
+varux-assessment-env/
+round5-mtls/
+native-pg-integration/
+tests/
+scripts/
+
+# IDE / OS artifacts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Compose files themselves (mounted configs live in policies/ and docker/)
 docker-compose.yml
+docker-compose.enterprise.yml

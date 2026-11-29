@@ -1,0 +1,149 @@
+name: axis-round5
+
+x-pg-common: &pg-common
+  image: postgres:16-bookworm
+  environment:
+    POSTGRES_USER: axis_executor
+    POSTGRES_DB: prod_main
+    POSTGRES_PASSWORD: unused-certificate-auth-only
+  entrypoint: ["/bin/bash", "/config/postgres-entrypoint.sh"]
+  volumes:
+    - ./pki:/pki:ro
+    - ./postgres-entrypoint.sh:/config/postgres-entrypoint.sh:ro
+    - ./pg_hba.conf:/config/pg_hba.conf:ro
+  networks: [round5]
+
+services:
+  pg-trusted:
+    <<: *pg-common
+    hostname: pg-trusted
+    environment:
+      POSTGRES_USER: axis_executor
+      POSTGRES_DB: prod_main
+      POSTGRES_PASSWORD: unused-certificate-auth-only
+      SERVER_CERT_FILE: pg-trusted.crt
+      SERVER_KEY_FILE: pg-trusted.key
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_cert_file=/var/lib/postgresql/round5-certs/server.crt
+      - -c
+      - ssl_key_file=/var/lib/postgresql/round5-certs/server.key
+      - -c
+      - ssl_ca_file=/pki/trusted-client-ca.crt
+      - -c
+      - hba_file=/config/pg_hba.conf
+      - -c
+      - log_connections=on
+      - -c
+      - log_disconnections=on
+      - -c
+      - log_line_prefix=%m [%p] user=%u db=%d app=%a client=%r
+    ports: ["17432:5432"]
+
+  pg-untrusted:
+    <<: *pg-common
+    hostname: pg-untrusted
+    environment:
+      POSTGRES_USER: axis_executor
+      POSTGRES_DB: prod_main
+      POSTGRES_PASSWORD: unused-certificate-auth-only
+      SERVER_CERT_FILE: pg-untrusted.crt
+      SERVER_KEY_FILE: pg-untrusted.key
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_cert_file=/var/lib/postgresql/round5-certs/server.crt
+      - -c
+      - ssl_key_file=/var/lib/postgresql/round5-certs/server.key
+      - -c
+      - ssl_ca_file=/pki/trusted-client-ca.crt
+      - -c
+      - hba_file=/config/pg_hba.conf
+      - -c
+      - log_connections=on
+      - -c
+      - log_disconnections=on
+    ports: ["17433:5432"]
+
+  pg-mismatch:
+    <<: *pg-common
+    hostname: pg-mismatch
+    environment:
+      POSTGRES_USER: axis_executor
+      POSTGRES_DB: prod_main
+      POSTGRES_PASSWORD: unused-certificate-auth-only
+      SERVER_CERT_FILE: pg-mismatch.crt
+      SERVER_KEY_FILE: pg-mismatch.key
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_cert_file=/var/lib/postgresql/round5-certs/server.crt
+      - -c
+      - ssl_key_file=/var/lib/postgresql/round5-certs/server.key
+      - -c
+      - ssl_ca_file=/pki/trusted-client-ca.crt
+      - -c
+      - hba_file=/config/pg_hba.conf
+      - -c
+      - log_connections=on
+      - -c
+      - log_disconnections=on
+    ports: ["17434:5432"]
+
+  pg-plaintext:
+    image: postgres:16-bookworm
+    hostname: pg-plaintext
+    environment:
+      POSTGRES_USER: axis_executor
+      POSTGRES_DB: prod_main
+      POSTGRES_PASSWORD: unused
+      ENABLE_SSL: "false"
+    entrypoint: ["/bin/bash", "/config/postgres-entrypoint.sh"]
+    command: ["postgres", "-c", "ssl=off", "-c", "hba_file=/config/pg_hba_plain.conf", "-c", "log_connections=on"]
+    volumes:
+      - ./pki:/pki:ro
+      - ./postgres-entrypoint.sh:/config/postgres-entrypoint.sh:ro
+      - ./pg_hba_plain.conf:/config/pg_hba_plain.conf:ro
+    networks: [round5]
+    ports: ["17435:5432"]
+
+  pg-untrusted-client-ok:
+    <<: *pg-common
+    hostname: round5-postgres
+    environment:
+      POSTGRES_USER: axis_executor
+      POSTGRES_DB: prod_main
+      POSTGRES_PASSWORD: unused-certificate-auth-only
+      SERVER_CERT_FILE: pg-trusted.crt
+      SERVER_KEY_FILE: pg-trusted.key
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_cert_file=/var/lib/postgresql/round5-certs/server.crt
+      - -c
+      - ssl_key_file=/var/lib/postgresql/round5-certs/server.key
+      - -c
+      - ssl_ca_file=/pki/untrusted-client-ca.crt
+      - -c
+      - hba_file=/config/pg_hba.conf
+      - -c
+      - log_connections=on
+      - -c
+      - log_disconnections=on
+    networks:
+      round5:
+        aliases: [round5-postgres]
+    ports: ["17436:5432"]
+
+networks:
+  round5:
+    name: axis-round5-net

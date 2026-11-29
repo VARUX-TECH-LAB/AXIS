@@ -1,0 +1,10 @@
+{
+  "manifest_version": 1,
+  "active_policy": "prod_safety_baseline_v1.json",
+  "policy_id": "prod_safety_baseline",
+  "policy_version": "1.0.0",
+  "sha256": "a2bd758db07a6a35f539a0db6d83aa0e7b9b0b07dbeeae8c5bb606b8b676e3c8",
+  "environment": "production",
+  "created_at": "2026-08-11T00:00:00Z",
+  "description": "Production safety baseline: read allowed, scoped writes require approval, DDL blocked"
+}

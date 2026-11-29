@@ -286,7 +286,7 @@ For availability concerns:
 
 ## Known Operational Gaps
 
-- No auth, TLS, or RBAC.
+- No RBAC.
 - No metrics or observability.
 - No log rotation.
 - Recovery procedures are manual and initial-level.

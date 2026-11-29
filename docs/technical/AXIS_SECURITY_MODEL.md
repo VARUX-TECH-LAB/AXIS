@@ -144,7 +144,7 @@ The current local baseline verifies:
 
 ## Explicit Non-Goals in v1
 
-- No auth, TLS, or RBAC.
+- No RBAC.
 - No production-grade tenant isolation.
 - No external secrets management.
 - No metrics or observability backend.

@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "gt_e2e_test",
+  "version": "1.0.0",
+  "mode": "enforce",
+  "defaults": {
+    "read": "ALLOW",
+    "write": "REQUIRE_APPROVAL",
+    "ddl": "BLOCK"
+  },
+  "write_rules": [
+    {
+      "id": "gt_e2e.ddl.drop_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DDL"],
+        "risk_signals": ["ddl_drop"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "drop_blocked"
+    },
+    {
+      "id": "gt_e2e.ddl.truncate_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DDL"],
+        "risk_signals": ["ddl_truncate"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "truncate_blocked"
+    },
+    {
+      "id": "gt_e2e.ddl.allow",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DDL"]
+      },
+      "decision": "ALLOW",
+      "reason_code": "ddl_allowed_for_e2e"
+    },
+    {
+      "id": "gt_e2e.insert.user_allow",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["INSERT"],
+        "scope": ["single"],
+        "risk_signals": ["scope_has_tenant_id"]
+      },
+      "decision": "ALLOW",
+      "reason_code": "write_allowed_for_e2e"
+    },
+    {
+      "id": "gt_e2e.update.scoped_allow",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["UPDATE"],
+        "scope": ["single"],
+        "risk_signals": ["scope_has_tenant_id", "scope_has_id"]
+      },
+      "decision": "ALLOW",
+      "reason_code": "write_allowed_for_e2e"
+    },
+    {
+      "id": "gt_e2e.delete.scoped_allow",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DELETE"],
+        "scope": ["single"],
+        "risk_signals": ["scope_has_tenant_id", "scope_has_id"]
+      },
+      "decision": "ALLOW",
+      "reason_code": "write_allowed_for_e2e"
+    },
+    {
+      "id": "gt_e2e.dml.cte_write_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DML"],
+        "risk_signals": ["cte_write"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "cte_write_blocked"
+    },
+    {
+      "id": "gt_e2e.read.select_for_update_approval",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["READ"],
+        "risk_signals": ["select_for_update"]
+      },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "select_for_update_requires_approval",
+      "approval": {
+        "approver_group": "dba_oncall",
+        "timeout_sec": 900,
+        "quorum": 1
+      }
+    },
+    {
+      "id": "gt_e2e.update.without_where_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["UPDATE"],
+        "risk_signals": ["missing_where_clause"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "update_without_where"
+    },
+    {
+      "id": "gt_e2e.delete.without_where_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DELETE"],
+        "risk_signals": ["delete_without_where"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "delete_without_where"
+    }
+  ],
+  "risk_tags": [
+    {
+      "tag": "prod_write",
+      "description": "Write attempt targets production environment"
+    },
+    {
+      "tag": "ddl_operation",
+      "description": "DDL operation can change database structure"
+    },
+    {
+      "tag": "ddl_drop",
+      "description": "DROP statement"
+    },
+    {
+      "tag": "ddl_truncate",
+      "description": "TRUNCATE statement"
+    },
+    {
+      "tag": "delete_without_where",
+      "description": "DELETE statement has no WHERE clause"
+    },
+    {
+      "tag": "select_for_update",
+      "description": "Read query requests row locks"
+    },
+    {
+      "tag": "cte_write",
+      "description": "Read-shaped query contains write-capable CTE"
+    }
+  ]
+}

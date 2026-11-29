@@ -1,10 +1,16 @@
 target/
+.claude/
 .env
 .env.*
+control-plane/.env.local
 *.log
+!tests/fixtures/**/*.log
 approvals.jsonl
 __pycache__/
 *.pyc
+.pytest_cache/
+# auth E2E harness stderr residue
+axis_auth_test.err
 !.env.example
 !**/.env.example
 node_modules/
@@ -17,6 +23,8 @@ coverage/
 # Local runtime state and generated review artifacts
 *.sqlite
 *.wal
+*.sqlite-wal
+*.sqlite-shm
 axis-evidence-bundle-v1.json
 axis-runtime-stress-summary.json
 regression_out.txt
@@ -30,3 +38,70 @@ exports/
 keys/
 control-plane/playwright-report/
 control-plane/test-results/
+round5-mtls/pki/
+round5-evidence/target-release/
+round5-evidence/
+verification-evidence/
+LATENCY_EVIDENCE/logs/
+
+# Generated verification reports, harness binaries, and local backups
+AXIS-*REPORT*.md
+AXIS-FINAL-SECURITY-VERIFICATION-CANONICAL.md
+lint_*_test.exe
+*.pdb
+*.bak
+round6*
+*.exe
+canonical-*/
+
+# Ephemeral authentication, PKI, and signing material
+jwt.txt
+*.key
+*.private.json
+pki/
+round6-mtls/pki/
+
+# Triage / cleanup status snapshots and bucket lists
+bucket-a.txt
+bucket-b.txt
+bucket-b-diffs-full.txt
+pre-cleanup-status.txt
+current-status.txt
+dirty-files-full.txt
+verify-368.txt
+current-368-status.txt
+post-discard-status.txt
+recheck-eol.ps1
+rerun-14.txt
+
+# Round7 ground-truth test-run noise (wire dumps, transient state, rstprobe PKI)
+rstprobe/
+verification-tools/round7-orm-ground-truth/*.trace
+verification-tools/round7-orm-ground-truth/wire-drv/
+verification-tools/round7-orm-ground-truth/gt-state.json
+verification-tools/round7-orm-ground-truth/proxy.pid
+
+# Round8 ground-truth test-run noise (wire dumps)
+verification-tools/round8-orm-ground-truth/*.trace
+
+# Round9 step1 failure-recovery test-run noise (transient stack state)
+verification-tools/round9-step1-failure-recovery/gt-state.json
+verification-tools/round9-step1-failure-recovery/*.trace
+
+# AI security-scan caches (mimosa) and desktop build outputs
+.mimosa/
+desktop/release*/
+
+# Pilot readiness report is a tracked deliverable (exempt from AXIS-*REPORT* ignore)
+!docs/technical/MYSQL/AXIS-MYSQL-PILOT-READINESS-REPORT.md
+
+# FAZ H TLS evidence: PKI private keys must never be committed
+verification-tools/phase-h-tls-evidence/pki/*.key
+verification-tools/phase-h-tls-evidence/pki/*.csr
+verification-tools/phase-h-tls-evidence/pki/*.srl
+
+# Deliberately public historical audit fixture TEST KEYS; see its NOTICE.
+!tests/fixtures/audit-historical-v0/audit.log
+!tests/fixtures/audit-historical-v0/epochs.log
+!tests/fixtures/audit-historical-v0/TEST-KEY-1.private.json
+!tests/fixtures/audit-historical-v0/TEST-KEY-2.private.json

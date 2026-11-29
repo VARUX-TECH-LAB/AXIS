@@ -34,8 +34,7 @@ The v1 safety policy is fail-safe for write paths:
 
 ## Not Yet Covered
 
-- Authenticated caller and approver identity failure modes.
-- TLS termination and certificate failure modes.
+- Authenticated approver identity failure modes.
 - RBAC denial paths.
 - Log rotation and retention failures.
 - Full audit-chain replay verification failures.

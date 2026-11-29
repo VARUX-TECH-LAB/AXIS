@@ -1,0 +1,21 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model axis_driver_items {
+  id        Int    @id
+  tenant_id String
+  name      String
+  counter   Int    @default(0)
+}
+
+model orders {
+  id     Int    @id
+  status String
+  amount Int
+}

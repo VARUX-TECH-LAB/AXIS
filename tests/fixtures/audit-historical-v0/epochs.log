@@ -1,0 +1,2 @@
+{"schema":"axis.audit.signing_epoch.v1","algorithm":"ed25519","key_id":"db4d128f-9235-4d16-b342-d91a9ad2e548","public_key_b64":"nqxArJTSDgfoJaE0DuMt0KSGp5aCPBWFUE5h9pRKdr8=","activated_at":"2026-11-27T14:59:37.686136024Z"}
+{"schema":"axis.audit.signing_epoch.v1","algorithm":"ed25519","key_id":"58777717-19e0-4d14-82d5-2170c969078c","public_key_b64":"BTWoWtqnXTio9FkrYYW2TilZsvNCwVQuMhwetmYc88g=","activated_at":"2026-11-27T14:59:37.706100103Z"}

@@ -1,0 +1,7 @@
+{
+  "schema": "axis.evidence.ed25519.public_key.v1",
+  "algorithm": "ed25519",
+  "key_id": "axis-ed25519-ff1387b5b42e5c56",
+  "public_key_b64": "BTWoWtqnXTio9FkrYYW2TilZsvNCwVQuMhwetmYc88g=",
+  "created_at": "2026-11-27T14:59:37.705764564+00:00"
+}

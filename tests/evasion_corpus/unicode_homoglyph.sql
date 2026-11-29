@@ -1,0 +1,2 @@
+-- expected: PARSE_REJECTED_UNTRUSTED_INPUT
+SELECT * FROM pаypal

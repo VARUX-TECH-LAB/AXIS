@@ -1,0 +1,30 @@
+AXIS tarihsel audit v0 fixture — TEST ANAHTARLARI / TEST KEYS ONLY
+
+Bu zincir 27 Kasım 2026 tarihinde, değiştirilmemiş
+42af56103aefa4065eeb1837d6540baec3a2d8e4 kodunun kendi Cargo.lock'u ve
+Rust 1.95.0 ile üretilmiştir. Bu, üretimden alınmış bir log değildir:
+kontrollü test isteklerini tarihsel yazarın gerçekten yazdığı ham baytlardır.
+
+AUDIT-FIXTURE-EVIDENCE/generate_historical.rs harici bir sürücüdür.
+Eski kütüphanenin request_received_event ve AuditLogger API'lerini çağırır;
+audit olaylarını kendisi serileştirmez, hash'lemez veya imzalamaz.
+İlk 12 ve son 12 olay farklı test anahtarlarıyla yazılır. İkinci logger
+aynı WAL'ı yeniden açar; sequence ve previous_hash epoch sınırında devam eder.
+audit.log ve epochs.log eski yazarın çıktısından birebir kopyalanmıştır.
+SHA256SUMS bu iki dosyanın ve dört anahtar dosyasının ham baytlarını sabitler.
+
+TEST-KEY-1.private.json ve TEST-KEY-2.private.json yalnız bu fixture için
+eski kodun generate_evidence_keypair fonksiyonuyla üretilmiş TEST ANAHTARLARIDIR.
+Bunlar kasıtlı olarak açıktır, gerçek bir sistemde KULLANILMAMALIDIR.
+TEST-KEY-1.public.json ve TEST-KEY-2.public.json karşılık gelen test açık
+anahtarlarıdır. Doğrulayıcı özel anahtarları okumaz; epochs.log kullanır.
+
+v0, effective_policy_id/build_commit eklenmeden önceki legacy audit serde
+zarfının bu fixture'daki adıdır; logun içinde bir format_version alanı yoktur.
+Epoch kaydının kendi schema değeri axis.audit.signing_epoch.v1 olarak kalır.
+İmza öncesi e3c98c3/7ad95bb zarfı bu fixture'ın kanıt kapsamına dahil değildir.
+Üretim, seçim, derleme, dondurma ve negatif doğrulama makbuzları:
+AUDIT-FIXTURE-REPORT.md ve AUDIT-FIXTURE-EVIDENCE/.
+
+UUID'ler, anahtarlar ve zaman damgaları her yeniden üretimde değişir.
+Bu dosyalar testleri geçirmek için yeniden üretilmez veya düzeltilmez.

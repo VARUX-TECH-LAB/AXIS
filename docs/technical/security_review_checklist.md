@@ -132,4 +132,4 @@
 - [ ] Reviewer understands local Compose is not HA production deployment.
 - [ ] Reviewer understands Audit Derived Index V1 is derived, rebuildable, and non-authoritative; WAL remains canonical for verification and exported evidence.
 - [ ] Reviewer understands unsigned bundles are not attributable to a signing key.
-- [ ] Reviewer understands AXIS does not replace TLS, IAM, backups, or external monitoring.
+- [ ] Reviewer understands AXIS does not replace IAM, backups, or external monitoring.

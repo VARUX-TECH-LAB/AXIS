@@ -1,0 +1,366 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "prod_safety_baseline",
+  "version": "1.0.0",
+  "mode": "enforce",
+  "defaults": {
+    "read": "ALLOW",
+    "write": "REQUIRE_APPROVAL",
+    "ddl": "BLOCK"
+  },
+  "write_rules": [
+    {
+      "id": "baseline.ddl.select_into_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DDL"],
+        "risk_signals": ["select_into"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "select_into_blocked"
+    },
+    {
+      "id": "baseline.dml.cte_write_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DML"],
+        "risk_signals": ["cte_write"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "cte_write_blocked"
+    },
+    {
+      "id": "baseline.read.select_for_update_approval",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["READ"],
+        "risk_signals": ["select_for_update"]
+      },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "select_for_update_requires_approval",
+      "approval": {
+        "approver_group": "dba_oncall",
+        "timeout_sec": 900,
+        "quorum": 1
+      }
+    },
+    {
+      "id": "baseline.critical.insert_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["INSERT"],
+        "risk_signals": ["critical_table"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "critical_table_insert_blocked"
+    },
+    {
+      "id": "baseline.critical.update_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["UPDATE"],
+        "risk_signals": ["critical_table"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "critical_table_update"
+    },
+    {
+      "id": "baseline.critical.delete_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DELETE"],
+        "risk_signals": ["critical_table"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "critical_table_delete_blocked"
+    },
+    {
+      "id": "baseline.ai_agent.ddl_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "actor_type": ["ai_agent"],
+        "operation": ["DDL"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "ai_agent_ddl_blocked"
+    },
+    {
+      "id": "baseline.ai_agent.delete_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "actor_type": ["ai_agent"],
+        "operation": ["DELETE"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "ai_agent_delete_blocked"
+    },
+    {
+      "id": "baseline.ai_agent.scoped_insert_approval",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "actor_type": ["ai_agent"],
+        "operation": ["INSERT"],
+        "scope": ["single"],
+        "risk_signals": ["scope_has_tenant_id"]
+      },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "ai_agent_write_requires_approval",
+      "approval": {
+        "approver_group": "dba_oncall",
+        "timeout_sec": 900,
+        "quorum": 1
+      }
+    },
+    {
+      "id": "baseline.ai_agent.scoped_update_approval",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "actor_type": ["ai_agent"],
+        "operation": ["UPDATE"],
+        "scope": ["single"],
+        "risk_signals": ["scope_has_tenant_id", "scope_has_id"]
+      },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "ai_agent_write_requires_approval",
+      "approval": {
+        "approver_group": "dba_oncall",
+        "timeout_sec": 900,
+        "quorum": 1
+      }
+    },
+    {
+      "id": "baseline.insert.missing_scope_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["INSERT"],
+        "risk_signals": ["missing_scope_for_write"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "missing_scope_for_write"
+    },
+    {
+      "id": "baseline.insert.low_risk_allow",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["INSERT"],
+        "scope": ["single"],
+        "target": {
+          "db": ["prod_main"],
+          "schema": ["public"],
+          "table": ["customer_feedback", "session_logs_temp", "activity_heartbeat"]
+        },
+        "risk_signals": ["scope_has_tenant_id", "scope_has_actor_or_user_id"]
+      },
+      "decision": "ALLOW",
+      "reason_code": "write_allowed"
+    },
+    {
+      "id": "baseline.update.without_where_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["UPDATE"],
+        "risk_signals": ["missing_where_clause"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "update_without_where"
+    },
+    {
+      "id": "baseline.update.broad_where_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["UPDATE"],
+        "risk_signals": ["broad_update"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "broad_update_blocked"
+    },
+    {
+      "id": "baseline.update.missing_scope_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["UPDATE"],
+        "risk_signals": ["missing_scope_for_write"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "missing_scope_constraints"
+    },
+    {
+      "id": "baseline.update.scoped_allow",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["UPDATE"],
+        "scope": ["single"],
+        "risk_signals": ["scope_has_tenant_id", "scope_has_id"]
+      },
+      "decision": "ALLOW",
+      "reason_code": "write_allowed"
+    },
+    {
+      "id": "baseline.delete.without_where_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DELETE"],
+        "risk_signals": ["delete_without_where"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "delete_without_where"
+    },
+    {
+      "id": "baseline.delete.broad_where_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DELETE"],
+        "risk_signals": ["missing_scope_for_write"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "broad_delete_blocked"
+    },
+    {
+      "id": "baseline.delete.scoped_approval",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DELETE"],
+        "scope": ["single"],
+        "risk_signals": ["scope_has_tenant_id", "scope_has_id"]
+      },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "scoped_delete_requires_approval",
+      "approval": {
+        "approver_group": "dba_oncall",
+        "timeout_sec": 900,
+        "quorum": 1
+      }
+    },
+    {
+      "id": "baseline.ddl.drop_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DDL"],
+        "risk_signals": ["ddl_drop"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "drop_blocked"
+    },
+    {
+      "id": "baseline.ddl.truncate_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DDL"],
+        "risk_signals": ["ddl_truncate"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "truncate_blocked"
+    },
+    {
+      "id": "baseline.ddl.alter_approval",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DDL"],
+        "risk_signals": ["ddl_alter"]
+      },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "ddl_requires_approval",
+      "approval": {
+        "approver_group": "dba_oncall",
+        "timeout_sec": 900,
+        "quorum": 1
+      }
+    },
+    {
+      "id": "baseline.ddl.create_approval",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DDL"],
+        "risk_signals": ["ddl_create"]
+      },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "ddl_requires_approval",
+      "approval": {
+        "approver_group": "dba_oncall",
+        "timeout_sec": 900,
+        "quorum": 1
+      }
+    }
+  ],
+  "risk_tags": [
+    {
+      "tag": "prod_write",
+      "description": "Write attempt targets production environment"
+    },
+    {
+      "tag": "ddl_operation",
+      "description": "DDL operation can change database structure"
+    },
+    {
+      "tag": "critical_table",
+      "description": "Target table is production critical"
+    },
+    {
+      "tag": "low_risk_table",
+      "description": "Target table is explicitly low risk for scoped insert"
+    },
+    {
+      "tag": "bulk_operation",
+      "description": "Write operation appears to affect multiple rows"
+    },
+    {
+      "tag": "delete_without_where",
+      "description": "DELETE statement has no WHERE clause"
+    },
+    {
+      "tag": "missing_scope_for_write",
+      "description": "Write is missing required tenant_id/id or insert scope fields"
+    },
+    {
+      "tag": "select_for_update",
+      "description": "Read query requests row locks"
+    },
+    {
+      "tag": "select_into",
+      "description": "Read-shaped query creates a table"
+    },
+    {
+      "tag": "cte_write",
+      "description": "Read-shaped query contains write-capable CTE"
+    },
+    {
+      "tag": "unknown_target",
+      "description": "Gate could not determine the target database object"
+    },
+    {
+      "tag": "unknown_scope",
+      "description": "Gate could not estimate write impact scope"
+    },
+    {
+      "tag": "cross_schema",
+      "description": "Write targets a non-default schema"
+    },
+    {
+      "tag": "requires_approval",
+      "description": "Write requires explicit approval"
+    }
+  ]
+}

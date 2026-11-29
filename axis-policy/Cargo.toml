@@ -1,0 +1,17 @@
+[package]
+name = "axis-policy"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-only"
+description = "Protocol-independent AXIS policy loading, validation, diffing, and evaluation"
+
+[dependencies]
+axis-contract = { path = "../axis-contract" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+thiserror = "1.0"
+
+[dev-dependencies]
+uuid = { version = "1.0", features = ["v4"] }

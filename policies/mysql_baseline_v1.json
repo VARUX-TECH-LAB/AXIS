@@ -1,0 +1,243 @@
+{
+  "schema_version": "1.0",
+  "policy_version": "mysql_baseline_v1",
+  "defaults": {
+    "read": "ALLOW",
+    "write": "BLOCK",
+    "ddl": "REQUIRE_APPROVAL"
+  },
+  "write_rules": [
+    {
+      "id": "test.require_approval_write_table",
+      "match": { "risk_signals": ["mysql.test.require_approval_write_table"] },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "policy.test_require_approval"
+    },
+    {
+      "id": "test.tx_test_allow",
+      "match": { "risk_signals": ["mysql.test.allow_tx_write"] },
+      "decision": "ALLOW",
+      "reason_code": "test_allow_tx_write_override"
+    },
+    {
+      "id": "test.allow_write_table",
+      "match": { "risk_signals": ["mysql.test.allow_write_table"] },
+      "decision": "ALLOW",
+      "reason_code": "test_allow_write_table"
+    },
+    {
+      "id": "test.allow_ddl",
+      "match": { "risk_signals": ["mysql.test.allow_ddl"] },
+      "decision": "ALLOW",
+      "reason_code": "test_allow_ddl"
+    },
+    {
+      "id": "test.file_io_require_approval",
+      "match": { "risk_signals": ["mysql.test.file_io_require_approval"] },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "policy.test_file_io_require_approval"
+    },
+
+    {
+      "id": "default.block_write",
+      "match": { "app": ["mysql.com_query"], "risk_signals": ["mysql.category.write"] },
+      "decision": "BLOCK",
+      "reason_code": "write_blocked"
+    },
+    {
+      "id": "default.ddl_approval",
+      "match": { "app": ["mysql.com_query"], "risk_signals": ["mysql.category.ddl"] },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "ddl_requires_approval"
+    },
+    {
+      "id": "default.dcl_approval",
+      "match": { "app": ["mysql.com_query"], "risk_signals": ["mysql.category.dcl"] },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "dcl_requires_approval"
+    },
+    {
+      "id": "mysql.file_io_block",
+      "match": { "app": ["mysql.com_query"], "risk_signals": ["mysql.file_io"] },
+      "decision": "BLOCK",
+      "reason_code": "file_io_blocked"
+    },
+    {
+      "id": "mysql.routine_call",
+      "match": { "app": ["mysql.com_query"], "risk_signals": ["mysql.category.routine_call"] },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "routine_call_requires_approval"
+    },
+    {
+      "id": "default.allow_session.transaction",
+      "match": { "app": ["mysql.com_query"], "risk_signals": ["mysql.category.transaction_control"] },
+      "decision": "ALLOW",
+      "reason_code": "session_allowed"
+    },
+    {
+      "id": "default.allow_session",
+      "match": { "app": ["mysql.com_query"], "risk_signals": ["mysql.category.session_control"] },
+      "decision": "ALLOW",
+      "reason_code": "session_allowed"
+    },
+    {
+      "id": "default.block_admin.administrative",
+      "match": { "app": ["mysql.com_query"], "risk_signals": ["mysql.category.administrative"] },
+      "decision": "BLOCK",
+      "reason_code": "admin_blocked"
+    },
+    {
+      "id": "default.block_admin",
+      "match": { "app": ["mysql.com_query"], "risk_signals": ["mysql.replication"] },
+      "decision": "BLOCK",
+      "reason_code": "admin_blocked"
+    },
+    {
+      "id": "default.block_admin.process_control",
+      "match": { "app": ["mysql.com_query"], "risk_signals": ["mysql.category.process_control"] },
+      "decision": "BLOCK",
+      "reason_code": "admin_blocked"
+    },
+    {
+      "id": "default.block_unsupported",
+      "match": { "app": ["mysql.com_query"], "risk_signals": ["mysql.category.unsupported"] },
+      "decision": "BLOCK",
+      "reason_code": "unsupported_sql"
+    },
+
+    {
+      "id": "mysql.prepare.file_io",
+      "match": { "app": ["mysql.prepare"], "risk_signals": ["mysql.file_io"] },
+      "decision": "BLOCK",
+      "reason_code": "file_io_blocked"
+    },
+    {
+      "id": "mysql.prepare.write",
+      "match": { "app": ["mysql.prepare"], "risk_signals": ["mysql.category.write"] },
+      "decision": "BLOCK",
+      "reason_code": "write_blocked_at_prepare"
+    },
+    {
+      "id": "mysql.prepare.ddl",
+      "match": { "app": ["mysql.prepare"], "risk_signals": ["mysql.category.ddl"] },
+      "decision": "BLOCK",
+      "reason_code": "ddl_blocked_at_prepare"
+    },
+    {
+      "id": "mysql.prepare.read",
+      "match": { "app": ["mysql.prepare"], "risk_signals": ["mysql.category.read"] },
+      "decision": "ALLOW",
+      "reason_code": "read_allowed"
+    },
+    {
+      "id": "mysql.prepare.routine_call",
+      "match": { "app": ["mysql.prepare"], "risk_signals": ["mysql.category.routine_call"] },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "routine_call_requires_approval"
+    },
+    {
+      "id": "mysql.prepare.dcl",
+      "match": { "app": ["mysql.prepare"], "risk_signals": ["mysql.category.dcl"] },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "dcl_requires_approval"
+    },
+    {
+      "id": "mysql.prepare.unsupported",
+      "match": { "app": ["mysql.prepare"], "risk_signals": ["mysql.category.unsupported"] },
+      "decision": "BLOCK",
+      "reason_code": "unsupported"
+    },
+    {
+      "id": "mysql.prepare.other.transaction",
+      "match": { "app": ["mysql.prepare"], "risk_signals": ["mysql.category.transaction_control"] },
+      "decision": "ALLOW",
+      "reason_code": "prepare_allowed"
+    },
+    {
+      "id": "mysql.prepare.other.session",
+      "match": { "app": ["mysql.prepare"], "risk_signals": ["mysql.category.session_control"] },
+      "decision": "ALLOW",
+      "reason_code": "prepare_allowed"
+    },
+    {
+      "id": "mysql.prepare.other.administrative",
+      "match": { "app": ["mysql.prepare"], "risk_signals": ["mysql.category.administrative"] },
+      "decision": "ALLOW",
+      "reason_code": "prepare_allowed"
+    },
+    {
+      "id": "mysql.prepare.other.process_control",
+      "match": { "app": ["mysql.prepare"], "risk_signals": ["mysql.category.process_control"] },
+      "decision": "ALLOW",
+      "reason_code": "prepare_allowed"
+    },
+
+    {
+      "id": "mysql.execute.file_io",
+      "match": { "app": ["mysql.execute"], "risk_signals": ["mysql.file_io"] },
+      "decision": "BLOCK",
+      "reason_code": "file_io_blocked_at_execute"
+    },
+    {
+      "id": "mysql.execute.write",
+      "match": { "app": ["mysql.execute"], "risk_signals": ["mysql.category.write"] },
+      "decision": "BLOCK",
+      "reason_code": "write_blocked_at_execute"
+    },
+    {
+      "id": "mysql.execute.ddl",
+      "match": { "app": ["mysql.execute"], "risk_signals": ["mysql.category.ddl"] },
+      "decision": "BLOCK",
+      "reason_code": "ddl_blocked_at_execute"
+    },
+    {
+      "id": "mysql.execute.read",
+      "match": { "app": ["mysql.execute"], "risk_signals": ["mysql.category.read"] },
+      "decision": "ALLOW",
+      "reason_code": "read_allowed_at_execute"
+    },
+    {
+      "id": "mysql.execute.routine_call",
+      "match": { "app": ["mysql.execute"], "risk_signals": ["mysql.category.routine_call"] },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "routine_call_requires_approval"
+    },
+    {
+      "id": "mysql.execute.dcl",
+      "match": { "app": ["mysql.execute"], "risk_signals": ["mysql.category.dcl"] },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "dcl_requires_approval"
+    },
+    {
+      "id": "mysql.execute.other.transaction",
+      "match": { "app": ["mysql.execute"], "risk_signals": ["mysql.category.transaction_control"] },
+      "decision": "ALLOW",
+      "reason_code": "execute_allowed"
+    },
+    {
+      "id": "mysql.execute.other.session",
+      "match": { "app": ["mysql.execute"], "risk_signals": ["mysql.category.session_control"] },
+      "decision": "ALLOW",
+      "reason_code": "execute_allowed"
+    },
+    {
+      "id": "mysql.execute.other.administrative",
+      "match": { "app": ["mysql.execute"], "risk_signals": ["mysql.category.administrative"] },
+      "decision": "ALLOW",
+      "reason_code": "execute_allowed"
+    },
+    {
+      "id": "mysql.execute.other.process_control",
+      "match": { "app": ["mysql.execute"], "risk_signals": ["mysql.category.process_control"] },
+      "decision": "ALLOW",
+      "reason_code": "execute_allowed"
+    },
+    {
+      "id": "mysql.execute.other.unsupported",
+      "match": { "app": ["mysql.execute"], "risk_signals": ["mysql.category.unsupported"] },
+      "decision": "ALLOW",
+      "reason_code": "execute_allowed"
+    }
+  ],
+  "risk_tags": []
+}
