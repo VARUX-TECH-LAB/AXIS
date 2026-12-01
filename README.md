@@ -1,3 +1,4 @@
+<img width="2048" height="1152" alt="1783984015119" src="https://github.com/user-attachments/assets/aca47e50-e6ea-453f-8d01-ab0b096f982b" />
 # AXIS-OSS
 
 ![CI](https://github.com/VARUX-TECH-LAB/AXIS/actions/workflows/ci.yml/badge.svg)
@@ -148,3 +149,7 @@ Community participation follows the [code of conduct](CODE_OF_CONDUCT.md).
 Project-authored material is licensed under **AGPL-3.0-only** unless a file states otherwise. See [LICENSE](LICENSE) for the full text, [LICENSING.md](LICENSING.md) for scope and history, and [NOTICE](NOTICE) for copyright notices. Third-party material retains its applicable licenses and notices.
 
 Developed by **VARUX** — [varuxcyber.com](https://varuxcyber.com/).
+
+
+<img width="2048" height="1152" alt="1783984015119" src="https://github.com/user-attachments/assets/d13a1f51-a8f8-4491-943a-800e4d2ee377" />
+
