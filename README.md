@@ -9,7 +9,7 @@ AXIS is an open-source database security proxy written in Rust and developed by 
 
 > **Experimental developer preview — not production-ready.** Use disposable databases and synthetic data. Do not place this preview in a production enforcement path or connect it to sensitive data. See the [release status](docs/technical/RELEASE_STATUS.md) for the verified scope and remaining gaps.
 
-[How it works](#how-it-works) · [Quick start](#quick-start) · [Build](#build) · [Limitations](#limitations-and-compatibility) · [Contributing](#security-and-contributing) · [License](#license)
+[How it works](#how-it-works) · [Repository](#repository-structure) · [Quick start](#quick-start) · [Build](#build) · [Limitations](#limitations-and-compatibility) · [Contributing](#security-and-contributing) · [License](#license)
 
 ## How it works
 
@@ -54,6 +54,22 @@ Dashed arrows represent audit recording, not SQL forwarding. Audit signatures an
 The published core contains the `varux-db-guard` runtime, PostgreSQL and MySQL protocol implementations, policy engine, approval handling, signed audit layer, and verification tooling.
 
 The Control Plane, desktop application, and Analytics implementation are outside this preview. Historical demo material may describe earlier revisions; use the [release status](docs/technical/RELEASE_STATUS.md) to assess this checkout.
+
+## Repository structure
+
+```text
+AXIS/
+├── src/        Rust runtime and PostgreSQL proxy
+├── crates/     Shared contracts, identity, policy, and MySQL protocol
+├── policies/   Example policies and integrity manifest
+├── tests/      Integration tests and preserved fixtures
+├── scripts/    Local preview, verification, and test tooling
+├── docker/     Container entrypoint and PostgreSQL bootstrap
+├── demo/       Captured evidence and synthetic labs
+└── docs/       Technical references, project documents, and archive
+```
+
+Build commands run from the repository root. Start with the [documentation index](docs/README.md), [crate map](crates/README.md), or [script guide](scripts/README.md). Historical presentations and pilot walkthroughs live in [docs/archive/](docs/archive/README.md).
 
 ## Quick start
 
@@ -146,7 +162,7 @@ Community participation follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-Project-authored material is licensed under **AGPL-3.0-only** unless a file states otherwise. See [LICENSE](LICENSE) for the full text, [LICENSING.md](LICENSING.md) for scope and history, and [NOTICE](NOTICE) for copyright notices. Third-party material retains its applicable licenses and notices.
+Project-authored material is licensed under **AGPL-3.0-only** unless a file states otherwise. See [LICENSE](LICENSE) for the full text, [licensing scope](docs/project/licensing.md) for scope and history, and [NOTICE](NOTICE) for copyright notices. Third-party material retains its applicable licenses and notices.
 
 Developed by **VARUX** — [varuxcyber.com](https://varuxcyber.com/).
 

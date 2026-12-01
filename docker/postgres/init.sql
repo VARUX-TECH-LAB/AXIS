@@ -1,4 +1,4 @@
--- Canonical demo DB schema aligned with sql/enterprise_seed.sql + prod_safety_baseline_v1.json
+-- Canonical demo DB schema aligned with demo/labs/enterprise/sql/enterprise_seed.sql + prod_safety_baseline_v1.json
 -- Uses local varux ownership (no migration_admin) for docker-compose local profile.
 -- Previous legacy columns tenant/total renamed to tenant_id/total_price to match classifier scope detection.
 

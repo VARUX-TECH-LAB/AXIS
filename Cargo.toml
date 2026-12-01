@@ -1,5 +1,5 @@
 [workspace]
-members = ["axis-contract", "axis-policy", "axis-identity", "protocol-mysql"]
+members = ["crates/axis-contract", "crates/axis-policy", "crates/axis-identity", "crates/protocol-mysql"]
 
 [package]
 name = "varux-db-guard"
@@ -13,10 +13,10 @@ default = []
 crash-test-hooks = []
 
 [dependencies]
-axis-identity = { path = "axis-identity" }
-protocol-mysql = { path = "protocol-mysql" }
-axis-contract = { path = "axis-contract" }
-axis-policy = { path = "axis-policy" }
+axis-identity = { path = "crates/axis-identity" }
+protocol-mysql = { path = "crates/protocol-mysql" }
+axis-contract = { path = "crates/axis-contract" }
+axis-policy = { path = "crates/axis-policy" }
 axum = { version = "0.7", features = ["macros"] }
 tokio = { version = "1.0", features = ["full"] }
 serde = { version = "1.0", features = ["derive"] }
@@ -52,8 +52,8 @@ unicode-security = "0.1.2"
 mysql_async = "0.34"
 
 [dev-dependencies]
-protocol-mysql = { path = "protocol-mysql", features = ["test-support"] }
-axis-identity = { path = "axis-identity", features = ["test-support"] }
+protocol-mysql = { path = "crates/protocol-mysql", features = ["test-support"] }
+axis-identity = { path = "crates/axis-identity", features = ["test-support"] }
 tower = { version = "0.5", features = ["util"] }
 rcgen = "0.14"
 time = "0.3"

@@ -42,4 +42,4 @@ The checker updates the pilot evidence README's verification timestamp. It valid
 
 ## License
 
-Published project-authored material follows [AGPL-3.0-only](../LICENSE); see [licensing scope](../LICENSING.md). The historical demo marker `VARUX-AXIS-PUBLIC-DEMO-REDLINE-2026` is not an additional restriction.
+Published project-authored material follows [AGPL-3.0-only](../LICENSE); see [licensing scope](../docs/project/licensing.md). The historical demo marker `VARUX-AXIS-PUBLIC-DEMO-REDLINE-2026` is not an additional restriction.

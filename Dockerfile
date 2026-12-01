@@ -8,10 +8,10 @@ COPY Cargo.toml Cargo.lock build.rs ./
 COPY src ./src
 # All Cargo workspace members (root Cargo.toml `members`) must be present,
 # otherwise `cargo build` fails to resolve the workspace manifest.
-COPY axis-contract ./axis-contract
-COPY axis-identity ./axis-identity
-COPY axis-policy ./axis-policy
-COPY protocol-mysql ./protocol-mysql
+COPY crates/axis-contract ./crates/axis-contract
+COPY crates/axis-identity ./crates/axis-identity
+COPY crates/axis-policy ./crates/axis-policy
+COPY crates/protocol-mysql ./crates/protocol-mysql
 # protocol-mysql embeds policies/mysql_baseline_v1.json via include_bytes!.
 COPY policies ./policies
 # build.rs stamps AXIS_GIT_COMMIT into the binary (no .git in build context).

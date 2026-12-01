@@ -35,6 +35,6 @@ This package documents the current HTTP adapter and SQLAlchemy routing model. It
 
 ## Reviewer Docs
 
-- [Pilot Reviewer Demo Flow](../../../docs/demo/PILOT_REVIEWER_DEMO_FLOW.md)
-- [Pilot Evidence Package](../../../docs/demo/PILOT_EVIDENCE_PACKAGE.md)
-- [Pilot Limitations and Next Steps](../../../docs/demo/PILOT_LIMITATIONS_AND_NEXT_STEPS.md)
+- [Pilot Reviewer Demo Flow](../../../docs/archive/demo/PILOT_REVIEWER_DEMO_FLOW.md)
+- [Pilot Evidence Package](../../../docs/archive/demo/PILOT_EVIDENCE_PACKAGE.md)
+- [Pilot Limitations and Next Steps](../../../docs/archive/demo/PILOT_LIMITATIONS_AND_NEXT_STEPS.md)

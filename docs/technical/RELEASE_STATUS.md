@@ -26,9 +26,9 @@ repository.
 | Transfer method | allowlist plus `git archive`; 280 files SHA-256 verified, 0 mismatches |
 
 The policy-critical sources were re-verified byte-identical to the private
-commit during this review: `protocol-mysql/src/effects.rs`,
-`protocol-mysql/src/policy_bridge.rs`, `protocol-mysql/src/engine_metadata.rs`,
-and `axis-contract/src/effects.rs`.
+commit during this review: `crates/protocol-mysql/src/effects.rs`,
+`crates/protocol-mysql/src/policy_bridge.rs`, `crates/protocol-mysql/src/engine_metadata.rs`,
+and `crates/axis-contract/src/effects.rs`.
 
 ## Verified in this review
 
@@ -153,7 +153,7 @@ The live MySQL tests in this candidate were corrected during this review
 flag, and expectations that the phase5a invariants superseded). Those corrections
 exist **only in this public tree**; the private `AXIS-faz5a` tree was not
 modified. Back-porting them is a follow-up task, and until it happens the two
-trees differ in `protocol-mysql/tests/`, `tests/fixtures/mysql-catalog/`,
+trees differ in `crates/protocol-mysql/tests/`, `tests/fixtures/mysql-catalog/`,
 `scripts/testing/`, `deny.toml` and `build.rs`.
 
 No product code or policy was weakened to obtain a passing matrix. Where a

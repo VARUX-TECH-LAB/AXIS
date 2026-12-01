@@ -1,14 +1,21 @@
-# AXIS Documentation
+# AXIS documentation
 
-Documentation is split by audience and purpose.
+Start with the [project README](../README.md) for the working local preview. The [release status](technical/RELEASE_STATUS.md) is the source for this preview's verified scope, recorded test results, and known gaps.
 
-## Sections
+## Find what you need
 
-- `technical/` - AXIS architecture, install/runbook, security model, runtime behavior, native PostgreSQL integration notes, and operator-facing technical docs.
-- `demo/` - Pilot demo flow, real app integration notes, evidence package notes, benchmark guide, and demo limitations.
-- `reviewer/` - External reviewer package, claim boundaries, attack checklist, feedback forms, and reviewer run/no-run guides.
-- `presentation/` - Short presentation narrative and appendix.
-- `explainers/` - Plain-language explanatory material.
+| Topic | Entry point |
+| --- | --- |
+| Local setup | [Quick start](../README.md#quick-start) |
+| Source layout | [Repository structure](../README.md#repository-structure) and [Rust crates](../crates/README.md) |
+| Compatibility | [Driver matrix](technical/driver_matrix.md) |
+| Technical reference | [Technical index](technical/README.md) |
+| Policy examples | [Policies](../policies/README.md) |
+| Scripts and test labs | [Scripts](../scripts/README.md) |
+| License and publication scope | [Project documents](project/README.md) |
+| Historical demos and presentations | [Archive](archive/README.md) |
+| Captured evidence and lab fixtures | [Demo assets](../demo/README.md) |
 
-`ALL_DOCS_COMBINED.md` is generated from the Markdown files under `docs/` and should not be edited by hand.
+## Reference and historical material
 
+Technical documents span earlier revisions and may describe features outside the current preview. Use the release status to assess what is included and verified today. Archived walkthroughs and presentations preserve their original context; they are not current setup instructions.

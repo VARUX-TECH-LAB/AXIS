@@ -19,7 +19,7 @@ than one Bind/Execute pair before Sync were rejected while
 
 Known protocol limitations, including stored routine body opacity and COPY
 fail-closed behavior, are documented in
-[`docs/technical/known_limitations.md`](known_limitations.md). COPY is not supported in
+[docs/technical/testing/known_limitations.md](testing/known_limitations.md). COPY is not supported in
 pgwire mode and is rejected before AXIS enters the CopyData sub-protocol.
 
 ## Pipelining Recon

@@ -1,7 +1,5 @@
-# Root Docker build context needs only: Cargo.toml, Cargo.lock, src/,
-# protocol-mysql/, policies/, docker/entrypoint.sh (see Dockerfile COPY lines).
-# demo/docker-compose.{pilot,reviewer}.yml also build root Dockerfile with
-# context `..` — everything below is safe to exclude there too.
+# Root Docker build inputs: Cargo.toml, Cargo.lock, build.rs, src/,
+# crates/, policies/, and docker/entrypoint.sh (see Dockerfile COPY lines).
 
 # VCS / CI
 .git/

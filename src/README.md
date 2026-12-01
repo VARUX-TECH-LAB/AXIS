@@ -20,6 +20,6 @@ cargo build --locked --release --bin varux-db-guard
 | `security/` | Authentication, identity, TLS, and redaction |
 | `session/`, `runtime/` | Session metadata and runtime visibility |
 
-The MySQL protocol implementation is in [protocol-mysql/](../protocol-mysql/). For the runnable local preview, see the [root README](../README.md#quick-start). Build dependencies and checks are in [CONTRIBUTING.md](../CONTRIBUTING.md).
+The MySQL protocol implementation is in [protocol-mysql/](../crates/protocol-mysql/). For the runnable local preview, see the [root README](../README.md#quick-start). Build dependencies and checks are in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-This is not production-ready software. The [release status](../docs/technical/RELEASE_STATUS.md) describes verified paths and known limitations. Project-authored source follows [AGPL-3.0-only](../LICENSE); see [licensing scope](../LICENSING.md).
+This is not production-ready software. The [release status](../docs/technical/RELEASE_STATUS.md) describes verified paths and known limitations. Project-authored source follows [AGPL-3.0-only](../LICENSE); see [licensing scope](../docs/project/licensing.md).

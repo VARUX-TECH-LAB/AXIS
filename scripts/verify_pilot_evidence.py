@@ -25,7 +25,7 @@ HEALTH_DIR = EVIDENCE_ROOT / "health"
 RESPONSES_DIR = EVIDENCE_ROOT / "responses"
 AUDIT_DIR = EVIDENCE_ROOT / "audit"
 LIMITATIONS_DIR = EVIDENCE_ROOT / "limitations"
-DOCS_DIR = ROOT / "docs" / "demo"
+DOCS_DIR = ROOT / "docs" / "archive" / "demo"
 
 
 REQUIRED_RESPONSE_FILES = [

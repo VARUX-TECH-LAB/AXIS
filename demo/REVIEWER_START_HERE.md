@@ -1,6 +1,6 @@
 # AXIS reviewer entry point
 
-This checkout includes the runnable AXIS core and historical evidence for review. The published project-authored material is covered by [AGPL-3.0-only](../LICENSE); see [licensing scope](../LICENSING.md).
+This checkout includes the runnable AXIS core and historical evidence for review. The published project-authored material is covered by [AGPL-3.0-only](../LICENSE); see [licensing scope](../docs/project/licensing.md).
 
 ## Run the current developer preview
 
@@ -18,7 +18,7 @@ Use the [release status](../docs/technical/RELEASE_STATUS.md) and [driver matrix
 
 ## Review historical evidence without running AXIS
 
-- [Package scope](../PUBLIC_DEMO_NOTICE.md)
+- [Package scope](../docs/project/package-scope.md)
 - [Evidence overview](pre-generated-evidence/README.md)
 - [Selected responses](pre-generated-evidence/pilot-v1/selected-responses/)
 - [Selected audit events](pre-generated-evidence/pilot-v1/selected-audit-events/)

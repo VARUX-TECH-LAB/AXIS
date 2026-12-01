@@ -1,21 +1,5 @@
-# AXIS Public Reviewer Notes
+# AXIS reviewer notes
 
-Public demo signature:
+Start with the [reviewer entry point](REVIEWER_START_HERE.md) to run the current developer preview or inspect captured evidence without running AXIS.
 
-```text
-VARUX-AXIS-PUBLIC-DEMO-REDLINE-2026
-```
-
-The previous one-command Docker reviewer runner is intentionally withheld from this public repository.
-
-This public package supports no-run review through captured evidence:
-
-- [pre-generated-evidence/README.md](pre-generated-evidence/README.md)
-- [pre-generated-evidence/pilot-v1/evidence-summary.md](pre-generated-evidence/pilot-v1/evidence-summary.md)
-- [pre-generated-evidence/pilot-v1/selected-responses/](pre-generated-evidence/pilot-v1/selected-responses/)
-- [pre-generated-evidence/pilot-v1/selected-audit-events/](pre-generated-evidence/pilot-v1/selected-audit-events/)
-- [pre-generated-evidence/pilot-v1/verification-output/](pre-generated-evidence/pilot-v1/verification-output/)
-
-For a runnable reviewer demo, request a private package or live walkthrough from VARUX:
-
-https://varuxcyber.com/
+The earlier full-stack reviewer runner is not included. Historical captures and their marker describe the earlier package; they do not limit use of the published AGPL core. See the [package scope](../docs/project/package-scope.md) and [release status](../docs/technical/RELEASE_STATUS.md).
