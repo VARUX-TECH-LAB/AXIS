@@ -64,6 +64,10 @@ async fn setup_tables(specs: &[(&str, &str)]) -> mysql_async::Conn {
     conn.query_drop(format!("GRANT SELECT ON *.* TO '{META_USER}'@'%'"))
         .await
         .unwrap();
+    // Effect extraction needs explicit schema-level trigger visibility.
+    conn.query_drop(format!("GRANT TRIGGER ON testdb.* TO '{META_USER}'@'%'"))
+        .await
+        .unwrap();
     for (name, engine) in specs {
         conn.query_drop(format!("DROP TABLE IF EXISTS {name}"))
             .await
@@ -450,10 +454,15 @@ async fn g1_describe_explain_allow_e2e() {
     support::require_mysql(UPSTREAM).await;
     let table = uniq("g1_desc");
     let _setup = setup_tables(&[(table.as_str(), "InnoDB")]).await;
+    // `EXPLAIN SELECT ...` delegates to the inner statement, so its effect set
+    // carries ViewResolutionRequired / DependencyClosureNotQueried. Only an
+    // authoritative catalog response can clear those, which needs a configured
+    // introspection account — with engine_safety disabled the statement floors
+    // at REQUIRE_APPROVAL and the hold never resolves.
     let cfg = TapConfig {
         log_events: false,
         event_channel_capacity: 8192,
-        engine_safety: EngineSafetyConfig::default(),
+        engine_safety: engine_cfg_enabled(),
         ..Default::default()
     };
     let tap = start_tap_links(cfg, WorkerMode::Never).await;
@@ -485,62 +494,74 @@ async fn g1_describe_explain_allow_e2e() {
 
 // ---------------------------------------------------------------------------
 // G.1 kapanış ekstrası: DESCRIBE tbl col / DESCRIBE tbl 'wild%' kolon-filtre
-// formları. Kod kanıtı: classifier.rs `classify_describe_explain` — tablo
-// formu kararı `!is_statement_starter(first_token_of(rest))` ile verilir ve
-// yalnız İLK token'a bakar; kolon adı / quoted wildcard parse edilmez, tablo
-// formu dalına düşer → Read/ALLOW + gerçek satırlar döner.
+// formları.
+//
+// KNOWN COMPATIBILITY GAP (pinned 2026-11-29). The *classifier* treats the bare
+// table form — including a column filter — as a pure Read
+// (`classify_describe_explain` decides on the first token only; covered offline
+// by `g1_unit_describe_family_read_allow`). The *effect-set* builder has no
+// representation for the column-filter form, so it records a Block-severity
+// Unknown and `decision_floor()` floors the statement at BLOCK. The floor is
+// monotonic, so it wins over the ALLOW the classifier intended.
+//
+// The result is fail-closed, not a bypass: 0 bytes reach upstream and the
+// connection stays alive. Widening the effect-set enumeration so these reads
+// flow would turn BLOCK into ALLOW — a product/policy decision that is
+// deliberately NOT taken in a test, and is tracked in
+// docs/technical/RELEASE_STATUS.md. This test pins the current safe behaviour
+// so a future enumeration change is a conscious, reviewed one.
 // ---------------------------------------------------------------------------
 
 #[tokio::test]
 #[ignore = "requires AXIS_E2E=1 and the MySQL lab on port 3307"]
-async fn g1_describe_column_filter_allow_e2e() {
+async fn g1_describe_column_filter_fails_closed_e2e() {
     support::require_mysql(UPSTREAM).await;
     let table = uniq("g1_descf");
     let _setup = setup_tables(&[(table.as_str(), "InnoDB")]).await;
+    // Same prerequisite as g1_describe_explain_allow_e2e: a configured
+    // introspection account is what lets the guard prove a relation's
+    // dependency closure at all. The deny below is not caused by a missing
+    // resolver — it is the Block-severity unknown from the parse tree.
     let cfg = TapConfig {
         log_events: false,
         event_channel_capacity: 8192,
-        engine_safety: EngineSafetyConfig::default(),
+        engine_safety: engine_cfg_enabled(),
         ..Default::default()
     };
     let tap = start_tap_links(cfg, WorkerMode::Never).await;
     let mut conn = tap_conn(tap.addr).await;
 
-    // (1) kolon-adı filtresi: tam 1 satır dönmeli, Field == id.
-    let rows: Vec<mysql_async::Row> = conn
-        .query(format!("DESCRIBE `{table}` id").as_str())
-        .await
-        .unwrap();
-    assert_eq!(
-        rows.len(),
-        1,
-        "G1 RAW DESCRIBE tbl col must return exactly the filtered column"
-    );
-    let field: String = rows[0].get(0).unwrap();
-    assert_eq!(field, "id", "G1 RAW filtered field must be 'id'");
-    println!("G1 RAW e2e DESCRIBE tbl col ok (1 row: Field={field})");
+    for (form, sql) in [
+        ("column-name", format!("DESCRIBE `{table}` id")),
+        ("quoted-wildcard", format!("DESCRIBE `{table}` 'no%'")),
+    ] {
+        let before = tap.counter.load(std::sync::atomic::Ordering::SeqCst);
+        let error = conn.query_drop(sql.as_str()).await.expect_err(
+            "DESCRIBE with a column filter currently floors at BLOCK; if rows are returned now, the effect-set enumeration changed and this test plus docs/technical/RELEASE_STATUS.md must be updated deliberately",
+        );
+        let (code, message) = server_error(&error).expect("wire error");
+        let after = tap.counter.load(std::sync::atomic::Ordering::SeqCst);
+        println!(
+            "G1 RAW e2e DESCRIBE {form} form: code={code} message={message} bytes_delta={}",
+            after - before
+        );
+        assert_eq!(code, 1142);
+        assert!(
+            message.contains("mysql_effects_unknown"),
+            "expected the effect-set invariant as the blocking reason, got: {message}"
+        );
+        assert_eq!(
+            after, before,
+            "no bytes may reach upstream for a blocked statement"
+        );
+    }
 
-    // (2) quoted wildcard filtresi: tam 1 satır dönmeli, Field == note.
-    let rows: Vec<mysql_async::Row> = conn
-        .query(format!("DESCRIBE `{table}` 'no%'").as_str())
-        .await
-        .unwrap();
-    assert_eq!(
-        rows.len(),
-        1,
-        "G1 RAW DESCRIBE tbl 'wild%' must return only matching columns"
-    );
-    let field: String = rows[0].get(0).unwrap();
-    assert_eq!(
-        field, "note",
-        "G1 RAW wildcard-filtered field must be 'note'"
-    );
-    println!("G1 RAW e2e DESCRIBE tbl 'no%' ok (1 row: Field={field})");
-
-    // Bağlantı canlı: ALLOW yolu denysuz tamamlandı.
+    // Fail-closed, not fail-dead: the connection survives both denies.
     let one: i32 = conn.query_first("SELECT 1").await.unwrap().unwrap();
     assert_eq!(one, 1);
-    println!("G1 RAW e2e DESCRIBE column-filter forms: ALLOW + real rows through tap");
+    println!(
+        "G1 RAW e2e DESCRIBE column-filter forms: BLOCK fail-closed, 0 bytes, connection alive"
+    );
 }
 
 // ---------------------------------------------------------------------------

@@ -5,6 +5,7 @@ mod support;
 
 use mysql_async::prelude::Queryable;
 use mysql_async::{Pool, Row, Value};
+use protocol_mysql::engine_metadata::EngineSafetyConfig;
 use protocol_mysql::tap::{relay_session, TapConfig};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::mpsc;
@@ -21,6 +22,22 @@ where
     let (tx, mut rx) = mpsc::channel(2048);
     let cfg = TapConfig {
         log_events: false,
+        // A prepared statement that references a relation carries
+        // ViewResolutionRequired / DependencyClosureNotQueried in its effect
+        // set. Since the phase5a invariant only an authoritative catalog
+        // response obtained for that statement may clear them, which needs a
+        // configured introspection account; without one every such statement
+        // floors at REQUIRE_APPROVAL and this harness has no approval worker to
+        // resolve it. The lab provisions axis_meta as a read-only service
+        // account (SELECT *.* + TRIGGER ON testdb.*). The 5s approval timeout
+        // keeps a regression fast instead of stalling the serial live matrix.
+        engine_safety: EngineSafetyConfig {
+            enabled: true,
+            introspection_user: Some("axis_meta".to_string()),
+            introspection_password: Some("axis_meta_pass_2026".to_string()),
+            approval_timeout: std::time::Duration::from_secs(5),
+            ..Default::default()
+        },
         ..Default::default()
     };
     let upstream_owned = upstream.to_string();
@@ -199,8 +216,17 @@ async fn e2e_long_data_within_limit() {
         let url = format!("mysql://testuser:testpass@{}/testdb", tap_addr);
         let pool = Pool::new(url.as_str());
         let mut conn = pool.get_conn().await.unwrap();
-        // Prepare a statement with a BLOB param
-        let stmt = conn.prep("SELECT LENGTH(?)").await.unwrap();
+        // Prepare a statement with a BLOB param.
+        //
+        // This deliberately uses CONCAT rather than LENGTH: the guard only
+        // treats a function call as a plain Read when the function is on the
+        // curated builtin list (`builtin_functions`), and LENGTH is not on it,
+        // so `SELECT LENGTH(?)` classifies as ROUTINE_CALL and floors at
+        // REQUIRE_APPROVAL. Widening that list to make this test pass would
+        // turn an approval-gated call into an allowed one, which is a product
+        // decision, not a test fix. CONCAT is already on the list, so the
+        // large-parameter path under test is exercised without touching policy.
+        let stmt = conn.prep("SELECT CONCAT(?)").await.unwrap();
         let data = vec![0u8; 1024]; // 1KB
         let row: Option<Row> = conn.exec_first(&stmt, (data,)).await.unwrap();
         assert!(row.is_some());

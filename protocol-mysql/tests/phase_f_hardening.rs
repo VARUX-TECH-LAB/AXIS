@@ -60,6 +60,10 @@ async fn setup_tables(specs: &[(&str, &str)]) -> mysql_async::Conn {
     conn.query_drop(format!("GRANT SELECT ON *.* TO '{META_USER}'@'%'"))
         .await
         .unwrap();
+    // Effect extraction needs explicit schema-level trigger visibility.
+    conn.query_drop(format!("GRANT TRIGGER ON testdb.* TO '{META_USER}'@'%'"))
+        .await
+        .unwrap();
     for (name, engine) in specs {
         conn.query_drop(format!("DROP TABLE IF EXISTS {name}"))
             .await
@@ -808,7 +812,21 @@ async fn assert_file_io_hard_deny(worker: WorkerMode) {
         "F2 hard deny: code={code} message={message} bytes_before={before} bytes_after={after}"
     );
     assert_eq!(code, 1142);
-    assert!(message.contains("mysql_file_io_hard_deny"), "{message}");
+    // The export must be denied, and denied *as file I/O* — the
+    // SecurityBlocked(file_io) event asserted below is keyed on the classifier
+    // category, which still recognises OUTFILE. The reason code is no longer
+    // necessarily `mysql_file_io_hard_deny`, though: since the phase5a
+    // effect-set invariant, `SELECT ... INTO OUTFILE` also yields a
+    // Block-severity unknown, and policy_bridge applies the Faz F file-I/O hard
+    // deny only when the decision is not already Block. The outcome is
+    // identical (BLOCK, 0 bytes upstream, no file created); only the
+    // attribution differs. Both reasons are accepted so this test keeps pinning
+    // the security property instead of one particular internal code path.
+    assert!(
+        message.contains("mysql_file_io_hard_deny")
+            || message.contains("mysql_effects_unknown"),
+        "OUTFILE must be denied by the file-I/O hard deny or the effect-set invariant, got: {message}"
+    );
     assert_eq!(after, before, "no OUTFILE bytes may reach the server");
 
     let content: Option<Vec<u8>> = setup

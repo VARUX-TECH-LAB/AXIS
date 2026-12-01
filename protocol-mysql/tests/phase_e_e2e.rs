@@ -3,8 +3,8 @@
 //! Directive requirement: every claim = exact command + raw stdout + audit event.
 //! Scenarios (evidence IDs used in the Faz E report):
 //!   E1: engine resolution for InnoDB/MyISAM/MEMORY via dedicated introspection
-//!       connection (service account) + synchronous cache invalidation on
-//!       ALTER TABLE ... ENGINE= seen through the tap.
+//!       connection (service account) + synchronous cache invalidation on an
+//!       ALTER TABLE seen through the tap.
 //!   E2: BEGIN -> InnoDB INSERT -> MyISAM INSERT => escalation + mixed_detected.
 //!   E3: BEGIN -> INSERT -> CREATE TABLE (implicit commit) -> ROLLBACK => row
 //!       persists (rollback ineffective), dedicated implicit_commit_boundary event.
@@ -13,6 +13,25 @@
 //!
 //! Tests self-skip (with printed reason) when the MySQL container is absent, and
 //! create their own dedicated `axis_meta` introspection service account.
+//!
+//! phase5a effect-set invariants these tests are written against (the guard
+//! fails closed rather than guessing, so an unprovable statement is held or
+//! blocked no matter how permissive the policy is):
+//!   * A write is only ALLOW-able when the introspection account can *prove*
+//!     trigger and foreign-key visibility for the relation. Proving triggers
+//!     needs a direct matching TRIGGER grant (global grants can be partially
+//!     revoked); proving referential constraints needs a global SELECT with
+//!     `partial_revokes = 0`. A minimally granted account therefore floors at
+//!     REQUIRE_APPROVAL — see the E3A/E3C grant-missing tests.
+//!   * While the introspection breaker is Open/HalfOpen no statement can obtain
+//!     such a response, so *every* relation-referencing statement fails closed —
+//!     reads included; only relation-free statements flow. A cached engine does
+//!     not change that (unit-tested offline in
+//!     `phase5a2_breaker_keeps_write_dependencies_unknown`) — see E2B.
+//!   * `CatalogSnapshot::resolve` re-resolves authoritatively per statement,
+//!     because only the response obtained for *that* statement may clear an
+//!     unknown. The per-transaction engine memo therefore does not reduce
+//!     INFORMATION_SCHEMA queries for writes — see E8.
 
 mod support;
 
@@ -58,6 +77,10 @@ async fn setup_tables(specs: &[(&str, &str)]) -> mysql_async::Conn {
     .await
     .unwrap();
     conn.query_drop(format!("GRANT SELECT ON *.* TO '{META_USER}'@'%'"))
+        .await
+        .unwrap();
+    // Effect extraction needs explicit schema-level trigger visibility.
+    conn.query_drop(format!("GRANT TRIGGER ON testdb.* TO '{META_USER}'@'%'"))
         .await
         .unwrap();
     for (name, engine) in specs {
@@ -330,16 +353,25 @@ async fn e1_engine_resolution_and_sync_invalidation() {
         st_after_insert
     );
 
-    // ALTER through the tap (test_allow_ddl) -> synchronous invalidation BEFORE forward.
-    conn.query_drop("ALTER TABLE e1_inno ENGINE=MyISAM")
+    // ALTER through the tap (test_allow_ddl) -> synchronous invalidation BEFORE
+    // forward. The statement has to be one whose effect set the guard can
+    // actually prove: `ALTER TABLE ... ENGINE=` parses to an
+    // AlterTableOperation that the effect-set builder does not enumerate, so it
+    // keeps Unknown(UnsupportedSyntax, Block) and floors at BLOCK
+    // (`mysql_effects_unknown`) even under test_allow_ddl. It never reaches
+    // upstream, so it cannot serve as E1(c) invalidation evidence. ADD COLUMN
+    // is enumerated, so this DDL is allowed and the invalidation is real.
+    conn.query_drop("ALTER TABLE e1_inno ADD COLUMN e1_extra VARCHAR(64)")
         .await
         .unwrap();
     tokio::time::sleep(Duration::from_millis(300)).await;
 
-    // Post-ALTER resolution must be a FRESH introspection showing MyISAM.
+    // Post-ALTER resolution must be a FRESH introspection: the in-tap DDL
+    // dropped the cached entry synchronously, so the warm 300s TTL cannot
+    // serve it. The engine is unchanged — ADD COLUMN does not rebuild it.
     let post = resolver.resolve("testdb", "e1_inno").await;
     println!("E1 RAW resolve e1_inno after ALTER: {:?}", post);
-    assert_eq!(post.engine.as_deref(), Some("MyISAM"));
+    assert_eq!(post.engine.as_deref(), Some("InnoDB"));
     assert_eq!(post.source.as_str(), "introspection");
 
     let events = drain_events(&tap.store).await;
@@ -358,19 +390,19 @@ async fn e1_engine_resolution_and_sync_invalidation() {
         assert_eq!(table, "e1_inno");
     }
 
-    // Double-check with the real server.
-    let engine: Option<String> = setup
+    // Double-check with the real server: the DDL really executed upstream.
+    let column: Option<String> = setup
         .query_first(
-            "SELECT ENGINE FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='testdb' AND TABLE_NAME='e1_inno'",
+            "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='testdb' AND TABLE_NAME='e1_inno' AND COLUMN_NAME='e1_extra'",
         )
         .await
         .unwrap()
         .unwrap();
     println!(
-        "E1 RAW server-side engine of e1_inno after ALTER: {:?}",
-        engine
+        "E1 RAW server-side column added by the in-tap ALTER: {:?}",
+        column
     );
-    assert_eq!(engine.as_deref(), Some("MyISAM"));
+    assert_eq!(column.as_deref(), Some("e1_extra"));
 }
 
 // ---------------------------------------------------------------- E2 --------
@@ -1085,6 +1117,9 @@ async fn ensure_brk_user(user: &str, pass: &str) {
     conn.query_drop(format!("GRANT SELECT ON *.* TO '{user}'@'%'"))
         .await
         .unwrap();
+    conn.query_drop(format!("GRANT TRIGGER ON testdb.* TO '{user}'@'%'"))
+        .await
+        .unwrap();
     drop(conn);
     pool.disconnect().await.ok();
 }
@@ -1369,9 +1404,18 @@ async fn e2b_breaker_open_denies_write_zero_bytes_and_conn_alive() {
     ensure_brk_user(BRK_USER_DENY, BRK_PASS_DENY).await;
 }
 
+/// O9 (c) revisited against the phase5a effect-set invariant. A *cached engine*
+/// no longer means "statement may proceed": every statement that references a
+/// catalog relation carries ViewResolutionRequired + DependencyClosureNotQueried
+/// (writes also TriggerDependency), and only a response obtained for that very
+/// statement may clear them. While the breaker is Open no such response exists,
+/// so relation-referencing statements fail closed — reads included. Only
+/// relation-free statements (`SELECT 1`) still flow. An *uncached* relation is
+/// worse: it resolves to BreakerOpen and is denied outright by the breaker
+/// without ever entering an approval hold.
 #[tokio::test]
 #[ignore = "requires AXIS_E2E=1 and the MySQL lab on port 3307"]
-async fn e2b_breaker_cache_and_reads_not_affected_while_open() {
+async fn e2b_breaker_open_fails_closed_for_relation_statements() {
     support::require_mysql(UPSTREAM).await;
     ensure_brk_user(BRK_USER_CACHE, BRK_PASS_CACHE).await;
     let mut setup = brk_setup_tables(&[
@@ -1408,8 +1452,10 @@ async fn e2b_breaker_cache_and_reads_not_affected_while_open() {
     // With threshold 3, after 3 failures we should be Open; but we did 4 resolves, so check
     assert_eq!(resolver.breaker_state().as_str(), "open");
 
-    // Start tap with this already-Open resolver; allow both cached and uncached tables
-    // so that the uncached write reaches the breaker (policy would otherwise block it).
+    // Start tap with this already-Open resolver; allow both tables so policy
+    // does not pre-empt the breaker / effect-set behaviour under test.
+    // RejectAfter keeps the approval hold deterministic and fast instead of
+    // waiting out the 30s timeout (which would also close the connection).
     let tap_cfg_ = tap_cfg(
         cfg.clone(),
         &["e2b_cache_inno", "e2b_cache_other5"],
@@ -1418,53 +1464,54 @@ async fn e2b_breaker_cache_and_reads_not_affected_while_open() {
     );
     let tap = start_tap_with_resolver(
         tap_cfg_,
-        WorkerMode::Never,
+        WorkerMode::RejectAfter(50),
         std::sync::Arc::clone(&resolver),
     )
     .await;
     let mut conn = tap_conn(tap.addr).await;
 
-    // Cached table write must still succeed via Cache (not breaker)
-    conn.query_first::<i32, _>("SELECT 1")
-        .await
-        .unwrap()
-        .unwrap();
-    let c0 = tap.counter.load(std::sync::atomic::Ordering::Relaxed);
-    conn.query_drop("INSERT INTO e2b_cache_inno VALUES (1, 'via-cache')")
-        .await
-        .unwrap();
-    let c1 = tap.counter.load(std::sync::atomic::Ordering::Relaxed);
-    println!(
-        "E2B RAW cache: cached write bytes before {} after {} delta {}",
-        c0,
-        c1,
-        c1 - c0
-    );
-    assert!(c1 > c0, "cached write must be forwarded");
-
-    let n: i32 = setup
-        .query_first("SELECT COUNT(*) FROM e2b_cache_inno")
-        .await
-        .unwrap()
-        .unwrap();
-    println!("E2B RAW cache: e2b_cache_inno rows (must be 1): {}", n);
-    assert_eq!(n, 1);
-
-    // Reads must flow while Open (SELECT via tap)
+    // A relation-free read still flows while the breaker is Open.
     let v: i32 = conn.query_first("SELECT 1").await.unwrap().unwrap();
-    assert_eq!(v, 1);
-    let v: i32 = conn
-        .query_first("SELECT COUNT(*) FROM e2b_cache_inno")
-        .await
-        .unwrap()
-        .unwrap();
-    println!("E2B RAW cache: SELECT COUNT via tap while Open: {}", v);
+    println!("E2B RAW cache: relation-free read while Open: {}", v);
     assert_eq!(v, 1);
 
-    // Uncached write while Open must be denied via breaker (same conn, connection stays alive)
-    // Table e2b_cache_other5 does not exist; we create it as InnoDB for the test but policy allows it.
-    // Ensure the table exists so the write would succeed if breaker were not open (it was not created in setup).
-    // Create it now via direct connection (outside tap) – it will be empty.
+    // A read that references a relation does NOT flow: without an authoritative
+    // response for this statement the guard cannot prove the target is a base
+    // table rather than a view, so it fails closed into an approval hold.
+    // RejectAfter makes that hold deterministic and keeps the connection alive.
+    let c_read0 = tap.counter.load(std::sync::atomic::Ordering::Relaxed);
+    let err = conn
+        .query_first::<i32, _>("SELECT COUNT(*) FROM e2b_cache_inno")
+        .await
+        .unwrap_err();
+    let (code, msg) = server_error(&err).expect("expected ERR");
+    let c_read1 = tap.counter.load(std::sync::atomic::Ordering::Relaxed);
+    println!(
+        "E2B RAW cache: relation read while Open ERR {} {} (bytes delta {})",
+        code,
+        msg,
+        c_read1 - c_read0
+    );
+    assert_eq!(code, 1142);
+    assert!(
+        msg.contains("approval REJECTED"),
+        "a relation read must be held for approval while introspection is unavailable, got: {}",
+        msg
+    );
+    assert!(
+        msg.contains("mysql_effects_unknown"),
+        "the hold must be the effect-set invariant, got: {}",
+        msg
+    );
+    assert_eq!(
+        c_read1, c_read0,
+        "0 bytes may reach upstream while a read is held for approval"
+    );
+
+    // Uncached write while Open must be denied via the breaker itself: instant
+    // ERR, no approval hold, connection stays alive. e2b_cache_other5 was not
+    // created in setup; create it now (outside the tap) so the deny can only
+    // come from the breaker and not from a missing table.
     {
         let pool = mysql_async::Pool::new(SETUP_URL);
         let mut c = pool.get_conn().await.unwrap();
@@ -1485,6 +1532,60 @@ async fn e2b_breaker_cache_and_reads_not_affected_while_open() {
     );
     assert_eq!(code, 1142);
     assert!(msg.contains("engine.introspection_unavailable_fail_closed"));
+
+    // phase5a2: a *cached engine* no longer lets a write through while the
+    // breaker is Open. The engine is known, but the dependency closure
+    // (triggers / referential writes) may only be cleared by a response
+    // obtained for this very statement, and introspection is unavailable. The
+    // write therefore floors at REQUIRE_APPROVAL and is held — proven here by
+    // the explicit reject, by 0 bytes reaching upstream, and by the released
+    // pending slot.
+    let c0 = tap.counter.load(std::sync::atomic::Ordering::Relaxed);
+    let err = conn
+        .query_drop("INSERT INTO e2b_cache_inno VALUES (1, 'via-cache')")
+        .await
+        .unwrap_err();
+    let (code, msg) = server_error(&err).expect("expected ERR");
+    let c1 = tap.counter.load(std::sync::atomic::Ordering::Relaxed);
+    println!(
+        "E2B RAW cache: cached write while Open ERR {} {} (bytes before {} after {} delta {})",
+        code,
+        msg,
+        c0,
+        c1,
+        c1 - c0
+    );
+    assert_eq!(code, 1142);
+    assert!(
+        msg.contains("approval REJECTED"),
+        "a cached write while Open must be held for approval, got: {}",
+        msg
+    );
+    assert!(
+        msg.contains("mysql_effects_unknown"),
+        "the hold must be the effect-set invariant, got: {}",
+        msg
+    );
+    assert_eq!(
+        c1, c0,
+        "0 bytes may reach upstream while a write is held for approval"
+    );
+    assert_eq!(
+        tap.gate.pending_count(),
+        0,
+        "a resolved (rejected) hold must release its pending slot"
+    );
+
+    let n: i32 = setup
+        .query_first("SELECT COUNT(*) FROM e2b_cache_inno")
+        .await
+        .unwrap()
+        .unwrap();
+    println!(
+        "E2B RAW cache: e2b_cache_inno rows after the held write (must be 0): {}",
+        n
+    );
+    assert_eq!(n, 0);
 
     ensure_brk_user(BRK_USER_CACHE, BRK_PASS_CACHE).await;
 }
@@ -1729,27 +1830,70 @@ async fn e3_breaker_grant_missing_does_not_trip() {
     assert_eq!(r_vis.category, EngineCategory::Transactional);
     assert_eq!(r_vis.source.as_str(), "introspection");
 
-    // Same check via tap: write to visible table should still flow (not breaker denied)
+    // Via tap: the minimal-grant account (table-level SELECT only) can read the
+    // engine, but it can prove neither trigger visibility (needs a matching
+    // TRIGGER grant) nor referential completeness (needs a global SELECT with
+    // partial_revokes = 0). The write is therefore held on the effect-set
+    // invariant rather than flowing. That is the point of this test: an
+    // unprovable dependency is a policy hold, NOT an introspection failure, so
+    // the breaker must stay Closed and must not consume a pending slot.
     let tap_cfg_ = tap_cfg(cfg.clone(), &["e3_a_visible"], &[], false);
     let tap = start_tap_with_resolver(
         tap_cfg_,
-        WorkerMode::Never,
+        WorkerMode::RejectAfter(50),
         std::sync::Arc::clone(&resolver),
     )
     .await;
     let mut tap_conn = tap_conn(tap.addr).await;
-    tap_conn
+    let c0 = tap.counter.load(std::sync::atomic::Ordering::Relaxed);
+    let err = tap_conn
         .query_drop("INSERT INTO e3_a_visible VALUES (1, 'a')")
         .await
-        .unwrap();
+        .unwrap_err();
+    let (code, msg) = server_error(&err).expect("expected ERR");
+    let c1 = tap.counter.load(std::sync::atomic::Ordering::Relaxed);
+    println!(
+        "E3A RAW visible via tap held: ERR {} {} (bytes delta {})",
+        code,
+        msg,
+        c1 - c0
+    );
+    assert_eq!(code, 1142);
+    assert!(
+        msg.contains("approval REJECTED"),
+        "an unprovable dependency closure must hold the write, got: {}",
+        msg
+    );
+    assert!(
+        msg.contains("mysql_effects_unknown"),
+        "the hold must be the effect-set invariant, got: {}",
+        msg
+    );
+    assert_eq!(
+        c1, c0,
+        "0 bytes may reach upstream while the write is held for approval"
+    );
+    assert_eq!(
+        tap.gate.pending_count(),
+        0,
+        "a resolved (rejected) hold must release its pending slot"
+    );
+    assert_eq!(
+        resolver.breaker_state().as_str(),
+        "closed",
+        "an approval hold must not trip the introspection breaker"
+    );
     let mut setup = direct_conn().await;
     let n: i32 = setup
         .query_first("SELECT COUNT(*) FROM e3_a_visible")
         .await
         .unwrap()
         .unwrap();
-    println!("E3A RAW visible via tap rows: {}", n);
-    assert_eq!(n, 1);
+    println!(
+        "E3A RAW visible via tap rows (held write must not land): {}",
+        n
+    );
+    assert_eq!(n, 0);
 
     // Cleanup
     let pool2 = mysql_async::Pool::new(SETUP_URL);
@@ -1910,29 +2054,69 @@ async fn e3_breaker_recovery_with_grant_missing_first_request() {
     assert_ne!(second.source.as_str(), "error(breaker_open)");
     assert_eq!(second.category, EngineCategory::Transactional);
 
-    // Also verify via tap: write to grant-missing table should be TableNotVisible (Unknown, not breaker) but breaker is closed so it goes to normal handling
-    // For tap, grant-missing write will be Unknown but not breaker; it will be escalated or allowed depending on policy.
-    // We test that a write to visible table via tap still flows
+    // Via tap after recovery: the restricted account (table-level SELECT only)
+    // still cannot prove trigger/FK visibility, so the write is held on the
+    // effect-set invariant. Distinguishing the reason code IS the recovery
+    // evidence: a still-open breaker would answer
+    // engine.introspection_unavailable_fail_closed immediately and without any
+    // approval hold, whereas a recovered breaker reaches the policy hold.
     let tap_cfg_ = tap_cfg(cfg.clone(), &["e3_c_visible"], &[], false);
     let tap = start_tap_with_resolver(
         tap_cfg_,
-        WorkerMode::Never,
+        WorkerMode::RejectAfter(50),
         std::sync::Arc::clone(&resolver),
     )
     .await;
     let mut tap_conn = tap_conn(tap.addr).await;
-    tap_conn
+    let c0 = tap.counter.load(std::sync::atomic::Ordering::Relaxed);
+    let err = tap_conn
         .query_drop("INSERT INTO e3_c_visible VALUES (1, 'after-recovery')")
         .await
-        .unwrap();
+        .unwrap_err();
+    let (code, msg) = server_error(&err).expect("expected ERR");
+    let c1 = tap.counter.load(std::sync::atomic::Ordering::Relaxed);
+    println!(
+        "E3C RAW visible via tap after recovery held: ERR {} {} (bytes delta {})",
+        code,
+        msg,
+        c1 - c0
+    );
+    assert_eq!(code, 1142);
+    assert!(
+        !msg.contains("engine.introspection_unavailable_fail_closed"),
+        "a recovered breaker must not fail closed, got: {}",
+        msg
+    );
+    assert!(
+        msg.contains("approval REJECTED"),
+        "the write must be held for approval, got: {}",
+        msg
+    );
+    assert!(
+        msg.contains("mysql_effects_unknown"),
+        "the hold must be the effect-set invariant, got: {}",
+        msg
+    );
+    assert_eq!(
+        c1, c0,
+        "0 bytes may reach upstream while the write is held for approval"
+    );
+    assert_eq!(
+        resolver.breaker_state().as_str(),
+        "closed",
+        "the recovered breaker must stay closed through the hold"
+    );
     let mut setup = direct_conn().await;
     let n: i32 = setup
         .query_first("SELECT COUNT(*) FROM e3_c_visible")
         .await
         .unwrap()
         .unwrap();
-    println!("E3C RAW visible via tap after recovery rows: {}", n);
-    assert_eq!(n, 1);
+    println!(
+        "E3C RAW visible via tap after recovery rows (held write must not land): {}",
+        n
+    );
+    assert_eq!(n, 0);
 
     // Cleanup
     let pool2 = mysql_async::Pool::new(SETUP_URL);
@@ -2069,12 +2253,25 @@ async fn e8_oof_alter_visible_to_write_path() {
     assert_eq!(eng.as_deref(), Some("MyISAM"));
 }
 
-/// (d) memoization: explicit transaction içindeki İKİNCİ write aynı tabloya
-/// INFORMATION_SCHEMA'ya GİTMEZ (per-tx memo). Kontrast: tx bittikten sonraki
-/// autocommit write yeniden fresh resolve eder (memo tx ömrüyle sınırlı).
+/// (d) authoritative per-statement resolution: every write re-queries
+/// INFORMATION_SCHEMA, inside a transaction as well as in autocommit.
+///
+/// This used to assert the opposite — that a second write to the same table in
+/// the same transaction is served from a per-tx memo without re-querying. The
+/// phase5a effect-set work superseded that: `CatalogSnapshot::resolve` clears a
+/// dependency unknown only from a response obtained for *this* statement, so a
+/// write always resolves authoritatively and the tap's engine loop is then
+/// served from that same snapshot (`decision.catalog.engine_resolution`) rather
+/// than from `fresh_memo`. The memo is still cleared at every transaction
+/// boundary; it just no longer reduces I_S traffic for writes. Trading one
+/// extra introspection query per write for a provable effect set is the
+/// intended fail-closed direction, so the assertion follows the behaviour.
+///
+/// What must NOT change: a single-engine transaction still escalates to no
+/// approval at all.
 #[tokio::test]
 #[ignore = "requires AXIS_E2E=1 and the MySQL lab on port 3307"]
-async fn e8_tx_memoization_second_write_no_requery() {
+async fn e8_tx_write_resolution_is_authoritative_per_statement() {
     support::require_mysql(UPSTREAM).await;
     let mut setup = setup_tables(&[("e8_tx_inno", "InnoDB")]).await;
     let (host, port) = split_upstream();
@@ -2095,7 +2292,7 @@ async fn e8_tx_memoization_second_write_no_requery() {
         .unwrap();
     let q1 = resolver.stats().introspection_queries;
     println!(
-        "E8 RAW (d) tx write1: introspection_queries {} -> {} (fresh resolve: +1)",
+        "E8 RAW (d) tx write1: introspection_queries {} -> {} (authoritative resolve: +1)",
         q0, q1
     );
     assert_eq!(
@@ -2109,29 +2306,30 @@ async fn e8_tx_memoization_second_write_no_requery() {
         .unwrap();
     let q2 = resolver.stats().introspection_queries;
     println!(
-        "E8 RAW (d) tx write2: introspection_queries {} -> {} (memo hit: +0)",
+        "E8 RAW (d) tx write2: introspection_queries {} -> {} (authoritative again: +1)",
         q1, q2
     );
     assert_eq!(
-        q2, q1,
-        "second write on the same table in the same tx must NOT re-query I_S (memoized)"
+        q2,
+        q1 + 1,
+        "a second write in the same tx must re-resolve authoritatively: only this statement's response may clear its dependency unknowns"
     );
 
     conn.query_drop("COMMIT").await.unwrap();
 
-    // Kontrast: tx bitti — memo onunla öldü; autocommit write yeniden fresh resolve eder.
+    // Kontrast: tx bitti — autocommit write da aynı şekilde authoritative çözülür.
     conn.query_drop("INSERT INTO e8_tx_inno VALUES (3, 'auto-after-commit')")
         .await
         .unwrap();
     let q3 = resolver.stats().introspection_queries;
     println!(
-        "E8 RAW (d) autocommit write after COMMIT: introspection_queries {} -> {} (fresh again: +1)",
+        "E8 RAW (d) autocommit write after COMMIT: introspection_queries {} -> {} (authoritative: +1)",
         q2, q3
     );
     assert_eq!(
         q3,
         q2 + 1,
-        "after the tx ends the memo dies; the autocommit write re-resolves"
+        "after the tx ends the autocommit write re-resolves as well"
     );
 
     let n: i32 = setup

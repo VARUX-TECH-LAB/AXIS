@@ -5,9 +5,28 @@
 mod support;
 
 use mysql_async::prelude::Queryable;
+use protocol_mysql::engine_metadata::EngineSafetyConfig;
 use protocol_mysql::tap::{is_database_allowed, relay_session, PendingKind, TapConfig};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::mpsc;
+
+/// ITEM 3 writes need a *provable* effect set. Since the phase5a effect-set
+/// invariant, a write whose trigger/FK visibility the guard cannot prove stays
+/// `mysql_effects_unknown` and floors at REQUIRE_APPROVAL — which outranks the
+/// `test_allow_tx_write` ALLOW, so the statement would be held instead of
+/// reaching upstream. Wiring the lab's read-only introspection account
+/// (`axis_meta`, SELECT *.* + TRIGGER ON testdb.*) supplies that proof against
+/// the real server; the short approval timeout keeps a regression fast instead
+/// of waiting out the 30s production default.
+fn item3_engine_safety() -> EngineSafetyConfig {
+    EngineSafetyConfig {
+        enabled: true,
+        introspection_user: Some("axis_meta".to_string()),
+        introspection_password: Some("axis_meta_pass_2026".to_string()),
+        approval_timeout: std::time::Duration::from_secs(5),
+        ..Default::default()
+    }
+}
 
 // Helper to run tap with real MySQL upstream
 async fn run_tap_real<F, Fut>(f: F) -> Vec<protocol_mysql::observed_event::ObservedEvent>
@@ -243,6 +262,7 @@ async fn item3_commit_proves_insert() {
     let cfg = TapConfig {
         log_events: false,
         test_allow_tx_write: true,
+        engine_safety: item3_engine_safety(),
         ..Default::default()
     };
     let upstream_owned = upstream.to_string();
@@ -327,6 +347,7 @@ async fn item3_rollback_proves_undo() {
     let cfg = TapConfig {
         log_events: false,
         test_allow_tx_write: true,
+        engine_safety: item3_engine_safety(),
         ..Default::default()
     };
     let upstream_owned = upstream.to_string();

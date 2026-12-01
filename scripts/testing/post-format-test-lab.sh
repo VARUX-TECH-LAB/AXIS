@@ -128,12 +128,21 @@ case "${1:-up}" in
             cat > "$staging/mysql-init.sql" <<'SQL'
 CREATE USER IF NOT EXISTS 'axis_meta'@'%' IDENTIFIED BY 'axis_meta_pass_2026';
 GRANT SELECT ON *.* TO 'axis_meta'@'%';
+GRANT TRIGGER ON testdb.* TO 'axis_meta'@'%';
 GRANT FILE ON *.* TO 'testuser'@'%';
 SQL
             chmod 0644 "$staging/mysql-init.sql" "$staging/pg/ca.pem"
             mv -- "$staging" "$lab/pki"
             trap - EXIT
         fi
+        cat > "$lab/pki/mysql-init.sql" <<'SQL'
+-- Synthetic test accounts; never use these credentials in production.
+CREATE USER IF NOT EXISTS 'axis_meta'@'%' IDENTIFIED BY 'axis_meta_pass_2026';
+GRANT SELECT ON *.* TO 'axis_meta'@'%';
+GRANT TRIGGER ON testdb.* TO 'axis_meta'@'%';
+GRANT FILE ON *.* TO 'testuser'@'%';
+SQL
+        chmod 0644 "$lab/pki/mysql-init.sql"
         openssl x509 -checkend 60 -noout -in "$lab/pki/mysql/upstream.pem"
         openssl x509 -checkend 60 -noout -in "$lab/pki/pg/server.pem"
         compose up -d --wait --wait-timeout 150

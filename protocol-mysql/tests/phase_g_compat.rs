@@ -24,6 +24,11 @@
 
 mod support;
 
+#[path = "support/audit.rs"]
+mod audit_fixture;
+#[path = "support/identity.rs"]
+mod identity_fixture;
+
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -63,6 +68,10 @@ async fn setup_tables(specs: &[(&str, &str)]) -> mysql_async::Conn {
     .await
     .unwrap();
     conn.query_drop(format!("GRANT SELECT ON *.* TO '{META_USER}'@'%'"))
+        .await
+        .unwrap();
+    // Effect extraction needs explicit schema-level trigger visibility.
+    conn.query_drop(format!("GRANT TRIGGER ON testdb.* TO '{META_USER}'@'%'"))
         .await
         .unwrap();
     for (name, engine) in specs {
@@ -153,7 +162,12 @@ async fn start_tap_with_resolver(
             gate: Arc::clone(&gate),
             upstream_forward_bytes: Arc::clone(&counter),
             audit_tx: Some(audit_tx),
-            audit_sink: None,
+            // A signed audit transport is mandatory for any tap that can hold
+            // a statement for approval: without one `relay_session_linked`
+            // warns "observations unsigned and approval resolution
+            // fail-closed" and the hold can never be resolved, so an
+            // ApproveAfter worker would just run out the approval timeout.
+            audit_sink: Some(audit_fixture::sink()),
             config: cfg.engine_safety.clone(),
         })
     } else {
@@ -180,14 +194,39 @@ async fn start_tap_with_resolver(
                     WorkerMode::ApproveAfter(ms),
                 ) => {
                     tokio::time::sleep(Duration::from_millis(*ms)).await;
-                    worker_gate.resolve(*approval_id, ApprovalOutcome::Approved);
+                    // Approvals must be resolved *bound* to the held
+                    // statement's token plus a verified operator identity —
+                    // the same contract phase_e / phase_f / phase_g1 use. A
+                    // bare `resolve()` is not attributable and the hold stays
+                    // pending until it times out.
+                    if let Some(payload) = worker_gate.pending_payload(*approval_id) {
+                        worker_gate
+                            .resolve_bound(
+                                *approval_id,
+                                &payload.token(),
+                                ApprovalOutcome::Approved,
+                                "fixture.operator",
+                                identity_fixture::verified(&payload),
+                            )
+                            .await;
+                    }
                 }
                 (
                     AuditEvent::ApprovalRequested { approval_id, .. },
                     WorkerMode::RejectAfter(ms),
                 ) => {
                     tokio::time::sleep(Duration::from_millis(*ms)).await;
-                    worker_gate.resolve(*approval_id, ApprovalOutcome::Rejected);
+                    if let Some(payload) = worker_gate.pending_payload(*approval_id) {
+                        worker_gate
+                            .resolve_bound(
+                                *approval_id,
+                                &payload.token(),
+                                ApprovalOutcome::Rejected,
+                                "fixture.operator",
+                                identity_fixture::verified(&payload),
+                            )
+                            .await;
+                    }
                 }
                 _ => {}
             }
@@ -260,6 +299,28 @@ fn tap_cfg_disabled() -> TapConfig {
         log_events: false,
         event_channel_capacity: 8192,
         engine_safety: engine_cfg_disabled(),
+        ..Default::default()
+    }
+}
+
+/// Like `tap_cfg_disabled`, but with the introspection service account
+/// configured so a write's effect set can actually be *proven*.
+///
+/// Since the phase5a effect-set invariant a permissive-policy override is not
+/// enough to let a write through: `decision_floor()` is monotonic, so an
+/// unproven dependency closure floors the statement at REQUIRE_APPROVAL and the
+/// `test_allow_write_tables` ALLOW can never win. The driver-compatibility
+/// replays below model a permissive policy on top of real introspection, which
+/// is what a deployed guard would have. Tests that deliberately exercise the
+/// engine-safety-disabled profile keep using `tap_cfg_disabled`.
+///
+/// The approval timeout is 5s rather than the 30s production default so a
+/// regression fails fast instead of stalling the serial live matrix.
+fn tap_cfg_write_provable() -> TapConfig {
+    TapConfig {
+        log_events: false,
+        event_channel_capacity: 8192,
+        engine_safety: engine_cfg_enabled(300, 5_000),
         ..Default::default()
     }
 }
@@ -627,7 +688,7 @@ async fn g1_jdbc_lifecycle_replay_e2e() {
     support::require_mysql(UPSTREAM).await;
     let table = uniq("g1_jdbc");
     let mut setup = setup_tables(&[(table.as_str(), "InnoDB")]).await;
-    let mut cfg = tap_cfg_disabled();
+    let mut cfg = tap_cfg_write_provable();
     cfg.test_allow_write_tables = vec![table.clone()];
     let tap = start_tap(cfg, WorkerMode::Never).await;
     let mut conn = tap_conn(tap.addr).await;
@@ -1053,7 +1114,7 @@ async fn g3_pymysql_real_e2e() {
     support::require_mysql(UPSTREAM).await;
     let table = uniq("g3_py");
     let mut setup = setup_tables(&[(table.as_str(), "InnoDB")]).await;
-    let mut cfg = tap_cfg_disabled();
+    let mut cfg = tap_cfg_write_provable();
     cfg.test_allow_write_tables = vec![table.clone()];
     let tap = start_tap(cfg, WorkerMode::Never).await;
     let tap_addr = tap.addr;
@@ -1154,7 +1215,7 @@ async fn g3_go_modes_replay_e2e() {
     let mut setup = setup_tables(&[(table.as_str(), "InnoDB")]).await;
     // interpolateParams=true eşdeğeri: client-side interpolation => COM_QUERY.
     // go-sql-driver default `SET NAMES utf8mb4` de replay edilir.
-    let mut cfg = tap_cfg_disabled();
+    let mut cfg = tap_cfg_write_provable();
     cfg.test_allow_write_tables = vec![table.clone()];
     let tap = start_tap(cfg, WorkerMode::Never).await;
     let mut conn = tap_conn(tap.addr).await;
@@ -1202,7 +1263,7 @@ async fn g3_dotnet_startup_replay_e2e() {
     support::require_mysql(UPSTREAM).await;
     let table = uniq("g3_net");
     let mut setup = setup_tables(&[(table.as_str(), "InnoDB")]).await;
-    let mut cfg = tap_cfg_disabled();
+    let mut cfg = tap_cfg_write_provable();
     cfg.test_allow_write_tables = vec![table.clone()];
     let tap = start_tap(cfg, WorkerMode::Never).await;
     let mut conn = tap_conn(tap.addr).await;
