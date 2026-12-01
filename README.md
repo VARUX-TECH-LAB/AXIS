@@ -1,6 +1,4 @@
 # AXIS
-<img width="2048" height="1152" alt="1783984015119" src="https://github.com/user-attachments/assets/aca47e50-e6ea-453f-8d01-ab0b096f982b" />
-
 ![CI](https://github.com/VARUX-TECH-LAB/AXIS/actions/workflows/ci.yml/badge.svg)
 
 **Inspect SQL before it reaches your database.**
