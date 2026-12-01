@@ -1,5 +1,7 @@
 # AXIS
 
+![CI](https://github.com/VARUX-TECH-LAB/AXIS/actions/workflows/ci.yml/badge.svg)
+
 A database security proxy by VARUX. AXIS sits on the PostgreSQL and MySQL wire protocols between an application and its database, makes a deterministic policy decision for each statement (`ALLOW`, `BLOCK`, or `REQUIRE_APPROVAL`), and writes a signed audit trail of what it decided. It is written in Rust.
 
 **Status: experimental developer preview. Not production-ready.** Do not put it in a production enforcement path or connect it to sensitive data. What was verified, how, and what is incomplete is recorded in [docs/technical/RELEASE_STATUS.md](docs/technical/RELEASE_STATUS.md).
