@@ -1,5 +1,7 @@
 # AXIS Architecture Overview
 
+> Historical architecture overview spanning earlier revisions. The current open-source checkout includes the runnable core, but not the Control Plane, desktop application, or Analytics implementation. Control Plane paths and workflows below describe those earlier revisions, not source available in this checkout. See [release status](RELEASE_STATUS.md) and the [current quick start](../../README.md#quick-start).
+
 ## High-Level Purpose
 
 AXIS is a deterministic control layer for PostgreSQL write paths. It sits between applications or operators and the database, classifies SQL, evaluates policy, enforces the decision, and records durable evidence.

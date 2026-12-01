@@ -83,8 +83,8 @@ services:
       - ${AXIS_TEST_PKI}/pg/server.pem:/pki/server.pem:ro
       - ${AXIS_TEST_PKI}/pg/server.key:/pki/server.key:ro
       - ${AXIS_TEST_PKI}/pg/ca.pem:/pki/ca.pem:ro
-      - ${AXIS_TEST_REPO}/round5-mtls/postgres-entrypoint.sh:/config/postgres-entrypoint.sh:ro
-      - ${AXIS_TEST_REPO}/round5-mtls/pg_hba.conf:/config/pg_hba.conf:ro
+      - ${AXIS_TEST_REPO}/demo/labs/round5-mtls/postgres-entrypoint.sh:/config/postgres-entrypoint.sh:ro
+      - ${AXIS_TEST_REPO}/demo/labs/round5-mtls/pg_hba.conf:/config/pg_hba.conf:ro
     entrypoint: [/bin/bash, /config/postgres-entrypoint.sh]
     command:
       - postgres

@@ -25,3 +25,7 @@ Audit or serialization changes must preserve the historical signed fixtures and 
 Contributions are offered under the repository's AGPL-3.0-only license unless explicitly agreed otherwise. Contributors retain ownership of their contributions. There is no copyright assignment or CLA in this preview. Do not introduce third-party code without its source, license, and required notices.
 
 Use the private reporting path in SECURITY.md for security issues. Be respectful in issues and reviews; critique behavior and evidence rather than people.
+
+## Community expectations
+
+Follow the [code of conduct](CODE_OF_CONDUCT.md) in project spaces. It describes expected behavior, reporting options, and moderation.

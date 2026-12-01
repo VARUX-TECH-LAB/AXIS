@@ -65,7 +65,7 @@ fn plan_tables(value: &Value, names: &mut BTreeSet<String>) {
 #[test]
 fn phase5a3_explain_resolves_aliases_and_counts_no_evidence() {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../PHASE5A3_EVIDENCE/05-mysql-explain.stdout");
+        .join("../demo/evidence/phase5a3/05-mysql-explain.stdout");
     let raw = std::fs::read_to_string(path).unwrap();
     let (version, mut remaining) = raw.split_once('\n').unwrap();
     assert_eq!(version, "8.4.11");

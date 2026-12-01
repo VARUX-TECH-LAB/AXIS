@@ -386,7 +386,7 @@ async fn phase5a3_live_native_catalog_and_negative_wire() {
         tokio::process::Command::new("python3")
             .arg(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../PHASE5A3_EVIDENCE/critical_driver.py"
+                "/../demo/evidence/phase5a3/critical_driver.py"
             ))
             .arg(address.port().to_string())
             .output(),

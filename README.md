@@ -91,7 +91,13 @@ cargo build --locked --release --bin varux-db-guard
 Or build the container image:
 
 ```sh
-docker build --build-arg AXIS_GIT_COMMIT="$(git rev-parse HEAD)" -t axis:preview .
+docker build \
+  --build-arg AXIS_GIT_COMMIT="$(git rev-parse HEAD)" \
+  --build-arg AXIS_SOURCE_DIGEST="$(git rev-parse HEAD)" \
+  --build-arg AXIS_SOURCE_URL="$(git remote get-url origin)" \
+  --build-arg AXIS_BUILD_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  --build-arg AXIS_WORKTREE_STATUS="$(if [ -z "$(git status --porcelain)" ]; then echo clean; else echo dirty; fi)" \
+  -t axis:preview .
 ```
 
 Building an image does not configure a deployment. Use the local preview above for the disposable review environment, and [CONTRIBUTING.md](CONTRIBUTING.md) for test commands.
@@ -134,6 +140,8 @@ PostgreSQL JDBC and Prisma paths were **not reverified** in this preview, and Wi
 Report vulnerabilities privately through the channel in [SECURITY.md](SECURITY.md). Do not post credentials, customer SQL, or actionable exploit details in public issues.
 
 For setup and compatibility feedback, use [GitHub Issues](https://github.com/VARUX-TECH-LAB/AXIS/issues). Include the revision, protocol, environment, expected behavior, and a minimal synthetic reproduction. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for code changes and validation; never weaken a security gate or policy to make tests pass.
+
+Community participation follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

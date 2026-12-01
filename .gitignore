@@ -38,7 +38,7 @@ exports/
 keys/
 control-plane/playwright-report/
 control-plane/test-results/
-round5-mtls/pki/
+demo/labs/round5-mtls/pki/
 round5-evidence/target-release/
 round5-evidence/
 verification-evidence/

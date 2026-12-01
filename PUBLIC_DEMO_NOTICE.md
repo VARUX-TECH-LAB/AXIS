@@ -1,9 +1,15 @@
 # AXIS public package scope
 
-The public package is moving from its historical demo-only terms to AGPL-3.0-only licensing for project-authored material published in this revision. See [LICENSE](LICENSE), [NOTICE](NOTICE), and [LICENSING.md](LICENSING.md).
+This checkout contains the experimental AXIS developer preview: the Rust runtime, policy engine, PostgreSQL and MySQL protocol implementations, approval handling, signed audit layer, build files, and verification tooling. The [root README](README.md) explains how to build and run the local PostgreSQL preview.
 
-This is a licensing and documentation transition, not the release of the private AXIS runtime. Current files support review of historical evidence and running the evidence consistency checker. Runtime enforcement code, the policy evaluator, protocol implementations, deployment/build files, and the Control Plane implementation are not included in this checkout.
+The Control Plane, desktop application, and Analytics implementation are not included. Historical demo evidence can show workflows from earlier revisions; it is not evidence that those applications are included here.
 
-The historical marker `VARUX-AXIS-PUBLIC-DEMO-REDLINE-2026` remains in some captured materials. It identifies the earlier package and does not impose additional restrictions on material now offered under AGPL.
+## Current preview and historical evidence
 
-A runnable developer preview is planned after source selection and release checks. Claims and test results in the captured evidence apply to their recorded environment and scope; they do not certify today's private development branch or a future public release.
+The [release status](docs/technical/RELEASE_STATUS.md) records the scope, environment, test results, and known limitations of this preview. It is experimental and not production-ready; use disposable databases and synthetic data.
+
+The [demo directory](demo/README.md) retains captured evidence and reviewer assets. The historical marker `VARUX-AXIS-PUBLIC-DEMO-REDLINE-2026` identifies the earlier demo package. Captured results apply to their recorded revision and environment, not automatically to this checkout or later releases. The evidence consistency checker validates those fixtures; it does not run the current runtime.
+
+## License
+
+Published project-authored material is offered under **AGPL-3.0-only** unless a file states otherwise. See [LICENSE](LICENSE), [NOTICE](NOTICE), and [LICENSING.md](LICENSING.md). The historical demo marker adds no restrictions to the current license. Third-party material retains its applicable licenses and notices.
