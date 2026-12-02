@@ -3183,6 +3183,298 @@ mod tests {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use tokio::net::TcpListener;
 
+    async fn tcp_pair() -> (TcpStream, TcpStream) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let client = TcpStream::connect(listener.local_addr().unwrap())
+            .await
+            .unwrap();
+        let (server, _) = listener.accept().await.unwrap();
+        (client, server)
+    }
+
+    async fn control_command_case(payload: &[u8], forward: bool, config: TapConfig) -> Vec<u8> {
+        use crate::connection_state::ConnectionEvent;
+        let (mut client, tap_client) = tcp_pair().await;
+        let (tap_upstream, mut upstream) = tcp_pair().await;
+        let (_, mut client_writer) = tokio::io::split(ClientStream::Plain(tap_client));
+        let (_, mut upstream_writer) = tokio::io::split(UpstreamStream::Plain(tap_upstream));
+        let mut state = ConnectionState::new();
+        for event in [
+            ConnectionEvent::ServerHandshake,
+            ConnectionEvent::ClientHandshakeResponse,
+            ConnectionEvent::ServerAuthSuccess,
+        ] {
+            state.observe(event);
+        }
+        assert_eq!(
+            state.phase(),
+            crate::connection_state::ConnectionPhase::CommandReady
+        );
+        let mut session = MySqlSessionState {
+            active_database: Some("testdb".to_owned()),
+            ..Default::default()
+        };
+        let (audit_tx, mut audit_rx) = mpsc::channel(16);
+        let links = TapSessionLinks {
+            resolver: EngineMetadataResolver::new("127.0.0.1".to_owned(), 1, &config.engine_safety),
+            gate: Arc::new(ApprovalGate::new(8)),
+            upstream_forward_bytes: Arc::new(AtomicU64::new(0)),
+            audit_tx: Some(audit_tx),
+            audit_sink: None,
+            config: config.engine_safety.clone(),
+        };
+        let raw = encode_packet(payload, 0);
+        let mut buf = raw.clone();
+        let mut decoder = FrameDecoder::new(16 * 1024 * 1024);
+        let mut registry = PreparedRegistry::new(16);
+        let mut tainted = false;
+        let mut pending = VecDeque::new();
+        let mut seq = 0;
+        let (tx, _rx) = mpsc::channel(16);
+        let mut tracker = TransactionEngineTracker::default();
+        let mut memo = HashSet::new();
+        let mut close = false;
+        let mut tls = false;
+        drain_client_buffer_active(DrainClientCtx {
+            buf: &mut buf,
+            decoder: &mut decoder,
+            state: &mut state,
+            session: &mut session,
+            registry: &mut registry,
+            catalog_scope_tainted: &mut tainted,
+            pending_queue: &mut pending,
+            long_data_max: 1024,
+            global_next: &mut seq,
+            upstream_writer: &mut upstream_writer,
+            client_writer: &mut client_writer,
+            tx: &tx,
+            config: &config,
+            links: Some(&links),
+            tracker: &mut tracker,
+            fresh_memo: &mut memo,
+            close_requested: &mut close,
+            tls_upgrade_requested: &mut tls,
+        })
+        .await
+        .unwrap();
+        assert!(buf.is_empty());
+        if !forward {
+            assert_eq!(
+                state.phase(),
+                crate::connection_state::ConnectionPhase::CommandReady
+            );
+        }
+        assert_eq!(
+            links.upstream_forward_bytes.load(Ordering::Relaxed),
+            if forward { raw.len() as u64 } else { 0 }
+        );
+        let mut response = vec![0; 4096];
+        if forward {
+            let mut actual = vec![0; raw.len()];
+            upstream.read_exact(&mut actual).await.unwrap();
+            assert_eq!(actual, raw);
+            response.clear();
+        } else {
+            let n = client.read(&mut response).await.unwrap();
+            response.truncate(n);
+            assert_eq!(response[4], 0xff);
+            assert_eq!(u16::from_le_bytes([response[5], response[6]]), 1142);
+            assert!(
+                tokio::time::timeout(std::time::Duration::from_millis(20), upstream.read_u8())
+                    .await
+                    .is_err()
+            );
+        }
+        let event = audit_rx.try_recv().expect("control command audit required");
+        match event {
+            AuditEvent::ControlCommandDecision {
+                command,
+                decision,
+                reason_code,
+                active_database,
+            } => {
+                assert_eq!(
+                    command,
+                    payload
+                        .first()
+                        .and_then(|b| CommandCode::from_byte(*b))
+                        .map_or("EMPTY_OR_UNKNOWN", CommandCode::as_str)
+                );
+                assert_eq!(decision, if forward { "ALLOW" } else { "BLOCK" });
+                assert!(!reason_code.is_empty());
+                assert_eq!(active_database.as_deref(), Some("testdb"));
+                println!(
+                    "CONTROL_AUDIT command={command} decision={decision} reason={reason_code}"
+                );
+            }
+            other => panic!("unexpected audit {other:?}"),
+        }
+        response
+    }
+
+    #[tokio::test]
+    async fn control_process_kill_matches_sql_kill() {
+        let sql = crate::com_query::decide_com_query(
+            b"\x03KILL 42",
+            &MySqlSessionState::default(),
+            "testdb",
+        )
+        .unwrap();
+        assert_eq!(sql.decision, Decision::Block);
+        assert_eq!(sql.reason_code, "admin_blocked");
+        let permissive = crate::com_query::decide_com_query_with_policy(
+            b"\x03KILL 42",
+            &MySqlSessionState::default(),
+            "testdb",
+            &permissive_control_policy(),
+            &MysqlPolicyOptions::default(),
+        )
+        .unwrap();
+        println!(
+            "SQL_KILL baseline={:?}/{} permissive={:?}/{}; wire kill always hard-denied",
+            sql.decision, sql.reason_code, permissive.decision, permissive.reason_code
+        );
+        let response = control_command_case(b"\x0c\x2a\0\0\0", false, TapConfig::default()).await;
+        assert!(String::from_utf8_lossy(&response)
+            .contains(&format!("{} ({})", sql.reason_code, sql.matched_rule)));
+    }
+
+    fn permissive_control_policy() -> MysqlPolicyRuntime {
+        MysqlPolicyRuntime::from_engine(crate::policy_bridge::MysqlPolicyEngine::from_bytes(
+            br#"{"schema_version":"1.0","policy_version":"control-permissive","defaults":{"read":"ALLOW","write":"ALLOW","ddl":"ALLOW"},"write_rules":[]}"#,
+        ).unwrap())
+    }
+
+    #[tokio::test]
+    async fn control_hard_denies_ignore_policy_and_engine_config() {
+        for enabled in [false, true] {
+            for payload in [b"\x0c\x2a\0\0\0".as_slice(), b"\x0d"] {
+                let mut config = TapConfig {
+                    mysql_policy: permissive_control_policy(),
+                    ..Default::default()
+                };
+                config.engine_safety.enabled = enabled;
+                control_command_case(payload, false, config).await;
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn control_malformed_forwardable_commands_rejected() {
+        for payload in [
+            b"\x09x".as_slice(),
+            b"\x01x",
+            b"\x1b",
+            b"\x1b\x02\0",
+            b"\x1b\0\x01",
+        ] {
+            control_command_case(payload, false, TapConfig::default()).await;
+        }
+        control_command_case(b"\x1b\x01\0", true, TapConfig::default()).await;
+    }
+
+    #[tokio::test]
+    async fn control_debug_hard_deny() {
+        control_command_case(b"\x0d", false, TapConfig::default()).await;
+    }
+    #[tokio::test]
+    async fn control_set_option_forward_audit() {
+        control_command_case(b"\x1b\0\0", true, TapConfig::default()).await;
+    }
+    #[tokio::test]
+    async fn control_empty_rejected() {
+        control_command_case(b"", false, TapConfig::default()).await;
+    }
+    #[tokio::test]
+    async fn control_unknown_rejected() {
+        control_command_case(b"\xff", false, TapConfig::default()).await;
+    }
+    #[tokio::test]
+    async fn control_statistics_forward_audit() {
+        control_command_case(b"\x09", true, TapConfig::default()).await;
+    }
+    #[tokio::test]
+    async fn control_quit_forward_audit() {
+        control_command_case(b"\x01", true, TapConfig::default()).await;
+    }
+    #[tokio::test]
+    async fn control_field_list_read_policy() {
+        let session = MySqlSessionState {
+            active_database: Some("testdb".to_owned()),
+            ..Default::default()
+        };
+        let effects = field_list_effects(b"\x04accounts\0%", &session).unwrap();
+        let pair = effects.effects().iter().next().unwrap();
+        assert_eq!(pair.effect, axis_contract::Effect::Read);
+        assert_eq!(pair.target.kind, axis_contract::TargetKind::Table);
+        assert_eq!(pair.target.name.as_deref(), Some("accounts"));
+        assert_eq!(pair.target.db.as_deref(), Some("testdb"));
+        control_command_case(b"\x04accounts\0%", true, TapConfig::default()).await;
+        let config = TapConfig {
+            mysql_policy: MysqlPolicyRuntime::Failed(Arc::from("fixture policy unavailable")),
+            ..Default::default()
+        };
+        control_command_case(b"\x04accounts\0%", false, config).await;
+        let engine = crate::policy_bridge::MysqlPolicyEngine::from_bytes(
+            br#"{"schema_version":"1.0","policy_version":"control-read-deny","defaults":{"read":"BLOCK","write":"BLOCK","ddl":"BLOCK"},"write_rules":[]}"#,
+        ).unwrap();
+        control_command_case(
+            b"\x04accounts\0%",
+            false,
+            TapConfig {
+                mysql_policy: MysqlPolicyRuntime::from_engine(engine),
+                ..Default::default()
+            },
+        )
+        .await;
+        for bad in [
+            b"\x04".as_slice(),
+            b"\x04\0",
+            b"\x04accounts",
+            b"\x04accounts\0%\0",
+        ] {
+            control_command_case(bad, false, TapConfig::default()).await;
+        }
+    }
+
+    #[test]
+    fn control_set_option_batch_rejection_independent_of_server_option() {
+        let mut session = MySqlSessionState::default();
+        let policy = permissive_control_policy();
+        let options = MysqlPolicyOptions::default();
+        for capabilities in [0, crate::session::CLIENT_MULTI_STATEMENTS] {
+            session.effective_capabilities = capabilities;
+            let result = crate::com_query::decide_com_query_with_policy(
+                b"\x03SELECT 1; SELECT 2",
+                &session,
+                "testdb",
+                &policy,
+                &options,
+            )
+            .unwrap();
+            let hard_deny = crate::engine_safety::engine_safety_hard_deny(
+                true,
+                result.statements.len(),
+                result.category,
+            );
+            println!("SET_OPTION_RISK caps={capabilities} count={} decision={:?} hard_deny={hard_deny:?}", result.statements.len(), result.decision);
+            if capabilities == 0 {
+                assert_eq!(hard_deny, None);
+                assert_eq!(result.decision, Decision::Block);
+                assert!(result.statement_decisions[0]
+                    .effects
+                    .unknown()
+                    .iter()
+                    .any(
+                        |u| u.reason == axis_contract::UnknownReason::MultiStatementAmbiguity
+                            && u.severity == axis_contract::UnknownSeverity::Block
+                    ));
+            } else {
+                assert_eq!(hard_deny, Some("engine.multi_statement_hard_deny"));
+            }
+        }
+    }
+
     #[tokio::test]
     async fn relay_transparent_bytes_unchanged() {
         let upstream_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
