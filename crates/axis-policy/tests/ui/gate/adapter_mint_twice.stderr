@@ -1,0 +1,9 @@
+error[E0382]: use of moved value: `decision`
+ --> tests/ui/gate/adapter_mint_twice.rs:5:24
+  |
+3 | fn mint_twice(decision: EvaluatedDecision, session: &mut PermitSession) {
+  |               -------- move occurs because `decision` has type `EvaluatedDecision`, which does not implement the `Copy` trait
+4 |     let _first = mint(decision, vec![1], session);
+  |                       -------- value moved here
+5 |     let _second = mint(decision, vec![1], session);
+  |                        ^^^^^^^^ value used here after move

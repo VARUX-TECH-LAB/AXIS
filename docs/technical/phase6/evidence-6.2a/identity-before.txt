@@ -1,0 +1,32 @@
+   Compiling serde_core v1.0.229
+   Compiling typenum v1.20.1
+   Compiling libc v0.2.191
+   Compiling serde_json v1.0.154
+   Compiling memchr v2.8.3
+   Compiling num-traits v0.2.19
+   Compiling getrandom v0.4.3
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling generic-array v0.14.7
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling thiserror-impl v1.0.69
+   Compiling serde_derive v1.0.229
+   Compiling thiserror v1.0.69
+   Compiling uuid v1.29.3
+   Compiling serde v1.0.229
+   Compiling chrono v0.4.45
+   Compiling axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.86s
+     Running tests/phase5a3_identity.rs (target/debug/build/axis-policy/1ed3ab62d4eeb7b9/out/phase5a3_identity-1ed3ab62d4eeb7b9)
+
+running 1 test
+pg_before=4bd4ea7b30669830f50a06c92dad67ed87f419f900c1821e473e77b4cfdca21b pg_after=4bd4ea7b30669830f50a06c92dad67ed87f419f900c1821e473e77b4cfdca21b mysql_before=1fe515b3a37fcb4630f174ecf654af6c98d48cf8b3b32bf08c3a1e46d4ab06cb mysql_after=2e8169e65b1ed797af8e6d6beac123fa537b960f523a268b051243999839ddcf
+phase6_transport mysql_before=d13c4f70074e2b91e9dd7396425467117205f95ca3f77e084e65277053cfc2ab mysql_after=2e8169e65b1ed797af8e6d6beac123fa537b960f523a268b051243999839ddcf pg_unchanged=true
+phase5b3_fields mysql_before=6529bdb0aeae97d564368633214e798117bc985284ea88a2fc16de4fc2de935d mysql_after=2e8169e65b1ed797af8e6d6beac123fa537b960f523a268b051243999839ddcf pg_unchanged=true
+test phase5a3_protocol_identity_changes_only_for_mysql ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

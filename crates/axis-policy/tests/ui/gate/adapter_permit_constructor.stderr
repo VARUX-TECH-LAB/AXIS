@@ -1,0 +1,16 @@
+error[E0624]: associated function `new` is private
+ --> tests/ui/gate/adapter_permit_constructor.rs:4:36
+  |
+4 |       let _permit = ExecutionPermit::new(
+  |                                      ^^^ private associated function
+  |
+ ::: src/gate.rs
+  |
+  | /     fn new(
+  | |         bytes: Vec<u8>,
+  | |         session_id: String,
+  | |         seq: u64,
+  | |         decision_digest: [u8; 32],
+  | |         epochs: PermitEpochs,
+  | |     ) -> Self {
+  | |_____________- private associated function defined here

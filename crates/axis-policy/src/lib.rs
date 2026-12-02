@@ -3,6 +3,7 @@
 pub mod diff;
 pub mod effective_policy;
 pub mod evaluator;
+pub mod gate;
 pub mod loader;
 pub mod risk_signals;
 pub mod types;

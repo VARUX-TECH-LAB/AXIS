@@ -8,7 +8,7 @@ use axis_contract::{
     ScopeEstimate, SqlTarget,
 };
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize)]
 pub struct EvaluationResult {
     pub decision: Decision,
     pub policy_decision: Decision,

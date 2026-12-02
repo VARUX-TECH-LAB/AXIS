@@ -1,0 +1,28 @@
+    Checking typenum v1.20.1
+    Checking memchr v2.8.3
+    Checking libc v0.2.191
+    Checking serde v1.0.229
+    Checking winnow v1.0.5
+    Checking toml_datetime v1.1.3+spec-1.1.0
+    Checking serde_spanned v1.1.3
+    Checking toml_writer v1.2.0+spec-1.1.0
+    Checking thiserror v1.0.69
+    Checking target-tuple v1.0.2
+    Checking termcolor v1.4.1
+    Checking glob v0.3.4
+    Checking num-traits v0.2.19
+    Checking toml_parser v1.1.7+spec-1.1.0
+    Checking serde_json v1.0.154
+    Checking chrono v0.4.45
+    Checking generic-array v0.14.7
+    Checking toml v1.2.3+spec-1.1.0
+    Checking getrandom v0.4.3
+    Checking uuid v1.29.3
+    Checking crypto-common v0.1.7
+    Checking block-buffer v0.10.4
+    Checking digest v0.10.7
+    Checking sha2 v0.10.9
+    Checking trybuild v1.0.126
+    Checking axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+    Checking axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.55s

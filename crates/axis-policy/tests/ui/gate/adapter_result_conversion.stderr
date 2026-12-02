@@ -1,0 +1,7 @@
+error[E0277]: the trait bound `EvaluatedDecision: From<EvaluationResult>` is not satisfied
+ --> tests/ui/gate/adapter_result_conversion.rs:5:12
+  |
+5 |     result.into()
+  |            ^^^^ the trait `From<EvaluationResult>` is not implemented for `EvaluatedDecision`
+  |
+  = note: required for `EvaluationResult` to implement `Into<EvaluatedDecision>`

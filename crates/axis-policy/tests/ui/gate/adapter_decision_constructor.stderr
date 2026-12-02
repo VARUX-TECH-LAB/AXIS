@@ -1,0 +1,10 @@
+error[E0624]: associated function `new` is private
+ --> tests/ui/gate/adapter_decision_constructor.rs:5:24
+  |
+5 |     EvaluatedDecision::new(result, epochs)
+  |                        ^^^ private associated function
+  |
+ ::: src/gate.rs
+  |
+  |     fn new(result: EvaluationResult, epochs: PermitEpochs) -> Self {
+  |     -------------------------------------------------------------- private associated function defined here

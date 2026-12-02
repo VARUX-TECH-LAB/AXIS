@@ -1,0 +1,5 @@
+error[E0599]: no method named `clone` found for struct `EvaluatedDecision` in the current scope
+ --> tests/ui/gate/adapter_decision_clone.rs:4:31
+  |
+4 |     let _duplicate = decision.clone();
+  |                               ^^^^^ method not found in `EvaluatedDecision`
