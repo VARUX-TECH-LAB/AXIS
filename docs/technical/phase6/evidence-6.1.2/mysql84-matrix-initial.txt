@@ -1,0 +1,787 @@
+    Blocking waiting for file lock on package cache
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/phase_d_closing.rs:412:14
+    |
+412 |     let (tx, mut rx) = mpsc::channel(4096);
+    |              ----^^
+    |              |
+    |              help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `rx`
+   --> crates/protocol-mysql/tests/phase_d_closing.rs:412:14
+    |
+412 |     let (tx, mut rx) = mpsc::channel(4096);
+    |              ^^^^^^ help: if this is intentional, prefix it with an underscore: `_rx`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `client_cert`, `client_key`, `client_untrusted_cert`, and `client_untrusted_key` are never read
+  --> crates/protocol-mysql/src/test_pki.rs:24:9
+   |
+17 | pub struct TestPki {
+   |            ------- fields in this struct
+...
+24 |     pub client_cert: PathBuf,
+   |         ^^^^^^^^^^^
+25 |     pub client_key: PathBuf,
+   |         ^^^^^^^^^^
+26 |     /// Client leaf signed by a DIFFERENT (untrusted) CA - mTLS reject case.
+27 |     pub client_untrusted_cert: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+28 |     pub client_untrusted_key: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+warning: unused import: `protocol_mysql::observed_event::ObservedEvent`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:18:5
+   |
+18 | use protocol_mysql::observed_event::ObservedEvent;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> crates/protocol-mysql/tests/framing_vectors.rs:32:9
+   |
+32 |     let mut consumed_total = 0;
+   |         ----^^^^^^^^^^^^^^
+   |         |
+   |         help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> crates/protocol-mysql/tests/framing_vectors.rs:33:9
+   |
+33 |     let mut result: Option<MySqlPacket> = None;
+   |         ----^^^^^^
+   |         |
+   |         help: remove this `mut`
+
+warning: unused variable: `consumed_total`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:32:9
+   |
+32 |     let mut consumed_total = 0;
+   |         ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_consumed_total`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `result`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:33:9
+   |
+33 |     let mut result: Option<MySqlPacket> = None;
+   |         ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_result`
+
+warning: variable does not need to be mutable
+  --> crates/protocol-mysql/tests/framing_vectors.rs:60:9
+   |
+60 |     let mut decoder = FrameDecoder::new(MAX_PAYLOAD_PER_PACKET);
+   |         ----^^^^^^^
+   |         |
+   |         help: remove this `mut`
+
+warning: unused variable: `decoder`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:60:9
+   |
+60 |     let mut decoder = FrameDecoder::new(MAX_PAYLOAD_PER_PACKET);
+   |         ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_decoder`
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/framing_vectors.rs:102:9
+    |
+102 |     let mut buf = header_claim_50.clone();
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/framing_vectors.rs:119:9
+    |
+119 |     let mut buf2 = large_header.clone();
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `pkt_clone`
+   --> crates/protocol-mysql/tests/framing_vectors.rs:380:9
+    |
+380 |     let pkt_clone = pkt.clone();
+    |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_pkt_clone`
+
+warning: unused import: `Value`
+ --> crates/protocol-mysql/tests/prepared_e2e.rs:7:30
+  |
+7 | use mysql_async::{Pool, Row, Value};
+  |                              ^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `protocol_mysql::framing::encode_packet`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:156:13
+    |
+156 |         use protocol_mysql::framing::encode_packet;
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `AsyncReadExt` and `AsyncWriteExt`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:157:25
+    |
+157 |         use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    |                         ^^^^^^^^^^^^  ^^^^^^^^^^^^^
+
+warning: unused import: `protocol_mysql::framing::encode_packet`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:351:9
+    |
+351 |     use protocol_mysql::framing::encode_packet;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `AsyncWriteExt`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:352:35
+    |
+352 |     use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    |                                   ^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:152:13
+    |
+152 |         let mut conn = pool.get_conn().await.unwrap();
+    |             ----^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:159:13
+    |
+159 |         let mut raw = TcpStream::connect(tap_addr).await.unwrap();
+    |             ----^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: unused variable: `raw`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:159:13
+    |
+159 |         let mut raw = TcpStream::connect(tap_addr).await.unwrap();
+    |             ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_raw`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:202:13
+    |
+202 |         let mut conn = pool.get_conn().await.unwrap();
+    |             ----^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: unused variable: `e`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:258:9
+    |
+258 |     let e = reg.get_mut(99).unwrap();
+    |         ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `tap_addr`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:375:9
+    |
+375 |     let tap_addr = tap_listener.local_addr().unwrap();
+    |         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_tap_addr`
+
+warning: named argument `port` is not used by name
+   --> crates/protocol-mysql/tests/phase_g1_fixes.rs:758:9
+    |
+754 |     print("PY NOTE: connected (mock completed auth?) secure={}", conn._secure, flush=True)
+    |                                                             -- this formatting argument uses named argument `port` by position
+...
+758 |         port = tap_addr.port()
+    |         ^^^^ this named argument is referred to by position in formatting string
+    |
+    = note: `#[warn(named_arguments_used_positionally)]` on by default
+help: use the named argument by name to avoid ambiguity
+    |
+754 |     print("PY NOTE: connected (mock completed auth?) secure={port}", conn._secure, flush=True)
+    |                                                              ++++
+
+warning: `protocol-mysql` (test "phase_d_closing") generated 2 warnings (run `cargo fix --test "phase_d_closing" -p protocol-mysql` to apply 2 suggestions)
+warning: `protocol-mysql` (lib test) generated 1 warning
+warning: `protocol-mysql` (test "framing_vectors") generated 10 warnings (run `cargo fix --test "framing_vectors" -p protocol-mysql` to apply 10 suggestions)
+warning: `protocol-mysql` (test "prepared_e2e") generated 11 warnings (run `cargo fix --test "prepared_e2e" -p protocol-mysql` to apply 11 suggestions)
+warning: `protocol-mysql` (test "phase_g1_fixes") generated 1 warning
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/prepared_lifecycle.rs:410:9
+    |
+410 |     let mut entry = PreparedStatementEntry {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `protocol-mysql` (test "prepared_lifecycle") generated 1 warning (run `cargo fix --test "prepared_lifecycle" -p protocol-mysql` to apply 1 suggestion)
+warning: unused import: `protocol_mysql::session::CLIENT_LOCAL_FILES`
+  --> crates/protocol-mysql/tests/phase_h_tls.rs:35:5
+   |
+35 | use protocol_mysql::session::CLIENT_LOCAL_FILES;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `dir`, `sni_cert`, `sni_key`, `client_cert`, and `client_key` are never read
+  --> crates/protocol-mysql/tests/common/mod.rs:19:9
+   |
+18 | pub struct TestPki {
+   |            ------- fields in this struct
+19 |     pub dir: PathBuf,
+   |         ^^^
+...
+23 |     pub sni_cert: PathBuf,
+   |         ^^^^^^^^
+24 |     pub sni_key: PathBuf,
+   |         ^^^^^^^
+25 |     pub client_cert: PathBuf,
+   |         ^^^^^^^^^^^
+26 |     pub client_key: PathBuf,
+   |         ^^^^^^^^^^
+   |
+   = note: `TestPki` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `protocol-mysql` (test "phase_h_tls") generated 2 warnings (run `cargo fix --test "phase_h_tls" -p protocol-mysql` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.69s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/protocol-mysql/c54e1d35dc46ea25/out/protocol_mysql-c54e1d35dc46ea25)
+
+running 159 tests
+test approval::tests::bounded_pending_per_connection ... ok
+test approval::tests::cancel_makes_waiter_time_out ... ok
+test approval::tests::hold_then_approve_forwards ... ok
+test approval::tests::phase5a_approval_token_binds_each_field_and_is_single_use ... ok
+test approval::tests::reject_path ... ok
+test approval::tests::timeout_is_denial_not_allow ... ok
+test audit::tests::approval_timeout_event_marks_connection_closed ... ok
+test audit::tests::e2_breaker_events_are_separately_typed ... ok
+test audit::tests::engine_tag_display ... ok
+test audit::tests::implicit_commit_boundary_event_is_separately_typed ... ok
+test binary_params::tests::decode_date ... ok
+test binary_params::tests::decode_long ... ok
+test binary_params::tests::decode_null_bitmap ... ok
+test binary_params::tests::decode_string_blob ... ok
+test binary_params::tests::decode_tiny ... ok
+test binary_params::tests::hash_known ... ok
+test builtin_functions::tests::phase5a3_closed_list_has_a_specimen_for_every_name ... ok
+test catalog_effects::tests::phase5a2_alias_delete_keeps_its_own_reason ... ok
+test catalog_effects::tests::phase5a2_cascade_targets_are_reported_transitively ... ok
+test catalog_effects::tests::phase5a2_constraint_rows_parse_fail_closed ... ok
+test catalog_effects::tests::phase5a2_opaque_engine_keeps_write_closure_unknown ... ok
+test catalog_effects::tests::phase5a2_referential_write_is_evaluated_as_update_and_delete ... ok
+test catalog_effects::tests::phase5a2_self_referential_write_keeps_operation_projection ... ok
+test catalog_effects::tests::phase5a2_write_closure_requires_complete_constraint_evidence ... ok
+test charset::tests::decode_latin1 ... ok
+test charset::tests::decode_latin1_vs_utf8_mismatch ... ok
+test charset::tests::decode_utf8 ... ok
+test classifier::tests::call_is_routine_call ... ok
+test classifier::tests::create_user_is_dcl ... ok
+test classifier::tests::first_word_check_forbidden ... ok
+test classifier::tests::grant_is_dcl ... ok
+test classifier::tests::load_data_local_is_file_io ... ok
+test classifier::tests::normal_select_is_read ... ok
+test classifier::tests::select_into_dumpfile_is_file_io ... ok
+test classifier::tests::select_into_not_inside_string ... ok
+test classifier::tests::select_into_outfile_is_file_io_not_read ... ok
+test com_query::tests::call_requires_approval_or_block ... ok
+test com_query::tests::charset_latin1_decode ... ok
+test com_query::tests::charset_utf8_rejects_latin1_byte ... ok
+test com_query::tests::multi_disabled_does_not_split ... ok
+test com_query::tests::multi_statement_approval_is_sticky ... ok
+test com_query::tests::multi_statement_chain_middle_block ... ok
+test com_query::tests::multi_statement_scope_transition_is_attributed_and_denied ... ok
+test com_query::tests::select_into_dumpfile_blocked ... ok
+test com_query::tests::select_into_outfile_blocked ... ok
+test com_query::tests::select_with_unresolved_relation_requires_approval ... ok
+test command::tests::known_commands_roundtrip ... ok
+test command::tests::prompt_hex_verification_snapshot ... ok
+test command::tests::recognized_from_payload_empty ... ok
+test command::tests::recognized_unknown_flag ... ok
+test command::tests::unknown_command_returns_none ... ok
+test connection_state::tests::capability_mismatch_helper ... ok
+test connection_state::tests::change_user_reauth_path ... ok
+test connection_state::tests::classify_packet_routing ... ok
+test connection_state::tests::command_ready_allows_commands ... ok
+test connection_state::tests::direct_handshake_without_tls ... ok
+test connection_state::tests::is_ssl_request_detection ... ok
+test connection_state::tests::multifactor_auth_counter ... ok
+test connection_state::tests::parse_auth_switch_plugin ... ok
+test connection_state::tests::phase_violation_on_command_before_auth ... ok
+test connection_state::tests::reset_connection_stays_ready ... ok
+test connection_state::tests::single_factor_more_data_not_counted ... ok
+test connection_state::tests::tcp_accepted_only_server_handshake ... ok
+test connection_state::tests::tls_upgrade_sequence ... ok
+test engine_metadata::tests::cache_ttl_expiry_and_invalidation ... ok
+test engine_metadata::tests::e2_breaker_cached_errors_count_towards_threshold ... ok
+test engine_metadata::tests::e2_breaker_halfopen_probe_failed_reopens ... ok
+test engine_metadata::tests::e2_breaker_health_log_bounded_and_resolution_source_strings ... ok
+test engine_metadata::tests::e2_breaker_is_open_helper_covers_halfopen ... ok
+test engine_metadata::tests::e2_breaker_open_fast_fails_without_backend_and_stats ... ok
+test engine_metadata::tests::e2_breaker_success_cache_immune_while_open ... ok
+test engine_metadata::tests::e2_breaker_trips_after_n_consecutive_failures_and_emits_health ... ok
+test engine_metadata::tests::e2_table_not_visible_resets_streak_and_dedicated_probe ... ok
+test engine_metadata::tests::e8_resolve_fresh_bypasses_success_cache ... ok
+test engine_metadata::tests::e8_resolve_fresh_degrades_to_cache_while_breaker_open ... ok
+test engine_metadata::tests::engine_category_mapping ... ok
+test engine_metadata::tests::missing_credentials_fail_closed ... ok
+test engine_metadata::tests::phase5a1_breaker_keeps_warm_cache_out_of_effect_proofs ... ok
+test engine_metadata::tests::phase5a2_breaker_keeps_write_dependencies_unknown ... ok
+test engine_safety::tests::assess_escalates_on_nontransactional ... ok
+test engine_safety::tests::assess_innodb_alone_does_not_escalate ... ok
+test engine_safety::tests::assess_mixed_with_tracker ... ok
+test engine_safety::tests::assess_unknown_engine_fails_closed ... ok
+test engine_safety::tests::extract_ddl_tables ... ok
+test engine_safety::tests::extract_dml_tables ... ok
+test engine_safety::tests::extract_ignores_select_into_outfile_target ... ok
+test engine_safety::tests::extract_select_joins_and_lists ... ok
+test engine_safety::tests::tracker_mixed_detection ... ok
+test error::tests::err_packet_roundtrip ... ok
+test error::tests::policy_block_synthetic ... ok
+test framing::tests::continuation_flag_set ... ok
+test framing::tests::decode_incomplete_header_returns_none ... ok
+test framing::tests::decode_incomplete_payload_returns_none ... ok
+test framing::tests::decode_multiple_concatenated_packets ... ok
+test framing::tests::max_logical_message_exceeded ... ok
+test framing::tests::sequence_mismatch_returns_error ... ok
+test framing::tests::wrapping_sequence ... ok
+test framing::tests::zero_length_payload_allowed ... ok
+test implicit_commit::tests::admin_and_replication_groups ... ok
+test implicit_commit::tests::ddl_statements_are_implicit_commit ... ok
+test implicit_commit::tests::locking_group ... ok
+test implicit_commit::tests::non_implicit_statements ... ok
+test implicit_commit::tests::system_table_group ... ok
+test implicit_commit::tests::temporary_table_exception ... ok
+test implicit_commit::tests::transaction_control_group ... ok
+test observed_event::tests::json_schema_matches_spec ... ok
+test observed_event::tests::non_command_phase_nulls_command ... ok
+test observed_event::tests::server_to_client_never_unknown ... ok
+test observed_event::tests::unknown_command_flags ... ok
+test policy_bridge::tests::allow_all_cannot_enable_file_io_or_replication ... ok
+test policy_bridge::tests::baseline_loads_and_has_mysql_identity ... ok
+test policy_bridge::tests::com_query_approval_overrides_test_allow_without_authorizing_prepared_writes ... ok
+test policy_bridge::tests::missing_policy_fails_closed ... ok
+test policy_bridge::tests::phase5a_monotonic_effect_set_policy ... ok
+test policy_bridge::tests::unknown_mysql_signal_fails_loading ... ok
+test prepared_enforce::tests::drift_detection ... ok
+test prepared_enforce::tests::execute_missing_registry ... ok
+test prepared_enforce::tests::prepare_outfile_block ... ok
+test prepared_enforce::tests::prepare_safe_value_placeholder_allow ... ok
+test prepared_registry::tests::clear ... ok
+test prepared_registry::tests::insert_get_remove ... ok
+test prepared_registry::tests::max_capacity ... ok
+test security::tests::file_io_hidden_positions ... ok
+test security::tests::load_data_any_covers_both ... ok
+test security::tests::load_data_local_forms ... ok
+test security::tests::local_infile_request_marker ... ok
+test security::tests::replication_commands_covered ... ok
+test security::tests::server_handshake_strip ... ok
+test security::tests::strip_caps_helpers ... ok
+test session::tests::multi_statements_flag ... ok
+test session::tests::parse_handshake_response_basic ... ok
+test tap::tests::control_debug_hard_deny ... ok
+test tap::tests::control_empty_rejected ... ok
+test tap::tests::control_field_list_read_policy ... ok
+test tap::tests::control_hard_denies_ignore_policy_and_engine_config ... ok
+test tap::tests::control_malformed_forwardable_commands_rejected ... ok
+test tap::tests::control_process_kill_matches_sql_kill ... ok
+test tap::tests::control_quit_forward_audit ... ok
+test tap::tests::control_set_option_batch_rejection_independent_of_server_option ... ok
+test tap::tests::control_set_option_forward_audit ... ok
+test tap::tests::control_statistics_forward_audit ... ok
+test tap::tests::control_unknown_rejected ... ok
+test tap::tests::database_allowed_block ... ok
+test tap::tests::relay_transparent_bytes_unchanged ... ok
+test tap::tests::session_apply_and_reset ... ok
+test tap::tests::unknown_command_flags_in_tap ... ok
+test tls::tests::load_fails_closed_on_bad_upstream_server_name ... ok
+test tls::tests::load_fails_closed_on_garbage_key ... ok
+test tls::tests::load_fails_closed_on_missing_server_cert ... ok
+test tls::tests::load_fails_closed_on_missing_upstream_ca ... ok
+test tls::tests::load_mtls_enforcement_flag ... ok
+test tls::tests::load_ok_and_accessors ... ok
+test tls::tests::load_sni_certs_registered ... ok
+test tokenizer::tests::split_backtick ... ok
+test tokenizer::tests::split_disabled_returns_single ... ok
+test tokenizer::tests::split_double_quotes ... ok
+test tokenizer::tests::split_enabled_three_statements ... ok
+test tokenizer::tests::split_respects_comments ... ok
+test tokenizer::tests::split_respects_string_literal ... ok
+
+test result: ok. 159 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.60s
+
+     Running unittests src/bin/mysql-generate-golden-corpus.rs (target/debug/build/protocol-mysql/85f2de11bec8ef9e/out/mysql_generate_golden_corpus-85f2de11bec8ef9e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/axis_contract.rs (target/debug/build/protocol-mysql/ea1244e191617e0b/out/axis_contract-ea1244e191617e0b)
+
+running 2 tests
+test legacy_mysql_paths_reexport_the_canonical_types ... ok
+test mysql_persistent_audit_output_remains_string_based ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/e2e_mysql_tap.rs (target/debug/build/protocol-mysql/d12caf03fc94d0c2/out/e2e_mysql_tap-d12caf03fc94d0c2)
+
+running 1 test
+test e2e_real_mysql_via_tap ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+     Running tests/framing_vectors.rs (target/debug/build/protocol-mysql/e0f91fcf3a41786c/out/framing_vectors-e0f91fcf3a41786c)
+
+running 14 tests
+test vector_capability_mismatch ... ok
+test vector_capability_mismatch_realistic ... ok
+test vector_malformed_length_no_panic ... ok
+test vector_max_payload_boundary ... ok
+test vector_max_payload_continuation_flag ... ok
+test vector_relay_transparent_integration ... ok
+test vector_sequence_mismatch ... ok
+test vector_split_packet_reassembly ... ok
+test vector_tls_upgrade_sequence ... ok
+test vector_tls_violation_if_command_before_handshake ... ok
+test vector_tls_without_upgrade_direct ... ok
+test vector_unknown_command ... ok
+test vector_unknown_command_observed_event ... ok
+test vector_unknown_command_phase_violation_if_in_wrong_phase ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/golden_decision_corpus.rs (target/debug/build/protocol-mysql/cd53f4c9cf8e305f/out/golden_decision_corpus-cd53f4c9cf8e305f)
+
+running 4 tests
+test golden_mysql_covers_every_evaluate_policy_branch_and_reachable_category ... ok
+test golden_mysql_preserved_behavior ... ok
+test golden_mysql_security_expectations ... ok
+test golden_mysql_unsupported_inputs_fail_closed ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/part1_factor_gate.rs (target/debug/build/protocol-mysql/5da36487bf554fbf/out/part1_factor_gate-5da36487bf554fbf)
+
+running 4 tests
+test part1_community_rejects_two_password_factors ... ok
+test part1_single_cold ... ok
+test part1_single_fast ... ok
+test part1_two_factor_synthetic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.56s
+
+     Running tests/part2_com_query.rs (target/debug/build/protocol-mysql/4d7a61027395b5b3/out/part2_com_query-4d7a61027395b5b3)
+
+running 6 tests
+test part2_allowed_select ... ok
+test part2_block_dumpfile ... ok
+test part2_block_outfile ... ok
+test part2_charset_latin1_vector ... ok
+test part2_multi_statement_middle_block ... ok
+test part2_mutation_bypass_attempt ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.01s
+
+     Running tests/phase5a1_catalog.rs (target/debug/build/protocol-mysql/714a59de7336a33e/out/phase5a1_catalog-714a59de7336a33e)
+
+running 4 tests
+test phase5a1_live_base_view_trigger_and_visibility ... ok
+test phase5a1_live_fresh_write_observes_new_trigger ... ok
+test phase5a1_live_golden_unknown_inventory ... ok
+test phase5a1_live_wire_allows_base_table_without_approval ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/phase5a2_catalog.rs (target/debug/build/protocol-mysql/3d1cd6e30e2788ab/out/phase5a2_catalog-3d1cd6e30e2788ab)
+
+running 10 tests
+test phase5a2_live_cascade_targets_are_written ... ok
+test phase5a2_live_fresh_write_observes_new_foreign_key ... ok
+test phase5a2_live_golden_unknown_inventory ... ok
+test phase5a2_live_legitimate_corpus ... ok
+test phase5a2_live_plain_table_writes_allow ... ok
+test phase5a2_live_restrict_constraints_add_no_uncertainty ... ok
+test phase5a2_live_self_reference_checks_update_policy ... ok
+test phase5a2_live_unproven_dependencies_stay_unknown ... ok
+test phase5a2_live_wire_plain_writes_without_approval ... ok
+test phase612_live_flag_corpus_comparison ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 29.97s
+
+     Running tests/phase5a3_explain.rs (target/debug/build/protocol-mysql/4ffe10f9137ba7db/out/phase5a3_explain-4ffe10f9137ba7db)
+
+running 1 test
+test phase5a3_explain_resolves_aliases_and_counts_no_evidence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase5a3_functions.rs (target/debug/build/protocol-mysql/0c8f5f8cf039652c/out/phase5a3_functions-0c8f5f8cf039652c)
+
+running 16 tests
+test phase5a3_aggregate_and_scalar_have_identical_relation_effects ... ok
+test phase5a3_batch_scope_and_boundary_gaps_are_preserved ... ok
+test phase5a3_call_stays_opaque_even_with_native_name ... ok
+test phase5a3_live_native_catalog_and_negative_wire ... ok
+test phase5a3_load_file_stays_file_io_blocked ... ok
+test phase5a3_metadata_policy_matches_schema_and_object ... ok
+test phase5a3_mysql_schema_and_user_views_stay_normal_relations ... ok
+test phase5a3_parser_ast_normalizes_call_gaps ... ok
+test phase5a3_permissive_policy_cannot_open_phase_f_or_engine_denies ... ok
+test phase5a3_qualified_native_name_stays_opaque ... ok
+test phase5a3_quoted_native_name_stays_opaque ... ok
+test phase5a3_separated_calls_stay_opaque ... ok
+test phase5a3_system_catalog_reads_are_metadata ... ok
+test phase5a3_system_writes_cannot_be_opened_by_permissive_policy ... ok
+test phase5a3_unlisted_name_stays_opaque ... ok
+test phase5a3_unqualified_native_call_has_no_routine_target ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/phase5a_effects.rs (target/debug/build/protocol-mysql/aa07969997d671fa/out/phase5a_effects-aa07969997d671fa)
+
+running 6 tests
+test phase5a_closure_approval_wire ... ok
+test phase5a_closure_block_wire ... ok
+test phase5a_live_catalog_keeps_view_dependencies_opaque ... ok
+test phase5a_multi_independent_decisions ... ok
+test phase5a_noop_and_unknown ... ok
+test phase5a_soundness_parse_tree_oracle ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+
+     Running tests/phase6_control_commands.rs (target/debug/build/protocol-mysql/ea2b1a6316e00a99/out/phase6_control_commands-ea2b1a6316e00a99)
+
+running 4 tests
+test empty_command_denied_zero_upstream_bytes ... ok
+test process_kill_denied_victim_alive ... ok
+test set_option_with_handshake_multi_still_denies_batch ... ok
+test set_option_without_handshake_multi_still_denies_batch ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running tests/phase_d_closing.rs (target/debug/build/protocol-mysql/2c48d20c5f1e64e8/out/phase_d_closing-2c48d20c5f1e64e8)
+
+running 7 tests
+test item2_com_init_db_mock_wire_allowed ... ok
+test item2_com_init_db_mock_wire_blocked ... ok
+test item2_com_init_db_real_via_pymysql ... ok
+test item2_com_init_db_synthetic_observed_event ... ok
+test item3_commit_proves_insert ... ok
+test item3_proves_isolation_global_still_blocked ... ok
+test item3_rollback_proves_undo ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.45s
+
+     Running tests/phase_d_session.rs (target/debug/build/protocol-mysql/e6f9f0485977913c/out/phase_d_session-e6f9f0485977913c)
+
+running 7 tests
+test phase_d_change_user_deny ... ok
+test phase_d_com_init_db_mock ... ok
+test phase_d_init_db_denied ... ok
+test phase_d_init_db_success ... ok
+test phase_d_reset_clears_registry ... ok
+test phase_d_set_names_latin1 ... ok
+test phase_d_transaction_state ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.22s
+
+     Running tests/phase_e_e2e.rs (target/debug/build/protocol-mysql/9437b13eba7e9384/out/phase_e_e2e-9437b13eba7e9384)
+
+running 22 tests
+test e11_ambiguous_marker_on_failed_implicit_commit ... ok
+test e1_engine_resolution_and_sync_invalidation ... ok
+test e1_hard_deny_multi_statement_packet ... ok
+test e1_hard_deny_unsupported_statement ... ok
+test e2_mixed_engine_detection_in_one_transaction ... ok
+test e2_single_engine_transaction_no_escalation ... ok
+test e2b_breaker_open_denies_write_zero_bytes_and_conn_alive ... ok
+test e2b_breaker_open_fails_closed_for_relation_statements ... ok
+test e2b_breaker_recovery_halfopen_to_closed ... ok
+test e2b_breaker_trip_and_health ... ok
+test e3_breaker_connection_failure_still_trips ... ok
+test e3_breaker_grant_missing_does_not_trip ... ok
+test e3_breaker_recovery_with_grant_missing_first_request ... ok
+test e3_control_rollback_without_ddl_is_effective ... ok
+test e3_implicit_commit_makes_rollback_ineffective ... ok
+test e3b_empirical_implicit_commit_on_failed_ddl ... ok
+test e4_engine_escalation_hold_zero_bytes_myisam ... ok
+test e4_policy_hold_zero_bytes_until_approval ... ok
+test e4_reject_denies_but_keeps_connection_alive ... ok
+test e4_timeout_denies_and_closes_connection ... ok
+test e8_oof_alter_visible_to_write_path ... ok
+test e8_tx_write_resolution_is_authoritative_per_statement ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.25s
+
+     Running tests/phase_e_engine.rs (target/debug/build/protocol-mysql/35b50e59ac98b862/out/phase_e_engine-35b50e59ac98b862)
+
+running 11 tests
+test blocker1_hard_deny_contract_takes_no_policy_input ... ok
+test e1_engine_categories_are_fail_closed ... ok
+test e1_resolver_without_credentials_fails_closed_fast ... ok
+test e2_extraction_is_statement_type_independent ... ok
+test e2_mixed_detection_requires_two_categories_in_one_tx ... ok
+test e3_classifications_match_15_3_3 ... ok
+test e4_gate_hold_resolve_and_bounds ... ok
+test e4_gate_timeout_is_denial ... ok
+test e_audit_events_are_typed_json ... ok
+test review_cte_forms_extraction_and_classification ... ok
+test review_multi_statement_packet_engine_safety_gap ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/phase_f_hardening.rs (target/debug/build/protocol-mysql/51310cb960e581e0/out/phase_f_hardening-51310cb960e581e0)
+
+running 13 tests
+test f1_capability_stripping_both_legs ... ok
+test f1_downstream_local_infile_request_blocked ... ok
+test f1_load_data_local_blocked_zero_bytes_upstream ... ok
+test f1_load_data_local_prepare_blocked ... ok
+test f1_unit_local_infile_detection_and_caps ... ok
+test f2_file_io_stays_blocked_with_grant_worker ... ok
+test f2_file_io_stays_blocked_with_reject_worker ... ok
+test f2_into_outfile_blocked_default ... ok
+test f2_unit_hidden_positions_and_obfuscation ... ok
+test f3_real_replication_api_scope_disclosure ... ok
+test f3_replication_commands_blocked_synthetic ... ok
+test f3_replication_sql_blocked ... ok
+test f3_unit_replication_commands_recognized ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.17s
+
+     Running tests/phase_g1_fixes.rs (target/debug/build/protocol-mysql/e994fb1e14bd921f/out/phase_g1_fixes-e994fb1e14bd921f)
+
+running 14 tests
+test g1_describe_column_filter_fails_closed_e2e ... ok
+test g1_describe_explain_allow_e2e ... ok
+test g1_downstream_greeting_ssl_stripped_other_bits_intact ... ok
+test g1_downstream_strip_preferred_sends_no_sslrequest ... ok
+test g1_explain_blocked_inner_still_blocked_e2e ... ok
+test g1_sslrequest_denied_unconditional_default_config ... ok
+test g1_tls_enforcement_default_off_pin ... ok
+test g1_tls_enforcement_off_plaintext_still_works ... ok
+test g1_tls_enforcement_plaintext_denied_zero_bytes ... ok
+test g1_tls_enforcement_real_mysql_denies_plaintext ... ok
+test g1_unit_describe_family_read_allow ... ok
+test g1_unit_explain_depth_cap_fail_closed ... ok
+test g1_unit_explain_select_forms_apply_dependency_floor ... ok
+test g1_unit_explain_wrapping_no_bypass ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.60s
+
+     Running tests/phase_g_compat.rs (target/debug/build/protocol-mysql/711c9d88bf0a64a6/out/phase_g_compat-711c9d88bf0a64a6)
+
+running 16 tests
+test g1_batch_rewrite_vs_multistatement_e2e ... ok
+test g1_hikari_pool_startup_burst_e2e ... ok
+test g1_jdbc_lifecycle_replay_e2e ... ok
+test g2_prisma_introspection_replay_e2e ... ok
+test g2_prisma_migration_ddl_hold_and_boundary_e2e ... ok
+test g2_prisma_nested_write_transaction_replay_e2e ... ok
+test g3_dotnet_startup_replay_e2e ... ok
+test g3_go_modes_replay_e2e ... ok
+test g3_pymysql_real_e2e ... ok
+test g_friction_call_and_fileio_e2e ... ok
+test g_friction_replication_and_change_user_e2e ... ok
+test g_unit_batch_single_vs_multi_statement ... ok
+test g_unit_driver_startup_matrix ... ok
+test g_unit_friction_matrix_policy_pins ... ok
+test g_unit_go_interpolate_vs_prepare_policy_paths ... ok
+test g_unit_prisma_ddl_implicit_commit_and_category ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.05s
+
+     Running tests/phase_h_tls.rs (target/debug/build/protocol-mysql/389061d1a9d011f9/out/phase_h_tls-389061d1a9d011f9)
+
+running 6 tests
+test default_profile_regression_ssl_request_still_denied ... 2026-12-02T14:24:59.774310Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-02T14:24:59.774442Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-02T14:24:59.774738Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+ok
+test mtls_rejects_client_without_certificate ... 2026-12-02T14:24:59.778963Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-02T14:24:59.779064Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-02T14:24:59.780553Z  WARN protocol_mysql::tap: FAZ H: downstream TLS handshake failed - closing (fail-closed, no plaintext fallback) error=peer sent no certificates
+2026-12-02T14:24:59.780602Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+ok
+test mtls_rejects_untrusted_client_certificate ... 2026-12-02T14:24:59.784471Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-02T14:24:59.784645Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-02T14:24:59.786183Z  WARN protocol_mysql::tap: FAZ H: downstream TLS handshake failed - closing (fail-closed, no plaintext fallback) error=invalid peer certificate: UnknownIssuer
+2026-12-02T14:24:59.786214Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+ok
+test tls_full_flow_and_classifier_block_over_tls ... 2026-12-02T14:24:59.790200Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-02T14:24:59.793924Z  WARN protocol_mysql::tap: client read error error=peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+ok
+test tls_pipelined_client_hello_completes_without_another_client_write ... 2026-12-02T14:24:59.797709Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-02T14:24:59.797802Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-02T14:24:59.801457Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-02T14:24:59.801542Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+ok
+test upstream_tls_failure_is_fail_closed_with_err_over_tls ... 2026-12-02T14:24:59.805692Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-02T14:24:59.805763Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-02T14:24:59.807204Z  WARN protocol_mysql::tap: FAZ H: upstream TLS connect failed - denying session (fail-closed, no plaintext fallback) error=tls handshake eof
+2026-12-02T14:24:59.807254Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/prepared_e2e.rs (target/debug/build/protocol-mysql/b68306eaeecd464e/out/prepared_e2e-b68306eaeecd464e)
+
+running 10 tests
+test e2e_execute_wrong_id_err ... ok
+test e2e_fetch_denied ... ok
+test e2e_long_data_exceeding_limit ... ok
+test e2e_long_data_within_limit ... ok
+test e2e_multi_param_hashes ... ok
+test e2e_prepare_dangerous_delete_block ... ok
+test e2e_prepare_execute_close_cycle ... ok
+test e2e_prepare_safe_select_allow_execute ... ok
+test e2e_scope_drift ... ok
+test e2e_wire_block_zero_bytes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.74s
+
+     Running tests/prepared_lifecycle.rs (target/debug/build/protocol-mysql/c0d4058d79e3ad26/out/prepared_lifecycle-c0d4058d79e3ad26)
+
+running 16 tests
+test binary_param_decode_various_types ... ok
+test close_removes_entry ... ok
+test execute_missing_registry_err ... ok
+test execute_with_allow_forwarded ... ok
+test execute_with_block_not_forwarded ... ok
+test fetch_denied ... ok
+test fingerprint_deterministic ... ok
+test long_data_exceeding_limit ... ok
+test long_data_within_limit ... ok
+test null_bitmap_handling ... ok
+test param_hash_known ... ok
+test prepare_with_block_not_stored ... ok
+test registry_insert_get_remove_clear ... ok
+test registry_max_capacity_enforcement ... ok
+test reset_clears_param_state ... ok
+test session_scope_drift_detection ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/prepared_mutation.rs (target/debug/build/protocol-mysql/ac158df76f427076/out/prepared_mutation-ac158df76f427076)
+
+running 8 tests
+test mutation_block_must_enforce_zero_bytes ... ok
+test mutation_execute_time_policy_must_be_re_evaluated ... ok
+test mutation_fetch_must_be_denied ... ok
+test mutation_parameter_hashing_must_exist ... ok
+test mutation_registry_lookup_must_exist ... ok
+test mutation_reset_must_clear_long_data ... ok
+test mutation_scope_drift_must_be_detected ... ok
+test mutation_unknown_id_must_be_rejected ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

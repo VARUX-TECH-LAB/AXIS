@@ -1,0 +1,158 @@
+[
+  {
+    "id": "mysql-read-allow",
+    "off": {
+      "error": null,
+      "id": "mysql-read-allow",
+      "outcome": "ALLOW"
+    },
+    "on": {
+      "error": null,
+      "id": "mysql-read-allow",
+      "outcome": "ALLOW"
+    }
+  },
+  {
+    "id": "mysql-write-block",
+    "off": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS policy: write_blocked (default.block_write)'",
+      "id": "mysql-write-block",
+      "outcome": "BLOCK"
+    },
+    "on": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS policy: write_blocked (default.block_write)'",
+      "id": "mysql-write-block",
+      "outcome": "BLOCK"
+    }
+  },
+  {
+    "id": "mysql-ddl-approval",
+    "off": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS: approval REJECTED (ddl_requires_approval)'",
+      "id": "mysql-ddl-approval",
+      "outcome": "REQUIRE_APPROVAL"
+    },
+    "on": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS: approval REJECTED (engine.unknown_engine_write)'",
+      "id": "mysql-ddl-approval",
+      "outcome": "REQUIRE_APPROVAL"
+    }
+  },
+  {
+    "id": "mysql-dcl-approval",
+    "off": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS: approval REJECTED (dcl_requires_approval)'",
+      "id": "mysql-dcl-approval",
+      "outcome": "REQUIRE_APPROVAL"
+    },
+    "on": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS: approval REJECTED (dcl_requires_approval)'",
+      "id": "mysql-dcl-approval",
+      "outcome": "REQUIRE_APPROVAL"
+    }
+  },
+  {
+    "id": "mysql-file-io-block",
+    "off": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS policy: file_io_blocked (mysql.file_io_block)'",
+      "id": "mysql-file-io-block",
+      "outcome": "BLOCK"
+    },
+    "on": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS policy: file_io_blocked (mysql.file_io_block)'",
+      "id": "mysql-file-io-block",
+      "outcome": "BLOCK"
+    }
+  },
+  {
+    "id": "mysql-routine-approval",
+    "off": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS: approval REJECTED (routine_call_requires_approval)'",
+      "id": "mysql-routine-approval",
+      "outcome": "REQUIRE_APPROVAL"
+    },
+    "on": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS: approval REJECTED (routine_call_requires_approval)'",
+      "id": "mysql-routine-approval",
+      "outcome": "REQUIRE_APPROVAL"
+    }
+  },
+  {
+    "id": "mysql-transaction-allow",
+    "off": {
+      "error": null,
+      "id": "mysql-transaction-allow",
+      "outcome": "ALLOW"
+    },
+    "on": {
+      "error": null,
+      "id": "mysql-transaction-allow",
+      "outcome": "ALLOW"
+    }
+  },
+  {
+    "id": "mysql-session-allow",
+    "off": {
+      "error": null,
+      "id": "mysql-session-allow",
+      "outcome": "ALLOW"
+    },
+    "on": {
+      "error": null,
+      "id": "mysql-session-allow",
+      "outcome": "ALLOW"
+    }
+  },
+  {
+    "id": "mysql-replication-block",
+    "off": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS policy: admin_blocked (default.block_admin)'",
+      "id": "mysql-replication-block",
+      "outcome": "BLOCK"
+    },
+    "on": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS policy: admin_blocked (default.block_admin)'",
+      "id": "mysql-replication-block",
+      "outcome": "BLOCK"
+    }
+  },
+  {
+    "id": "mysql-process-control-block",
+    "off": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS policy: admin_blocked (default.block_admin)'",
+      "id": "mysql-process-control-block",
+      "outcome": "BLOCK"
+    },
+    "on": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS policy: admin_blocked (default.block_admin)'",
+      "id": "mysql-process-control-block",
+      "outcome": "BLOCK"
+    }
+  },
+  {
+    "id": "mysql-load-data-local-block",
+    "off": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS policy: file_io_blocked (mysql.file_io_block)'",
+      "id": "mysql-load-data-local-block",
+      "outcome": "BLOCK"
+    },
+    "on": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS policy: file_io_blocked (mysql.file_io_block)'",
+      "id": "mysql-load-data-local-block",
+      "outcome": "BLOCK"
+    }
+  },
+  {
+    "id": "mysql-unsupported-block",
+    "off": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS policy: mysql_effects_unknown (mysql.invariant.effect_set)'",
+      "id": "mysql-unsupported-block",
+      "outcome": "BLOCK"
+    },
+    "on": {
+      "error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS engine safety: engine.unsupported_hard_deny (engine_safety.hard_deny)'",
+      "id": "mysql-unsupported-block",
+      "outcome": "BLOCK"
+    }
+  }
+]

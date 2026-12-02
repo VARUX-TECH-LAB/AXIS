@@ -1,0 +1,62 @@
+{
+  "workspace-before.txt": {
+    "passed": 766,
+    "failed": 0,
+    "ignored": 93,
+    "result_lines": 55
+  },
+  "workspace-initial.txt": {
+    "passed": 226,
+    "failed": 2,
+    "ignored": 25,
+    "result_lines": 17
+  },
+  "workspace-diagnostic.txt": {
+    "passed": 767,
+    "failed": 1,
+    "ignored": 93,
+    "result_lines": 55
+  },
+  "workspace-test.txt": {
+    "passed": 770,
+    "failed": 0,
+    "ignored": 94,
+    "result_lines": 56
+  },
+  "mysql84-matrix-initial.txt": {
+    "passed": 361,
+    "failed": 0,
+    "ignored": 0,
+    "result_lines": 25
+  },
+  "binary-after.txt": {
+    "passed": 3,
+    "failed": 0,
+    "ignored": 0,
+    "result_lines": 1
+  },
+  "corpus-before.txt": {
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "result_lines": 1
+  },
+  "corpus-after.txt": {
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "result_lines": 1
+  },
+  "mysql-transport-initial.txt": {
+    "passed": 0,
+    "failed": 2,
+    "ignored": 0,
+    "result_lines": 1
+  },
+  "mysql-transport.txt": {
+    "passed": 2,
+    "failed": 0,
+    "ignored": 0,
+    "result_lines": 1
+  }
+}

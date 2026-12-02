@@ -1,0 +1,64 @@
+{
+  "before_after_measurements_identical": true,
+  "summaries": [
+    {
+      "approval_requests": 1,
+      "enabled": false,
+      "entries": 117,
+      "legitimate_false_deny_rate": 0.008547008547008548,
+      "not_allowed": 1,
+      "not_sent": 0,
+      "policy": "permissive",
+      "wire_commands": 141
+    },
+    {
+      "approval_requests": 0,
+      "enabled": true,
+      "entries": 117,
+      "legitimate_false_deny_rate": 0.008547008547008548,
+      "not_allowed": 1,
+      "not_sent": 0,
+      "policy": "permissive",
+      "wire_commands": 141
+    },
+    {
+      "approval_requests": 0,
+      "enabled": false,
+      "entries": 117,
+      "legitimate_false_deny_rate": 0.1623931623931624,
+      "not_allowed": 19,
+      "not_sent": 0,
+      "policy": "baseline",
+      "wire_commands": 139
+    },
+    {
+      "approval_requests": 0,
+      "enabled": true,
+      "entries": 117,
+      "legitimate_false_deny_rate": 0.1623931623931624,
+      "not_allowed": 19,
+      "not_sent": 0,
+      "policy": "baseline",
+      "wire_commands": 139
+    }
+  ],
+  "changed_rows": [
+    {
+      "changed": true,
+      "corpus": "legitimate",
+      "id": "g1_batch/068",
+      "off": "REQUIRE_APPROVAL",
+      "on": "BLOCK",
+      "policy": "permissive"
+    },
+    {
+      "changed": true,
+      "corpus": "golden",
+      "id": "mysql-unsupported-block",
+      "off": "BLOCK",
+      "off_reason": "mysql_effects_unknown",
+      "on": "BLOCK",
+      "on_reason": "engine.unsupported_hard_deny"
+    }
+  ]
+}

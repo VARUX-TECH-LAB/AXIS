@@ -1,0 +1,1 @@
+PASS wal=docs/technical/phase6/evidence-6.1.2/signed-optout.wal verified_events=1 last_event_hash=425fa3c18aa06f4a2f4f38229161dcf06777d795b5d4a4d03e1703f2793bfd10

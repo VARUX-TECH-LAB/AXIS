@@ -1,0 +1,13 @@
+{
+  "workspace_test": 0,
+  "clippy": 0,
+  "fmt": 0,
+  "cargo_deny": 0,
+  "mysql84_matrix": 0,
+  "binary_startup_and_mysql84": 0,
+  "audit_transport": 0,
+  "flag_corpus_comparison_before": 0,
+  "flag_corpus_comparison_after": 0,
+  "signed_optout_verifier": 0,
+  "pg_byte_comparison": 0
+}

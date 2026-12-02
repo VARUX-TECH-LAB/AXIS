@@ -1,0 +1,3 @@
+docker: Error response from daemon: failed to set up container networking: failed to create endpoint axis-oss-catalog-1 on network bridge: failed to add the host (veth3e71d92) <=> sandbox (vethc3924d4) pair interfaces: operation not supported
+
+Run 'docker run --help' for more information

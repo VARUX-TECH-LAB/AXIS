@@ -1,0 +1,20 @@
+{
+  "base": "3968c4d",
+  "fix_commit": "381217936aa756dac361cd5c5e7289e4a3e324f8",
+  "unchanged_against_main": [
+    "src/audit/logger.rs",
+    "src/audit/mysql_transport.rs",
+    "crates/protocol-mysql/src/effects.rs",
+    "crates/protocol-mysql/src/audit_transport.rs",
+    "Cargo.toml",
+    "Cargo.lock",
+    "src/pgwire",
+    "crates/axis-policy/src/evaluator.rs",
+    "tests/fixtures/golden-decision-corpus/decisions.jsonl",
+    "tests/fixtures/legitimate-traffic-corpus/mysql_phase_g.jsonl"
+  ],
+  "new_allow_attributes": 0,
+  "phase62_implemented": false,
+  "push_performed": false,
+  "merge_performed": false
+}

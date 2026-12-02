@@ -1,0 +1,19 @@
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.27s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/mysql_engine_safety_startup.rs (target/debug/build/varux-db-guard/73122c612eaf4f61/out/mysql_engine_safety_startup-73122c612eaf4f61)
+
+running 3 tests
+test default_without_introspection_refuses_startup ... ok
+test explicit_off_warns_and_commits_signed_event_before_listening ... SIGNED_OPTOUT verified_events=1 signature_verified=true
+ok
+test real_mysql_binary_default_denies_batch_and_explicit_off_allows_it ... MYSQL84 default_on=true configured_catalog_read=ALLOW
+MYSQL84 default_on=true version=Some("8.4.11") batch=BLOCK reason=Server error: `ERROR 42000 (1142): BLOCKED by AXIS engine safety: engine.multi_statement_hard_deny (engine_safety.hard_deny)'
+SIGNED_OPTOUT verified_events=1 signature_verified=true
+MYSQL84 explicit_off=true version=Some("8.4.11") batch=ALLOW
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+

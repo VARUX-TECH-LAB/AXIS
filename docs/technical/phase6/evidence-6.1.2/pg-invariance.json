@@ -1,0 +1,11 @@
+{
+  "byte_identical": true,
+  "sha256": "1b22044dcb5434a1f25ec245cb8ca7d4b37e226b2c6467f94a9b3e0fddc842df",
+  "effective_policy_ids": [
+    "67c5c353263984e412b964cc7334c20bfbf4cb879abb2d9da85e120a8b31cfd9"
+  ],
+  "engine_version": "axis-decision-engine/1",
+  "pg_version": "protocol-pg-invariants/1",
+  "mysql_before": "protocol-mysql-invariants/8",
+  "mysql_after": "protocol-mysql-invariants/9"
+}

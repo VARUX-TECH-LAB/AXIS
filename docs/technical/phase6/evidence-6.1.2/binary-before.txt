@@ -1,0 +1,8 @@
+{"server": "8.4.11"}
+{"sql": "SELECT 1; SELECT 2", "result": [[[1]], [[2]]], "outcome": "server_reply"}
+{"sql": "BEGIN", "result": [[]], "outcome": "server_reply"}
+{"sql": "UPDATE phase612_inno SET id=2 WHERE id=1", "error": [1142, "BLOCKED by AXIS policy: write_blocked (default.block_write)"]}
+{"sql": "UPDATE phase612_myisam SET id=2 WHERE id=1", "error": [1142, "BLOCKED by AXIS policy: write_blocked (default.block_write)"]}
+{"sql": "CREATE TABLE phase612_ddl (id INT)", "error": [1223, "REQUIRE_APPROVAL by AXIS policy: ddl_requires_approval"]}
+{"sql": "ROLLBACK", "result": [[]], "outcome": "server_reply"}
+{"signed_events": 28, "engine_event_payloads": []}

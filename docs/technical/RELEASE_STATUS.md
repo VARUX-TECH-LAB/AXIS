@@ -72,6 +72,28 @@ The two `lru` assessments are a source review of the pinned versions in
 `Cargo.lock`, not a formal proof. They must be repeated after any `mysql_async`
 or `lru` upgrade.
 
+## Phase 6.1.2 — safe MySQL engine default
+
+**Fixed in `3812179`:** `EngineSafetyConfig` and `axis-mysql-tap` now default to
+engine safety on. The binary refuses startup without nonempty
+`AXIS_MYSQL_INTROSPECTION_USER` / `AXIS_MYSQL_INTROSPECTION_PASSWORD`.
+Explicit `AXIS_MYSQL_ENGINE_SAFETY=off` emits WARN and must durably commit a signed
+`EngineSafetyDisabled` event before listening. Off removes storage/mixed-engine
+and implicit-commit approval escalation and multi-statement hard-deny; policy
+and available catalog checks remain. Credential presence is checked at startup;
+connection/grant failures still follow the resolver's existing runtime behavior.
+See [runtime configuration](mysql/07-storage-engine-transactions-and-approval.md#runtime-configuration).
+
+MySQL invariant identity changed `/8` → `/9`; engine `/1` and PG `/1` are unchanged.
+PG effective policy identity, fixture bytes and generator bytes match before/after.
+Workspace: **770/0/94**; real MySQL 8.4.11 protocol matrix: **361/0/0**;
+binary startup/live tests: **3/0/0**; signed transport: **2/0/0**.
+The 117-row legitimate corpus has one permissive-policy difference (approval →
+block for the batch), with the same not-allowed rate. Scope, per-row results,
+raw checks and explicit legacy fixture opt-outs are in the
+[Phase 6.1.2 report](phase6/PHASE6_1_2_ENGINE_SAFETY.md).
+Phase 6.2 upstream-write limits below remain open.
+
 ## Known limitations and compatibility gaps
 
 The numbered compatibility gaps below fail **closed**. The following Phase 6

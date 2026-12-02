@@ -1,0 +1,28 @@
+7://!          E1-E4 are active only when `TapConfig.engine_safety.enabled == true`;
+34:    assess_write, extract_referenced_tables, TableEngine, TransactionEngineTracker,
+64:    EngineTrack {
+653:    let links = if config.engine_safety.enabled
+663:        info!(upstream = %peer, engine_safety_enabled = config.engine_safety.enabled, "building MySQL session links");
+724:    let mut engine_tracker = TransactionEngineTracker::default();
+977:    pub tracker: &'a mut TransactionEngineTracker,
+1361:                                            config.engine_safety.enabled,
+1450:                                                        PendingKind::ImplicitCommit {
+1477:                                                        PendingKind::ImplicitCommit {
+1505:                                                    links.filter(|_| config.engine_safety.enabled)
+1652:                                                                        AuditEvent::EngineCacheInvalidated {
+1673:                                                                pending_queue.push_back(PendingKind::ImplicitCommit {
+1679:                                                                pending_queue.push_back(PendingKind::EngineTrack { tables });
+1838:                                            config.engine_safety.enabled,
+2005:                                            config.engine_safety.enabled,
+2589:    pub tracker: &'a mut TransactionEngineTracker,
+2850:                                            fresh_memo.clear();
+2858:                                            fresh_memo.clear();
+2866:                                            fresh_memo.clear();
+2874:                                            fresh_memo.clear();
+2883:                                        PendingKind::EngineTrack { tables } => {
+2916:                                        PendingKind::ImplicitCommit {
+2946:                                                fresh_memo.clear();
+2992:                                    if let PendingKind::ImplicitCommit {
+3034:                // drain queues PendingKind::ImplicitCommit markers when an E3
+3234:        let mut tracker = TransactionEngineTracker::default();
+3356:                config.engine_safety.enabled = enabled;
