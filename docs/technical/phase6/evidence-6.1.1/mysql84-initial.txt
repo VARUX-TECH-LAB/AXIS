@@ -1,0 +1,149 @@
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.41s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/phase6_control_commands.rs (target/debug/build/protocol-mysql/aaaea94f0a1ab654/out/phase6_control_commands-aaaea94f0a1ab654)
+
+running 4 tests
+test empty_command_denied_zero_upstream_bytes ... Traceback (most recent call last):
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 65, in <module>
+    conn = connect(port, multi=scenario == "set_option_multi")
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 17, in connect
+    return pymysql.connect(host="127.0.0.1", port=target_port, user="testuser",
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           password="testpass", database="testdb", ssl_disabled=True,
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           autocommit=True, read_timeout=10, write_timeout=10,
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           client_flag=CLIENT.MULTI_STATEMENTS if multi else 0)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 365, in __init__
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 681, in connect
+    self._request_authentication()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 980, in _request_authentication
+    auth_packet = _auth.caching_sha2_password_auth(self, auth_packet)
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 271, in caching_sha2_password_auth
+    data = sha2_rsa_encrypt(conn.password, conn.salt, conn.server_public_key)
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 144, in sha2_rsa_encrypt
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: 'cryptography' package is required for sha256_password or caching_sha2_password auth methods
+
+thread 'empty_command_denied_zero_upstream_bytes' (107814) panicked at crates/protocol-mysql/tests/phase6_control_commands.rs:85:5:
+assertion failed: child.wait().await.unwrap().success()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test process_kill_denied_victim_alive ... Traceback (most recent call last):
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 65, in <module>
+    conn = connect(port, multi=scenario == "set_option_multi")
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 17, in connect
+    return pymysql.connect(host="127.0.0.1", port=target_port, user="testuser",
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           password="testpass", database="testdb", ssl_disabled=True,
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           autocommit=True, read_timeout=10, write_timeout=10,
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           client_flag=CLIENT.MULTI_STATEMENTS if multi else 0)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 365, in __init__
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 681, in connect
+    self._request_authentication()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 980, in _request_authentication
+    auth_packet = _auth.caching_sha2_password_auth(self, auth_packet)
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 271, in caching_sha2_password_auth
+    data = sha2_rsa_encrypt(conn.password, conn.salt, conn.server_public_key)
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 144, in sha2_rsa_encrypt
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: 'cryptography' package is required for sha256_password or caching_sha2_password auth methods
+
+thread 'process_kill_denied_victim_alive' (107819) panicked at crates/protocol-mysql/tests/phase6_control_commands.rs:85:5:
+assertion failed: child.wait().await.unwrap().success()
+FAILED
+test set_option_with_handshake_multi_still_denies_batch ... Traceback (most recent call last):
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 55, in <module>
+    with connect(3307) as direct:
+         ~~~~~~~^^^^^^
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 17, in connect
+    return pymysql.connect(host="127.0.0.1", port=target_port, user="testuser",
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           password="testpass", database="testdb", ssl_disabled=True,
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           autocommit=True, read_timeout=10, write_timeout=10,
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           client_flag=CLIENT.MULTI_STATEMENTS if multi else 0)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 365, in __init__
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 681, in connect
+    self._request_authentication()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 980, in _request_authentication
+    auth_packet = _auth.caching_sha2_password_auth(self, auth_packet)
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 271, in caching_sha2_password_auth
+    data = sha2_rsa_encrypt(conn.password, conn.salt, conn.server_public_key)
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 144, in sha2_rsa_encrypt
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: 'cryptography' package is required for sha256_password or caching_sha2_password auth methods
+
+thread 'set_option_with_handshake_multi_still_denies_batch' (107822) panicked at crates/protocol-mysql/tests/phase6_control_commands.rs:85:5:
+assertion failed: child.wait().await.unwrap().success()
+FAILED
+test set_option_without_handshake_multi_still_denies_batch ... Traceback (most recent call last):
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 55, in <module>
+    with connect(3307) as direct:
+         ~~~~~~~^^^^^^
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 17, in connect
+    return pymysql.connect(host="127.0.0.1", port=target_port, user="testuser",
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           password="testpass", database="testdb", ssl_disabled=True,
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           autocommit=True, read_timeout=10, write_timeout=10,
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           client_flag=CLIENT.MULTI_STATEMENTS if multi else 0)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 365, in __init__
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 681, in connect
+    self._request_authentication()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 980, in _request_authentication
+    auth_packet = _auth.caching_sha2_password_auth(self, auth_packet)
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 271, in caching_sha2_password_auth
+    data = sha2_rsa_encrypt(conn.password, conn.salt, conn.server_public_key)
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 144, in sha2_rsa_encrypt
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: 'cryptography' package is required for sha256_password or caching_sha2_password auth methods
+
+thread 'set_option_without_handshake_multi_still_denies_batch' (107825) panicked at crates/protocol-mysql/tests/phase6_control_commands.rs:85:5:
+assertion failed: child.wait().await.unwrap().success()
+FAILED
+
+failures:
+
+failures:
+    empty_command_denied_zero_upstream_bytes
+    process_kill_denied_victim_alive
+    set_option_with_handshake_multi_still_denies_batch
+    set_option_without_handshake_multi_still_denies_batch
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+error: test failed, to rerun pass `-p protocol-mysql --test phase6_control_commands`
+
+exit_code=101

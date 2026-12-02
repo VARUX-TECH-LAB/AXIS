@@ -1,6 +1,6 @@
 # AXIS release status — experimental developer preview
 
-Status date: 2026-11-29.
+Status date: 2026-12-02.
 
 This document states what was actually verified in this release candidate, how
 it was verified, and what is known to be incomplete. It exists so a reviewer can
@@ -74,9 +74,38 @@ or `lru` upgrade.
 
 ## Known limitations and compatibility gaps
 
-These are measured behaviours of this candidate, recorded so nobody mistakes
-them for bugs found later. All of them fail **closed**: the guard denies or
-holds rather than forwarding something it cannot prove.
+The numbered compatibility gaps below fail **closed**. The following Phase 6
+upstream-write limits also include forwarding before or without a policy
+decision; they must not be described as universally fail-closed.
+
+### Phase 6 upstream-write limits
+
+- **F-P01:** PG Parse SQL text reaches upstream before the Bind decision.
+  Parse does not execute (`src/pgwire/session.rs:1715`).
+- **F-P02:** PG Describe/Close/Flush/Sync/Terminate and empty Simple Query
+  forward without policy evaluation (`src/pgwire/session.rs:2515`, `:2555`,
+  `:2571`, `:2593`, `:379`, `:915`).
+- **F-P03:** PG CancelRequest uses a separate upstream connection outside the
+  main forwarder; authorized by cancel-key possession
+  (`src/pgwire/cancel.rs:379`).
+- **F-M02:** MySQL COM_STMT_SEND_LONG_DATA bytes reach upstream before the
+  EXECUTE decision (`crates/protocol-mysql/src/tap.rs:2209`, `:2212`, `:2491`).
+  Planned fix: phase 6.3.
+- **F-M04:** MySQL packets outside the command phase are forwarded; phase
+  violations are only logged (`crates/protocol-mysql/src/tap.rs:2379`, `:2406`,
+  `:2491`). Planned fix: phase 6.2.
+- **F-M01:** MySQL decoder error path relays raw frames if
+  `max_logical_message_size` is configured below the protocol maximum; not
+  reachable with defaults (`crates/protocol-mysql/src/tap.rs:2562`;
+  `crates/protocol-mysql/src/framing.rs:91`). Planned fix: phase 6.2.
+- **F-M03:** fixed in `33b9583`: explicit control-command dispatch, hard-denied
+  PROCESS_KILL/DEBUG, policy-evaluated FIELD_LIST, audited
+  STATISTICS/SET_OPTION/QUIT, and rejected empty command payloads
+  (`crates/protocol-mysql/src/tap.rs:2270`–`:2395`). Existing explicit prepared
+  statement/connection cleanup arms remain. Verification and scope:
+  [Phase 6.1.1 report](phase6/PHASE6_1_1_MYSQL_CONTROLS.md).
+
+### Compatibility gaps
 
 1. **Unenumerated `ALTER TABLE` options are blocked.** The effect-set builder
    enumerates only `RENAME TO`, `ADD/DROP/RENAME COLUMN`, `DROP CONSTRAINT` and

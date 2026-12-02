@@ -1,0 +1,71 @@
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+warning: fields `client_cert`, `client_key`, `client_untrusted_cert`, and `client_untrusted_key` are never read
+  --> crates/protocol-mysql/src/test_pki.rs:24:9
+   |
+17 | pub struct TestPki {
+   |            ------- fields in this struct
+...
+24 |     pub client_cert: PathBuf,
+   |         ^^^^^^^^^^^
+25 |     pub client_key: PathBuf,
+   |         ^^^^^^^^^^
+26 |     /// Client leaf signed by a DIFFERENT (untrusted) CA - mTLS reject case.
+27 |     pub client_untrusted_cert: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+28 |     pub client_untrusted_key: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `protocol-mysql` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.46s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/protocol-mysql/3f8ed2f6f8953713/out/protocol_mysql-3f8ed2f6f8953713)
+
+running 12 tests
+test implicit_commit::tests::transaction_control_group ... ok
+SET_OPTION_RISK caps=0 count=1 decision=Block hard_deny=None
+SET_OPTION_RISK caps=65536 count=2 decision=Allow hard_deny=Some("engine.multi_statement_hard_deny")
+test tap::tests::control_set_option_batch_rejection_independent_of_server_option ... ok
+SQL_KILL baseline=Block/admin_blocked permissive=Block/mysql_effects_unknown; wire kill always hard-denied
+CONTROL_AUDIT command=COM_SET_OPTION decision=ALLOW reason=mysql.set_option
+CONTROL_AUDIT command=COM_STATISTICS decision=ALLOW reason=mysql.statistics
+test tap::tests::control_set_option_forward_audit ... ok
+test tap::tests::control_statistics_forward_audit ... ok
+CONTROL_AUDIT command=COM_QUIT decision=ALLOW reason=mysql.quit
+test tap::tests::control_quit_forward_audit ... ok
+CONTROL_AUDIT command=COM_FIELD_LIST decision=ALLOW reason=read_allowed
+CONTROL_AUDIT command=EMPTY_OR_UNKNOWN decision=BLOCK reason=empty command payload
+test tap::tests::control_empty_rejected ... ok
+CONTROL_AUDIT command=COM_STATISTICS decision=BLOCK reason=mysql.statistics
+CONTROL_AUDIT command=COM_PROCESS_KILL decision=BLOCK reason=admin_blocked
+test tap::tests::control_process_kill_matches_sql_kill ... ok
+CONTROL_AUDIT command=EMPTY_OR_UNKNOWN decision=BLOCK reason=unknown command 0xFF
+CONTROL_AUDIT command=COM_DEBUG decision=BLOCK reason=mysql.debug_hard_deny
+CONTROL_AUDIT command=COM_PROCESS_KILL decision=BLOCK reason=admin_blocked
+test tap::tests::control_unknown_rejected ... ok
+test tap::tests::control_debug_hard_deny ... ok
+CONTROL_AUDIT command=COM_FIELD_LIST decision=BLOCK reason=mysql_policy_load_failed:fixture policy unavailable
+CONTROL_AUDIT command=COM_QUIT decision=BLOCK reason=mysql.quit
+CONTROL_AUDIT command=COM_DEBUG decision=BLOCK reason=mysql.debug_hard_deny
+CONTROL_AUDIT command=COM_FIELD_LIST decision=BLOCK reason=read_allowed
+CONTROL_AUDIT command=COM_SET_OPTION decision=BLOCK reason=mysql.set_option
+CONTROL_AUDIT command=COM_PROCESS_KILL decision=BLOCK reason=admin_blocked
+CONTROL_AUDIT command=COM_FIELD_LIST decision=BLOCK reason=malformed_field_list
+CONTROL_AUDIT command=COM_SET_OPTION decision=BLOCK reason=mysql.set_option
+CONTROL_AUDIT command=COM_DEBUG decision=BLOCK reason=mysql.debug_hard_deny
+test tap::tests::control_hard_denies_ignore_policy_and_engine_config ... ok
+CONTROL_AUDIT command=COM_FIELD_LIST decision=BLOCK reason=malformed_field_list
+CONTROL_AUDIT command=COM_SET_OPTION decision=BLOCK reason=mysql.set_option
+CONTROL_AUDIT command=COM_SET_OPTION decision=ALLOW reason=mysql.set_option
+test tap::tests::control_malformed_forwardable_commands_rejected ... ok
+CONTROL_AUDIT command=COM_FIELD_LIST decision=BLOCK reason=malformed_field_list
+CONTROL_AUDIT command=COM_FIELD_LIST decision=BLOCK reason=malformed_field_list
+test tap::tests::control_field_list_read_policy ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 147 filtered out; finished in 0.15s
+
+
+exit_code=0

@@ -1,0 +1,58 @@
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.32s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/phase6_control_commands.rs (target/debug/build/protocol-mysql/aaaea94f0a1ab654/out/phase6_control_commands-aaaea94f0a1ab654)
+
+running 4 tests
+test empty_command_denied_zero_upstream_bytes ... MYSQL84 empty {"server_version": "8.4.11", "synthetic_frames": true, "handshake_multi_statements": false, "victim_thread_id": 32}
+MYSQL84 empty {"before": "EMPTY_COMMAND", "expected_bytes": 0}
+MYSQL84 empty {"after": "EMPTY_COMMAND", "result": {"err": 1142, "reason": "BLOCKED by AXIS: empty command payload"}}
+WIRE empty EMPTY_COMMAND upstream_bytes=0 expected=0
+MYSQL84 empty {"tap_select_1": "alive"}
+AUDIT {"event_type":"SecurityBlocked","kind":"capability_stripped","detail":"downstream greeting cleared: CLIENT_LOCAL_FILES","statement_digest":null,"active_database":null}
+AUDIT {"event_type":"ControlCommandDecision","command":"EMPTY_OR_UNKNOWN","decision":"BLOCK","reason_code":"empty command payload","active_database":"testdb"}
+AUDIT {"event_type":"ControlCommandDecision","command":"COM_QUIT","decision":"ALLOW","reason_code":"mysql.quit","active_database":"testdb"}
+ok
+test process_kill_denied_victim_alive ... MYSQL84 process_kill {"server_version": "8.4.11", "synthetic_frames": true, "handshake_multi_statements": false, "victim_thread_id": 35}
+MYSQL84 process_kill {"before": "COM_PROCESS_KILL", "expected_bytes": 0}
+MYSQL84 process_kill {"after": "COM_PROCESS_KILL", "result": {"err": 1142, "reason": "BLOCKED by AXIS policy: admin_blocked (default.block_admin)"}}
+WIRE process_kill COM_PROCESS_KILL upstream_bytes=0 expected=0
+MYSQL84 process_kill {"victim_select_1": "alive"}
+MYSQL84 process_kill {"tap_select_1": "alive"}
+AUDIT {"event_type":"SecurityBlocked","kind":"capability_stripped","detail":"downstream greeting cleared: CLIENT_LOCAL_FILES","statement_digest":null,"active_database":null}
+AUDIT {"event_type":"ControlCommandDecision","command":"COM_PROCESS_KILL","decision":"BLOCK","reason_code":"admin_blocked","active_database":"testdb"}
+AUDIT {"event_type":"ControlCommandDecision","command":"COM_QUIT","decision":"ALLOW","reason_code":"mysql.quit","active_database":"testdb"}
+ok
+test set_option_with_handshake_multi_still_denies_batch ... MYSQL84 set_option_multi {"direct_server_set_option_enabled_batches": true}
+MYSQL84 set_option_multi {"server_version": "8.4.11", "synthetic_frames": true, "handshake_multi_statements": true, "victim_thread_id": 39}
+MYSQL84 set_option_multi {"before": "COM_SET_OPTION_ON", "expected_bytes": 7}
+MYSQL84 set_option_multi {"after": "COM_SET_OPTION_ON", "result": {"reply_prefix": "fe"}}
+WIRE set_option_multi COM_SET_OPTION_ON upstream_bytes=7 expected=7
+MYSQL84 set_option_multi {"before": "MULTI_QUERY", "expected_bytes": 0}
+MYSQL84 set_option_multi {"after": "MULTI_QUERY", "result": {"err": 1142, "reason": "BLOCKED by AXIS engine safety: engine.multi_statement_hard_deny (engine_safety.hard_deny)"}}
+WIRE set_option_multi MULTI_QUERY upstream_bytes=0 expected=0
+MYSQL84 set_option_multi {"tap_select_1": "alive"}
+AUDIT {"event_type":"SecurityBlocked","kind":"capability_stripped","detail":"downstream greeting cleared: CLIENT_LOCAL_FILES","statement_digest":null,"active_database":null}
+AUDIT {"event_type":"ControlCommandDecision","command":"COM_SET_OPTION","decision":"ALLOW","reason_code":"mysql.set_option","active_database":"testdb"}
+AUDIT {"event_type":"EngineSafetyHardDeny","kind":"multi_statement","statement_count":2,"statement_digest":"e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5","active_database":"testdb"}
+AUDIT {"event_type":"ControlCommandDecision","command":"COM_QUIT","decision":"ALLOW","reason_code":"mysql.quit","active_database":"testdb"}
+ok
+test set_option_without_handshake_multi_still_denies_batch ... MYSQL84 set_option_single {"direct_server_set_option_enabled_batches": true}
+MYSQL84 set_option_single {"server_version": "8.4.11", "synthetic_frames": true, "handshake_multi_statements": false, "victim_thread_id": 43}
+MYSQL84 set_option_single {"before": "COM_SET_OPTION_ON", "expected_bytes": 7}
+MYSQL84 set_option_single {"after": "COM_SET_OPTION_ON", "result": {"reply_prefix": "fe"}}
+WIRE set_option_single COM_SET_OPTION_ON upstream_bytes=7 expected=7
+MYSQL84 set_option_single {"before": "MULTI_QUERY", "expected_bytes": 0}
+MYSQL84 set_option_single {"after": "MULTI_QUERY", "result": {"err": 1142, "reason": "BLOCKED by AXIS policy: mysql_effects_unknown (mysql.invariant.effect_set)"}}
+WIRE set_option_single MULTI_QUERY upstream_bytes=0 expected=0
+MYSQL84 set_option_single {"tap_select_1": "alive"}
+AUDIT {"event_type":"SecurityBlocked","kind":"capability_stripped","detail":"downstream greeting cleared: CLIENT_LOCAL_FILES","statement_digest":null,"active_database":null}
+AUDIT {"event_type":"ControlCommandDecision","command":"COM_SET_OPTION","decision":"ALLOW","reason_code":"mysql.set_option","active_database":"testdb"}
+AUDIT {"event_type":"ControlCommandDecision","command":"COM_QUIT","decision":"ALLOW","reason_code":"mysql.quit","active_database":"testdb"}
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+
+exit_code=0
