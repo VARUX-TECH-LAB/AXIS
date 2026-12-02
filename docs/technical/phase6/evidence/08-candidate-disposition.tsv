@@ -1,0 +1,365 @@
+file:line	category	review	matched_source
+crates/protocol-mysql/tests/prepared_mutation.rs:175	TEST	Test/fixture; üretim upstream envanteri dışında	let e = reg.get_mut(20).unwrap();
+crates/protocol-mysql/tests/prepared_lifecycle.rs:261	TEST	Test/fixture; üretim upstream envanteri dışında	let e = reg.get_mut(6).unwrap();
+crates/protocol-mysql/tests/prepared_lifecycle.rs:295	TEST	Test/fixture; üretim upstream envanteri dışında	let e = reg.get_mut(7).unwrap();
+crates/protocol-mysql/tests/prepared_lifecycle.rs:297	TEST	Test/fixture; üretim upstream envanteri dışında	.get_mut(&0)
+crates/protocol-mysql/tests/prepared_e2e.rs:258	TEST	Test/fixture; üretim upstream envanteri dışında	let e = reg.get_mut(99).unwrap();
+crates/protocol-mysql/tests/phase_h_tls.rs:92	TEST	Test/fixture; üretim upstream envanteri dışında	timeout(STEP, stream.write_all(&encode_packet(payload, seq)))
+crates/protocol-mysql/tests/phase_h_tls.rs:96	TEST	Test/fixture; üretim upstream envanteri dışında	timeout(STEP, stream.flush())
+crates/protocol-mysql/tests/phase_h_tls.rs:98	TEST	Test/fixture; üretim upstream envanteri dışında	.expect("timeout: tls flush")
+crates/protocol-mysql/tests/phase_h_tls.rs:99	TEST	Test/fixture; üretim upstream envanteri dışında	.expect("tls flush");
+crates/protocol-mysql/tests/phase_h_tls.rs:195	TEST	Test/fixture; üretim upstream envanteri dışında	timeout(STEP, sock.write_all(&encode_packet(&greeting, 0)))
+crates/protocol-mysql/tests/phase_h_tls.rs:199	TEST	Test/fixture; üretim upstream envanteri dışında	timeout(STEP, sock.flush())
+crates/protocol-mysql/tests/phase_h_tls.rs:201	TEST	Test/fixture; üretim upstream envanteri dışında	.expect("timeout: mock greeting flush")
+crates/protocol-mysql/tests/phase_h_tls.rs:202	TEST	Test/fixture; üretim upstream envanteri dışında	.expect("mock flush");
+crates/protocol-mysql/tests/phase_h_tls.rs:269	TEST	Test/fixture; üretim upstream envanteri dışında	sock.write_all(&encode_packet(&make_ssl_request_payload(), 1)),
+crates/protocol-mysql/tests/phase_h_tls.rs:274	TEST	Test/fixture; üretim upstream envanteri dışında	timeout(STEP, sock.flush())
+crates/protocol-mysql/tests/phase_h_tls.rs:276	TEST	Test/fixture; üretim upstream envanteri dışında	.expect("timeout: sslrequest flush")
+crates/protocol-mysql/tests/phase_h_tls.rs:277	TEST	Test/fixture; üretim upstream envanteri dışında	.expect("flush");
+crates/protocol-mysql/tests/phase_h_tls.rs:318	TEST	Test/fixture; üretim upstream envanteri dışında	sock.write_all(&encode_packet(&make_ssl_request_payload(), 1)),
+crates/protocol-mysql/tests/phase_h_tls.rs:323	TEST	Test/fixture; üretim upstream envanteri dışında	timeout(STEP, sock.flush())
+crates/protocol-mysql/tests/phase_h_tls.rs:325	TEST	Test/fixture; üretim upstream envanteri dışında	.expect("timeout: sslrequest flush")
+crates/protocol-mysql/tests/phase_h_tls.rs:326	TEST	Test/fixture; üretim upstream envanteri dışında	.expect("flush");
+crates/protocol-mysql/tests/phase_h_tls.rs:335	TEST	Test/fixture; üretim upstream envanteri dışında	let _ = timeout(STEP, stream.write_all(&hr)).await;
+crates/protocol-mysql/tests/phase_h_tls.rs:336	TEST	Test/fixture; üretim upstream envanteri dışında	let _ = timeout(STEP, stream.flush()).await;
+crates/protocol-mysql/tests/phase_h_tls.rs:460	TEST	Test/fixture; üretim upstream envanteri dışında	let _ = sock.write_all(&encode_packet(&greeting, 0)).await;
+crates/protocol-mysql/tests/phase_h_tls.rs:461	TEST	Test/fixture; üretim upstream envanteri dışında	let _ = sock.flush().await;
+crates/protocol-mysql/tests/phase_h_tls.rs:500	TEST	Test/fixture; üretim upstream envanteri dışında	let _ = sock.write_all(&encode_packet(&greeting, 0)).await;
+crates/protocol-mysql/tests/phase_h_tls.rs:501	TEST	Test/fixture; üretim upstream envanteri dışında	let _ = sock.flush().await;
+crates/protocol-mysql/tests/phase_h_tls.rs:548	TEST	Test/fixture; üretim upstream envanteri dışında	let _ = sock.write_all(&encode_packet(&greeting, 0)).await;
+crates/protocol-mysql/tests/phase_h_tls.rs:549	TEST	Test/fixture; üretim upstream envanteri dışında	let _ = sock.flush().await;
+crates/protocol-mysql/tests/phase_h_tls.rs:603	TEST	Test/fixture; üretim upstream envanteri dışında	timeout(STEP, sock.write_all(&encode_packet(&greeting, 0)))
+crates/protocol-mysql/tests/phase_h_tls.rs:607	TEST	Test/fixture; üretim upstream envanteri dışında	timeout(STEP, sock.flush())
+crates/protocol-mysql/tests/phase_h_tls.rs:609	TEST	Test/fixture; üretim upstream envanteri dışında	.expect("mock flush")
+crates/protocol-mysql/tests/phase_h_tls.rs:610	TEST	Test/fixture; üretim upstream envanteri dışında	.expect("mock flush");
+crates/protocol-mysql/tests/phase_h_tls.rs:644	TEST	Test/fixture; üretim upstream envanteri dışında	sock.write_all(&encode_packet(&make_ssl_request_payload(), 1)),
+crates/protocol-mysql/tests/phase_h_tls.rs:649	TEST	Test/fixture; üretim upstream envanteri dışında	timeout(STEP, sock.flush())
+crates/protocol-mysql/tests/phase_h_tls.rs:651	TEST	Test/fixture; üretim upstream envanteri dışında	.expect("timeout: sslrequest flush")
+crates/protocol-mysql/tests/phase_h_tls.rs:652	TEST	Test/fixture; üretim upstream envanteri dışında	.expect("flush");
+crates/protocol-mysql/tests/phase_h_tls.rs:705	TEST	Test/fixture; üretim upstream envanteri dışında	socket.write_all(&combined).await.unwrap();
+crates/protocol-mysql/tests/phase_h_tls.rs:706	TEST	Test/fixture; üretim upstream envanteri dışında	tokio::io::copy_bidirectional(&mut forwarding_io, &mut socket).await
+crates/protocol-mysql/tests/phase_g_compat.rs:1127	TEST	Test/fixture; üretim upstream envanteri dışında	print("PY DBG connecting to 127.0.0.1:{port}", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1132	TEST	Test/fixture; üretim upstream envanteri dışında	print("PY RAW connect+auth ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1134	TEST	Test/fixture; üretim upstream envanteri dışında	cur.execute("SET NAMES utf8mb4"); print("PY RAW SET NAMES ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1135	TEST	Test/fixture; üretim upstream envanteri dışında	cur.execute("SELECT @@version"); print("PY RAW version:", cur.fetchone()[0], flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1136	TEST	Test/fixture; üretim upstream envanteri dışında	cur.execute("SHOW VARIABLES LIKE 'max_allowed_packet'"); print("PY RAW SHOW VARIABLES rows:", len(cur.fetchall()), flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1137	TEST	Test/fixture; üretim upstream envanteri dışında	cur.execute("SELECT 1"); assert cur.fetchone()[0] == 1; print("PY RAW SELECT 1 ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1138	TEST	Test/fixture; üretim upstream envanteri dışında	cur.execute(f"INSERT INTO {{TABLE}} VALUES (1, 'py-alice')"); print("PY RAW INSERT ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1139	TEST	Test/fixture; üretim upstream envanteri dışında	cur.execute(f"SELECT COUNT(*) FROM {{TABLE}} WHERE id = 1"); assert cur.fetchone()[0] == 1; print("PY RAW SELECT ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1140	TEST	Test/fixture; üretim upstream envanteri dışında	cur.execute(f"SELECT * FROM {{TABLE}} WHERE id = %s", (1,)); row = cur.fetchone(); assert row[0] == 1; print("PY RAW prepared-style SELECT %s ok:", row, flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1141	TEST	Test/fixture; üretim upstream envanteri dışında	cur.execute(f"UPDATE {{TABLE}} SET note='py-bob' WHERE id = 1"); print("PY RAW UPDATE ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1142	TEST	Test/fixture; üretim upstream envanteri dışında	conn.commit(); print("PY RAW COMMIT ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1144	TEST	Test/fixture; üretim upstream envanteri dışında	conn.rollback(); print("PY RAW ROLLBACK ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1145	TEST	Test/fixture; üretim upstream envanteri dışında	cur.execute(f"SELECT COUNT(*) FROM {{TABLE}} WHERE id = 2"); assert cur.fetchone()[0] == 0; print("PY RAW rollback-effective ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1146	TEST	Test/fixture; üretim upstream envanteri dışında	cur.execute(f"DELETE FROM {{TABLE}} WHERE id = 1"); conn.commit(); print("PY RAW DELETE+COMMIT ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1147	TEST	Test/fixture; üretim upstream envanteri dışında	cur.close(); conn.close(); print("PY RAW close ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1148	TEST	Test/fixture; üretim upstream envanteri dışında	print("PY REAL DRIVER PASS", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1515	TEST	Test/fixture; üretim upstream envanteri dışında	up.write_all(&encode_packet(&hs, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:1522	TEST	Test/fixture; üretim upstream envanteri dışında	up.write_all(&encode_packet(&ok, 2)).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:1523	TEST	Test/fixture; üretim upstream envanteri dışında	let _ = up_tx.send(up);
+crates/protocol-mysql/tests/phase_g_compat.rs:1538	TEST	Test/fixture; üretim upstream envanteri dışında	client.write_all(&encode_packet(&hsr, 1)).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:1547	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&encode_packet(&change_user, 0))
+crates/protocol-mysql/tests/framing_vectors.rs:359	TEST	Test/fixture; üretim upstream envanteri dışında	s.write_all(&ok).await.unwrap();
+crates/protocol-mysql/tests/framing_vectors.rs:360	TEST	Test/fixture; üretim upstream envanteri dışında	s.flush().await.unwrap();
+crates/protocol-mysql/tests/framing_vectors.rs:381	TEST	Test/fixture; üretim upstream envanteri dışında	client.write_all(&pkt).await.unwrap();
+crates/protocol-mysql/tests/framing_vectors.rs:382	TEST	Test/fixture; üretim upstream envanteri dışında	client.flush().await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:709	TEST	Test/fixture; üretim upstream envanteri dışında	up.write_all(&encode_packet(&hs, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:751	TEST	Test/fixture; üretim upstream envanteri dışında	print("PY DBG connecting PREFERRED to 127.0.0.1:{port}", flush=True)
+crates/protocol-mysql/tests/phase_g1_fixes.rs:754	TEST	Test/fixture; üretim upstream envanteri dışında	print("PY NOTE: connected (mock completed auth?) secure={}", conn._secure, flush=True)
+crates/protocol-mysql/tests/phase_g1_fixes.rs:756	TEST	Test/fixture; üretim upstream envanteri dışında	print(f"PY RAW client gave up: {{type(e).__name__}}: {{e}}", flush=True)
+crates/protocol-mysql/tests/phase_g1_fixes.rs:890	TEST	Test/fixture; üretim upstream envanteri dışında	up.write_all(&encode_packet(&hs, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:892	TEST	Test/fixture; üretim upstream envanteri dışında	let _ = up_tx.send(up);
+crates/protocol-mysql/tests/phase_g1_fixes.rs:909	TEST	Test/fixture; üretim upstream envanteri dışında	client.write_all(&encode_packet(&hsr, 1)).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1031	TEST	Test/fixture; üretim upstream envanteri dışında	up.write_all(&encode_packet(&hs, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1032	TEST	Test/fixture; üretim upstream envanteri dışında	let _ = up_tx.send(up);
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1045	TEST	Test/fixture; üretim upstream envanteri dışında	client.write_all(&encode_packet(&ssl_req, 1)).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1148	TEST	Test/fixture; üretim upstream envanteri dışında	up.write_all(&encode_packet(&hs, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1246	TEST	Test/fixture; üretim upstream envanteri dışında	print("PY UNEXPECTED: plaintext connected under enforcement", flush=True)
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1248	TEST	Test/fixture; üretim upstream envanteri dışında	print(f"PY RAW strict denied as expected: {{type(e).__name__}}: {{e}}", flush=True)
+crates/protocol-mysql/tests/phase_f_hardening.rs:506	TEST	Test/fixture; üretim upstream envanteri dışında	up.write_all(&encode_packet(&hs, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs:517	TEST	Test/fixture; üretim upstream envanteri dışında	up.write_all(&encode_packet(&ok, 2)).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs:518	TEST	Test/fixture; üretim upstream envanteri dışında	let _ = up_tx.send(up);
+crates/protocol-mysql/tests/phase_f_hardening.rs:536	TEST	Test/fixture; üretim upstream envanteri dışında	client.write_all(&encode_packet(&hsr, 1)).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs:574	TEST	Test/fixture; üretim upstream envanteri dışında	client.write_all(&encode_packet(&q, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs:591	TEST	Test/fixture; üretim upstream envanteri dışında	_upstream.write_all(&encode_packet(&ok, 1)).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs:612	TEST	Test/fixture; üretim upstream envanteri dışında	client.write_all(&encode_packet(&q, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs:627	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&encode_packet(&infile_req, 1))
+crates/protocol-mysql/tests/phase_f_hardening.rs:958	TEST	Test/fixture; üretim upstream envanteri dışında	client.write_all(&encode_packet(&[byte], 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs:990	TEST	Test/fixture; üretim upstream envanteri dışında	client.write_all(&encode_packet(&q, 0)).await.unwrap();
+src/session/store.rs:53	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.write()
+src/session/store.rs:54	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|error| error.into_inner());
+src/session/store.rs:74	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let inner = self.inner.read().unwrap_or_else(|error| error.into_inner());
+src/session/store.rs:88	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.write()
+src/session/store.rs:89	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|error| error.into_inner());
+src/session/store.rs:90	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let Some(session) = inner.sessions.get_mut(session_id) else {
+src/session/store.rs:103	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.write()
+src/session/store.rs:104	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|error| error.into_inner());
+crates/protocol-mysql/tests/phase5a_effects.rs:306	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&encode_packet(&greeting, 0))
+crates/protocol-mysql/tests/phase5a_effects.rs:314	TEST	Test/fixture; üretim upstream envanteri dışında	client.write_all(&encode_packet(&login, 1)).await.unwrap();
+crates/protocol-mysql/tests/phase5a_effects.rs:316	TEST	Test/fixture; üretim upstream envanteri dışında	server.write_all(&encode_packet(OK, 2)).await.unwrap();
+crates/protocol-mysql/tests/phase5a_effects.rs:344	TEST	Test/fixture; üretim upstream envanteri dışında	client.write_all(&query).await.unwrap();
+crates/protocol-mysql/tests/phase5a_effects.rs:373	TEST	Test/fixture; üretim upstream envanteri dışında	client.write_all(&raw_packet).await.unwrap();
+crates/protocol-mysql/tests/phase5a_effects.rs:438	TEST	Test/fixture; üretim upstream envanteri dışında	server.write_all(&encode_packet(OK, 1)).await.unwrap();
+src/security/redaction.rs:446	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush_token(&mut out, &mut token);
+src/security/redaction.rs:449	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush_token(&mut out, &mut token);
+src/security/redaction.rs:453	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	fn flush_token(out: &mut String, token: &mut String) {
+src/security/redaction.rs:466	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let parts: Vec<_> = value.split('.').collect();
+src/security/pg_hba.rs:225	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.split(',')
+src/security/pg_hba.rs:230	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	raw.split(',')
+crates/protocol-mysql/tests/phase5a2_catalog.rs:257	TEST	Test/fixture; üretim upstream envanteri dışında	let (mut client_read, mut client_write) = client.into_split();
+crates/protocol-mysql/tests/phase5a2_catalog.rs:258	TEST	Test/fixture; üretim upstream envanteri dışında	let (mut server_read, mut server_write) = server.into_split();
+crates/protocol-mysql/tests/phase5a2_catalog.rs:288	TEST	Test/fixture; üretim upstream envanteri dışında	if server_write.write_all(&packet).await.is_err() {
+crates/protocol-mysql/tests/phase5a2_catalog.rs:307	TEST	Test/fixture; üretim upstream envanteri dışında	if client_write.write_all(&packet).await.is_err() {
+crates/protocol-mysql/src/tls_stream.rs:41	BIDIRECTIONAL_WRAPPER	Makro ClientStream ve UpstreamStream için açılır; poll_write/flush alt delegasyonu	match self.get_mut() {
+crates/protocol-mysql/src/tls_stream.rs:49	BIDIRECTIONAL_WRAPPER	Makro ClientStream ve UpstreamStream için açılır; poll_write/flush alt delegasyonu	fn poll_write(
+crates/protocol-mysql/src/tls_stream.rs:54	BIDIRECTIONAL_WRAPPER	Makro ClientStream ve UpstreamStream için açılır; poll_write/flush alt delegasyonu	match self.get_mut() {
+crates/protocol-mysql/src/tls_stream.rs:55	BIDIRECTIONAL_WRAPPER	Makro ClientStream ve UpstreamStream için açılır; poll_write/flush alt delegasyonu	Self::Plain(s) => Pin::new(s).poll_write(cx, buf),
+crates/protocol-mysql/src/tls_stream.rs:56	BIDIRECTIONAL_WRAPPER	Makro ClientStream ve UpstreamStream için açılır; poll_write/flush alt delegasyonu	Self::Tls(s) => Pin::new(s).poll_write(cx, buf),
+crates/protocol-mysql/src/tls_stream.rs:60	BIDIRECTIONAL_WRAPPER	Makro ClientStream ve UpstreamStream için açılır; poll_write/flush alt delegasyonu	fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+crates/protocol-mysql/src/tls_stream.rs:61	BIDIRECTIONAL_WRAPPER	Makro ClientStream ve UpstreamStream için açılır; poll_write/flush alt delegasyonu	match self.get_mut() {
+crates/protocol-mysql/src/tls_stream.rs:62	BIDIRECTIONAL_WRAPPER	Makro ClientStream ve UpstreamStream için açılır; poll_write/flush alt delegasyonu	Self::Plain(s) => Pin::new(s).poll_flush(cx),
+crates/protocol-mysql/src/tls_stream.rs:63	BIDIRECTIONAL_WRAPPER	Makro ClientStream ve UpstreamStream için açılır; poll_write/flush alt delegasyonu	Self::Tls(s) => Pin::new(s).poll_flush(cx),
+crates/protocol-mysql/src/tls_stream.rs:68	BIDIRECTIONAL_WRAPPER	Makro ClientStream ve UpstreamStream için açılır; poll_write/flush alt delegasyonu	match self.get_mut() {
+src/runtime/mod.rs:134	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|error| error.into_inner());
+src/runtime/mod.rs:146	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|error| error.into_inner());
+src/runtime/mod.rs:162	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|error| error.into_inner());
+src/runtime/mod.rs:171	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|error| error.into_inner());
+src/runtime/mod.rs:187	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|error| error.into_inner());
+src/runtime/mod.rs:221	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|error| error.into_inner());
+src/runtime/mod.rs:261	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|error| error.into_inner());
+src/runtime/logs.rs:249	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let mut state = self.state.lock().unwrap_or_else(|error| error.into_inner());
+src/runtime/logs.rs:299	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let state = self.state.lock().unwrap_or_else(|error| error.into_inner());
+src/runtime/logs.rs:345	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|error| error.into_inner())
+crates/axis-policy/src/validator.rs:416	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	"default_write_allow",
+crates/protocol-mysql/src/effects.rs:808	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	for part in principals.split(|token| **token == Token::Comma) {
+src/policy/store.rs:516	FILESYSTEM	Dosya/WAL/JSON/marker; DB upstream değil	let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
+src/policy/store.rs:518	FILESYSTEM	Dosya/WAL/JSON/marker; DB upstream değil	file.write_all(b"\n")?;
+src/policy/store.rs:538	FILESYSTEM	Dosya/WAL/JSON/marker; DB upstream değil	file.write_all(b"\n")?;
+crates/protocol-mysql/src/implicit_commit.rs:243	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.split(|c: char| c.is_whitespace() || c == ';')
+crates/protocol-mysql/src/implicit_commit.rs:265	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	"analyze" | "cache" | "check" | "flush" | "optimize" | "repair" => {
+crates/protocol-mysql/src/com_query.rs:323	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	fn multi_disabled_does_not_split() {
+crates/protocol-mysql/src/tap.rs:466	DOWNSTREAM	İstemciye ERR/yanıt/relay	let _ = cs.write_all(&err).await;
+crates/protocol-mysql/src/tap.rs:467	DOWNSTREAM	İstemciye ERR/yanıt/relay	let _ = cs.flush().await;
+crates/protocol-mysql/src/tap.rs:756	OWNERSHIP	Split/unsplit; kendisi byte yazmaz	let (mut client_read, mut client_write) = tokio::io::split(cur_client);
+crates/protocol-mysql/src/tap.rs:757	OWNERSHIP	Split/unsplit; kendisi byte yazmaz	let (mut upstream_read, mut upstream_write) = tokio::io::split(cur_upstream);
+crates/protocol-mysql/src/tap.rs:836	OWNERSHIP	Split/unsplit; kendisi byte yazmaz	client_stream = Some(client_read.unsplit(client_write));
+crates/protocol-mysql/src/tap.rs:837	OWNERSHIP	Split/unsplit; kendisi byte yazmaz	upstream_stream = Some(upstream_read.unsplit(upstream_write));
+crates/protocol-mysql/src/tap.rs:845	OWNERSHIP	Split/unsplit; kendisi byte yazmaz	client_stream = Some(client_read.unsplit(client_write));
+crates/protocol-mysql/src/tap.rs:846	OWNERSHIP	Split/unsplit; kendisi byte yazmaz	upstream_stream = Some(upstream_read.unsplit(upstream_write));
+crates/protocol-mysql/src/tap.rs:891	OWNERSHIP	Split/unsplit; kendisi byte yazmaz	let (_client_read, mut client_write) = tokio::io::split(cur_client);
+crates/protocol-mysql/src/tap.rs:892	OWNERSHIP	Split/unsplit; kendisi byte yazmaz	let (_upstream_read, mut upstream_write) = tokio::io::split(cur_upstream);
+crates/protocol-mysql/src/tap.rs:2146	NON_IO	Prepared registry get_mut; bellek	if let Some(entry) = registry.get_mut(sid) {
+crates/protocol-mysql/src/tap.rs:2171	NON_IO	Prepared registry get_mut; bellek	let entry = registry.get_mut(sid);
+crates/protocol-mysql/src/tap.rs:2351	UPSTREAM_CALL	M01/M02/M03 write veya eşleşen flush	if let Err(e) = upstream_writer.write_all(&rewritten).await {
+crates/protocol-mysql/src/tap.rs:2356	UPSTREAM_CALL	M01/M02/M03 write veya eşleşen flush	if let Err(e) = upstream_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:2357	NON_IO	Prepared registry get_mut; bellek	warn!(error=%e, "upstream flush failed");
+crates/protocol-mysql/src/tap.rs:2366	UPSTREAM_CALL	M01/M02/M03 write veya eşleşen flush	if let Err(e) = upstream_writer.write_all(raw_packet).await {
+crates/protocol-mysql/src/tap.rs:2371	UPSTREAM_CALL	M01/M02/M03 write veya eşleşen flush	if let Err(e) = upstream_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:2372	NON_IO	Prepared registry get_mut; bellek	warn!(error=%e, "upstream flush failed");
+crates/protocol-mysql/src/tap.rs:2378	DOWNSTREAM	İstemciye ERR/yanıt/relay	if let Err(e) = client_writer.write_all(&err_pkt).await {
+crates/protocol-mysql/src/tap.rs:2381	DOWNSTREAM	İstemciye ERR/yanıt/relay	if let Err(e) = client_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:2382	NON_IO	Prepared registry get_mut; bellek	warn!(error=%e, "client flush ERR failed");
+crates/protocol-mysql/src/tap.rs:2437	UPSTREAM_CALL	M01/M02/M03 write veya eşleşen flush	let _ = upstream_writer.write_all(&raw).await;
+crates/protocol-mysql/src/tap.rs:2438	UPSTREAM_CALL	M01/M02/M03 write veya eşleşen flush	let _ = upstream_writer.flush().await;
+crates/protocol-mysql/src/tap.rs:2564	DOWNSTREAM	İstemciye ERR/yanıt/relay	if let Err(e) = client_writer.write_all(&err_pkt).await {
+crates/protocol-mysql/src/tap.rs:2569	DOWNSTREAM	İstemciye ERR/yanıt/relay	if let Err(e) = client_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:2570	NON_IO	Prepared registry get_mut; bellek	warn!(error=%e, "client flush failed for blocked 0xFB");
+crates/protocol-mysql/src/tap.rs:2925	DOWNSTREAM	İstemciye ERR/yanıt/relay	if let Err(e) = client_writer.write_all(&rewritten).await {
+crates/protocol-mysql/src/tap.rs:2930	DOWNSTREAM	İstemciye ERR/yanıt/relay	if let Err(e) = client_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:2931	NON_IO	Prepared registry get_mut; bellek	warn!(error=%e, "client flush failed");
+crates/protocol-mysql/src/tap.rs:2935	DOWNSTREAM	İstemciye ERR/yanıt/relay	if let Err(e) = client_writer.write_all(raw_packet).await {
+crates/protocol-mysql/src/tap.rs:2940	DOWNSTREAM	İstemciye ERR/yanıt/relay	if let Err(e) = client_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:2941	NON_IO	Prepared registry get_mut; bellek	warn!(error=%e, "client flush failed");
+crates/protocol-mysql/src/tap.rs:2984	DOWNSTREAM	İstemciye ERR/yanıt/relay	let _ = client_writer.write_all(&raw).await;
+crates/protocol-mysql/src/tap.rs:2985	DOWNSTREAM	İstemciye ERR/yanıt/relay	let _ = client_writer.flush().await;
+crates/protocol-mysql/src/tap.rs:3071	TEST	Test/fixture; üretim upstream envanteri dışında	s.write_all(&ok_packet).await.unwrap();
+crates/protocol-mysql/src/tap.rs:3072	TEST	Test/fixture; üretim upstream envanteri dışında	s.flush().await.unwrap();
+crates/protocol-mysql/src/tap.rs:3087	TEST	Test/fixture; üretim upstream envanteri dışında	client.write_all(&pkt).await.unwrap();
+crates/protocol-mysql/src/tap.rs:3088	TEST	Test/fixture; üretim upstream envanteri dışında	client.flush().await.unwrap();
+crates/protocol-mysql/src/classifier.rs:387	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	| "flush"
+src/policy/manifest.rs:440	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.write()
+src/policy/manifest.rs:591	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	"default_write_allow"
+src/policy/manifest.rs:776	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	"reason_code": "write_allowed"
+crates/protocol-mysql/src/session.rs:280	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let prefix = name_lower.split('_').next().unwrap_or(&name_lower);
+crates/protocol-mysql/src/session.rs:298	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let prefix = name_lower.split('_').next().unwrap_or(&name_lower);
+crates/protocol-mysql/src/session.rs:311	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let prefix = name_lower.split('_').next().unwrap_or(&name_lower);
+crates/protocol-mysql/src/engine_safety.rs:401	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	macro_rules! flush {
+crates/protocol-mysql/src/engine_safety.rs:416	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/engine_safety.rs:421	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/engine_safety.rs:426	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/engine_safety.rs:435	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/engine_safety.rs:440	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/engine_safety.rs:445	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/engine_safety.rs:454	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/engine_safety.rs:496	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/engine_safety.rs:521	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/security.rs:167	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	macro_rules! flush {
+crates/protocol-mysql/src/security.rs:179	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/security.rs:184	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/security.rs:189	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/security.rs:197	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/security.rs:202	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/security.rs:207	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/security.rs:216	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/security.rs:276	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush!();
+crates/protocol-mysql/src/prepared_registry.rs:196	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	pub fn get_mut(&mut self, id: u32) -> Option<&mut PreparedStatementEntry> {
+crates/protocol-mysql/src/prepared_registry.rs:197	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	self.entries.get_mut(&id)
+crates/protocol-mysql/src/engine_metadata.rs:573	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let mut b = self.breaker.lock().unwrap_or_else(|e| e.into_inner());
+crates/protocol-mysql/src/engine_metadata.rs:639	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let mut b = self.breaker.lock().unwrap_or_else(|e| e.into_inner());
+crates/protocol-mysql/src/engine_metadata.rs:659	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let mut b = self.breaker.lock().unwrap_or_else(|e| e.into_inner());
+crates/protocol-mysql/src/engine_metadata.rs:700	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let mut b = self.breaker.lock().unwrap_or_else(|e| e.into_inner());
+crates/protocol-mysql/src/engine_metadata.rs:743	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let mut b = self.breaker.lock().unwrap_or_else(|e| e.into_inner());
+src/pgwire/upstream.rs:115	UPSTREAM_CALL	PG SSLRequest + flush	stream.write_all(&POSTGRES_SSL_REQUEST).await?;
+src/pgwire/upstream.rs:116	UPSTREAM_CALL	PG SSLRequest + flush	stream.flush().await?;
+crates/protocol-mysql/src/approval.rs:64	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let _ = confirmation.send(committed);
+crates/protocol-mysql/src/approval.rs:374	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.is_some_and(|entry| entry.tx.send(resolution).is_ok())
+src/pgwire/interceptor.rs:209	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	name: "flush",
+src/pgwire/interceptor.rs:279	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let mut parts = payload.split(|byte| *byte == 0);
+src/pgwire/forwarder.rs:20	INTERFACE	BackendTransport write_all arayüzü/bildirimi	fn write_all<'a>(&'a mut self, bytes: &'a [u8]) -> BackendIoFuture<'a, ()>;
+src/pgwire/forwarder.rs:46	UPSTREAM_SINK	Üst tablodaki PG çağrılarını gerçekleştiren sink; çift sayılmaz	self.stream.write_all(bytes).await?;
+src/pgwire/forwarder.rs:53	INTERFACE	BackendTransport write_all arayüzü/bildirimi	fn write_all<'a>(&'a mut self, bytes: &'a [u8]) -> BackendIoFuture<'a, ()> {
+src/pgwire/forwarder.rs:55	UPSTREAM_SINK	Üst tablodaki PG çağrılarını gerçekleştiren sink; çift sayılmaz	self.stream.write_all(bytes).await?;
+crates/protocol-mysql/examples/tap_tls_harness.rs:138	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	s.split(',')
+src/audit/index.rs:592	FILESYSTEM	Dosya/WAL/JSON/marker; DB upstream değil	file.write_all(&bytes).map_err(AuditIndexError::Io)?;
+src/audit/index.rs:593	FILESYSTEM	Dosya/WAL/JSON/marker; DB upstream değil	file.write_all(b"\n").map_err(AuditIndexError::Io)?;
+src/audit/index.rs:594	FILESYSTEM	Dosya/WAL/JSON/marker; DB upstream değil	file.flush().map_err(AuditIndexError::Io)?;
+src/audit/evidence_bundle.rs:336	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	if let Some(integrity) = unsigned.get_mut("integrity").and_then(Value::as_object_mut) {
+src/audit/signing.rs:341	FILESYSTEM	Dosya/WAL/JSON/marker; DB upstream değil	file.flush()
+src/audit/signing.rs:342	FILESYSTEM	Dosya/WAL/JSON/marker; DB upstream değil	.context("audit_epoch_log_unavailable: failed to flush epoch")?;
+src/audit/crash_test_hooks.rs:70	FILESYSTEM	Dosya/WAL/JSON/marker; DB upstream değil	.write(true)
+src/audit/crash_test_hooks.rs:130	TEST	Test/fixture; üretim upstream envanteri dışında	done_tx.send(result).unwrap();
+src/pgwire/tests.rs:19	TEST	Test/fixture; üretim upstream envanteri dışında	build_flush_frame, build_parse_frame, build_sync_frame,
+src/pgwire/tests.rs:1424	TEST	Test/fixture; üretim upstream envanteri dışında	async fn extended_query_describe_close_and_flush_are_forwarded_when_not_discarding() {
+src/pgwire/tests.rs:1475	TEST	Test/fixture; üretim upstream envanteri dışında	frontend_frame(build_flush_frame()),
+src/pgwire/tests.rs:1478	TEST	Test/fixture; üretim upstream envanteri dışında	.expect("flush");
+src/pgwire/tests.rs:1510	TEST	Test/fixture; üretim upstream envanteri dışında	let flush = build_flush_frame();
+src/pgwire/tests.rs:1530	TEST	Test/fixture; üretim upstream envanteri dışında	.handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(flush))
+src/pgwire/tests.rs:1532	TEST	Test/fixture; üretim upstream envanteri dışında	.expect("discard flush");
+src/pgwire/tests.rs:3458	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&cancel_request_packet(12_345, 67_890))
+src/pgwire/tests.rs:3537	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&cancel_request_packet(
+src/pgwire/tests.rs:3581	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&backend_message(b'R', &0i32.to_be_bytes()))
+src/pgwire/tests.rs:3588	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&backend_message(b'K', &real_key_payload))
+src/pgwire/tests.rs:3592	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&backend_message(b'Z', b"I"))
+src/pgwire/tests.rs:3648	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&startup_packet("varux", "prod_main"))
+src/pgwire/tests.rs:3684	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&cancel_request_packet(
+src/pgwire/tests.rs:3752	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&backend_message(b'R', &0i32.to_be_bytes()))
+src/pgwire/tests.rs:3759	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&backend_message(b'K', &real_key_payload))
+src/pgwire/tests.rs:3763	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&backend_message(b'Z', b"I"))
+src/pgwire/tests.rs:3794	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&error_response_frame(
+src/pgwire/tests.rs:3801	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&backend_message(b'Z', b"I"))
+src/pgwire/tests.rs:3818	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&backend_message(b'C', b"SELECT 1\0"))
+src/pgwire/tests.rs:3822	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&backend_message(b'Z', b"I"))
+src/pgwire/tests.rs:3869	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&startup_packet("varux", "prod_main"))
+src/pgwire/tests.rs:3897	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&simple_query("SELECT pg_sleep(30)"))
+src/pgwire/tests.rs:3906	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&cancel_request_packet(
+src/pgwire/tests.rs:3935	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&simple_query("SELECT 1"))
+src/pgwire/tests.rs:4199	TEST	Test/fixture; üretim upstream envanteri dışında	.write_all(&startup_packet("varux", "prod_main"))
+src/pgwire/tests.rs:4237	TEST	Test/fixture; üretim upstream envanteri dışında	let _guard = policy_lock.write().expect("write lock");
+src/pgwire/tests.rs:4341	TEST	Test/fixture; üretim upstream envanteri dışında	fn write_all<'a>(&'a mut self, bytes: &'a [u8]) -> BackendIoFuture<'a, ()> {
+src/pgwire/tests.rs:4602	TEST	Test/fixture; üretim upstream envanteri dışında	file.flush().expect("flush corrupt WAL tail");
+src/audit/checkpoint.rs:158	OTHER_NETWORK	Checkpoint HTTP webhook; PG/MySQL upstream değil	let response = request.send().map_err(|error| AnchorError {
+src/audit/checkpoint.rs:350	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.send(CheckpointCommand::Anchor(checkpoint))
+src/audit/checkpoint.rs:358	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let _ = self.sender.send(CheckpointCommand::Shutdown);
+src/audit/checkpoint.rs:413	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	file.flush()
+src/audit/checkpoint.rs:414	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.context("failed to flush checkpoint replica record")?;
+src/audit/evidence_summary_pdf.rs:85	FILESYSTEM	PDF dosya IO; DB upstream değil	file.write_all(&bytes)
+src/audit/evidence_summary_pdf.rs:87	FILESYSTEM	PDF dosya IO; DB upstream değil	file.flush()
+src/audit/evidence_summary_pdf.rs:1386	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let mut parts = trimmed.split('@');
+src/audit/mysql_transport.rs:48	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|error| error.into_inner());
+src/audit/mysql_transport.rs:75	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|error| error.into_inner());
+src/audit/mysql_transport.rs:97	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|error| error.into_inner());
+src/audit/mysql_transport.rs:156	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	flush_gap(&logger, &worker_state, &worker_context).and_then(|()| {
+src/audit/mysql_transport.rs:172	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let _ = tx.send(result);
+src/audit/mysql_transport.rs:176	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let _ = confirmation.send(flush_gap(&logger, &worker_state, &worker_context));
+src/audit/mysql_transport.rs:179	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	if let Err(error) = flush_gap(&logger, &worker_state, &worker_context) {
+src/audit/mysql_transport.rs:184	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	if let Err(error) = flush_gap(&logger, &worker_state, &worker_context) {
+src/audit/mysql_transport.rs:241	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	pub async fn flush(&self) -> Result<(), String> {
+src/audit/mysql_transport.rs:309	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	fn flush_gap(logger: &AuditLogger, state: &State, context: &RequestContext) -> Result<(), String> {
+src/audit/mysql_transport.rs:313	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|error| error.into_inner())
+src/pgwire/extended/messages.rs:315	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	pub fn build_flush_frame() -> Vec<u8> {
+src/audit/evidence_package.rs:1236	FILESYSTEM	JSONL/ZIP dosya IO; DB upstream değil	file.write_all(b"\n")?;
+src/audit/evidence_package.rs:1238	FILESYSTEM	JSONL/ZIP dosya IO; DB upstream değil	file.flush()?;
+src/audit/evidence_package.rs:1262	FILESYSTEM	JSONL/ZIP dosya IO; DB upstream değil	std::io::copy(&mut input, &mut zip)?;
+src/audit/evidence_package.rs:2443	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	"reason_code": "write_allowed"
+src/pgwire/cancel.rs:155	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.write()
+src/pgwire/cancel.rs:156	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|poisoned| poisoned.into_inner());
+src/pgwire/cancel.rs:202	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|poisoned| poisoned.into_inner())
+src/pgwire/cancel.rs:213	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|poisoned| poisoned.into_inner());
+src/pgwire/cancel.rs:237	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|poisoned| poisoned.into_inner())
+src/pgwire/cancel.rs:244	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|poisoned| poisoned.into_inner());
+src/pgwire/cancel.rs:257	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.write()
+src/pgwire/cancel.rs:258	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|poisoned| poisoned.into_inner());
+src/pgwire/cancel.rs:266	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|poisoned| poisoned.into_inner())
+src/pgwire/cancel.rs:276	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|poisoned| poisoned.into_inner())
+src/pgwire/cancel.rs:288	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.write()
+src/pgwire/cancel.rs:289	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|poisoned| poisoned.into_inner())
+src/pgwire/cancel.rs:295	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|poisoned| poisoned.into_inner())
+src/pgwire/cancel.rs:305	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	.unwrap_or_else(|poisoned| poisoned.into_inner());
+src/pgwire/cancel.rs:379	UPSTREAM_CALL	Ayrı CancelRequest bağlantısı	.write_all(&build_cancel_request(target.backend_key))
+src/audit/logger.rs:585	FILESYSTEM	Dosya/WAL/JSON/marker; DB upstream değil	state.file.flush().with_context(|| {
+src/audit/logger.rs:587	FILESYSTEM	Dosya/WAL/JSON/marker; DB upstream değil	"{}: failed to flush audit WAL event",
+src/audit/logger.rs:1069	FILESYSTEM	Dosya/WAL/JSON/marker; DB upstream değil	file.flush()
+src/audit/logger.rs:1070	FILESYSTEM	Dosya/WAL/JSON/marker; DB upstream değil	.with_context(|| format!("failed to flush audit JSONL projection {}", path.display()))?;
+src/audit/logger.rs:2115	FILESYSTEM	Dosya/WAL/JSON/marker; DB upstream değil	options.write(true).create_new(true);
+src/pgwire/responder.rs:40	DOWNSTREAM	Error/Ready/flush; çağıranlar istemci writer verir	writer.write_all(&error.to_bytes()).await
+src/pgwire/responder.rs:53	DOWNSTREAM	Error/Ready/flush; çağıranlar istemci writer verir	writer.write_all(&ready_for_query(status)).await?;
+src/pgwire/responder.rs:55	DOWNSTREAM	Error/Ready/flush; çağıranlar istemci writer verir	writer.flush().await
+src/pgwire/session.rs:122	DOWNSTREAM_WRAPPER	PgwireClientStream delegasyonu; pin/get_mut dahil	match self.get_mut() {
+src/pgwire/session.rs:134	DOWNSTREAM_WRAPPER	PgwireClientStream delegasyonu; pin/get_mut dahil	fn poll_write(
+src/pgwire/session.rs:139	DOWNSTREAM_WRAPPER	PgwireClientStream delegasyonu; pin/get_mut dahil	match self.get_mut() {
+src/pgwire/session.rs:140	DOWNSTREAM_WRAPPER	PgwireClientStream delegasyonu; pin/get_mut dahil	Self::Plain(stream) => Pin::new(stream).poll_write(cx, bytes),
+src/pgwire/session.rs:141	DOWNSTREAM_WRAPPER	PgwireClientStream delegasyonu; pin/get_mut dahil	Self::Tls(stream) => Pin::new(stream).poll_write(cx, bytes),
+src/pgwire/session.rs:149	DOWNSTREAM_WRAPPER	PgwireClientStream delegasyonu; pin/get_mut dahil	fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+src/pgwire/session.rs:150	DOWNSTREAM_WRAPPER	PgwireClientStream delegasyonu; pin/get_mut dahil	match self.get_mut() {
+src/pgwire/session.rs:151	DOWNSTREAM_WRAPPER	PgwireClientStream delegasyonu; pin/get_mut dahil	Self::Plain(stream) => Pin::new(stream).poll_flush(cx),
+src/pgwire/session.rs:152	DOWNSTREAM_WRAPPER	PgwireClientStream delegasyonu; pin/get_mut dahil	Self::Tls(stream) => Pin::new(stream).poll_flush(cx),
+src/pgwire/session.rs:161	DOWNSTREAM_WRAPPER	PgwireClientStream delegasyonu; pin/get_mut dahil	match self.get_mut() {
+src/pgwire/session.rs:272	NON_IO	String split; upstream stream erişimi değil	let (mut client_reader, mut client_writer) = tokio::io::split(client_stream);
+src/pgwire/session.rs:379	UPSTREAM_CALL	PG tablo satırı; karar ve byte kaynağı raporda	let _ = backend.write_all(&frame.raw).await;
+src/pgwire/session.rs:915	UPSTREAM_CALL	PG tablo satırı; karar ve byte kaynağı raporda	if let Err(error) = backend.write_all(&query.original_frame).await {
+src/pgwire/session.rs:937	DOWNSTREAM	İstemci writer; upstream değil	client.write_all(&frame.raw).await.ok();
+src/pgwire/session.rs:938	DOWNSTREAM	İstemci writer; upstream değil	client.flush().await.ok();
+src/pgwire/session.rs:943	DOWNSTREAM	İstemci writer; upstream değil	client.write_all(&frame.raw).await?;
+src/pgwire/session.rs:944	DOWNSTREAM	İstemci writer; upstream değil	client.flush().await.ok();
+src/pgwire/session.rs:1655	NON_IO	String split; upstream stream erişimi değil	b'H' => self.handle_extended_flush(client, backend, &frame).await,
+src/pgwire/session.rs:1715	UPSTREAM_CALL	PG tablo satırı; karar ve byte kaynağı raporda	backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2007	UPSTREAM_CALL	PG tablo satırı; karar ve byte kaynağı raporda	backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2294	UPSTREAM_CALL	PG tablo satırı; karar ve byte kaynağı raporda	backend.write_all(frame_raw).await?;
+src/pgwire/session.rs:2414	UPSTREAM_CALL	PG tablo satırı; karar ve byte kaynağı raporda	backend.write_all(frame_raw).await?;
+src/pgwire/session.rs:2462	UPSTREAM_CALL	PG tablo satırı; karar ve byte kaynağı raporda	backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2515	UPSTREAM_CALL	PG tablo satırı; karar ve byte kaynağı raporda	backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2555	UPSTREAM_CALL	PG tablo satırı; karar ve byte kaynağı raporda	backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2561	NON_IO	String split; upstream stream erişimi değil	async fn handle_extended_flush<W, B>(
+src/pgwire/session.rs:2571	UPSTREAM_CALL	PG tablo satırı; karar ve byte kaynağı raporda	backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2593	UPSTREAM_CALL	PG tablo satırı; karar ve byte kaynağı raporda	backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2641	UPSTREAM_CALL	PG tablo satırı; karar ve byte kaynağı raporda	backend.write_all(&abort).await?;
+src/pgwire/session.rs:2719	DOWNSTREAM	İstemci writer; upstream değil	client.write_all(&error.to_bytes()).await?;
+src/pgwire/session.rs:2720	DOWNSTREAM	İstemci writer; upstream değil	client.flush().await?;
+src/pgwire/session.rs:2728	DOWNSTREAM	İstemci writer; upstream değil	client.write_all(&redacted.to_bytes()).await?;
+src/pgwire/session.rs:2729	DOWNSTREAM	İstemci writer; upstream değil	client.flush().await?;
+src/pgwire/session.rs:2735	DOWNSTREAM	İstemci writer; upstream değil	client.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2736	DOWNSTREAM	İstemci writer; upstream değil	client.flush().await?;
+src/pgwire/session.rs:2783	DOWNSTREAM	İstemci writer; upstream değil	client.write_all(b"S").await?;
+src/pgwire/session.rs:2784	DOWNSTREAM	İstemci writer; upstream değil	client.flush().await?;
+src/pgwire/session.rs:2797	DOWNSTREAM	İstemci writer; upstream değil	client.write_all(b"N").await?;
+src/pgwire/session.rs:2922	DOWNSTREAM	İstemci writer; upstream değil	client.write_all(&proxy_frame).await?;
+src/pgwire/session.rs:2923	DOWNSTREAM	İstemci writer; upstream değil	client.flush().await?;
+src/pgwire/session.rs:2939	DOWNSTREAM	İstemci writer; upstream değil	client.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2940	DOWNSTREAM	İstemci writer; upstream değil	client.flush().await?;
+src/pgwire/session.rs:2943	DOWNSTREAM	İstemci writer; upstream değil	client.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2944	DOWNSTREAM	İstemci writer; upstream değil	client.flush().await?;
+src/pgwire/session.rs:2964	UPSTREAM_CALL	PG tablo satırı; karar ve byte kaynağı raporda	backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2966	UPSTREAM_CALL	PG tablo satırı; karar ve byte kaynağı raporda	backend.write_all(&frame.raw).await.ok();
+src/pgwire/session.rs:3238	UPSTREAM_CALL	PG tablo satırı; karar ve byte kaynağı raporda	if let Err(error) = backend.write_all(original_frame).await {
+src/pgwire/session.rs:3327	DOWNSTREAM	İstemci writer; upstream değil	client.write_all(&frame.raw).await.ok();
+src/pgwire/session.rs:3328	DOWNSTREAM	İstemci writer; upstream değil	client.flush().await.ok();
+src/pgwire/session.rs:3338	DOWNSTREAM	İstemci writer; upstream değil	if client.write_all(&frame.raw).await.is_err() {
+src/pgwire/session.rs:3342	DOWNSTREAM	İstemci writer; upstream değil	client.flush().await.ok();
+src/pgwire/session.rs:3678	DOWNSTREAM	İstemci writer; upstream değil	client.flush().await?;
+src/pgwire/session.rs:3719	UPSTREAM_CALL	PG tablo satırı; karar ve byte kaynağı raporda	if let Err(error) = backend.write_all(&rollback).await {
+src/pgwire/session.rs:4432	DOWNSTREAM	İstemci writer; upstream değil	client.flush().await?;
+src/pgwire/session.rs:4640	NON_IO	String split; upstream stream erişimi değil	.split(',')
+src/gate/listener.rs:2525	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	let mut guard = match state.policy.write() {
+src/gate/listener.rs:2529	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	error.into_inner()
+crates/axis-policy/src/evaluator.rs:310	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	(Decision::Allow, "write") => "write_allowed".to_string(),
+crates/axis-policy/src/evaluator.rs:438	NON_IO	Kilit, koleksiyon, token/string, kanal veya metin eşleşmesi; upstream byte yazmaz	"write_allowed" | "policy_allow" if context.operation.is_write_path() => {

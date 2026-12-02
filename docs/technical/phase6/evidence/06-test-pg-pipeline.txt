@@ -1,0 +1,20 @@
+$ cargo test --locked --offline -p varux-db-guard --lib pgwire::tests::extended_pipeline_first_item_deny_discards_remaining_and_malformed_until_sync -- --exact --nocapture
+[stdout]
+
+running 1 test
+test pgwire::tests::extended_pipeline_first_item_deny_discards_remaining_and_malformed_until_sync ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 419 filtered out; finished in 0.01s
+
+
+[stderr]
+   Compiling mysql_common v0.32.4
+   Compiling mysql_async v0.34.2
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.49s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/varux-db-guard/424d6ac13da15c7f/out/varux_db_guard-424d6ac13da15c7f)
+
+[exit_code] 0

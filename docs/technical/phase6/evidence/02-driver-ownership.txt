@@ -1,0 +1,836 @@
+$ rg -n 'TcpStream|tokio_postgres|mysql_async|simple_query|batch_execute|query_first|query_drop|exec_first|\.connect\(|get_conn|shutdown|write_startup_packet|copy_bidirectional|try_write|poll_write_vectored|libc::|sendfile' src/ crates/ --type rust
+crates/protocol-mysql/tests/support/mod.rs:7:    tokio::net::TcpStream::connect(address)
+crates/protocol-mysql/tests/prepared_e2e.rs:6:use mysql_async::prelude::Queryable;
+crates/protocol-mysql/tests/prepared_e2e.rs:7:use mysql_async::{Pool, Row, Value};
+crates/protocol-mysql/tests/prepared_e2e.rs:10:use tokio::net::{TcpListener, TcpStream};
+crates/protocol-mysql/tests/prepared_e2e.rs:46:        let up = TcpStream::connect(&upstream_owned).await.unwrap();
+crates/protocol-mysql/tests/prepared_e2e.rs:73:        let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/prepared_e2e.rs:78:        let res: Option<f64> = conn.exec_first(&stmt, (1, 2)).await.unwrap();
+crates/protocol-mysql/tests/prepared_e2e.rs:94:        let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/prepared_e2e.rs:127:        let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/prepared_e2e.rs:129:        let res: Option<f64> = conn.exec_first(&stmt, (5, 6)).await.unwrap();
+crates/protocol-mysql/tests/prepared_e2e.rs:136:        // mysql_async will likely error because stmt is closed
+crates/protocol-mysql/tests/prepared_e2e.rs:137:        let res2 = conn.exec_first::<Row, _, _>("SELECT 1", ()).await;
+crates/protocol-mysql/tests/prepared_e2e.rs:152:        let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/prepared_e2e.rs:155:        // We can test by directly sending a raw packet via TcpStream
+crates/protocol-mysql/tests/prepared_e2e.rs:159:        let mut raw = TcpStream::connect(tap_addr).await.unwrap();
+crates/protocol-mysql/tests/prepared_e2e.rs:175:        let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/prepared_e2e.rs:178:        let res: Option<f64> = conn.exec_first(&stmt, params).await.unwrap();
+crates/protocol-mysql/tests/prepared_e2e.rs:202:        let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/prepared_e2e.rs:203:        // Try to use cursor fetch via COM_STMT_FETCH - mysql_async doesn't expose directly, so we simulate via raw
+crates/protocol-mysql/tests/prepared_e2e.rs:218:        let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/prepared_e2e.rs:231:        let row: Option<Row> = conn.exec_first(&stmt, (data,)).await.unwrap();
+crates/protocol-mysql/tests/prepared_e2e.rs:274:        let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/prepared_e2e.rs:278:            if let Ok(mut direct_conn) = direct_pool.get_conn().await {
+crates/protocol-mysql/tests/prepared_e2e.rs:280:                    .query_drop("CREATE TABLE IF NOT EXISTS t (id INT PRIMARY KEY)")
+crates/protocol-mysql/tests/prepared_e2e.rs:283:                    .query_drop("CREATE DATABASE IF NOT EXISTS otherdb")
+crates/protocol-mysql/tests/prepared_e2e.rs:290:        let _ = conn.query_drop("USE testdb").await;
+crates/protocol-mysql/tests/prepared_e2e.rs:295:        let _ = conn.query_drop("USE otherdb").await;
+crates/protocol-mysql/tests/prepared_e2e.rs:298:        let res: Result<Option<Row>, _> = conn.exec_first(&stmt, (1,)).await;
+crates/protocol-mysql/tests/prepared_e2e.rs:384:        let up = TcpStream::connect(up_addr_clone).await.unwrap();
+crates/protocol-mysql/tests/part2_com_query.rs:6:use mysql_async::prelude::Queryable;
+crates/protocol-mysql/tests/part2_com_query.rs:8:use tokio::net::{TcpListener, TcpStream};
+crates/protocol-mysql/tests/part2_com_query.rs:26:        let up = TcpStream::connect(&upstream_owned).await.unwrap();
+crates/protocol-mysql/tests/part2_com_query.rs:31:    let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/part2_com_query.rs:32:    let mut conn = pool.get_conn().await.expect("connect via tap");
+crates/protocol-mysql/tests/part2_com_query.rs:33:    let res: Result<Option<i32>, _> = conn.query_first(sql).await;
+crates/protocol-mysql/tests/part2_com_query.rs:117:    // With CLIENT_MULTI_STATEMENTS enabled (default for mysql_async), it should be split and middle BLOCK should block whole
+crates/protocol-mysql/tests/phase_h_tls.rs:28:use tokio::net::{TcpListener, TcpStream};
+crates/protocol-mysql/tests/phase_h_tls.rs:52:async fn read_packet_with_header(stream: &mut TcpStream) -> Vec<u8> {
+crates/protocol-mysql/tests/phase_h_tls.rs:256:) -> tokio_rustls::client::TlsStream<TcpStream> {
+crates/protocol-mysql/tests/phase_h_tls.rs:257:    let mut sock = TcpStream::connect(tap_addr).await.expect("connect tap");
+crates/protocol-mysql/tests/phase_h_tls.rs:281:    timeout(STEP, connector.connect(name, sock))
+crates/protocol-mysql/tests/phase_h_tls.rs:314:    let mut sock = TcpStream::connect(tap_addr).await.expect("connect tap");
+crates/protocol-mysql/tests/phase_h_tls.rs:329:    match timeout(STEP, connector.connect(name, sock)).await {
+crates/protocol-mysql/tests/phase_h_tls.rs:367:        let upstream = TcpStream::connect(&upstream_addr)
+crates/protocol-mysql/tests/phase_h_tls.rs:562:                let _ = sock.shutdown().await;
+crates/protocol-mysql/tests/phase_h_tls.rs:622:            let _ = sock.shutdown().await;
+crates/protocol-mysql/tests/phase_h_tls.rs:633:    let mut sock = TcpStream::connect(&tap_addr).await.unwrap();
+crates/protocol-mysql/tests/phase_h_tls.rs:678:    let mut socket = TcpStream::connect(address).await.unwrap();
+crates/protocol-mysql/tests/phase_h_tls.rs:686:            .connect(
+crates/protocol-mysql/tests/phase_h_tls.rs:706:        tokio::io::copy_bidirectional(&mut forwarding_io, &mut socket).await
+crates/protocol-mysql/tests/part1_factor_gate.rs:7:use mysql_async::prelude::Queryable;
+crates/protocol-mysql/tests/part1_factor_gate.rs:28:        let upstream_stream = tokio::net::TcpStream::connect(&upstream_owned)
+crates/protocol-mysql/tests/part1_factor_gate.rs:35:    let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/part1_factor_gate.rs:36:    let conn_res = pool.get_conn().await;
+crates/protocol-mysql/tests/part1_factor_gate.rs:39:        let _: Option<i32> = conn.query_first("SELECT 1").await.unwrap_or(None);
+crates/protocol-mysql/tests/part1_factor_gate.rs:66:    // Create via docker exec if not exists - we use direct mysql_async to create if needed
+crates/protocol-mysql/tests/part1_factor_gate.rs:69:        let pool = mysql_async::Pool::new("mysql://root:root@127.0.0.1:3307/mysql");
+crates/protocol-mysql/tests/part1_factor_gate.rs:70:        if let Ok(mut conn) = pool.get_conn().await {
+crates/protocol-mysql/tests/part1_factor_gate.rs:71:            let _ = conn.query_drop("CREATE USER IF NOT EXISTS 't_single_fast'@'%' IDENTIFIED WITH caching_sha2_password BY 'pass1'").await;
+crates/protocol-mysql/tests/part1_factor_gate.rs:73:                .query_drop("GRANT ALL ON *.* TO 't_single_fast'@'%'")
+crates/protocol-mysql/tests/part1_factor_gate.rs:80:        let pool2 = mysql_async::Pool::new("mysql://t_single_fast:pass1@127.0.0.1:3307/testdb");
+crates/protocol-mysql/tests/part1_factor_gate.rs:81:        if let Ok(mut c) = pool2.get_conn().await {
+crates/protocol-mysql/tests/part1_factor_gate.rs:82:            let _: Option<i32> = c.query_first("SELECT 1").await.unwrap();
+crates/protocol-mysql/tests/part1_factor_gate.rs:141:        let pool = mysql_async::Pool::new("mysql://root:root@127.0.0.1:3307/mysql");
+crates/protocol-mysql/tests/part1_factor_gate.rs:142:        if let Ok(mut conn) = pool.get_conn().await {
+crates/protocol-mysql/tests/part1_factor_gate.rs:144:                .query_drop("DROP USER IF EXISTS 't_single_cold'@'%'")
+crates/protocol-mysql/tests/part1_factor_gate.rs:146:            let _ = conn.query_drop("CREATE USER 't_single_cold'@'%' IDENTIFIED WITH caching_sha2_password BY 'pass2'").await;
+crates/protocol-mysql/tests/part1_factor_gate.rs:148:                .query_drop("GRANT ALL ON *.* TO 't_single_cold'@'%'")
+crates/protocol-mysql/tests/part1_factor_gate.rs:239:    let pool = mysql_async::Pool::new("mysql://root:root@127.0.0.1:3307/mysql");
+crates/protocol-mysql/tests/part1_factor_gate.rs:240:    let mut conn = pool.get_conn().await.expect("connect to the MySQL lab");
+crates/protocol-mysql/tests/part1_factor_gate.rs:241:    conn.query_drop("DROP USER IF EXISTS 't_two_factor'@'%'")
+crates/protocol-mysql/tests/part1_factor_gate.rs:245:        .query_drop("CREATE USER 't_two_factor'@'%' IDENTIFIED WITH caching_sha2_password BY 'pass1' AND IDENTIFIED WITH sha256_password BY 'pass2'")
+crates/protocol-mysql/tests/part1_factor_gate.rs:249:        matches!(&error, mysql_async::Error::Server(server) if server.code == 4052),
+crates/protocol-mysql/tests/phase5a3_functions.rs:292:    use mysql_async::prelude::Queryable;
+crates/protocol-mysql/tests/phase5a3_functions.rs:301:    use tokio::net::{TcpListener, TcpStream};
+crates/protocol-mysql/tests/phase5a3_functions.rs:375:            let server = TcpStream::connect(("127.0.0.1", upstream_port))
+crates/protocol-mysql/tests/phase5a3_functions.rs:414:    let mut conn = mysql_async::Conn::new(mysql_async::Opts::from_url(&url).unwrap())
+crates/protocol-mysql/tests/phase5a3_functions.rs:426:        let error = conn.query_drop(sql).await.unwrap_err();
+src/security/tls.rs:11:use tokio_postgres_rustls::MakeRustlsConnect;
+crates/protocol-mysql/tests/phase_d_closing.rs:7:use mysql_async::prelude::Queryable;
+crates/protocol-mysql/tests/phase_d_closing.rs:10:use tokio::net::{TcpListener, TcpStream};
+crates/protocol-mysql/tests/phase_d_closing.rs:49:        let up = TcpStream::connect(&upstream_owned).await.unwrap();
+crates/protocol-mysql/tests/phase_d_closing.rs:124:// ITEM2 synthetic injection: mysql_async cannot produce COM_INIT_DB (verified in PRE-FLIGHT),
+crates/protocol-mysql/tests/phase_d_closing.rs:196:        let pool = mysql_async::Pool::new("mysql://root:root@127.0.0.1:3307/mysql");
+crates/protocol-mysql/tests/phase_d_closing.rs:197:        let mut conn = pool.get_conn().await.expect("connect to the MySQL lab");
+crates/protocol-mysql/tests/phase_d_closing.rs:198:        conn.query_drop("CREATE DATABASE IF NOT EXISTS otherdb")
+crates/protocol-mysql/tests/phase_d_closing.rs:201:        conn.query_drop("GRANT SELECT ON otherdb.* TO 'testuser'@'%'")
+crates/protocol-mysql/tests/phase_d_closing.rs:212:with pymysql.connect(host="127.0.0.1", port=int(sys.argv[1]), user="testuser",
+crates/protocol-mysql/tests/phase_d_closing.rs:248:        let direct = mysql_async::Pool::new("mysql://root:root@127.0.0.1:3307/testdb");
+crates/protocol-mysql/tests/phase_d_closing.rs:249:        if let Ok(mut c) = direct.get_conn().await {
+crates/protocol-mysql/tests/phase_d_closing.rs:251:                .query_drop("CREATE TABLE IF NOT EXISTS tx_test (id INT PRIMARY KEY)")
+crates/protocol-mysql/tests/phase_d_closing.rs:253:            let _ = c.query_drop("DELETE FROM tx_test WHERE id=100").await;
+crates/protocol-mysql/tests/phase_d_closing.rs:254:            let _ = c.query_drop("GRANT ALL ON *.* TO 'testuser'@'%'").await;
+crates/protocol-mysql/tests/phase_d_closing.rs:271:        let up = TcpStream::connect(&upstream_owned).await.unwrap();
+crates/protocol-mysql/tests/phase_d_closing.rs:276:    let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/phase_d_closing.rs:277:    let mut conn = pool.get_conn().await.expect("connect via tap");
+crates/protocol-mysql/tests/phase_d_closing.rs:278:    conn.query_drop("BEGIN").await.expect("BEGIN");
+crates/protocol-mysql/tests/phase_d_closing.rs:280:    conn.query_drop("INSERT INTO tx_test (id) VALUES (100)")
+crates/protocol-mysql/tests/phase_d_closing.rs:284:    conn.query_drop("COMMIT").await.expect("COMMIT");
+crates/protocol-mysql/tests/phase_d_closing.rs:290:    let direct = mysql_async::Pool::new("mysql://root:root@127.0.0.1:3307/testdb");
+crates/protocol-mysql/tests/phase_d_closing.rs:291:    let mut c = direct.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_d_closing.rs:293:        .query_first("SELECT COUNT(*) FROM tx_test WHERE id=100")
+crates/protocol-mysql/tests/phase_d_closing.rs:303:    let _ = c.query_drop("DELETE FROM tx_test WHERE id=100").await;
+crates/protocol-mysql/tests/phase_d_closing.rs:334:        let direct = mysql_async::Pool::new("mysql://root:root@127.0.0.1:3307/testdb");
+crates/protocol-mysql/tests/phase_d_closing.rs:335:        if let Ok(mut c) = direct.get_conn().await {
+crates/protocol-mysql/tests/phase_d_closing.rs:337:                .query_drop("CREATE TABLE IF NOT EXISTS tx_test (id INT PRIMARY KEY)")
+crates/protocol-mysql/tests/phase_d_closing.rs:339:            let _ = c.query_drop("DELETE FROM tx_test WHERE id=200").await;
+crates/protocol-mysql/tests/phase_d_closing.rs:356:        let up = TcpStream::connect(&upstream_owned).await.unwrap();
+crates/protocol-mysql/tests/phase_d_closing.rs:361:    let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/phase_d_closing.rs:362:    let mut conn = pool.get_conn().await.expect("connect via tap");
+crates/protocol-mysql/tests/phase_d_closing.rs:363:    conn.query_drop("BEGIN").await.expect("BEGIN");
+crates/protocol-mysql/tests/phase_d_closing.rs:365:    conn.query_drop("INSERT INTO tx_test (id) VALUES (200)")
+crates/protocol-mysql/tests/phase_d_closing.rs:369:    conn.query_drop("ROLLBACK").await.expect("ROLLBACK");
+crates/protocol-mysql/tests/phase_d_closing.rs:374:    let direct = mysql_async::Pool::new("mysql://root:root@127.0.0.1:3307/testdb");
+crates/protocol-mysql/tests/phase_d_closing.rs:375:    let mut c = direct.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_d_closing.rs:377:        .query_first("SELECT COUNT(*) FROM tx_test WHERE id=200")
+crates/protocol-mysql/tests/phase_d_closing.rs:385:    let _ = c.query_drop("DELETE FROM tx_test WHERE id=200").await;
+crates/protocol-mysql/tests/phase_d_closing.rs:420:        let up = TcpStream::connect(&upstream_owned).await.unwrap();
+crates/protocol-mysql/tests/phase_d_closing.rs:425:    let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/phase_d_closing.rs:426:    let mut conn = pool.get_conn().await.expect("connect");
+crates/protocol-mysql/tests/phase_d_closing.rs:428:        .query_drop("INSERT INTO tx_test (id) VALUES (999)")
+crates/protocol-mysql/tests/phase_f_hardening.rs:10://! stdout + sayaç/audit ile desteklenir. `mysql_async` public API'sinden
+crates/protocol-mysql/tests/phase_f_hardening.rs:27:use mysql_async::prelude::*;
+crates/protocol-mysql/tests/phase_f_hardening.rs:28:use mysql_async::Error as MyErr;
+crates/protocol-mysql/tests/phase_f_hardening.rs:38:use tokio::net::{TcpListener, TcpStream};
+crates/protocol-mysql/tests/phase_f_hardening.rs:47:async fn direct_conn() -> mysql_async::Conn {
+crates/protocol-mysql/tests/phase_f_hardening.rs:48:    let pool = mysql_async::Pool::new(DIRECT_URL);
+crates/protocol-mysql/tests/phase_f_hardening.rs:49:    pool.get_conn().await.unwrap()
+crates/protocol-mysql/tests/phase_f_hardening.rs:52:async fn setup_tables(specs: &[(&str, &str)]) -> mysql_async::Conn {
+crates/protocol-mysql/tests/phase_f_hardening.rs:53:    let pool = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_f_hardening.rs:54:    let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs:55:    conn.query_drop(format!(
+crates/protocol-mysql/tests/phase_f_hardening.rs:60:    conn.query_drop(format!("GRANT SELECT ON *.* TO '{META_USER}'@'%'"))
+crates/protocol-mysql/tests/phase_f_hardening.rs:64:    conn.query_drop(format!("GRANT TRIGGER ON testdb.* TO '{META_USER}'@'%'"))
+crates/protocol-mysql/tests/phase_f_hardening.rs:68:        conn.query_drop(format!("DROP TABLE IF EXISTS {name}"))
+crates/protocol-mysql/tests/phase_f_hardening.rs:71:        conn.query_drop(format!(
+crates/protocol-mysql/tests/phase_f_hardening.rs:155:        let upstream = TcpStream::connect(UPSTREAM).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs:232:async fn tap_conn(addr: std::net::SocketAddr) -> mysql_async::Conn {
+crates/protocol-mysql/tests/phase_f_hardening.rs:234:    let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/phase_f_hardening.rs:235:    pool.get_conn().await.unwrap()
+crates/protocol-mysql/tests/phase_f_hardening.rs:297:/// F1 e2e (gerçek mysql_async client + gerçek MySQL 8.4.11):
+crates/protocol-mysql/tests/phase_f_hardening.rs:320:        let data: mysql_async::InfileData = Box::pin(s);
+crates/protocol-mysql/tests/phase_f_hardening.rs:321:        Ok::<_, mysql_async::Error>(data)
+crates/protocol-mysql/tests/phase_f_hardening.rs:324:    conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_f_hardening.rs:332:        .query_drop("LOAD DATA LOCAL INFILE '/tmp/f1_never.txt' INTO TABLE f1_local")
+crates/protocol-mysql/tests/phase_f_hardening.rs:368:        .query_first("SELECT COUNT(*) FROM f1_local")
+crates/protocol-mysql/tests/phase_f_hardening.rs:377:        conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_f_hardening.rs:407:    conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_f_hardening.rs:429:        .query_first("SELECT COUNT(*) FROM f1_prep")
+crates/protocol-mysql/tests/phase_f_hardening.rs:445:async fn read_packet(stream: &mut TcpStream) -> (u8, Vec<u8>) {
+crates/protocol-mysql/tests/phase_f_hardening.rs:466:async fn mock_handshake_pair() -> (TcpStream, TcpStream, Arc<std::sync::atomic::AtomicU64>) {
+crates/protocol-mysql/tests/phase_f_hardening.rs:480:        let up = TcpStream::connect(mock_upstream_addr).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs:485:    let (up_tx, up_rx) = tokio::sync::oneshot::channel::<TcpStream>();
+crates/protocol-mysql/tests/phase_f_hardening.rs:521:    let mut client = TcpStream::connect(tap_addr).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs:705:        .query_drop("INSERT INTO f2_blk VALUES (1, 'row')")
+crates/protocol-mysql/tests/phase_f_hardening.rs:710:    conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_f_hardening.rs:725:        let err = conn.query_drop(sql.as_str()).await.unwrap_err();
+crates/protocol-mysql/tests/phase_f_hardening.rs:745:        .query_first(format!("SELECT LOAD_FILE('{path}')"))
+crates/protocol-mysql/tests/phase_f_hardening.rs:757:        conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_f_hardening.rs:791:        .query_drop("INSERT INTO f2_hard_deny VALUES (1, 'row')")
+crates/protocol-mysql/tests/phase_f_hardening.rs:800:        conn.query_first::<i32, _>("SELECT 1").await.unwrap(),
+crates/protocol-mysql/tests/phase_f_hardening.rs:806:        .query_drop(format!("SELECT * FROM f2_hard_deny INTO OUTFILE '{path}'"))
+crates/protocol-mysql/tests/phase_f_hardening.rs:833:        .query_first(format!("SELECT LOAD_FILE('{path}')"))
+crates/protocol-mysql/tests/phase_f_hardening.rs:839:        conn.query_first::<i32, _>("SELECT 1").await.unwrap(),
+crates/protocol-mysql/tests/phase_f_hardening.rs:911:    conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_f_hardening.rs:921:        let err = conn.query_drop(sql).await.unwrap_err();
+crates/protocol-mysql/tests/phase_f_hardening.rs:930:        conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_f_hardening.rs:939:/// F3 synthetic command-level (DÜRÜST NOT): `mysql_async` 0.34 public API'si
+crates/protocol-mysql/tests/phase_f_hardening.rs:1005:/// `mysql_async` 0.34'te replikasyon için public API `Conn::get_binlog_stream`
+crates/protocol-mysql/tests/phase_f_hardening.rs:1007:/// crate `mysql_async`'i `features = ["minimal"]` ile bağımladığı için
+crates/protocol-mysql/tests/phase_f_hardening.rs:1011:/// `COM_TABLE_DUMP` (0x13) / `COM_CONNECT_OUT` (0x14) için `mysql_async`'te
+crates/protocol-mysql/tests/phase_f_hardening.rs:1025:        "F3 RAW disclosure: mysql_async minimal build has no BinlogRequest/get_binlog_stream; \
+crates/protocol-mysql/tests/phase_g1_fixes.rs:28:use mysql_async::prelude::*;
+crates/protocol-mysql/tests/phase_g1_fixes.rs:29:use mysql_async::Error as MyErr;
+crates/protocol-mysql/tests/phase_g1_fixes.rs:42:use tokio::net::{TcpListener, TcpStream};
+crates/protocol-mysql/tests/phase_g1_fixes.rs:51:async fn direct_conn() -> mysql_async::Conn {
+crates/protocol-mysql/tests/phase_g1_fixes.rs:52:    let pool = mysql_async::Pool::new(DIRECT_URL);
+crates/protocol-mysql/tests/phase_g1_fixes.rs:53:    pool.get_conn().await.unwrap()
+crates/protocol-mysql/tests/phase_g1_fixes.rs:56:async fn setup_tables(specs: &[(&str, &str)]) -> mysql_async::Conn {
+crates/protocol-mysql/tests/phase_g1_fixes.rs:57:    let pool = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_g1_fixes.rs:58:    let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:59:    conn.query_drop(format!(
+crates/protocol-mysql/tests/phase_g1_fixes.rs:64:    conn.query_drop(format!("GRANT SELECT ON *.* TO '{META_USER}'@'%'"))
+crates/protocol-mysql/tests/phase_g1_fixes.rs:68:    conn.query_drop(format!("GRANT TRIGGER ON testdb.* TO '{META_USER}'@'%'"))
+crates/protocol-mysql/tests/phase_g1_fixes.rs:72:        conn.query_drop(format!("DROP TABLE IF EXISTS {name}"))
+crates/protocol-mysql/tests/phase_g1_fixes.rs:75:        conn.query_drop(format!(
+crates/protocol-mysql/tests/phase_g1_fixes.rs:162:        let upstream = TcpStream::connect(UPSTREAM).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:202:async fn tap_conn(addr: std::net::SocketAddr) -> mysql_async::Conn {
+crates/protocol-mysql/tests/phase_g1_fixes.rs:204:    let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/phase_g1_fixes.rs:205:    pool.get_conn().await.unwrap()
+crates/protocol-mysql/tests/phase_g1_fixes.rs:471:    let rows: Vec<mysql_async::Row> = conn
+crates/protocol-mysql/tests/phase_g1_fixes.rs:477:    let rows: Vec<mysql_async::Row> = conn
+crates/protocol-mysql/tests/phase_g1_fixes.rs:483:    let rows: Vec<mysql_async::Row> = conn
+crates/protocol-mysql/tests/phase_g1_fixes.rs:490:    let one: i32 = conn.query_first("SELECT 1").await.unwrap().unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:539:        let error = conn.query_drop(sql.as_str()).await.expect_err(
+crates/protocol-mysql/tests/phase_g1_fixes.rs:560:    let one: i32 = conn.query_first("SELECT 1").await.unwrap().unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:578:        .query_drop(format!("INSERT INTO {table} VALUES (1, 'row')"))
+crates/protocol-mysql/tests/phase_g1_fixes.rs:589:    conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_g1_fixes.rs:598:        .query_drop(format!("EXPLAIN SELECT * FROM {table} INTO OUTFILE '{path}'").as_str())
+crates/protocol-mysql/tests/phase_g1_fixes.rs:608:        .query_drop(format!("EXPLAIN INSERT INTO {table} VALUES (2, 'evil')").as_str())
+crates/protocol-mysql/tests/phase_g1_fixes.rs:619:        conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_g1_fixes.rs:626:        .query_first(format!("SELECT COUNT(*) FROM {table}"))
+crates/protocol-mysql/tests/phase_g1_fixes.rs:659:async fn read_packet(stream: &mut TcpStream) -> (u8, Vec<u8>) {
+crates/protocol-mysql/tests/phase_g1_fixes.rs:732:        let up = TcpStream::connect(mock_addr).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:753:    conn = pymysql.connect(host='127.0.0.1', port={port}, user='u', password='p', database='testdb', connect_timeout=4, read_timeout=4, write_timeout=4, charset='utf8mb4')
+crates/protocol-mysql/tests/phase_g1_fixes.rs:846:        let up = TcpStream::connect(mock_addr).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:871:    let (up_tx, up_rx) = tokio::sync::oneshot::channel::<TcpStream>();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:895:    let mut client = TcpStream::connect(tap_addr).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:986:        let up = TcpStream::connect(mock_addr).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1012:    let (up_tx, up_rx) = tokio::sync::oneshot::channel::<TcpStream>();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1035:    let mut client = TcpStream::connect(tap_addr).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1115:        let up = TcpStream::connect(mock_addr).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1155:    let mut client = TcpStream::connect(tap_addr).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1202:// G.1.2 gerçek-MySQL zorlama: plaintext mysql_async connect reddedilir
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1220:    // mysql_async (plaintext HSR, SSLRequest yok) -> handshake reddi.
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1222:    let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1223:    let err = pool.get_conn().await.unwrap_err();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1225:    println!("G1 RAW strict real-mysql mysql_async ERR: code={code} msg={msg}");
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1245:    conn = pymysql.connect(host='127.0.0.1', port={port}, user='testuser', password='testpass', database='testdb', connect_timeout=5, read_timeout=5, write_timeout=5, charset='utf8mb4', ssl_disabled=True)
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1285:        "G1 RAW strict real-mysql: mysql_async + PyMySQL plaintext denied, 0 bytes, audit present"
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1319:    let one: i32 = conn.query_first("SELECT 1").await.unwrap().unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1321:    let ver: Option<String> = conn.query_first("SELECT @@version").await.unwrap();
+crates/protocol-mysql/tests/phase5a_effects.rs:21:use tokio::net::{TcpListener, TcpStream};
+crates/protocol-mysql/tests/phase5a_effects.rs:264:async fn read_packet(stream: &mut TcpStream) -> Vec<u8> {
+crates/protocol-mysql/tests/phase5a_effects.rs:281:    TcpStream,
+crates/protocol-mysql/tests/phase5a_effects.rs:282:    TcpStream,
+crates/protocol-mysql/tests/phase5a_effects.rs:292:        let server = TcpStream::connect(upstream_addr).await.unwrap();
+crates/protocol-mysql/tests/phase5a_effects.rs:295:    let mut client = TcpStream::connect(proxy_addr).await.unwrap();
+crates/protocol-mysql/tests/phase5a_effects.rs:321:async fn assert_no_upstream_bytes(server: &TcpStream) {
+crates/protocol-mysql/tests/phase5a_effects.rs:460:    use mysql_async::prelude::Queryable;
+crates/protocol-mysql/tests/phase5a_effects.rs:482:        let upstream = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+crates/protocol-mysql/tests/phase5a_effects.rs:489:        let mut conn = mysql_async::Conn::new(mysql_async::Opts::from_url(&url).unwrap())
+crates/protocol-mysql/tests/phase_g_compat.rs:35:use mysql_async::prelude::*;
+crates/protocol-mysql/tests/phase_g_compat.rs:36:use mysql_async::Error as MyErr;
+crates/protocol-mysql/tests/phase_g_compat.rs:48:use tokio::net::{TcpListener, TcpStream};
+crates/protocol-mysql/tests/phase_g_compat.rs:57:async fn direct_conn() -> mysql_async::Conn {
+crates/protocol-mysql/tests/phase_g_compat.rs:58:    let pool = mysql_async::Pool::new(DIRECT_URL);
+crates/protocol-mysql/tests/phase_g_compat.rs:59:    pool.get_conn().await.unwrap()
+crates/protocol-mysql/tests/phase_g_compat.rs:62:async fn setup_tables(specs: &[(&str, &str)]) -> mysql_async::Conn {
+crates/protocol-mysql/tests/phase_g_compat.rs:63:    let pool = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_g_compat.rs:64:    let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:65:    conn.query_drop(format!(
+crates/protocol-mysql/tests/phase_g_compat.rs:70:    conn.query_drop(format!("GRANT SELECT ON *.* TO '{META_USER}'@'%'"))
+crates/protocol-mysql/tests/phase_g_compat.rs:74:    conn.query_drop(format!("GRANT TRIGGER ON testdb.* TO '{META_USER}'@'%'"))
+crates/protocol-mysql/tests/phase_g_compat.rs:78:        conn.query_drop(format!("DROP TABLE IF EXISTS {name}"))
+crates/protocol-mysql/tests/phase_g_compat.rs:81:        conn.query_drop(format!(
+crates/protocol-mysql/tests/phase_g_compat.rs:181:        let upstream = TcpStream::connect(UPSTREAM).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:271:                let upstream = TcpStream::connect(UPSTREAM).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:328:async fn tap_conn(addr: std::net::SocketAddr) -> mysql_async::Conn {
+crates/protocol-mysql/tests/phase_g_compat.rs:330:    let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/phase_g_compat.rs:331:    pool.get_conn().await.unwrap()
+crates/protocol-mysql/tests/phase_g_compat.rs:680:// mysql_async transport ile birebir SQL replay (SYNTHETIC-REPLAY, gerçek
+crates/protocol-mysql/tests/phase_g_compat.rs:695:    println!("G1 RAW: connect+auth via tap OK (mysql_async handshake through AXIS)");
+crates/protocol-mysql/tests/phase_g_compat.rs:705:        conn.query_drop(sql)
+crates/protocol-mysql/tests/phase_g_compat.rs:713:    conn.query_drop(format!("INSERT INTO {table} VALUES (1, 'jdbc-alice')"))
+crates/protocol-mysql/tests/phase_g_compat.rs:718:        .query_first(format!("SELECT COUNT(*) FROM {table} WHERE id = 1"))
+crates/protocol-mysql/tests/phase_g_compat.rs:724:    conn.query_drop(format!("UPDATE {table} SET note='jdbc-bob' WHERE id = 1"))
+crates/protocol-mysql/tests/phase_g_compat.rs:730:    let sum: Option<f64> = conn.exec_first(&stmt, (20, 22)).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:744:    conn.query_drop("BEGIN").await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:745:    conn.query_drop(format!("INSERT INTO {table} VALUES (2, 'tx-commit')"))
+crates/protocol-mysql/tests/phase_g_compat.rs:748:    conn.query_drop("COMMIT").await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:750:    conn.query_drop("BEGIN").await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:751:    conn.query_drop(format!("INSERT INTO {table} VALUES (3, 'tx-rollback')"))
+crates/protocol-mysql/tests/phase_g_compat.rs:754:    conn.query_drop("ROLLBACK").await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:756:        .query_first(format!("SELECT COUNT(*) FROM {table} WHERE id = 3"))
+crates/protocol-mysql/tests/phase_g_compat.rs:762:    conn.query_drop(format!("DELETE FROM {table} WHERE id = 1"))
+crates/protocol-mysql/tests/phase_g_compat.rs:773:        .query_drop(format!("INSERT INTO {table} VALUES (9, 'deny')"))
+crates/protocol-mysql/tests/phase_g_compat.rs:782:        .query_first(format!("SELECT COUNT(*) FROM {table}"))
+crates/protocol-mysql/tests/phase_g_compat.rs:805:            let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/phase_g_compat.rs:806:            let mut conn = pool.get_conn().await.expect("pool conn");
+crates/protocol-mysql/tests/phase_g_compat.rs:808:            conn.query_drop("SELECT 1").await.expect("SELECT 1");
+crates/protocol-mysql/tests/phase_g_compat.rs:809:            let ver: Option<String> = conn.query_first("SELECT @@version").await.expect("version");
+crates/protocol-mysql/tests/phase_g_compat.rs:811:            conn.query_drop("SET NAMES utf8mb4")
+crates/protocol-mysql/tests/phase_g_compat.rs:814:            conn.query_drop("SHOW VARIABLES LIKE 'max_allowed_packet'")
+crates/protocol-mysql/tests/phase_g_compat.rs:856:    conn.query_drop(format!(
+crates/protocol-mysql/tests/phase_g_compat.rs:863:        .query_first(format!("SELECT COUNT(*) FROM {batch}"))
+crates/protocol-mysql/tests/phase_g_compat.rs:869:    // allowMultiQueries=true eşdeğeri: tek pakette `;` (mysql_async her
+crates/protocol-mysql/tests/phase_g_compat.rs:871:    conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_g_compat.rs:877:        .query_drop(
+crates/protocol-mysql/tests/phase_g_compat.rs:905:        conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_g_compat.rs:913:        .query_first(format!("SELECT COUNT(*) FROM {other}"))
+crates/protocol-mysql/tests/phase_g_compat.rs:948:        let rows: Vec<mysql_async::Row> = conn
+crates/protocol-mysql/tests/phase_g_compat.rs:956:    conn.query_drop(format!("DESCRIBE `{table}`").as_str())
+crates/protocol-mysql/tests/phase_g_compat.rs:1005:    conn.query_drop("BEGIN").await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:1006:    conn.query_drop(format!("INSERT INTO {table} VALUES (7, 'before-ddl')"))
+crates/protocol-mysql/tests/phase_g_compat.rs:1010:    conn.query_drop(format!("CREATE TABLE {mig} (id INT PRIMARY KEY)").as_str())
+crates/protocol-mysql/tests/phase_g_compat.rs:1019:    conn.query_drop("ROLLBACK").await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:1032:        .query_first(format!("SELECT COUNT(*) FROM {table} WHERE id = 7"))
+crates/protocol-mysql/tests/phase_g_compat.rs:1042:        .query_drop(format!("DROP TABLE IF EXISTS {mig}"))
+crates/protocol-mysql/tests/phase_g_compat.rs:1072:    conn.query_drop("BEGIN").await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:1073:    conn.query_drop(format!("INSERT INTO {parent} VALUES (1, 'p1')"))
+crates/protocol-mysql/tests/phase_g_compat.rs:1076:    conn.query_drop(format!("INSERT INTO {child} VALUES (1, 'c1')"))
+crates/protocol-mysql/tests/phase_g_compat.rs:1079:    conn.query_drop("COMMIT").await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:1092:        .query_first(format!("SELECT COUNT(*) FROM {parent}"))
+crates/protocol-mysql/tests/phase_g_compat.rs:1097:        .query_first(format!("SELECT COUNT(*) FROM {child}"))
+crates/protocol-mysql/tests/phase_g_compat.rs:1107:// Bu test GERÇEK bir Python uygulaması koşturur (subprocess), mysql_async
+crates/protocol-mysql/tests/phase_g_compat.rs:1131:conn = pymysql.connect(host='127.0.0.1', port={port}, user='testuser', password='testpass', database='testdb', autocommit=False, connect_timeout=8, read_timeout=8, write_timeout=8, charset='utf8mb4', ssl_disabled=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1195:        .query_first(format!("SELECT COUNT(*) FROM {table}"))
+crates/protocol-mysql/tests/phase_g_compat.rs:1222:    conn.query_drop("SET NAMES utf8mb4").await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:1224:    conn.query_drop(format!("INSERT INTO {table} VALUES (1, 'interpolated')"))
+crates/protocol-mysql/tests/phase_g_compat.rs:1229:        .query_first(format!("SELECT COUNT(*) FROM {table} WHERE id = 1"))
+crates/protocol-mysql/tests/phase_g_compat.rs:1250:    let sum: Option<f64> = conn.exec_first(&stmt, (19, 23)).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:1280:        conn.query_drop(sql)
+crates/protocol-mysql/tests/phase_g_compat.rs:1286:    conn.query_drop(format!("INSERT INTO {table} VALUES (1, 'dotnet')"))
+crates/protocol-mysql/tests/phase_g_compat.rs:1290:    let sum: Option<f64> = conn.exec_first(&stmt, (40, 2)).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:1293:    conn.query_drop("BEGIN").await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:1294:    conn.query_drop(format!("INSERT INTO {table} VALUES (2, 'tx')"))
+crates/protocol-mysql/tests/phase_g_compat.rs:1297:    conn.query_drop("ROLLBACK").await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:1299:        .query_first(format!("SELECT COUNT(*) FROM {table} WHERE id = 2"))
+crates/protocol-mysql/tests/phase_g_compat.rs:1306:        .query_first(format!("SELECT COUNT(*) FROM {table}"))
+crates/protocol-mysql/tests/phase_g_compat.rs:1339:    conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_g_compat.rs:1345:    let call_res = conn.query_drop("CALL g_nonexistent_proc()").await;
+crates/protocol-mysql/tests/phase_g_compat.rs:1380:        .query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_g_compat.rs:1389:        let err = conn2.query_drop(sql.as_str()).await.unwrap_err();
+crates/protocol-mysql/tests/phase_g_compat.rs:1399:            .query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_g_compat.rs:1428:    conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_g_compat.rs:1437:        let err = conn.query_drop(sql).await.unwrap_err();
+crates/protocol-mysql/tests/phase_g_compat.rs:1446:        conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_g_compat.rs:1454:    // COM_CHANGE_USER: synthetic paket (mysql_async public API YOK) — Faz D
+crates/protocol-mysql/tests/phase_g_compat.rs:1459:    async fn read_packet(stream: &mut TcpStream) -> (u8, Vec<u8>) {
+crates/protocol-mysql/tests/phase_g_compat.rs:1483:        let up = TcpStream::connect(mock_upstream_addr).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:1496:    let (up_tx, up_rx) = tokio::sync::oneshot::channel::<TcpStream>();
+crates/protocol-mysql/tests/phase_g_compat.rs:1525:    let mut client = TcpStream::connect(tap_addr).await.unwrap();
+src/db/topology.rs:24:use tokio_postgres::config::Host;
+src/db/topology.rs:25:use tokio_postgres::SimpleQueryMessage;
+src/db/topology.rs:77:    let pg_config: tokio_postgres::Config = match database_url.parse() {
+src/db/topology.rs:91:            match timeout(TOPOLOGY_CONNECT_TIMEOUT, pg_config.connect(connector)).await {
+src/db/topology.rs:104:            pg_config.connect(tokio_postgres::NoTls),
+src/db/topology.rs:170:    client: &tokio_postgres::Client,
+src/db/topology.rs:173:    let messages = timeout(TOPOLOGY_QUERY_TIMEOUT, client.simple_query(sql))
+src/db/topology.rs:191:async fn pg_first_cell(client: &tokio_postgres::Client, sql: &str) -> Option<String> {
+src/db/topology.rs:200:async fn query_databases(client: &tokio_postgres::Client) -> Value {
+src/db/topology.rs:224:async fn query_activity(client: &tokio_postgres::Client) -> Value {
+src/db/topology.rs:271:    use mysql_async::prelude::Queryable;
+src/db/topology.rs:282:    let opts = match mysql_async::Opts::from_url(&url) {
+src/db/topology.rs:294:        let pool = mysql_async::Pool::new(opts);
+src/db/topology.rs:296:            let mut conn = pool.get_conn().await?;
+src/db/topology.rs:298:                conn.query_first("SELECT VERSION()").await?;
+src/db/topology.rs:317:            Ok::<_, mysql_async::Error>((version, databases, engines))
+crates/protocol-mysql/tests/framing_vectors.rs:21:use tokio::net::{TcpListener, TcpStream};
+crates/protocol-mysql/tests/framing_vectors.rs:373:        let upstream = TcpStream::connect(upstream_addr).await.unwrap();
+crates/protocol-mysql/tests/framing_vectors.rs:377:    let mut client = TcpStream::connect(tap_addr).await.unwrap();
+src/db/postgres.rs:9:use tokio_postgres::config::SslMode;
+src/db/postgres.rs:10:use tokio_postgres::{NoTls, SimpleQueryMessage};
+src/db/postgres.rs:11:use tokio_postgres_rustls::MakeRustlsConnect;
+src/db/postgres.rs:145:    let pg_config: tokio_postgres::Config =
+src/db/postgres.rs:182:    pg_config: &tokio_postgres::Config,
+src/db/postgres.rs:241:            match timeout(query_timeout, client.simple_query(sql)).await {
+src/db/postgres.rs:266:            match timeout(query_timeout, client.simple_query(sql)).await {
+src/db/postgres.rs:337:            let pg_config: tokio_postgres::Config = connection.parse().expect("PG config");
+src/db/postgres.rs:350:        let pg_config: tokio_postgres::Config =
+src/db/postgres.rs:371:        let pg_config: tokio_postgres::Config =
+crates/protocol-mysql/tests/phase_d_session.rs:11:use mysql_async::prelude::Queryable;
+crates/protocol-mysql/tests/phase_d_session.rs:13:use tokio::net::{TcpListener, TcpStream};
+crates/protocol-mysql/tests/phase_d_session.rs:34:        let up = TcpStream::connect(&upstream_owned).await.unwrap();
+crates/protocol-mysql/tests/phase_d_session.rs:62:        let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/phase_d_session.rs:63:        let mut conn = pool.get_conn().await.expect("connect via tap");
+crates/protocol-mysql/tests/phase_d_session.rs:66:            let direct = mysql_async::Pool::new("mysql://root:root@127.0.0.1:3307/testdb");
+crates/protocol-mysql/tests/phase_d_session.rs:67:            if let Ok(mut c) = direct.get_conn().await {
+crates/protocol-mysql/tests/phase_d_session.rs:68:                let _ = c.query_drop("CREATE DATABASE IF NOT EXISTS otherdb").await;
+crates/protocol-mysql/tests/phase_d_session.rs:69:                let _ = c.query_drop("GRANT ALL ON *.* TO 'testuser'@'%'").await;
+crates/protocol-mysql/tests/phase_d_session.rs:74:        let before: Option<String> = conn.query_first("SELECT DATABASE()").await.unwrap();
+crates/protocol-mysql/tests/phase_d_session.rs:78:        conn.query_drop("USE otherdb").await.unwrap();
+crates/protocol-mysql/tests/phase_d_session.rs:80:        let after: Option<String> = conn.query_first("SELECT DATABASE()").await.unwrap();
+crates/protocol-mysql/tests/phase_d_session.rs:137:        let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/phase_d_session.rs:138:        let mut conn = pool.get_conn().await.expect("connect");
+crates/protocol-mysql/tests/phase_d_session.rs:139:        let before: Option<String> = conn.query_first("SELECT DATABASE()").await.unwrap();
+crates/protocol-mysql/tests/phase_d_session.rs:143:        let res = conn.query_drop("USE mysql").await;
+crates/protocol-mysql/tests/phase_d_session.rs:154:        let after: Option<String> = conn.query_first("SELECT DATABASE()").await.unwrap();
+crates/protocol-mysql/tests/phase_d_session.rs:178:        let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/phase_d_session.rs:179:        let mut conn = pool.get_conn().await.expect("connect");
+crates/protocol-mysql/tests/phase_d_session.rs:187:        // We need to try to use the old stmt after reset. mysql_async's stmt object still holds old id,
+crates/protocol-mysql/tests/phase_d_session.rs:189:        let res: Result<Option<i32>, _> = conn.exec_first(&stmt, (1, 2)).await;
+crates/protocol-mysql/tests/phase_d_session.rs:206:        let res2: Option<i32> = conn.exec_first(&stmt2, ()).await.unwrap();
+crates/protocol-mysql/tests/phase_d_session.rs:229:        let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/phase_d_session.rs:230:        let mut conn = pool.get_conn().await.expect("connect");
+crates/protocol-mysql/tests/phase_d_session.rs:233:        conn.query_drop("SET NAMES latin1")
+crates/protocol-mysql/tests/phase_d_session.rs:252:        // Since we are using mysql_async which sends utf8, we can't directly send raw via same conn.
+crates/protocol-mysql/tests/phase_d_session.rs:257:        let res: Option<String> = conn.query_first("SELECT 'é'").await.unwrap();
+crates/protocol-mysql/tests/phase_d_session.rs:280:        let direct = mysql_async::Pool::new("mysql://root:root@127.0.0.1:3307/testdb");
+crates/protocol-mysql/tests/phase_d_session.rs:281:        if let Ok(mut c) = direct.get_conn().await {
+crates/protocol-mysql/tests/phase_d_session.rs:283:                .query_drop("CREATE TABLE IF NOT EXISTS tx_test (id INT PRIMARY KEY)")
+crates/protocol-mysql/tests/phase_d_session.rs:285:            let _ = c.query_drop("DELETE FROM tx_test").await;
+crates/protocol-mysql/tests/phase_d_session.rs:286:            let _ = c.query_drop("GRANT ALL ON *.* TO 'testuser'@'%'").await;
+crates/protocol-mysql/tests/phase_d_session.rs:293:        let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/phase_d_session.rs:294:        let mut conn = pool.get_conn().await.expect("connect");
+crates/protocol-mysql/tests/phase_d_session.rs:296:        conn.query_drop("BEGIN").await.expect("BEGIN");
+crates/protocol-mysql/tests/phase_d_session.rs:308:        let insert_res = conn.query_drop("INSERT INTO tx_test (id) VALUES (1)").await;
+crates/protocol-mysql/tests/phase_d_session.rs:322:        conn.query_drop("ROLLBACK").await.expect("ROLLBACK");
+crates/protocol-mysql/tests/phase_d_session.rs:331:        let direct = mysql_async::Pool::new("mysql://root:root@127.0.0.1:3307/testdb");
+crates/protocol-mysql/tests/phase_d_session.rs:332:        if let Ok(mut c) = direct.get_conn().await {
+crates/protocol-mysql/tests/phase_d_session.rs:333:            let cnt: Option<i64> = c.query_first("SELECT COUNT(*) FROM tx_test").await.unwrap();
+crates/protocol-mysql/tests/phase_d_session.rs:359:        let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/phase_d_session.rs:360:        let mut conn = pool.get_conn().await.expect("connect");
+crates/protocol-mysql/tests/phase_d_session.rs:361:        // Try COM_CHANGE_USER via mysql_async
+crates/protocol-mysql/tests/phase_d_session.rs:362:        use mysql_async::ChangeUserOpts;
+crates/protocol-mysql/tests/phase_d_session.rs:378:        let res2: Option<i32> = conn.query_first("SELECT 1").await.unwrap();
+crates/protocol-mysql/tests/phase5a2_catalog.rs:17:use mysql_async::prelude::Queryable;
+crates/protocol-mysql/tests/phase5a2_catalog.rs:25:use tokio::net::{TcpListener, TcpStream};
+crates/protocol-mysql/tests/phase5a2_catalog.rs:69:async fn admin() -> mysql_async::Conn {
+crates/protocol-mysql/tests/phase5a2_catalog.rs:74:    mysql_async::Conn::new(mysql_async::Opts::from_url(&url).unwrap())
+crates/protocol-mysql/tests/phase5a2_catalog.rs:251:    client: TcpStream,
+crates/protocol-mysql/tests/phase5a2_catalog.rs:252:    server: TcpStream,
+crates/protocol-mysql/tests/phase5a2_catalog.rs:292:            let _ = server_write.shutdown().await;
+crates/protocol-mysql/tests/phase5a2_catalog.rs:311:        let _ = client_write.shutdown().await;
+crates/protocol-mysql/tests/phase5a2_catalog.rs:341:            let upstream = TcpStream::connect(("127.0.0.1", port())).await.unwrap();
+crates/protocol-mysql/tests/phase5a2_catalog.rs:380:                let relay = TcpStream::connect(relay_address).await.unwrap();
+crates/protocol-mysql/tests/phase5a2_catalog.rs:401:async fn app_conn(address: SocketAddr, db: &str) -> mysql_async::Conn {
+crates/protocol-mysql/tests/phase5a2_catalog.rs:403:    mysql_async::Conn::new(mysql_async::Opts::from_url(&url).unwrap())
+crates/protocol-mysql/tests/phase5a2_catalog.rs:414:    admin.query_drop("DELETE FROM plain_rw").await.unwrap();
+crates/protocol-mysql/tests/phase5a2_catalog.rs:423:        conn.query_drop(sql).await.unwrap();
+crates/protocol-mysql/tests/phase5a2_catalog.rs:532:        admin.query_drop(sql).await.unwrap();
+crates/protocol-mysql/tests/phase5a2_catalog.rs:536:    conn.query_drop(delete).await.unwrap();
+crates/protocol-mysql/tests/phase5a2_catalog.rs:537:    conn.query_drop(update).await.unwrap();
+crates/protocol-mysql/tests/phase5a2_catalog.rs:590:    admin.query_drop("DELETE FROM fk_self").await.unwrap();
+crates/protocol-mysql/tests/phase5a2_catalog.rs:592:        .query_drop("INSERT INTO fk_self VALUES (1, NULL), (2, 1)")
+crates/protocol-mysql/tests/phase5a2_catalog.rs:597:    conn.query_drop(sql).await.unwrap();
+crates/protocol-mysql/tests/phase5a2_catalog.rs:707:        .query_drop("SET GLOBAL partial_revokes = ON")
+crates/protocol-mysql/tests/phase5a2_catalog.rs:718:        .query_drop("SET GLOBAL partial_revokes = OFF")
+crates/protocol-mysql/tests/phase5a2_catalog.rs:748:        .query_drop(
+crates/protocol-mysql/tests/phase5a2_catalog.rs:756:        .query_drop("ALTER TABLE switch_child DROP FOREIGN KEY switch_added")
+crates/protocol-mysql/tests/phase5a2_catalog.rs:822:fn mysql_params(values: &Value) -> mysql_async::Params {
+crates/protocol-mysql/tests/phase5a2_catalog.rs:823:    mysql_async::Params::Positional(
+crates/protocol-mysql/tests/phase5a2_catalog.rs:829:                Value::Number(number) => mysql_async::Value::Int(number.as_i64().unwrap()),
+crates/protocol-mysql/tests/phase5a2_catalog.rs:830:                Value::String(text) => mysql_async::Value::from(text.as_str()),
+crates/protocol-mysql/tests/phase5a2_catalog.rs:848:            let _ = conn.query_drop(sql).await;
+crates/protocol-mysql/tests/phase5a2_catalog.rs:911:            .query_drop(format!("DELETE FROM testdb.{table}"))
+crates/protocol-mysql/tests/phase5a2_catalog.rs:994:                    // The mysql_async batch session negotiates multi-statements.
+crates/protocol-mysql/tests/phase_e_e2e.rs:46:use mysql_async::prelude::*;
+crates/protocol-mysql/tests/phase_e_e2e.rs:47:use mysql_async::Error as MyErr;
+crates/protocol-mysql/tests/phase_e_e2e.rs:53:use tokio::net::{TcpListener, TcpStream};
+crates/protocol-mysql/tests/phase_e_e2e.rs:65:async fn direct_conn() -> mysql_async::Conn {
+crates/protocol-mysql/tests/phase_e_e2e.rs:66:    let pool = mysql_async::Pool::new(DIRECT_URL);
+crates/protocol-mysql/tests/phase_e_e2e.rs:67:    pool.get_conn().await.unwrap()
+crates/protocol-mysql/tests/phase_e_e2e.rs:71:async fn setup_tables(specs: &[(&str, &str)]) -> mysql_async::Conn {
+crates/protocol-mysql/tests/phase_e_e2e.rs:72:    let pool = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_e_e2e.rs:73:    let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:74:    conn.query_drop(format!(
+crates/protocol-mysql/tests/phase_e_e2e.rs:79:    conn.query_drop(format!("GRANT SELECT ON *.* TO '{META_USER}'@'%'"))
+crates/protocol-mysql/tests/phase_e_e2e.rs:83:    conn.query_drop(format!("GRANT TRIGGER ON testdb.* TO '{META_USER}'@'%'"))
+crates/protocol-mysql/tests/phase_e_e2e.rs:87:        conn.query_drop(format!("DROP TABLE IF EXISTS {name}"))
+crates/protocol-mysql/tests/phase_e_e2e.rs:90:        conn.query_drop(format!(
+crates/protocol-mysql/tests/phase_e_e2e.rs:195:        let upstream = TcpStream::connect(UPSTREAM).await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:274:async fn tap_conn(addr: std::net::SocketAddr) -> mysql_async::Conn {
+crates/protocol-mysql/tests/phase_e_e2e.rs:276:    let pool = mysql_async::Pool::new(url.as_str());
+crates/protocol-mysql/tests/phase_e_e2e.rs:277:    pool.get_conn().await.unwrap()
+crates/protocol-mysql/tests/phase_e_e2e.rs:337:        .query_drop("INSERT INTO e1_inno VALUES (1, 'e1')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:347:    conn.query_drop("INSERT INTO e1_inno VALUES (2, 'via-tap')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:364:    conn.query_drop("ALTER TABLE e1_inno ADD COLUMN e1_extra VARCHAR(64)")
+crates/protocol-mysql/tests/phase_e_e2e.rs:395:        .query_first(
+crates/protocol-mysql/tests/phase_e_e2e.rs:419:    conn.query_drop("BEGIN").await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:420:    conn.query_drop("INSERT INTO e2_inno VALUES (1, 'tx-innodb')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:425:    conn.query_drop("INSERT INTO e2_myis VALUES (1, 'tx-myisam')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:437:    conn.query_drop("COMMIT").await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:487:        .query_first("SELECT COUNT(*) FROM e2_myis")
+crates/protocol-mysql/tests/phase_e_e2e.rs:504:    conn.query_drop("BEGIN").await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:505:    conn.query_drop("INSERT INTO e2s_inno VALUES (1, 'a')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:508:    conn.query_drop("INSERT INTO e2s_inno VALUES (2, 'b')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:511:    conn.query_drop("COMMIT").await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:521:        .query_first("SELECT COUNT(*) FROM e2s_inno")
+crates/protocol-mysql/tests/phase_e_e2e.rs:538:        .query_drop("DROP TABLE IF EXISTS e3_marker")
+crates/protocol-mysql/tests/phase_e_e2e.rs:547:    conn.query_drop("BEGIN").await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:548:    conn.query_drop("INSERT INTO e3_inno VALUES (7, 'before-ddl')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:551:    conn.query_drop("CREATE TABLE e3_marker (id INT)")
+crates/protocol-mysql/tests/phase_e_e2e.rs:555:    conn.query_drop("ROLLBACK").await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:579:        .query_first("SELECT COUNT(*) FROM e3_inno WHERE id = 7")
+crates/protocol-mysql/tests/phase_e_e2e.rs:602:    conn.query_drop("BEGIN").await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:603:    conn.query_drop("INSERT INTO e3c_inno VALUES (8, 'control')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:606:    conn.query_drop("ROLLBACK").await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:618:        .query_first("SELECT COUNT(*) FROM e3c_inno WHERE id = 8")
+crates/protocol-mysql/tests/phase_e_e2e.rs:643:        .query_drop("DROP TABLE IF EXISTS e3b_marker")
+crates/protocol-mysql/tests/phase_e_e2e.rs:647:        .query_drop("CREATE TABLE e3b_marker (id INT)")
+crates/protocol-mysql/tests/phase_e_e2e.rs:654:    conn.query_drop("BEGIN").await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:655:    conn.query_drop("INSERT INTO e3b_inno VALUES (9, 'before-failed-ddl')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:659:        .query_drop("CREATE TABLE e3b_marker (id INT)") // already exists -> ERR
+crates/protocol-mysql/tests/phase_e_e2e.rs:666:    conn.query_drop("ROLLBACK").await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:683:        .query_first("SELECT COUNT(*) FROM e3b_inno WHERE id = 9")
+crates/protocol-mysql/tests/phase_e_e2e.rs:698:/// shape (both tables covered by test_allow_write_tables). mysql_async always
+crates/protocol-mysql/tests/phase_e_e2e.rs:710:    conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_e_e2e.rs:717:        .query_drop("INSERT INTO hd_inno VALUES (1, 'a'); INSERT INTO hd_myis VALUES (1, 'b')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:747:        .query_first("SELECT (SELECT COUNT(*) FROM hd_inno) + (SELECT COUNT(*) FROM hd_myis)")
+crates/protocol-mysql/tests/phase_e_e2e.rs:759:        conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_e_e2e.rs:805:        .query_drop("WITH x AS (SELECT 1) UPDATE hd_u SET id = 1")
+crates/protocol-mysql/tests/phase_e_e2e.rs:834:        .query_first("SELECT COUNT(*) FROM hd_u")
+crates/protocol-mysql/tests/phase_e_e2e.rs:843:        conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_e_e2e.rs:870:    conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_e_e2e.rs:878:    conn.query_drop("INSERT INTO e4_inno VALUES (1, 'policy-hold')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:920:        .query_first("SELECT COUNT(*) FROM e4_inno")
+crates/protocol-mysql/tests/phase_e_e2e.rs:938:    conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_e_e2e.rs:943:    conn.query_drop("INSERT INTO e4_myis VALUES (1, 'engine-hold')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:982:        .query_first("SELECT COUNT(*) FROM e4_myis")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1004:    conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1010:        .query_drop("INSERT INTO e4t_inno VALUES (1, 'timeout')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1021:    let next = conn.query_first::<i32, _>("SELECT 1").await;
+crates/protocol-mysql/tests/phase_e_e2e.rs:1044:        .query_first("SELECT COUNT(*) FROM e4t_inno")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1065:        .query_drop("INSERT INTO e4r_inno VALUES (1, 'rejected')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1074:    let ok: i32 = conn.query_first("SELECT 1").await.unwrap().unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:1083:        .query_first("SELECT COUNT(*) FROM e4r_inno")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1107:    let pool = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_e_e2e.rs:1108:    let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:1109:    conn.query_drop(format!(
+crates/protocol-mysql/tests/phase_e_e2e.rs:1114:    conn.query_drop(format!("ALTER USER '{user}'@'%' IDENTIFIED BY '{pass}'"))
+crates/protocol-mysql/tests/phase_e_e2e.rs:1117:    conn.query_drop(format!("GRANT SELECT ON *.* TO '{user}'@'%'"))
+crates/protocol-mysql/tests/phase_e_e2e.rs:1120:    conn.query_drop(format!("GRANT TRIGGER ON testdb.* TO '{user}'@'%'"))
+crates/protocol-mysql/tests/phase_e_e2e.rs:1128:    let pool = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_e_e2e.rs:1129:    let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:1131:        .query_drop(format!("DROP USER IF EXISTS '{user}'@'%'"))
+crates/protocol-mysql/tests/phase_e_e2e.rs:1138:    let pool = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_e_e2e.rs:1139:    let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:1148:        let _ = conn.query_drop(format!("KILL CONNECTION {id}")).await;
+crates/protocol-mysql/tests/phase_e_e2e.rs:1175:async fn brk_setup_tables(specs: &[(&str, &str)]) -> mysql_async::Conn {
+crates/protocol-mysql/tests/phase_e_e2e.rs:1176:    let pool = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_e_e2e.rs:1177:    let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:1179:        conn.query_drop(format!("DROP TABLE IF EXISTS {name}"))
+crates/protocol-mysql/tests/phase_e_e2e.rs:1182:        conn.query_drop(format!(
+crates/protocol-mysql/tests/phase_e_e2e.rs:1317:    conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1328:        .query_drop("INSERT INTO e2b_deny_target VALUES (1, 'blocked')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1350:    let ok: i32 = conn.query_first("SELECT 1").await.unwrap().unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:1356:        .query_first("SELECT COUNT(*) FROM e2b_deny_target")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1474:    let v: i32 = conn.query_first("SELECT 1").await.unwrap().unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:1484:        .query_first::<i32, _>("SELECT COUNT(*) FROM e2b_cache_inno")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1516:        let pool = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_e_e2e.rs:1517:        let mut c = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:1519:            .query_drop("CREATE TABLE IF NOT EXISTS e2b_cache_other5 (id INT PRIMARY KEY, note VARCHAR(64)) ENGINE=InnoDB")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1525:        .query_drop("INSERT INTO e2b_cache_other5 VALUES (1, 'blocked')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1545:        .query_drop("INSERT INTO e2b_cache_inno VALUES (1, 'via-cache')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1580:        .query_first("SELECT COUNT(*) FROM e2b_cache_inno")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1701:    conn.query_drop("INSERT INTO e2b_recov_after VALUES (1, 'after-recovery')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1705:        .query_first("SELECT COUNT(*) FROM e2b_recov_after")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1741:    let pool = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_e_e2e.rs:1742:    let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:1743:    conn.query_drop(format!("DROP USER IF EXISTS '{user}'@'%'"))
+crates/protocol-mysql/tests/phase_e_e2e.rs:1746:    conn.query_drop(format!("CREATE USER '{user}'@'%' IDENTIFIED BY '{pass}'"))
+crates/protocol-mysql/tests/phase_e_e2e.rs:1749:    conn.query_drop(format!(
+crates/protocol-mysql/tests/phase_e_e2e.rs:1763:    let pool = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_e_e2e.rs:1764:    let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:1765:    conn.query_drop("DROP TABLE IF EXISTS e3_a_visible")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1769:        conn.query_drop(format!("DROP TABLE IF EXISTS e3_a_missing{i}"))
+crates/protocol-mysql/tests/phase_e_e2e.rs:1773:    conn.query_drop(
+crates/protocol-mysql/tests/phase_e_e2e.rs:1779:        conn.query_drop(format!(
+crates/protocol-mysql/tests/phase_e_e2e.rs:1850:        .query_drop("INSERT INTO e3_a_visible VALUES (1, 'a')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1888:        .query_first("SELECT COUNT(*) FROM e3_a_visible")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1899:    let pool2 = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_e_e2e.rs:1900:    let mut conn2 = pool2.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:1902:        .query_drop(format!("DROP USER IF EXISTS '{E3_A_USER}'@'%'"))
+crates/protocol-mysql/tests/phase_e_e2e.rs:1907:            .query_drop(format!("DROP TABLE IF EXISTS e3_a_missing{i}"))
+crates/protocol-mysql/tests/phase_e_e2e.rs:1910:    let _ = conn2.query_drop("DROP TABLE IF EXISTS e3_a_visible").await;
+crates/protocol-mysql/tests/phase_e_e2e.rs:1959:    let _ = setup.query_first::<i32, _>("SELECT 1").await;
+crates/protocol-mysql/tests/phase_e_e2e.rs:1967:    let pool = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_e_e2e.rs:1968:    let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:1969:    conn.query_drop("DROP TABLE IF EXISTS e3_c_visible")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1972:    conn.query_drop("DROP TABLE IF EXISTS e3_c_missing")
+crates/protocol-mysql/tests/phase_e_e2e.rs:1975:    conn.query_drop(
+crates/protocol-mysql/tests/phase_e_e2e.rs:1980:    conn.query_drop(
+crates/protocol-mysql/tests/phase_e_e2e.rs:1992:        let p = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_e_e2e.rs:1993:        let mut c = p.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:1994:        c.query_drop(format!("DROP USER IF EXISTS '{E3_C_USER}'@'%'"))
+crates/protocol-mysql/tests/phase_e_e2e.rs:1997:        c.query_drop(format!(
+crates/protocol-mysql/tests/phase_e_e2e.rs:2002:        c.query_drop(format!("GRANT SELECT ON *.* TO '{E3_C_USER}'@'%'"))
+crates/protocol-mysql/tests/phase_e_e2e.rs:2019:            let p = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_e_e2e.rs:2020:            let mut c = p.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:2022:                .query_drop(format!(
+crates/protocol-mysql/tests/phase_e_e2e.rs:2073:        .query_drop("INSERT INTO e3_c_visible VALUES (1, 'after-recovery')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:2111:        .query_first("SELECT COUNT(*) FROM e3_c_visible")
+crates/protocol-mysql/tests/phase_e_e2e.rs:2122:    let pool2 = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_e_e2e.rs:2123:    let mut conn2 = pool2.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:2125:        .query_drop(format!("DROP USER IF EXISTS '{E3_C_USER}'@'%'"))
+crates/protocol-mysql/tests/phase_e_e2e.rs:2128:    let _ = conn2.query_drop("DROP TABLE IF EXISTS e3_c_visible").await;
+crates/protocol-mysql/tests/phase_e_e2e.rs:2129:    let _ = conn2.query_drop("DROP TABLE IF EXISTS e3_c_missing").await;
+crates/protocol-mysql/tests/phase_e_e2e.rs:2130:    let _ = conn2.query_drop("DROP TABLE IF EXISTS e3_c_trip3").await;
+crates/protocol-mysql/tests/phase_e_e2e.rs:2156:    conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_e_e2e.rs:2160:    conn.query_drop("INSERT INTO e8_inno VALUES (1, 'seed-via-tap')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:2172:        let pool = mysql_async::Pool::new(SETUP_URL);
+crates/protocol-mysql/tests/phase_e_e2e.rs:2173:        let mut root = pool.get_conn().await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:2174:        root.query_drop("ALTER TABLE e8_inno ENGINE=MyISAM")
+crates/protocol-mysql/tests/phase_e_e2e.rs:2198:    conn.query_drop("INSERT INTO e8_inno VALUES (2, 'post-oof-alter')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:2238:        .query_first("SELECT COUNT(*) FROM e8_inno")
+crates/protocol-mysql/tests/phase_e_e2e.rs:2246:        .query_first(
+crates/protocol-mysql/tests/phase_e_e2e.rs:2283:    conn.query_first::<i32, _>("SELECT 1")
+crates/protocol-mysql/tests/phase_e_e2e.rs:2289:    conn.query_drop("BEGIN").await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:2290:    conn.query_drop("INSERT INTO e8_tx_inno VALUES (1, 'tx-w1')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:2304:    conn.query_drop("INSERT INTO e8_tx_inno VALUES (2, 'tx-w2')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:2318:    conn.query_drop("COMMIT").await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:2321:    conn.query_drop("INSERT INTO e8_tx_inno VALUES (3, 'auto-after-commit')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:2336:        .query_first("SELECT COUNT(*) FROM e8_tx_inno")
+crates/protocol-mysql/tests/phase_e_e2e.rs:2379:    conn.query_drop("BEGIN").await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:2380:    conn.query_drop("INSERT INTO e11_inno VALUES (1, 'before-failed-ddl')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:2383:    let ddl_res = conn.query_drop("CREATE TABLE e11_marker (id INT)").await; // exists -> ERR
+crates/protocol-mysql/tests/phase_e_e2e.rs:2426:        .query_drop("INSERT INTO e11_inno VALUES (1, 'dup')")
+crates/protocol-mysql/tests/phase_e_e2e.rs:2447:    conn.query_drop("ROLLBACK").await.unwrap();
+crates/protocol-mysql/tests/phase_e_e2e.rs:2449:        .query_first("SELECT COUNT(*) FROM e11_inno WHERE id = 1")
+crates/protocol-mysql/tests/phase_e_e2e.rs:2460:    let ddl2 = conn.query_drop("CREATE TABLE e11_marker2 (id INT)").await; // exists -> ERR
+crates/protocol-mysql/tests/e2e_mysql_tap.rs:3://! - Gerçek MySQL client (mysql_async) bu tap üzerinden bağlanacak
+crates/protocol-mysql/tests/e2e_mysql_tap.rs:10:use mysql_async::prelude::Queryable;
+crates/protocol-mysql/tests/e2e_mysql_tap.rs:41:        let upstream_stream = tokio::net::TcpStream::connect(&upstream_owned)
+crates/protocol-mysql/tests/e2e_mysql_tap.rs:51:    // Connect via mysql_async through tap
+crates/protocol-mysql/tests/e2e_mysql_tap.rs:53:    println!("Connecting mysql_async via tap to {}", tap_url);
+crates/protocol-mysql/tests/e2e_mysql_tap.rs:54:    let pool = mysql_async::Pool::new(tap_url.as_str());
+crates/protocol-mysql/tests/e2e_mysql_tap.rs:55:    let mut conn = match pool.get_conn().await {
+crates/protocol-mysql/tests/e2e_mysql_tap.rs:75:            panic!("mysql_async connection through the tap failed: {e}");
+crates/protocol-mysql/tests/e2e_mysql_tap.rs:80:    let result: Option<i32> = conn.query_first("SELECT 1").await.unwrap();
+crates/protocol-mysql/tests/e2e_mysql_tap.rs:85:    let result2: Option<String> = conn.query_first("SELECT @@version_comment").await.unwrap();
+src/pgwire/upstream.rs:10:use tokio::net::TcpStream;
+src/pgwire/upstream.rs:20:    /// proper TLS close_notify alert via the TLS layer's own shutdown, then
+src/pgwire/upstream.rs:24:    fn shutdown_write<'a>(
+src/pgwire/upstream.rs:29:impl BackendStream for TcpStream {
+src/pgwire/upstream.rs:30:    fn shutdown_write<'a>(
+src/pgwire/upstream.rs:33:        Box::pin(async move { self.shutdown().await })
+src/pgwire/upstream.rs:37:impl BackendStream for tokio_rustls::client::TlsStream<TcpStream> {
+src/pgwire/upstream.rs:38:    fn shutdown_write<'a>(
+src/pgwire/upstream.rs:41:        Box::pin(async move { AsyncWriteExt::shutdown(self).await })
+src/pgwire/upstream.rs:110:        let mut stream = TcpStream::connect(&self.backend_addr).await?;
+src/pgwire/upstream.rs:148:            .connect(server_name, stream)
+crates/protocol-mysql/tests/phase5a1_catalog.rs:4:use mysql_async::prelude::Queryable;
+crates/protocol-mysql/tests/phase5a1_catalog.rs:11:use tokio::net::{TcpListener, TcpStream};
+crates/protocol-mysql/tests/phase5a1_catalog.rs:190:    let mut admin = mysql_async::Conn::new(mysql_async::Opts::from_url(&url).unwrap())
+crates/protocol-mysql/tests/phase5a1_catalog.rs:193:    admin.query_drop("CREATE TRIGGER switch_added BEFORE INSERT ON switch_table FOR EACH ROW SET NEW.id = ABS(NEW.id)").await.unwrap();
+crates/protocol-mysql/tests/phase5a1_catalog.rs:195:    admin.query_drop("DROP TRIGGER switch_added").await.unwrap();
+crates/protocol-mysql/tests/phase5a1_catalog.rs:221:        let upstream = TcpStream::connect(("127.0.0.1", port())).await.unwrap();
+crates/protocol-mysql/tests/phase5a1_catalog.rs:228:        let mut conn = mysql_async::Conn::new(mysql_async::Opts::from_url(&url).unwrap())
+crates/protocol-mysql/src/tls_stream.rs:14:use tokio::net::TcpStream;
+crates/protocol-mysql/src/tls_stream.rs:22:    Plain(TcpStream),
+crates/protocol-mysql/src/tls_stream.rs:23:    Tls(Box<ServerTlsStream<TcpStream>>),
+crates/protocol-mysql/src/tls_stream.rs:29:    Plain(TcpStream),
+crates/protocol-mysql/src/tls_stream.rs:30:    Tls(Box<ClientTlsStream<TcpStream>>),
+crates/protocol-mysql/src/tls_stream.rs:67:            fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+crates/protocol-mysql/src/tls_stream.rs:69:                    Self::Plain(s) => Pin::new(s).poll_shutdown(cx),
+crates/protocol-mysql/src/tls_stream.rs:70:                    Self::Tls(s) => Pin::new(s).poll_shutdown(cx),
+crates/protocol-mysql/src/tap.rs:17:use tokio::net::{TcpListener, TcpStream};
+crates/protocol-mysql/src/tap.rs:403:    match tls.upstream_connector().connect(name, plain_upstream).await {
+crates/protocol-mysql/src/tap.rs:645:    client: TcpStream,
+crates/protocol-mysql/src/tap.rs:646:    upstream: TcpStream,
+crates/protocol-mysql/src/tap.rs:683:    client: TcpStream,
+crates/protocol-mysql/src/tap.rs:684:    upstream: TcpStream,
+crates/protocol-mysql/src/tap.rs:3024:                match TcpStream::connect(&upstream_addr).await {
+crates/protocol-mysql/src/tap.rs:3041:        client: TcpStream,
+crates/protocol-mysql/src/tap.rs:3042:        upstream: TcpStream,
+crates/protocol-mysql/src/tap.rs:3081:            let upstream = TcpStream::connect(upstream_addr).await.unwrap();
+crates/protocol-mysql/src/tap.rs:3084:        let mut client = TcpStream::connect(tap_addr).await.unwrap();
+src/pgwire/tests.rs:10:use tokio::net::{TcpListener, TcpStream};
+src/pgwire/tests.rs:25:    build_simple_query_frame, classify_startup, FrontendFrame, StartupKind, StartupPacket,
+src/pgwire/tests.rs:68:        if source.contains("TcpStream::connect") {
+src/pgwire/tests.rs:75:async fn simple_query_allow_forwards_original_bytes_and_audits_order() {
+src/pgwire/tests.rs:82:    let frame = simple_query(sql);
+src/pgwire/tests.rs:91:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:118:async fn test_simple_query_multistatement_all_statements_classified_separately() {
+src/pgwire/tests.rs:125:    let frame = simple_query(sql);
+src/pgwire/tests.rs:135:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:155:async fn test_simple_query_hidden_delete_after_select_is_denied() {
+src/pgwire/tests.rs:162:    let frame = simple_query(sql);
+src/pgwire/tests.rs:168:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:192:async fn test_simple_query_hidden_drop_after_harmless_select_is_denied() {
+src/pgwire/tests.rs:199:    let frame = simple_query(sql);
+src/pgwire/tests.rs:205:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:221:async fn test_simple_query_first_statement_denied_second_never_reaches_backend() {
+src/pgwire/tests.rs:228:    let frame = simple_query(sql);
+src/pgwire/tests.rs:234:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:248:async fn test_simple_query_empty_statements_between_semicolons_not_misclassified() {
+src/pgwire/tests.rs:255:    let frame = simple_query(sql);
+src/pgwire/tests.rs:265:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:287:async fn test_simple_query_comment_between_statements_does_not_hide_second_statement() {
+src/pgwire/tests.rs:294:    let frame = simple_query(sql);
+src/pgwire/tests.rs:300:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:315:async fn test_simple_query_multistatement_allow_all_executes_all() {
+src/pgwire/tests.rs:322:    let frame = simple_query(sql);
+src/pgwire/tests.rs:332:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:345:async fn test_simple_query_multistatement_deny_recovers_connection_after_sync_equivalent() {
+src/pgwire/tests.rs:359:    let denied_frame = simple_query(denied_sql);
+src/pgwire/tests.rs:361:        .handle_simple_query(
+src/pgwire/tests.rs:376:    let safe_frame = simple_query(safe_sql);
+src/pgwire/tests.rs:378:        .handle_simple_query(
+src/pgwire/tests.rs:402:    let frame = simple_query(sql);
+src/pgwire/tests.rs:408:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:430:    let frame = simple_query(sql);
+src/pgwire/tests.rs:436:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:457:    let frame = simple_query(sql);
+src/pgwire/tests.rs:466:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:485:    let frame = simple_query(sql);
+src/pgwire/tests.rs:494:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:513:    let frame = simple_query(sql);
+src/pgwire/tests.rs:522:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:554:        let frame = simple_query(sql);
+src/pgwire/tests.rs:556:            .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:565:    let frame = simple_query(commit);
+src/pgwire/tests.rs:567:        .handle_simple_query(
+src/pgwire/tests.rs:603:        .handle_simple_query(
+src/pgwire/tests.rs:606:            query_message(savepoint, &simple_query(savepoint)),
+src/pgwire/tests.rs:656:        .handle_simple_query(
+src/pgwire/tests.rs:659:            query_message(rollback_to, &simple_query(rollback_to)),
+src/pgwire/tests.rs:732:        .handle_simple_query(
+src/pgwire/tests.rs:735:            query_message(rollback, &simple_query(rollback)),
+src/pgwire/tests.rs:772:        .handle_simple_query(
+src/pgwire/tests.rs:775:            query_message(savepoint, &simple_query(savepoint)),
+src/pgwire/tests.rs:824:        .handle_simple_query(
+src/pgwire/tests.rs:827:            query_message(rollback_to, &simple_query(rollback_to)),
+src/pgwire/tests.rs:838:        .handle_simple_query(
+src/pgwire/tests.rs:841:            query_message(select, &simple_query(select)),
+src/pgwire/tests.rs:875:        .handle_simple_query(
+src/pgwire/tests.rs:878:            query_message(savepoint, &simple_query(savepoint)),
+src/pgwire/tests.rs:935:        .handle_simple_query(
+src/pgwire/tests.rs:938:            query_message(rollback_to, &simple_query(rollback_to)),
+src/pgwire/tests.rs:965:    let frame = simple_query(sql);
+src/pgwire/tests.rs:968:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:980:async fn simple_query_block_writes_zero_backend_bytes() {
+src/pgwire/tests.rs:987:    let frame = simple_query(sql);
+src/pgwire/tests.rs:993:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:1020:    let prepare_frame = simple_query(prepare_sql);
+src/pgwire/tests.rs:1028:        .handle_simple_query(
+src/pgwire/tests.rs:1041:    let execute_frame = simple_query(execute_sql);
+src/pgwire/tests.rs:1043:        .handle_simple_query(
+src/pgwire/tests.rs:1090:    let frame = simple_query(sql);
+src/pgwire/tests.rs:1093:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:1129:        let frame = simple_query(sql);
+src/pgwire/tests.rs:1131:            .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:1165:        let frame = simple_query(sql);
+src/pgwire/tests.rs:1167:            .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:1190:    let prepare_frame = simple_query(prepare_sql);
+src/pgwire/tests.rs:1192:        .handle_simple_query(
+src/pgwire/tests.rs:1204:    let execute_frame = simple_query(&execute_sql);
+src/pgwire/tests.rs:1211:        .handle_simple_query(
+src/pgwire/tests.rs:1233:    let frame = simple_query(sql);
+src/pgwire/tests.rs:1239:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:3453:    let mut client = TcpStream::connect(axis_addr)
+src/pgwire/tests.rs:3532:    let mut client = TcpStream::connect(axis_addr)
+src/pgwire/tests.rs:3644:    let mut client = TcpStream::connect(axis_addr)
+src/pgwire/tests.rs:3680:    let mut cancel_client = TcpStream::connect(axis_addr)
+src/pgwire/tests.rs:3865:    let mut client = TcpStream::connect(axis_addr)
+src/pgwire/tests.rs:3897:        .write_all(&simple_query("SELECT pg_sleep(30)"))
+src/pgwire/tests.rs:3902:    let mut cancel_client = TcpStream::connect(axis_addr)
+src/pgwire/tests.rs:3935:        .write_all(&simple_query("SELECT 1"))
+src/pgwire/tests.rs:3986:    let frame = simple_query(sql);
+src/pgwire/tests.rs:3992:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:4012:    let frame = simple_query(sql);
+src/pgwire/tests.rs:4018:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:4046:    let copy_frame = simple_query(copy_sql);
+src/pgwire/tests.rs:4048:        .handle_simple_query(
+src/pgwire/tests.rs:4063:    let safe_frame = simple_query(safe_sql);
+src/pgwire/tests.rs:4065:        .handle_simple_query(
+src/pgwire/tests.rs:4088:    let frame = simple_query(sql);
+src/pgwire/tests.rs:4094:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:4119:    let frame = simple_query(sql);
+src/pgwire/tests.rs:4125:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:4145:    let frame = simple_query(sql);
+src/pgwire/tests.rs:4151:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:4195:    let mut client = TcpStream::connect(axis_addr)
+src/pgwire/tests.rs:4242:    let frame = simple_query(sql);
+src/pgwire/tests.rs:4248:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:4267:    let frame = simple_query(sql);
+src/pgwire/tests.rs:4268:    let rollback_frame = build_simple_query_frame("ROLLBACK");
+src/pgwire/tests.rs:4277:        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+src/pgwire/tests.rs:4362:    fn shutdown_and_drain<'a>(
+src/pgwire/tests.rs:4460:fn simple_query(sql: &str) -> Vec<u8> {
+src/pgwire/tests.rs:4461:    build_simple_query_frame(sql)
+src/pgwire/tests.rs:4651:async fn read_startup_packet_bytes(stream: &mut TcpStream) -> Vec<u8> {
+src/pgwire/session.rs:13:use tokio::net::TcpStream;
+src/pgwire/session.rs:55:    build_simple_query_frame, classify_frontend, classify_startup, extract_simple_query,
+src/pgwire/session.rs:83:    Plain(TcpStream),
+src/pgwire/session.rs:84:    Tls(Box<ServerTlsStream<TcpStream>>),
+src/pgwire/session.rs:160:    fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+src/pgwire/session.rs:162:            Self::Plain(stream) => Pin::new(stream).poll_shutdown(cx),
+src/pgwire/session.rs:163:            Self::Tls(stream) => Pin::new(stream).poll_shutdown(cx),
+src/pgwire/session.rs:236:        client: TcpStream,
+src/pgwire/session.rs:267:                .shutdown_and_drain(Duration::from_millis(1000))
+src/pgwire/session.rs:330:            .shutdown_and_drain(Duration::from_millis(1000))
+src/pgwire/session.rs:362:                let query = match extract_simple_query(&frame) {
+src/pgwire/session.rs:369:                            "invalid_simple_query",
+src/pgwire/session.rs:376:                self.handle_simple_query(client, backend, query).await
+src/pgwire/session.rs:391:    pub async fn handle_simple_query<W, B>(
+src/pgwire/session.rs:497:                    .forward_empty_simple_query(client, backend, query)
+src/pgwire/session.rs:502:                    .handle_simple_query_statement_batch(
+src/pgwire/session.rs:720:    async fn handle_simple_query_statement_batch<W, B>(
+src/pgwire/session.rs:889:                .forward_empty_simple_query(client, backend, query)
+src/pgwire/session.rs:905:    async fn forward_empty_simple_query<W, B>(
+src/pgwire/session.rs:2911:        backend.write_startup_packet(&startup.raw).await?;
+src/pgwire/session.rs:3713:                "tcp_bytes_forwarded": build_simple_query_frame("ROLLBACK").len(),
+src/pgwire/session.rs:3718:        let rollback = build_simple_query_frame("ROLLBACK");
+src/pgwire/interceptor.rs:232:pub fn extract_simple_query(frame: &FrontendFrame) -> io::Result<SimpleQueryMessage> {
+src/pgwire/interceptor.rs:266:pub fn build_simple_query_frame(sql: &str) -> Vec<u8> {
+crates/protocol-mysql/src/engine_metadata.rs:26:use mysql_async::prelude::Queryable;
+crates/protocol-mysql/src/engine_metadata.rs:311:    pool: tokio::sync::Mutex<Option<mysql_async::Pool>>,
+crates/protocol-mysql/src/engine_metadata.rs:789:            let mut conn = pool.get_conn().await?;
+crates/protocol-mysql/src/engine_metadata.rs:799:            conn.exec_first::<(
+crates/protocol-mysql/src/engine_metadata.rs:898:            let mut conn = pool.get_conn().await?;
+crates/protocol-mysql/src/engine_metadata.rs:899:            conn.query_first::<u8, _>("SELECT 1").await
+crates/protocol-mysql/src/engine_metadata.rs:906:    async fn get_pool(&self, user: String, password: String) -> Option<mysql_async::Pool> {
+crates/protocol-mysql/src/engine_metadata.rs:911:        let opts = mysql_async::OptsBuilder::default()
+crates/protocol-mysql/src/engine_metadata.rs:917:        let pool = mysql_async::Pool::new(opts);
+crates/protocol-mysql/src/engine_metadata.rs:977:    use mysql_async::prelude::Queryable;
+crates/protocol-mysql/src/engine_metadata.rs:1598:        let pool = mysql_async::Pool::new(setup_url);
+crates/protocol-mysql/src/engine_metadata.rs:1599:        let mut conn = pool.get_conn().await.unwrap();
+crates/protocol-mysql/src/engine_metadata.rs:1600:        conn.query_drop("DROP TABLE IF EXISTS e3_unit_visible")
+crates/protocol-mysql/src/engine_metadata.rs:1603:        conn.query_drop("DROP TABLE IF EXISTS e3_unit_missing1")
+crates/protocol-mysql/src/engine_metadata.rs:1606:        conn.query_drop("DROP TABLE IF EXISTS e3_unit_missing2")
+crates/protocol-mysql/src/engine_metadata.rs:1609:        conn.query_drop("CREATE TABLE e3_unit_visible (id INT PRIMARY KEY) ENGINE=InnoDB")
+crates/protocol-mysql/src/engine_metadata.rs:1612:        conn.query_drop("CREATE TABLE e3_unit_missing1 (id INT PRIMARY KEY) ENGINE=InnoDB")
+crates/protocol-mysql/src/engine_metadata.rs:1615:        conn.query_drop("CREATE TABLE e3_unit_missing2 (id INT PRIMARY KEY) ENGINE=InnoDB")
+crates/protocol-mysql/src/engine_metadata.rs:1620:        conn.query_drop(format!("DROP USER IF EXISTS '{user}'@'%'"))
+crates/protocol-mysql/src/engine_metadata.rs:1623:        conn.query_drop(format!("CREATE USER '{user}'@'%' IDENTIFIED BY '{pass}'"))
+crates/protocol-mysql/src/engine_metadata.rs:1626:        conn.query_drop(format!(
+crates/protocol-mysql/src/engine_metadata.rs:1665:                let p = mysql_async::Pool::new(setup_url);
+crates/protocol-mysql/src/engine_metadata.rs:1666:                let mut c = p.get_conn().await.unwrap();
+crates/protocol-mysql/src/engine_metadata.rs:1667:                c.query_drop(format!(
+crates/protocol-mysql/src/engine_metadata.rs:1707:        let pool2 = mysql_async::Pool::new(setup_url);
+crates/protocol-mysql/src/engine_metadata.rs:1708:        let mut conn2 = pool2.get_conn().await.unwrap();
+crates/protocol-mysql/src/engine_metadata.rs:1710:            .query_drop(format!("DROP USER '{user}'@'%'"))
+crates/protocol-mysql/src/engine_metadata.rs:1716:        let pool3 = mysql_async::Pool::new(setup_url);
+crates/protocol-mysql/src/engine_metadata.rs:1717:        let mut conn3 = pool3.get_conn().await.unwrap();
+crates/protocol-mysql/src/engine_metadata.rs:1726:            let _ = conn3.query_drop(format!("KILL CONNECTION {id}")).await;
+crates/protocol-mysql/src/engine_metadata.rs:1734:                let p = mysql_async::Pool::new(setup_url);
+crates/protocol-mysql/src/engine_metadata.rs:1735:                let mut c = p.get_conn().await.unwrap();
+crates/protocol-mysql/src/engine_metadata.rs:1736:                c.query_drop(format!(
+crates/protocol-mysql/src/engine_metadata.rs:1755:        let pool4 = mysql_async::Pool::new(setup_url);
+crates/protocol-mysql/src/engine_metadata.rs:1756:        let mut conn4 = pool4.get_conn().await.unwrap();
+crates/protocol-mysql/src/engine_metadata.rs:1758:            .query_drop(format!("CREATE USER '{user}'@'%' IDENTIFIED BY '{pass}'"))
+crates/protocol-mysql/src/engine_metadata.rs:1762:            .query_drop(format!(
+crates/protocol-mysql/src/engine_metadata.rs:1775:            let p = mysql_async::Pool::new(setup_url);
+crates/protocol-mysql/src/engine_metadata.rs:1776:            let mut c = p.get_conn().await.unwrap();
+crates/protocol-mysql/src/engine_metadata.rs:1777:            c.query_drop(
+crates/protocol-mysql/src/engine_metadata.rs:1807:        let pool5 = mysql_async::Pool::new(setup_url);
+crates/protocol-mysql/src/engine_metadata.rs:1808:        let mut conn5 = pool5.get_conn().await.unwrap();
+crates/protocol-mysql/src/engine_metadata.rs:1810:            .query_drop(format!("DROP USER IF EXISTS '{user}'@'%'"))
+crates/protocol-mysql/src/engine_metadata.rs:1831:                .query_drop(format!("DROP TABLE IF EXISTS {tbl}"))
+src/pgwire/forwarder.rs:28:    fn shutdown_and_drain<'a>(&'a mut self, drain_timeout: Duration) -> BackendIoFuture<'a, ()>;
+src/pgwire/forwarder.rs:38:        let stream = connector.connect().await?;
+src/pgwire/forwarder.rs:45:    pub async fn write_startup_packet(&mut self, bytes: &[u8]) -> io::Result<()> {
+src/pgwire/forwarder.rs:69:    fn shutdown_and_drain<'a>(&'a mut self, drain_timeout: Duration) -> BackendIoFuture<'a, ()> {
+src/pgwire/forwarder.rs:86:            // THEN send TLS close_notify via the TLS layer's own shutdown,
+src/pgwire/forwarder.rs:88:            let _ = self.stream.shutdown_write().await;
+src/pgwire/cancel.rs:377:        let mut stream = connector.connect().await?;
+src/pgwire/cancel.rs:395:        // THEN send TLS close_notify via the TLS layer's own shutdown,
+src/pgwire/cancel.rs:399:        let _ = stream.shutdown_write().await;
+
+[stderr]
+
+[exit_code] 0

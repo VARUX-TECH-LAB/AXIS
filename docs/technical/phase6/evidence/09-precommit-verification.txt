@@ -1,0 +1,29 @@
+$ git rev-parse main origin/main
+[stdout]
+2026b97e4d2eeadca55a5a2d83dbf3c7600f192d
+2026b97e4d2eeadca55a5a2d83dbf3c7600f192d
+[stderr]
+[exit_code] 0
+
+$ git branch --show-current
+[stdout]
+faz6/execution-gate
+[stderr]
+[exit_code] 0
+
+$ git diff --stat main -- crates/ src/ Cargo.toml Cargo.lock
+[stdout]
+[stderr]
+[exit_code] 0
+
+$ git diff --name-only main -- '*.rs'
+[stdout]
+[stderr]
+[exit_code] 0
+
+Mechanical table/ledger validation (performed 2026-12-02):
+PG P rows=18; source(a)=15; source(b)=3; client functions=13; post-startup client=12.
+PG client classes: AFTER_DECISION=5, NO_DECISION=5, HANDSHAKE=2, TEARDOWN=3.
+MySQL M rows=3; functions=1. Auxiliary A rows=6; functions=4. FINDING rows=7.
+364 candidate file:line keys exactly match 364 ledger rows. Primary write/source anchors verified against source lines.
+Three existing selected tests: each exit 0, 1 passed, 0 failed (see 05/06/07).
