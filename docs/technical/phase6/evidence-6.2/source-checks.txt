@@ -1,0 +1,69 @@
+$ git status --short
+?? docs/technical/phase6/evidence-6.2/
+EXIT_CODE=0
+$ git diff --exit-code 8be899e -- crates src tests Cargo.toml Cargo.lock
+EXIT_CODE=0
+$ git diff --exit-code main -- src/pgwire src/policy tests/fixtures/golden-decision-corpus/decisions.jsonl
+EXIT_CODE=0
+$ rg -n engine_safety|EngineSafetyConfig|enabled: false crates/protocol-mysql/src/engine_metadata.rs crates/protocol-mysql/src/tap.rs
+crates/protocol-mysql/src/tap.rs:7://!          E1-E4 are active only when `TapConfig.engine_safety.enabled == true`;
+crates/protocol-mysql/src/tap.rs:32:use crate::engine_metadata::{EngineMetadataResolver, EngineSafetyConfig, ResolutionSource};
+crates/protocol-mysql/src/tap.rs:33:use crate::engine_safety::{
+crates/protocol-mysql/src/tap.rs:89:    pub engine_safety: EngineSafetyConfig,
+crates/protocol-mysql/src/tap.rs:153:            engine_safety: EngineSafetyConfig::default(),
+crates/protocol-mysql/src/tap.rs:192:    pub config: EngineSafetyConfig,
+crates/protocol-mysql/src/tap.rs:653:    let links = if config.engine_safety.enabled
+crates/protocol-mysql/src/tap.rs:655:        || (config.engine_safety.introspection_user.is_some()
+crates/protocol-mysql/src/tap.rs:656:            && config.engine_safety.introspection_password.is_some())
+crates/protocol-mysql/src/tap.rs:663:        info!(upstream = %peer, engine_safety_enabled = config.engine_safety.enabled, "building MySQL session links");
+crates/protocol-mysql/src/tap.rs:665:            resolver: EngineMetadataResolver::new(host, port, &config.engine_safety),
+crates/protocol-mysql/src/tap.rs:667:                config.engine_safety.max_pending_approvals_per_connection,
+crates/protocol-mysql/src/tap.rs:672:            config: config.engine_safety.clone(),
+crates/protocol-mysql/src/tap.rs:1357:                                    // owned by the crate while engine_safety is
+crates/protocol-mysql/src/tap.rs:1360:                                        crate::engine_safety::engine_safety_hard_deny(
+crates/protocol-mysql/src/tap.rs:1361:                                            config.engine_safety.enabled,
+crates/protocol-mysql/src/tap.rs:1397:                                            "engine_safety.hard_deny".to_string();
+crates/protocol-mysql/src/tap.rs:1505:                                                    links.filter(|_| config.engine_safety.enabled)
+crates/protocol-mysql/src/tap.rs:1744:                                                == "engine_safety.hard_deny"
+crates/protocol-mysql/src/tap.rs:1837:                                        crate::engine_safety::engine_safety_hard_deny(
+crates/protocol-mysql/src/tap.rs:1838:                                            config.engine_safety.enabled,
+crates/protocol-mysql/src/tap.rs:2004:                                        crate::engine_safety::engine_safety_hard_deny(
+crates/protocol-mysql/src/tap.rs:2005:                                            config.engine_safety.enabled,
+crates/protocol-mysql/src/tap.rs:3219:            resolver: EngineMetadataResolver::new("127.0.0.1".to_owned(), 1, &config.engine_safety),
+crates/protocol-mysql/src/tap.rs:3224:            config: config.engine_safety.clone(),
+crates/protocol-mysql/src/tap.rs:3356:                config.engine_safety.enabled = enabled;
+crates/protocol-mysql/src/tap.rs:3455:            let hard_deny = crate::engine_safety::engine_safety_hard_deny(
+crates/protocol-mysql/src/engine_metadata.rs:96:pub struct EngineSafetyConfig {
+crates/protocol-mysql/src/engine_metadata.rs:125:impl Default for EngineSafetyConfig {
+crates/protocol-mysql/src/engine_metadata.rs:128:            enabled: false,
+crates/protocol-mysql/src/engine_metadata.rs:345:    pub fn new(host: String, port: u16, config: &EngineSafetyConfig) -> std::sync::Arc<Self> {
+crates/protocol-mysql/src/engine_metadata.rs:979:    fn config() -> EngineSafetyConfig {
+crates/protocol-mysql/src/engine_metadata.rs:980:        EngineSafetyConfig {
+crates/protocol-mysql/src/engine_metadata.rs:1158:        let cfg = EngineSafetyConfig {
+crates/protocol-mysql/src/engine_metadata.rs:1173:    fn breaker_config_no_creds(threshold: u32, cooldown_secs: u64) -> EngineSafetyConfig {
+crates/protocol-mysql/src/engine_metadata.rs:1174:        EngineSafetyConfig {
+crates/protocol-mysql/src/engine_metadata.rs:1187:    fn breaker_config_dead_host(threshold: u32, cooldown_secs: u64) -> EngineSafetyConfig {
+crates/protocol-mysql/src/engine_metadata.rs:1188:        EngineSafetyConfig {
+crates/protocol-mysql/src/engine_metadata.rs:1635:        let cfg = EngineSafetyConfig {
+EXIT_CODE=0
+$ rg -n TapConfig|Default::default src/bin/axis-mysql-tap.rs
+6:use protocol_mysql::tap::{MySqlTapListener, TapConfig};
+63:    let config = TapConfig {
+67:        ..Default::default()
+EXIT_CODE=0
+$ rg -n struct Gap|pending:|restore|prior_process_losses|flush_gap|writer_failures src/audit/mysql_transport.rs
+20:struct Gap {
+32:    writer_failures: AtomicU64,
+35:    pending: Mutex<Option<Gap>>,
+93:    fn restore(&self, mut gap: Gap) {
+115:    pub writer_failures: u64,
+156:                        flush_gap(&logger, &worker_state, &worker_context).and_then(|()| {
+167:                            worker_state.writer_failures.fetch_add(1, Ordering::Relaxed);
+176:                    let _ = confirmation.send(flush_gap(&logger, &worker_state, &worker_context));
+179:                    if let Err(error) = flush_gap(&logger, &worker_state, &worker_context) {
+184:                    if let Err(error) = flush_gap(&logger, &worker_state, &worker_context) {
+205:            writer_failures: self.state.writer_failures.load(Ordering::Relaxed),
+309:fn flush_gap(logger: &AuditLogger, state: &State, context: &RequestContext) -> Result<(), String> {
+333:    event.reason = Some(format!("dropped_events={count}; window_start={}; window_end={}; count_scope=process_local; prior_process_losses=unknown", gap.first, gap.last));
+340:            state.restore(gap);
+EXIT_CODE=0

@@ -1,0 +1,294 @@
+//! Temporary baseline probe: real TCP relay and signed WAL, synthetic MySQL peer.
+//! No real MySQL execution or ExecutionPermit/seq implementation is claimed.
+use protocol_mysql::{
+    policy_bridge::{MysqlPolicyEngine, MysqlPolicyOptions, MysqlPolicyRuntime},
+    session::CLIENT_MULTI_STATEMENTS,
+    tap::{relay_session, TapConfig},
+};
+use serde_json::json;
+use std::{fs, os::unix::fs::PermissionsExt, path::PathBuf, sync::Arc, time::Duration};
+use tokio::{
+    io::{AsyncReadExt, AsyncWriteExt},
+    net::{TcpListener, TcpStream},
+    sync::mpsc,
+};
+use varux_db_guard::audit::{
+    evidence_package::write_evidence_keypair_files, logger::AuditLogger,
+    mysql_transport::MysqlSignedAudit, signing::epoch_log_path_for_wal,
+    verifier::verify_audit_log_with_epochs,
+};
+const WAIT: Duration = Duration::from_secs(5);
+
+async fn pair() -> (TcpStream, TcpStream) {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let client = TcpStream::connect(listener.local_addr().unwrap())
+        .await
+        .unwrap();
+    let (server, _) = listener.accept().await.unwrap();
+    (client, server)
+}
+fn frame(payload: &[u8], seq: u8) -> Vec<u8> {
+    let mut raw = vec![
+        payload.len() as u8,
+        (payload.len() >> 8) as u8,
+        (payload.len() >> 16) as u8,
+        seq,
+    ];
+    raw.extend_from_slice(payload);
+    raw
+}
+async fn read_frame(stream: &mut TcpStream) -> Vec<u8> {
+    let mut header = [0; 4];
+    tokio::time::timeout(WAIT, stream.read_exact(&mut header))
+        .await
+        .unwrap()
+        .unwrap();
+    let size = header[0] as usize | (header[1] as usize) << 8 | (header[2] as usize) << 16;
+    let mut raw = header.to_vec();
+    raw.resize(4 + size, 0);
+    tokio::time::timeout(WAIT, stream.read_exact(&mut raw[4..]))
+        .await
+        .unwrap()
+        .unwrap();
+    raw
+}
+fn permissive() -> MysqlPolicyRuntime {
+    MysqlPolicyRuntime::from_engine(MysqlPolicyEngine::from_bytes(br#"{"schema_version":"1.0","policy_version":"preflight","defaults":{"read":"ALLOW","write":"ALLOW","ddl":"ALLOW"},"write_rules":[]}"#).unwrap())
+}
+async fn authenticated(
+    mut config: TapConfig,
+    multi: bool,
+) -> (
+    TcpStream,
+    TcpStream,
+    tokio::task::JoinHandle<std::io::Result<()>>,
+) {
+    config.log_events = false;
+    let (mut client, tap_client) = pair().await;
+    let (tap_upstream, mut upstream) = pair().await;
+    let (tx, mut rx) = mpsc::channel(128);
+    tokio::spawn(async move { while rx.recv().await.is_some() {} });
+    let task = tokio::spawn(relay_session(tap_client, tap_upstream, config, tx));
+    let caps: u32 = 0x0200 | 0x8000 | 0x0008_0000 | if multi { CLIENT_MULTI_STATEMENTS } else { 0 };
+    let mut greeting = vec![0x0a];
+    greeting.extend_from_slice(b"8.4.11-synthetic\0");
+    greeting.extend_from_slice(&[1, 0, 0, 0]);
+    greeting.extend_from_slice(&[9; 8]);
+    greeting.push(0);
+    greeting.extend_from_slice(&(caps as u16).to_le_bytes());
+    greeting.push(45);
+    greeting.extend_from_slice(&[2, 0]);
+    greeting.extend_from_slice(&((caps >> 16) as u16).to_le_bytes());
+    greeting.push(21);
+    greeting.extend_from_slice(&[0; 10]);
+    greeting.extend_from_slice(&[9; 13]);
+    greeting.extend_from_slice(b"caching_sha2_password\0");
+    upstream.write_all(&frame(&greeting, 0)).await.unwrap();
+    let greet = read_frame(&mut client).await;
+    assert_eq!(greet[4], 0x0a);
+    let mut response = vec![0; 32];
+    response[..4].copy_from_slice(&caps.to_le_bytes());
+    response[8] = 45;
+    response.extend_from_slice(b"testuser\0\0");
+    client.write_all(&frame(&response, 1)).await.unwrap();
+    assert_eq!(read_frame(&mut upstream).await, frame(&response, 1));
+    upstream
+        .write_all(&frame(&[0, 0, 0, 2, 0, 0, 0], 2))
+        .await
+        .unwrap();
+    assert_eq!(read_frame(&mut client).await[4], 0);
+    (client, upstream, task)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn unavailable_writer_then_process_exit_loses_gap() {
+    if std::env::var_os("AXIS_PREFLIGHT_CHILD").is_some() {
+        let dir = PathBuf::from(std::env::var_os("AXIS_PREFLIGHT_DIR").unwrap());
+        let wal = dir.join("audit.wal");
+        let key = PathBuf::from(std::env::var_os("AXIS_PREFLIGHT_KEY").unwrap());
+        let logger =
+            Arc::new(AuditLogger::with_projection_and_signing_key_path(&wal, None, &key).unwrap());
+        let audit = MysqlSignedAudit::new(logger, 128, WAIT);
+        let config = TapConfig {
+            audit_sink: Some(audit.clone()),
+            ..Default::default()
+        };
+        let (mut client, mut upstream, relay) = authenticated(config, false).await;
+        audit.flush().await.unwrap();
+        let baseline = fs::read(&wal).unwrap();
+        assert!(!baseline.is_empty());
+        fs::write(dir.join("before-failure.wal"), &baseline).unwrap();
+        fs::set_permissions(&wal, fs::Permissions::from_mode(0o400)).unwrap();
+        assert!(
+            fs::OpenOptions::new().append(true).open(&wal).is_err(),
+            "fault must really deny writes"
+        );
+        let query = frame(b"\x03SELECT 1", 0);
+        client.write_all(&query).await.unwrap();
+        let recorded = read_frame(&mut upstream).await;
+        assert_eq!(recorded, query);
+        println!("WIRE_RECORDER synthetic_peer=true query_frames=1 query_bytes={} exact_bytes={recorded:?}",recorded.len());
+        upstream
+            .write_all(&frame(&[0, 0, 0, 2, 0, 0, 0], 1))
+            .await
+            .unwrap();
+        assert_eq!(read_frame(&mut client).await[4], 0);
+        assert!(audit.flush().await.is_err());
+        let snapshot = audit.snapshot();
+        assert!(snapshot.writer_failures > 0 && snapshot.pending_gap);
+        assert_eq!(snapshot.persisted_gaps, 0);
+        assert_eq!(fs::read(&wal).unwrap(), baseline);
+        println!(
+            "BEFORE_PROCESS_EXIT {}",
+            serde_json::to_string(&snapshot).unwrap()
+        );
+        drop(client);
+        drop(upstream);
+        tokio::time::timeout(WAIT, relay)
+            .await
+            .unwrap()
+            .unwrap()
+            .unwrap();
+        assert!(audit.flush().await.is_err());
+        assert_eq!(fs::read(&wal).unwrap(), baseline);
+        fs::write(dir.join("after-session.wal"), &baseline).unwrap();
+        println!("SESSION_CLOSED signed_wal_unchanged=true signed_gap_records=0 recovery_before_exit=false");
+        return;
+    }
+    let directory =
+        std::env::temp_dir().join(format!("axis-6-2-preflight-{}", uuid::Uuid::new_v4()));
+    fs::create_dir(&directory).unwrap();
+    let keys = write_evidence_keypair_files(&directory.join("keys"), false).unwrap();
+    let status = tokio::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "unavailable_writer_then_process_exit_loses_gap",
+            "--nocapture",
+        ])
+        .env("AXIS_PREFLIGHT_CHILD", "1")
+        .env("AXIS_PREFLIGHT_DIR", &directory)
+        .env("AXIS_PREFLIGHT_KEY", &keys.private_key_path)
+        .status()
+        .await
+        .unwrap();
+    assert!(status.success());
+    let wal = directory.join("audit.wal");
+    fs::set_permissions(&wal, fs::Permissions::from_mode(0o600)).unwrap();
+    let logger = Arc::new(
+        AuditLogger::with_projection_and_signing_key_path(&wal, None, &keys.private_key_path)
+            .unwrap(),
+    );
+    let audit = MysqlSignedAudit::new(logger, 128, WAIT);
+    audit.flush().await.unwrap();
+    let snapshot = audit.snapshot();
+    assert!(!snapshot.pending_gap);
+    assert_eq!(snapshot.persisted_gaps, 0);
+    let bytes = fs::read(&wal).unwrap();
+    assert_eq!(
+        bytes,
+        fs::read(directory.join("before-failure.wal")).unwrap()
+    );
+    let records: Vec<serde_json::Value> = String::from_utf8(bytes)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    let gaps = records
+        .iter()
+        .filter(|v| v["reason_code"] == "mysql_audit_transport_gap")
+        .count();
+    assert_eq!(gaps, 0);
+    let verified = verify_audit_log_with_epochs(&wal, epoch_log_path_for_wal(&wal)).unwrap();
+    assert!(verified.ok);
+    println!(
+        "AFTER_PROCESS_RESTART {}",
+        json!({"snapshot":snapshot,"valid_signed_chain":verified.ok,"signed_gap_records":gaps,"wal_unchanged":true,"forwarded_query_records_recovered":false})
+    );
+    if let Some(destination) = std::env::var_os("AXIS_PREFLIGHT_ARTIFACTS") {
+        let dest = PathBuf::from(destination);
+        for name in ["before-failure.wal", "after-session.wal", "audit.wal"] {
+            fs::copy(directory.join(name), dest.join(name)).unwrap();
+        }
+        fs::copy(epoch_log_path_for_wal(&wal), dest.join("audit.epochs.log")).unwrap();
+    }
+    drop(audit);
+    fs::remove_dir_all(directory).unwrap();
+}
+
+#[tokio::test]
+async fn engine_disabled_set_option_then_multi_statement_wire() {
+    let config = TapConfig {
+        mysql_policy: permissive(),
+        ..Default::default()
+    };
+    assert!(!config.engine_safety.enabled);
+    let (mut client, mut upstream, relay) = authenticated(config, true).await;
+    for payload in [b"\x1b\0\0".as_slice(), b"\x03SELECT 1; SELECT 2"] {
+        let expected = frame(payload, 0);
+        client.write_all(&expected).await.unwrap();
+        let got = read_frame(&mut upstream).await;
+        assert_eq!(got, expected);
+        println!(
+            "ENGINE_DISABLED_WIRE command=0x{:02x} bytes={} exact={got:?}",
+            payload[0],
+            got.len()
+        );
+        upstream
+            .write_all(&frame(&[0, 0, 0, 2, 0, 0, 0], 1))
+            .await
+            .unwrap();
+        assert_eq!(read_frame(&mut client).await[4], 0);
+    }
+    drop(client);
+    drop(upstream);
+    tokio::time::timeout(WAIT, relay)
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+}
+
+#[test]
+fn byte_conservation_and_sql_kill_baseline() {
+    let runtime = permissive();
+    for multi in [false, true] {
+        let mut session = protocol_mysql::MySqlSessionState::default();
+        session.charset_client = 45;
+        session.effective_capabilities = if multi { CLIENT_MULTI_STATEMENTS } else { 0 };
+        for sql in [
+            "SELECT 1",
+            "SELECT 1 trailing garbage",
+            "SELECT 1 /*",
+            "SELECT 1\0",
+            "SELECT 1; SELECT 2",
+            "SHOW INDEX FROM t trailing garbage",
+            "SET TRANSACTION ISOLATION LEVEL READ COMMITTED trailing garbage",
+            "KILL 42",
+        ] {
+            let mut payload = vec![3];
+            payload.extend_from_slice(sql.as_bytes());
+            let result = protocol_mysql::com_query::decide_com_query_with_policy(
+                &payload,
+                &session,
+                "testdb",
+                &runtime,
+                &MysqlPolicyOptions::default(),
+            );
+            match result {
+                Ok(d) => {
+                    println!(
+                        "BASELINE multi={multi} sql={sql:?} decision={} reason={} statements={:?}",
+                        d.decision.as_str(),
+                        d.reason_code,
+                        d.statements
+                    );
+                    if sql == "KILL 42" {
+                        assert_eq!(d.decision, axis_contract::Decision::Block);
+                    }
+                }
+                Err(e) => println!("BASELINE multi={multi} sql={sql:?} error={e:?}"),
+            }
+        }
+    }
+    println!("NO_BYTE_CONSERVATION_RULE_ADDED probe_only=true");
+}
