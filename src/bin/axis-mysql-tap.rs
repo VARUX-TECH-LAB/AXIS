@@ -3,6 +3,9 @@
 //! Approval TTY uses the existing AXIS_OPERATOR_IDENTITY_SECRET proof mechanism.
 
 use protocol_mysql::approval::{ApprovalOutcome, ApprovalReview};
+use protocol_mysql::audit::AuditEvent;
+use protocol_mysql::audit_transport::MysqlAuditSink;
+use protocol_mysql::engine_metadata::EngineSafetyConfig;
 use protocol_mysql::tap::{MySqlTapListener, TapConfig};
 
 #[tokio::main]
@@ -11,6 +14,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .with_writer(std::io::stderr)
         .init();
     dotenvy::dotenv().ok();
+    let engine_safety = engine_safety_config(
+        optional_env("AXIS_MYSQL_ENGINE_SAFETY")?.as_deref(),
+        optional_env("AXIS_MYSQL_INTROSPECTION_USER")?,
+        optional_env("AXIS_MYSQL_INTROSPECTION_PASSWORD")?,
+    )?;
     let listen = std::env::args()
         .nth(1)
         .unwrap_or_else(|| "127.0.0.1:3308".into());
@@ -49,6 +57,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         1024,
         std::time::Duration::from_secs(2),
     );
+    if !engine_safety.enabled {
+        tracing::warn!("MYSQL ENGINE SAFETY DISABLED by AXIS_MYSQL_ENGINE_SAFETY=off: storage/mixed-engine and implicit-commit approval escalation and multi-statement hard-deny are disabled");
+        audit
+            .commit(AuditEvent::EngineSafetyDisabled {
+                reason: "explicit startup opt-out: AXIS_MYSQL_ENGINE_SAFETY=off".into(),
+            })
+            .await
+            .map_err(std::io::Error::other)?;
+    }
     let health = audit.clone();
     tokio::spawn(async move {
         let mut tick = tokio::time::interval(std::time::Duration::from_secs(5));
@@ -61,6 +78,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     });
     let config = TapConfig {
+        engine_safety,
         audit_sink: Some(audit),
         approval_review_tx,
         log_events: true,
@@ -132,4 +150,74 @@ async fn review_terminal(review: &ApprovalReview) -> bool {
         eprintln!("Approval expired, already resolved, or not durably audited.");
     }
     true
+}
+
+fn optional_env(name: &str) -> anyhow::Result<Option<String>> {
+    match std::env::var(name) {
+        Ok(value) => Ok(Some(value)),
+        Err(std::env::VarError::NotPresent) => Ok(None),
+        Err(_) => Err(anyhow::anyhow!("{name} must contain valid Unicode")),
+    }
+}
+
+fn engine_safety_config(
+    mode: Option<&str>,
+    user: Option<String>,
+    password: Option<String>,
+) -> anyhow::Result<EngineSafetyConfig> {
+    let enabled = match mode {
+        None | Some("on") => true,
+        Some("off") => false,
+        _ => anyhow::bail!("AXIS_MYSQL_ENGINE_SAFETY must be on or off (default: on)"),
+    };
+    if enabled
+        && (user.as_ref().is_none_or(|value| value.trim().is_empty())
+            || password.as_ref().is_none_or(|value| value.is_empty()))
+    {
+        anyhow::bail!("MySQL engine safety is on: AXIS_MYSQL_INTROSPECTION_USER and AXIS_MYSQL_INTROSPECTION_PASSWORD are required; refusing to start");
+    }
+    Ok(EngineSafetyConfig {
+        enabled,
+        introspection_user: user,
+        introspection_password: password,
+        ..Default::default()
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn default_on_requires_both_credentials() {
+        assert!(EngineSafetyConfig::default().enabled);
+        for mode in [None, Some("on")] {
+            for (user, password) in [
+                (None, None),
+                (Some("meta".into()), None),
+                (None, Some("secret".into())),
+                (Some(" ".into()), Some("secret".into())),
+                (Some("meta".into()), Some(String::new())),
+            ] {
+                assert!(engine_safety_config(mode, user, password).is_err());
+            }
+            assert!(
+                engine_safety_config(mode, Some("meta".into()), Some("secret".into()))
+                    .unwrap()
+                    .enabled
+            );
+        }
+    }
+
+    #[test]
+    fn opt_out_is_explicit_and_misspellings_fail() {
+        assert!(
+            !engine_safety_config(Some("off"), None, None)
+                .unwrap()
+                .enabled
+        );
+        for mode in ["", "false", "OFF", "disable", "onn"] {
+            assert!(engine_safety_config(Some(mode), None, None).is_err());
+        }
+    }
 }

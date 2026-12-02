@@ -385,7 +385,10 @@ async fn tls_full_flow_and_classifier_block_over_tls() {
     let mock_task = tokio::spawn(mock_tls_upstream(pki.clone(), mock_listener));
 
     let tap_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let (tap_addr, relay) = spawn_tap(tap_listener, mock_addr, tls_config(&pki)).await;
+    let mut config = tls_config(&pki);
+    // This TLS/classifier fixture has no catalog or approval worker.
+    config.engine_safety.enabled = false;
+    let (tap_addr, relay) = spawn_tap(tap_listener, mock_addr, config).await;
 
     let mut tls_client = client_upgrade_to_tls(&tap_addr, rustls_client_config(&pki, None)).await;
 

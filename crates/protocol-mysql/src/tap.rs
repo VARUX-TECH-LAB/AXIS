@@ -4,8 +4,9 @@
 //! Phase D: session model with pending state (COM_INIT_DB, COM_RESET_CONNECTION, charset/sql_mode/txn)
 //! Phase E: engine metadata resolution (E1), mixed-engine detection (E2),
 //!          implicit-commit boundaries (E3) and pre-execution approval holds (E4).
-//!          E1-E4 are active only when `TapConfig.engine_safety.enabled == true`;
-//!          Phase A-D fixtures keep byte-identical behavior otherwise.
+//!          Engine risk escalation and hard denies are enabled by default.
+//!          Catalog refinement and some lifecycle bookkeeping depend on session
+//!          links, which can also exist with engine_safety.enabled == false.
 
 use std::collections::{HashSet, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};

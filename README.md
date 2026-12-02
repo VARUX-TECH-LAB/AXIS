@@ -117,6 +117,24 @@ docker build \
 
 Building an image does not configure a deployment. Use the local preview above for the disposable review environment, and [CONTRIBUTING.md](CONTRIBUTING.md) for test commands.
 
+## MySQL engine safety configuration
+
+`axis-mysql-tap` enables engine safety by default. It adds storage/mixed-engine
+and implicit-commit approval escalation plus a policy-independent multi-statement
+hard deny. Start it with an audit signing key and a dedicated introspection account:
+
+```sh
+export AXIS_MYSQL_INTROSPECTION_USER=axis_meta
+export AXIS_MYSQL_INTROSPECTION_PASSWORD='<service-account-password>'
+cargo run --locked --bin axis-mysql-tap -- 127.0.0.1:3309 127.0.0.1:3307 ./data/mysql-audit/audit.wal ./keys/axis-evidence-ed25519.private.json
+```
+
+Missing credentials prevent startup. Explicit `AXIS_MYSQL_ENGINE_SAFETY=off`
+disables these engine safeguards, emits a startup WARN, and requires a durable
+signed opt-out audit event before listening. This can allow negotiated SQL batches
+and removes engine risk escalation; existing policy and catalog checks still apply.
+See [configuration and limits](docs/technical/mysql/07-storage-engine-transactions-and-approval.md#runtime-configuration).
+
 ## Recorded verification
 
 The [release review dated 29 November 2026](docs/technical/RELEASE_STATUS.md) records the following results on Linux. These are results from that review, not checks automatically rerun for every checkout.

@@ -149,6 +149,8 @@ impl std::fmt::Display for EngineTag {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "event_type")]
 pub enum AuditEvent {
+    /// Explicit binary startup opt-out, durably committed before listening.
+    EngineSafetyDisabled { reason: String },
     /// Explicit command-phase control decision, emitted before forwarding/ERR.
     ControlCommandDecision {
         command: String,

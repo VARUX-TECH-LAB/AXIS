@@ -316,6 +316,11 @@ async fn record(
 /// Every approval request is recorded and rejected, so nothing held is
 /// forwarded and the session continues.
 async fn start_harness(policy: MysqlPolicyRuntime) -> Harness {
+    // These catalog/policy fixtures isolate dependency closure from engine risk escalation.
+    start_harness_with_safety(policy, false).await
+}
+
+async fn start_harness_with_safety(policy: MysqlPolicyRuntime, enabled: bool) -> Harness {
     let relay_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let relay_address = relay_listener.local_addr().unwrap();
     let recorder_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -325,7 +330,10 @@ async fn start_harness(policy: MysqlPolicyRuntime) -> Harness {
     let config = TapConfig {
         approval_review_tx: Some(review_tx),
         audit_sink: Some(audit_fixture::sink()),
-        engine_safety: meta_config(),
+        engine_safety: EngineSafetyConfig {
+            enabled,
+            ..meta_config()
+        },
         mysql_policy: policy,
         log_events: false,
         default_db: "testdb".into(),
@@ -884,7 +892,7 @@ fn severity(outcome: &str) -> u8 {
     }
 }
 
-async fn measure_corpus(label: &str, policy: MysqlPolicyRuntime) {
+async fn measure_corpus(label: &str, policy: MysqlPolicyRuntime, enabled: bool) -> Vec<Value> {
     let entries = corpus();
     let mut sessions: Vec<(String, Vec<&Value>)> = Vec::new();
     for entry in &entries {
@@ -914,7 +922,7 @@ async fn measure_corpus(label: &str, policy: MysqlPolicyRuntime) {
     }
     admin.disconnect().await.unwrap();
 
-    let harness = start_harness(policy).await;
+    let harness = start_harness_with_safety(policy, enabled).await;
     for (name, rows) in &sessions {
         if name == "g3_pymysql_real" {
             run_pymysql(harness.address).await;
@@ -936,6 +944,7 @@ async fn measure_corpus(label: &str, policy: MysqlPolicyRuntime) {
     let mut review_index = 0;
     let mut not_allowed = 0;
     let mut not_sent = 0;
+    let mut outcomes = Vec::new();
     for (connection, (name, rows)) in sessions.iter().enumerate() {
         let commands: Vec<&WireCommand> = log
             .iter()
@@ -1018,9 +1027,10 @@ async fn measure_corpus(label: &str, policy: MysqlPolicyRuntime) {
             } else {
                 Value::Null
             };
+            outcomes.push(json!({"id": entry["id"], "outcome": outcome}));
             println!(
                 "LEGIT {}",
-                json!({"policy": label, "id": entry["id"], "session": name,
+                json!({"policy": label, "enabled": enabled, "id": entry["id"], "session": name,
                        "source": entry["source"], "command": entry["command"],
                        "sql": entry["sql"], "outcome": outcome,
                        "wire": wire.iter().map(|c| c.json()).collect::<Vec<_>>(),
@@ -1037,18 +1047,134 @@ async fn measure_corpus(label: &str, policy: MysqlPolicyRuntime) {
     }
     println!(
         "LEGIT_SUMMARY {}",
-        json!({"policy": label, "entries": entries.len(), "not_allowed": not_allowed,
+        json!({"policy": label, "enabled": enabled, "entries": entries.len(), "not_allowed": not_allowed,
                "not_sent": not_sent, "approval_requests": reviews.len(),
                "wire_commands": log.len(),
                "legitimate_false_deny_rate": not_allowed as f64 / entries.len() as f64})
     );
     assert_eq!(review_index, reviews.len());
     assert_eq!(not_sent, 0);
+    outcomes
 }
 
 #[tokio::test]
 #[ignore = "requires disposable MySQL fixture and PyMySQL on PYTHONPATH"]
 async fn phase5a2_live_legitimate_corpus() {
-    measure_corpus("permissive", permissive()).await;
-    measure_corpus("baseline", MysqlPolicyRuntime::default()).await;
+    measure_corpus("permissive", permissive(), false).await;
+    measure_corpus("baseline", MysqlPolicyRuntime::default(), false).await;
+}
+
+#[tokio::test]
+#[ignore = "requires disposable MySQL 8.4 catalog fixture and PyMySQL"]
+async fn phase612_live_flag_corpus_comparison() {
+    for label in ["permissive", "baseline"] {
+        let runtime = || {
+            if label == "permissive" {
+                permissive()
+            } else {
+                MysqlPolicyRuntime::default()
+            }
+        };
+        let off = measure_corpus(label, runtime(), false).await;
+        let on = measure_corpus(label, runtime(), true).await;
+        assert_eq!(off.len(), 117);
+        assert_eq!(on.len(), 117);
+        for (off, on) in off.iter().zip(&on) {
+            assert_eq!(off["id"], on["id"]);
+            println!(
+                "FLAG_DIFF {}",
+                json!({"corpus":"legitimate", "policy": label, "id":off["id"], "off":off["outcome"], "on":on["outcome"], "changed":off != on})
+            );
+        }
+    }
+    let off = measure_golden_wire(false).await;
+    let on = measure_golden_wire(true).await;
+    for (off, on) in off.iter().zip(&on) {
+        assert_eq!(off["id"], on["id"]);
+        assert_eq!(
+            off["outcome"], on["outcome"],
+            "golden decision changed: {}",
+            off["id"]
+        );
+        println!(
+            "GOLDEN_WIRE_DIFF {}",
+            json!({"id":off["id"], "off":off, "on":on})
+        );
+    }
+    // Golden is a decision corpus, not a stateful wire workload. Exercise its
+    // exact decision entry point and the flag-controlled relay hard-deny floor.
+    for line in
+        include_str!("../../../tests/fixtures/golden-decision-corpus/decisions.jsonl").lines()
+    {
+        let row: Value = serde_json::from_str(line).unwrap();
+        if row["protocol"] != "mysql" {
+            continue;
+        }
+        let scope = &row["input"]["request_context"];
+        let session = MySqlSessionState {
+            charset_client: scope["charset_client"].as_u64().unwrap() as u8,
+            ..Default::default()
+        };
+        let sql = row["input"]["raw_input"].as_str().unwrap();
+        let payload = [b"\x03".as_slice(), sql.as_bytes()].concat();
+        let decision = protocol_mysql::decide_com_query(
+            &payload,
+            &session,
+            scope["default_db"].as_str().unwrap(),
+        )
+        .unwrap();
+        let floor = protocol_mysql::engine_safety::engine_safety_hard_deny(
+            true,
+            decision.statements.len(),
+            decision.category,
+        );
+        let on = if floor.is_some() {
+            Decision::Block
+        } else {
+            decision.decision
+        };
+        println!(
+            "FLAG_DIFF {}",
+            json!({"corpus":"golden", "id":row["id"], "off":decision.decision, "on":on, "off_reason":decision.reason_code, "on_reason":floor.unwrap_or(&decision.reason_code), "changed":decision.decision != on || floor.is_some()})
+        );
+    }
+}
+
+async fn measure_golden_wire(enabled: bool) -> Vec<Value> {
+    let harness = start_harness_with_safety(MysqlPolicyRuntime::default(), enabled).await;
+    let mut outcomes = Vec::new();
+    for line in
+        include_str!("../../../tests/fixtures/golden-decision-corpus/decisions.jsonl").lines()
+    {
+        let row: Value = serde_json::from_str(line).unwrap();
+        if row["protocol"] != "mysql" {
+            continue;
+        }
+        let db = row["input"]["request_context"]["default_db"]
+            .as_str()
+            .unwrap();
+        let mut conn = app_conn(harness.address, db).await;
+        let before = harness.review_count.load(Ordering::SeqCst);
+        let result = conn
+            .query_drop(row["input"]["raw_input"].as_str().unwrap())
+            .await;
+        let error = result.as_ref().err().map(ToString::to_string);
+        let outcome = if harness.review_count.load(Ordering::SeqCst) > before {
+            "REQUIRE_APPROVAL"
+        } else if error
+            .as_ref()
+            .is_some_and(|error| error.contains("BLOCKED by AXIS"))
+        {
+            "BLOCK"
+        } else if result.is_ok() {
+            "ALLOW"
+        } else {
+            "SERVER_ERROR"
+        };
+        assert_ne!(outcome, "SERVER_ERROR", "{}: {error:?}", row["id"]);
+        outcomes.push(json!({"id":row["id"], "outcome":outcome, "error":error}));
+        conn.disconnect().await.unwrap();
+    }
+    assert_eq!(outcomes.len(), 12);
+    outcomes
 }

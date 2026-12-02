@@ -333,6 +333,10 @@ async fn phase5a_closure_block_wire() {
         .with_test_writer()
         .set_default();
     let config = TapConfig {
+        engine_safety: protocol_mysql::engine_metadata::EngineSafetyConfig {
+            enabled: false,
+            ..Default::default()
+        },
         mysql_policy: policy(Decision::Block),
         log_events: false,
         ..Default::default()
@@ -361,6 +365,10 @@ async fn phase5a_closure_approval_wire() {
         .set_default();
     let (tx, mut rx) = mpsc::channel(4);
     let config = TapConfig {
+        engine_safety: protocol_mysql::engine_metadata::EngineSafetyConfig {
+            enabled: false,
+            ..Default::default()
+        },
         mysql_policy: policy(Decision::RequireApproval),
         approval_review_tx: Some(tx),
         audit_sink: Some(audit_fixture::sink()),

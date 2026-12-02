@@ -94,8 +94,8 @@ pub(crate) fn foreign_key_evidence(
 /// Phase E1/E2/E4 runtime configuration, carried in TapConfig.
 #[derive(Debug, Clone)]
 pub struct EngineSafetyConfig {
-    /// Master switch for Phase E engine-safety behavior (default false to keep
-    /// Phase A-D fixtures byte-identical; production MySQL integration enables it).
+    /// Master switch for Phase E engine-safety behavior, enabled by default.
+    /// Legacy protocol-only fixtures must explicitly opt out.
     pub enabled: bool,
     /// E1(b) service account. Missing credentials with enabled=true fail closed:
     /// every resolution returns Unknown and writes escalate to approval.
@@ -125,7 +125,7 @@ pub struct EngineSafetyConfig {
 impl Default for EngineSafetyConfig {
     fn default() -> Self {
         Self {
-            enabled: false,
+            enabled: true,
             introspection_user: None,
             introspection_password: None,
             cache_ttl: Duration::from_secs(300),

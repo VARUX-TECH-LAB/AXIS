@@ -7,7 +7,7 @@ use axis_policy::effective_policy::{
 fn phase5a3_protocol_identity_changes_only_for_mysql() {
     assert_eq!(AXIS_DECISION_ENGINE_VERSION, "axis-decision-engine/1");
     assert_eq!(AXIS_PG_INVARIANT_VERSION, "protocol-pg-invariants/1");
-    assert_eq!(AXIS_MYSQL_INVARIANT_VERSION, "protocol-mysql-invariants/8");
+    assert_eq!(AXIS_MYSQL_INVARIANT_VERSION, "protocol-mysql-invariants/9");
     assert_eq!(axis_contract::IR_VERSION, "2");
     let pg_before = compute_effective_policy_id(
         "bundle",

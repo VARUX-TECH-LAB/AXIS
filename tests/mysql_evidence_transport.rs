@@ -246,6 +246,8 @@ async fn real_mysql_signed_transport_asymmetric_failure_and_recovery() {
         log_events: false,
         ..Default::default()
     };
+    // Isolate audit transport failures from engine/catalog breaker escalation.
+    config.engine_safety.enabled = false;
     config.engine_safety.approval_timeout = Duration::from_millis(800);
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let port = listener.local_addr().unwrap().port();
