@@ -36,8 +36,8 @@ Environment:
 | PostgreSQL test container | Available through the existing real-driver harness. |
 | Node.js | Available: `node --version` returned `v24.15.0`. |
 | npm | Available through `npm.cmd --version`, returned `11.12.1`; PowerShell blocks `npm.ps1` under the current execution policy. |
-| Java | User-local Temurin JDK installed under `C:\Users\V_LC\.axis-tools\jdk-21.0.11+10`; `java --version` returned `openjdk 21.0.11`. |
-| Maven | User-local Maven installed under `C:\Users\V_LC\.axis-tools\apache-maven-3.9.11`; `mvn --version` returned `Apache Maven 3.9.11`. |
+| Java | User-local Temurin JDK installed under `<repo>/.axis-tools/jdk-21.0.11+10`; `java --version` returned `openjdk 21.0.11`. |
+| Maven | User-local Maven installed under `<repo>/.axis-tools/apache-maven-3.9.11`; `mvn --version` returned `Apache Maven 3.9.11`. |
 
 Observed recon evidence:
 
