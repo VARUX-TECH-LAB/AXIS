@@ -534,6 +534,10 @@ pub fn mysql_database_security_hard_deny(db: &str) -> Option<MysqlInvariantDeny>
 pub(crate) fn mysql_command_security_hard_deny(code: CommandCode) -> Option<&'static str> {
     if code == CommandCode::ChangeUser {
         Some("mysql.change_user_hard_deny")
+    } else if code == CommandCode::ProcessKill {
+        Some("admin_blocked")
+    } else if code == CommandCode::Debug {
+        Some("mysql.debug_hard_deny")
     } else if crate::security::is_replication_command(code) {
         Some("mysql.replication_command_hard_deny")
     } else {

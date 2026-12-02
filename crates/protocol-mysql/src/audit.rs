@@ -149,6 +149,13 @@ impl std::fmt::Display for EngineTag {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "event_type")]
 pub enum AuditEvent {
+    /// Explicit command-phase control decision, emitted before forwarding/ERR.
+    ControlCommandDecision {
+        command: String,
+        decision: String,
+        reason_code: String,
+        active_database: Option<String>,
+    },
     /// E3: an implicit-commit boundary was crossed (statement executed upstream OK
     /// while a transaction was active). Separate from transaction state events.
     ImplicitCommitBoundary {

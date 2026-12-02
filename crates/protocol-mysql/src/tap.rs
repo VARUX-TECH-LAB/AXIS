@@ -935,6 +935,29 @@ pub async fn relay_session_linked(
     Ok(())
 }
 
+/// COM_FIELD_LIST is a wire identifier, not SQL: never interpolate it into SQL.
+fn field_list_effects(
+    payload: &[u8],
+    session: &MySqlSessionState,
+) -> Result<axis_contract::EffectSet, &'static str> {
+    let bytes = payload.get(1..).ok_or("malformed_field_list")?;
+    let end = bytes
+        .iter()
+        .position(|b| *b == 0)
+        .ok_or("malformed_field_list")?;
+    let table = decode_sql_bytes(&bytes[..end], session.charset_client)
+        .map_err(|_| "field_list_charset_decode")?;
+    if table.is_empty() || bytes[end + 1..].contains(&0) {
+        return Err("malformed_field_list");
+    }
+    let mut target = axis_contract::Target::new(axis_contract::TargetKind::Table, table);
+    target.db.clone_from(&session.active_database);
+    Ok(crate::effects::wire_effect(
+        target,
+        axis_contract::Effect::Read,
+    ))
+}
+
 pub struct DrainClientCtx<'a> {
     pub buf: &'a mut Vec<u8>,
     pub decoder: &'a mut FrameDecoder,
@@ -1023,6 +1046,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
 
                 let should_forward: bool;
                 let mut synthesized_err: Option<Vec<u8>> = None;
+                let mut control_reason: Option<String> = None;
                 let mut event_override: Option<crate::connection_state::ConnectionEvent> = None;
                 // FAZ F (F1): when set, forward this rewritten client payload
                 // instead of the raw bytes (capability stripping).
@@ -1191,10 +1215,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                     ));
                 } else if is_command_phase {
                     match recognized {
-                        Some(code)
-                            if crate::policy_bridge::mysql_command_security_hard_deny(code)
-                                == Some("mysql.change_user_hard_deny") =>
-                        {
+                        Some(CommandCode::ChangeUser) => {
                             // Part 04 §12: DENY
                             should_forward = false;
                             let err_seq = packet.sequence_id.wrapping_add(1);
@@ -2209,10 +2230,13 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                             should_forward = true;
                             info!("COM_RESET_CONNECTION queued pending reset");
                         }
-                        Some(code)
-                            if crate::policy_bridge::mysql_command_security_hard_deny(code)
-                                == Some("mysql.replication_command_hard_deny") =>
-                        {
+                        Some(
+                            code @ (CommandCode::BinlogDump
+                            | CommandCode::TableDump
+                            | CommandCode::ConnectOut
+                            | CommandCode::RegisterSlave
+                            | CommandCode::BinlogDumpGtid),
+                        ) => {
                             // FAZ F (F3): replication data-plane denied in v1
                             // (Part 06 §24, Part 03 §8). Reject-path: deny ERR,
                             // 0 bytes upstream, connection stays alive, no
@@ -2243,22 +2267,107 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                 "FAZ F: denied replication command"
                             );
                         }
-                        Some(_) => {
-                            should_forward = true;
+                        Some(CommandCode::ProcessKill) => {
+                            // Same ERR/reason as baseline SQL KILL; no policy input.
+                            should_forward = false;
+                            control_reason =
+                                crate::policy_bridge::mysql_command_security_hard_deny(
+                                    CommandCode::ProcessKill,
+                                )
+                                .map(str::to_owned);
+                            synthesized_err = Some(synthesize_policy_block(
+                                packet.sequence_id.wrapping_add(1),
+                                "BLOCKED by AXIS policy: admin_blocked (default.block_admin)",
+                            ));
+                        }
+                        Some(CommandCode::Debug) => {
+                            should_forward = false;
+                            control_reason = Some("mysql.debug_hard_deny".to_owned());
+                            synthesized_err = Some(synthesize_policy_block(
+                                packet.sequence_id.wrapping_add(1),
+                                "BLOCKED by AXIS invariant: mysql.debug_hard_deny",
+                            ));
+                        }
+                        Some(CommandCode::SetOption) => {
+                            // With MULTI_STATEMENTS absent, the effect parser's
+                            // MultiStatementAmbiguity/Block floor still rejects a
+                            // batch, independently of policy or server option state.
+                            should_forward = matches!(packet.payload.as_slice(), [0x1b, 0 | 1, 0]);
+                            control_reason = Some("mysql.set_option".to_owned());
+                            if !should_forward {
+                                synthesized_err = Some(synthesize_policy_block(
+                                    packet.sequence_id.wrapping_add(1),
+                                    "BLOCKED by AXIS: malformed COM_SET_OPTION",
+                                ));
+                            }
+                        }
+                        Some(CommandCode::FieldList) => {
+                            let result =
+                                field_list_effects(&packet.payload, session).map(|effects| {
+                                    let mut cls =
+                                        crate::classifier::classify_mysql_sql("SELECT 1", "")
+                                            .expect("constant valid metadata query");
+                                    cls.sql_normalized = "COM_FIELD_LIST".to_owned();
+                                    config.mysql_policy.evaluate_effects(
+                                        &cls,
+                                        "COM_FIELD_LIST",
+                                        MysqlDecisionPhase::ComQuery,
+                                        &MysqlPolicyOptions::default(),
+                                        effects,
+                                    )
+                                });
+                            should_forward =
+                                matches!(&result, Ok(r) if r.decision == Decision::Allow);
+                            let reason = match result {
+                                Ok(r) => r.reason_code,
+                                Err(reason) => reason.to_owned(),
+                            };
+                            if !should_forward {
+                                synthesized_err = Some(synthesize_policy_block(
+                                    packet.sequence_id.wrapping_add(1),
+                                    &format!("BLOCKED by AXIS: COM_FIELD_LIST {reason}"),
+                                ));
+                            }
+                            control_reason = Some(reason);
+                        }
+                        Some(CommandCode::Statistics) => {
+                            should_forward = packet.payload.len() == 1;
+                            control_reason = Some("mysql.statistics".to_owned());
+                            if !should_forward {
+                                synthesized_err = Some(synthesize_policy_block(
+                                    packet.sequence_id.wrapping_add(1),
+                                    "BLOCKED by AXIS: malformed COM_STATISTICS",
+                                ));
+                            }
+                        }
+                        Some(CommandCode::Quit) => {
+                            should_forward = packet.payload.len() == 1;
+                            control_reason = Some("mysql.quit".to_owned());
+                            if !should_forward {
+                                synthesized_err = Some(synthesize_policy_block(
+                                    packet.sequence_id.wrapping_add(1),
+                                    "BLOCKED by AXIS: malformed COM_QUIT",
+                                ));
+                                // A rejected teardown must not move the parser out
+                                // of CommandReady and expose the phase relay path.
+                                event_override =
+                                    Some(crate::connection_state::ConnectionEvent::ClientCommand {
+                                        raw_byte: Some(CommandCode::Quit.to_byte()),
+                                    });
+                            }
                         }
                         None => {
-                            if unknown {
-                                should_forward = false;
-                                let err_seq = packet.sequence_id.wrapping_add(1);
-                                let msg = format!(
-                                    "BLOCKED by AXIS: unknown command 0x{:02X}",
-                                    packet.payload[0]
-                                );
-                                let err_pkt = synthesize_policy_block(err_seq, &msg);
-                                synthesized_err = Some(err_pkt);
+                            should_forward = false;
+                            let msg = if unknown {
+                                format!("unknown command 0x{:02X}", packet.payload[0])
                             } else {
-                                should_forward = true;
-                            }
+                                "empty command payload".to_owned()
+                            };
+                            control_reason = Some(msg.clone());
+                            synthesized_err = Some(synthesize_policy_block(
+                                packet.sequence_id.wrapping_add(1),
+                                &format!("BLOCKED by AXIS: {msg}"),
+                            ));
                         }
                     }
                 } else if let Some(err_pkt) = tls_enforced_deny {
@@ -2268,6 +2377,22 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                     synthesized_err = Some(err_pkt);
                 } else {
                     should_forward = true;
+                }
+
+                if let Some(reason_code) = control_reason {
+                    let event = AuditEvent::ControlCommandDecision {
+                        command: recognized
+                            .map_or("EMPTY_OR_UNKNOWN", CommandCode::as_str)
+                            .to_owned(),
+                        decision: if should_forward { "ALLOW" } else { "BLOCK" }.to_owned(),
+                        reason_code,
+                        active_database: session.active_database.clone(),
+                    };
+                    if let Some(lks) = links {
+                        emit_audit(lks, event);
+                    } else {
+                        info!(target: "axis_mysql_audit", event = %event.to_json(), "control command decision");
+                    }
                 }
 
                 // Determine event to observe (override for ChangeUser deny)

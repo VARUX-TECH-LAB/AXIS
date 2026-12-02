@@ -26,7 +26,7 @@ pub const AXIS_DECISION_ENGINE_VERSION: &str = "axis-decision-engine/1";
 pub const AXIS_PG_INVARIANT_VERSION: &str = "protocol-pg-invariants/1";
 
 /// Manually bumped when MySQL invariant or hard-deny behavior changes.
-pub const AXIS_MYSQL_INVARIANT_VERSION: &str = "protocol-mysql-invariants/7";
+pub const AXIS_MYSQL_INVARIANT_VERSION: &str = "protocol-mysql-invariants/8";
 
 const DOMAIN: &[u8] = b"axis-effective-policy-id-v1";
 
