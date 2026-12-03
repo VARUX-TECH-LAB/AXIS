@@ -79,3 +79,5 @@ pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");
 #[cfg(test)]
 #[path = "../tests/support/mod.rs"]
 mod test_support;
+
+pub mod mysql_signed_audit;

@@ -4,7 +4,6 @@
 
 use protocol_mysql::approval::{ApprovalOutcome, ApprovalReview};
 use protocol_mysql::audit::AuditEvent;
-use protocol_mysql::audit_transport::MysqlAuditSink;
 use protocol_mysql::engine_metadata::EngineSafetyConfig;
 use protocol_mysql::tap::{MySqlTapListener, TapConfig};
 
@@ -52,7 +51,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             std::path::Path::new(&key),
         )?,
     );
-    let audit = varux_db_guard::audit::mysql_transport::MysqlSignedAudit::new(
+    let audit = varux_db_guard::audit::mysql_transport::new_signed_audit(
         logger,
         1024,
         std::time::Duration::from_secs(2),
@@ -79,6 +78,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
     let config = TapConfig {
         engine_safety,
+        approval_writer: Some(audit.clone()),
         audit_sink: Some(audit),
         approval_review_tx,
         log_events: true,

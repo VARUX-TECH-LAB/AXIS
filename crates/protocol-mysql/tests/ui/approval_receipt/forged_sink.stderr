@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/ui/approval_receipt/forged_sink.rs:16:57
+   |
+16 |         let receipt = MysqlSignedAudit::commit_approved(&sink, event, "session-a").await;
+   |                       --------------------------------- ^^^^^ expected `&MysqlSignedAudit`, found `&AdapterSelectedAck`
+   |                       |
+   |                       arguments to this function are incorrect
+   |
+   = note: expected reference `&MysqlSignedAudit`
+              found reference `&AdapterSelectedAck`
+note: method defined here
+  --> src/mysql_signed_audit.rs
+   |
+   |     pub async fn commit_approved(
+   |                  ^^^^^^^^^^^^^^^

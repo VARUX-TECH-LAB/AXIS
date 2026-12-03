@@ -1,0 +1,160 @@
+$ cargo +1.95.0 test -p axis-audit --test receipt_ui -- --nocapture
+   Compiling libc v0.2.191
+   Compiling memchr v2.8.3
+   Compiling num-traits v0.2.19
+   Compiling getrandom v0.4.3
+   Compiling zeroize v1.9.2
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling digest v0.11.3
+   Compiling tracing-core v0.1.36
+   Compiling sha2 v0.11.2
+   Compiling serde_json v1.0.154
+   Compiling uuid v1.29.3
+   Compiling serde_derive v1.0.229
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling tracing-attributes v0.1.31
+   Compiling serde v1.0.229
+   Compiling curve25519-dalek v5.1.0
+   Compiling tracing v0.1.44
+   Compiling chrono v0.4.45
+   Compiling trybuild v1.0.126
+   Compiling ed25519-dalek v3.0.0
+   Compiling axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.88s
+     Running tests/receipt_ui.rs (target/debug/deps/receipt_ui-a22c0f5e0b46a84a)
+
+running 1 test
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.191
+   Compiling num-traits v0.2.19
+   Compiling getrandom v0.4.3
+    Checking memchr v2.8.3
+    Checking zeroize v1.9.2
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+    Checking digest v0.11.3
+    Checking tracing-core v0.1.36
+    Checking sha2 v0.11.2
+    Checking serde_json v1.0.154
+    Checking uuid v1.29.3
+   Compiling serde_derive v1.0.229
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling tracing-attributes v0.1.31
+    Checking curve25519-dalek v5.1.0
+    Checking serde v1.0.229
+    Checking chrono v0.4.45
+    Checking tracing v0.1.44
+    Checking ed25519-dalek v3.0.0
+    Checking axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Checking axis-audit-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-audit)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.21s
+
+
+test tests/ui/clone.rs ... ok
+test tests/ui/constructor.rs ... mismatch
+
+EXPECTED:
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0599]: no associated function or constant named `new` found for struct `ApprovalReceipt` in the current scope
+ --> tests/ui/constructor.rs:3:30
+  |
+3 |     let _ = ApprovalReceipt::new("event".into(), "wire".into(), "session".into());
+  |                              ^^^ associated function or constant not found in `ApprovalReceipt`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+ACTUAL OUTPUT:
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0599]: no function or associated item named `new` found for struct `ApprovalReceipt` in the current scope
+ --> tests/ui/constructor.rs:3:30
+  |
+3 |     let _ = ApprovalReceipt::new("event".into(), "wire".into(), "session".into());
+  |                              ^^^ function or associated item not found in `ApprovalReceipt`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+note: If the actual output is the correct output you can bless it by rerunning
+      your test with the environment variable TRYBUILD=overwrite
+
+test tests/ui/copy.rs ... ok
+test tests/ui/default.rs ... ok
+test tests/ui/deserialize.rs ... mismatch
+
+EXPECTED:
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0277]: the trait bound `ApprovalReceipt: serde::Deserialize<'de>` is not satisfied
+ --> tests/ui/deserialize.rs:2:38
+  |
+2 | fn main() { let _: ApprovalReceipt = serde_json::from_str("{}").unwrap(); }
+  |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `serde_core::de::Deserialize<'_>` is not implemented for `ApprovalReceipt`
+  |
+  = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `ApprovalReceipt` type
+  = note: for types from other crates check whether the crate offers a `serde` feature flag
+  = help: the following other types implement trait `serde_core::de::Deserialize<'de>`:
+            &'a Path
+            &'a RawValue
+            &'a [u8]
+            &'a str
+            ()
+            (T,)
+            (T0, T1)
+            (T0, T1, T2)
+          and $N others
+note: required by a bound in `serde_json::from_str`
+ --> $CARGO/serde_json-$VERSION/src/de.rs
+  |
+  | pub fn from_str<'a, T>(s: &'a str) -> Result<T>
+  | where
+  |     T: de::Deserialize<'a>,
+  |        ^^^^^^^^^^^^^^^^^^^ required by this bound in `from_str`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+ACTUAL OUTPUT:
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0277]: the trait bound `ApprovalReceipt: serde::Deserialize<'de>` is not satisfied
+ --> tests/ui/deserialize.rs:2:38
+  |
+2 | fn main() { let _: ApprovalReceipt = serde_json::from_str("{}").unwrap(); }
+  |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `serde_core::de::Deserialize<'_>` is not implemented for `ApprovalReceipt`
+  |
+  = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `ApprovalReceipt` type
+  = note: for types from other crates check whether the crate offers a `serde` feature flag
+  = help: the following other types implement trait `serde_core::de::Deserialize<'de>`:
+            &'a Path
+            &'a RawValue
+            &'a [u8]
+            &'a str
+            ()
+            (T,)
+            (T0, T1)
+            (T0, T1, T2)
+          and $N others
+note: required by a bound in `serde_json::from_str`
+ --> $CARGO/serde_json-$VERSION/src/de.rs
+  |
+  | pub fn from_str<'a, T>(s: &'a str) -> Result<T>
+  |        -------- required by a bound in this function
+  | where
+  |     T: de::Deserialize<'a>,
+  |        ^^^^^^^^^^^^^^^^^^^ required by this bound in `from_str`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+note: If the actual output is the correct output you can bless it by rerunning
+      your test with the environment variable TRYBUILD=overwrite
+
+test tests/ui/fields.rs ... ok
+
+
+
+thread 'sealed_fields_do_not_solve_ack_provenance' (133250) panicked at /home/vl3/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/trybuild-1.0.126/src/run.rs:104:13:
+2 of 6 tests failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test sealed_fields_do_not_solve_ack_provenance ... FAILED
+
+failures:
+
+failures:
+    sealed_fields_do_not_solve_ack_provenance
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.47s
+
+error: test failed, to rerun pass `-p axis-audit --test receipt_ui`

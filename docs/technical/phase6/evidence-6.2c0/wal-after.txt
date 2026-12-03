@@ -1,0 +1,23 @@
+   Compiling zeroize v1.9.2
+   Compiling syn v2.0.119
+   Compiling digest v0.11.3
+   Compiling serde_json v1.0.154
+   Compiling tracing-core v0.1.36
+   Compiling sha2 v0.11.2
+   Compiling trybuild v1.0.126
+   Compiling axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling tracing-attributes v0.1.31
+   Compiling curve25519-dalek v5.1.0
+   Compiling tracing v0.1.44
+   Compiling ed25519-dalek v3.0.0
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.81s
+     Running unittests src/lib.rs (target/debug/build/axis-audit/88b26ca733c80537/out/axis_audit-88b26ca733c80537)
+
+running 1 test
+fixed_wal_bytes=5618 last_hash=Some("5c7ae85b4fc22023bc6b2dd489ce4bff2b7ee93b46bb49a98ba8c691bd90a2f9")
+test logger::fixed_wal_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

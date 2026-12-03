@@ -1,0 +1,19 @@
+protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+├── axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+├── axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+├── axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
+├── axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+├── bytes v1.12.2
+├── chrono v0.4.45
+├── mysql_async v0.34.2
+├── rustls v0.23.46
+├── rustls-pki-types v1.16.0
+├── serde v1.0.229
+├── serde_json v1.0.154
+├── sha2 v0.10.9
+├── sqlparser v0.53.0
+├── thiserror v1.0.69
+├── tokio v1.54.1
+├── tokio-rustls v0.26.6
+├── tracing v0.1.44
+└── uuid v1.29.3

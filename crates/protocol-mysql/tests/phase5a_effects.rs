@@ -364,6 +364,7 @@ async fn phase5a_closure_approval_wire() {
         .with_test_writer()
         .set_default();
     let (tx, mut rx) = mpsc::channel(4);
+    let signed_audit = audit_fixture::sink();
     let config = TapConfig {
         engine_safety: protocol_mysql::engine_metadata::EngineSafetyConfig {
             enabled: false,
@@ -371,7 +372,8 @@ async fn phase5a_closure_approval_wire() {
         },
         mysql_policy: policy(Decision::RequireApproval),
         approval_review_tx: Some(tx),
-        audit_sink: Some(audit_fixture::sink()),
+        audit_sink: Some(signed_audit.clone()),
+        approval_writer: Some(signed_audit),
         log_events: false,
         ..Default::default()
     };
@@ -476,9 +478,11 @@ async fn phase5a_live_catalog_keeps_view_dependencies_opaque() {
     let address = listener.local_addr().unwrap();
     let (review_tx, mut review_rx) = mpsc::channel(4);
     let (events, _receiver) = mpsc::channel(64);
+    let signed_audit = audit_fixture::sink();
     let mut config = TapConfig {
         approval_review_tx: Some(review_tx),
-        audit_sink: Some(audit_fixture::sink()),
+        audit_sink: Some(signed_audit.clone()),
+        approval_writer: Some(signed_audit),
         log_events: false,
         default_db: "axis_oracle".to_owned(),
         ..Default::default()

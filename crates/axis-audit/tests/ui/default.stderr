@@ -1,0 +1,5 @@
+error[E0277]: the trait bound `ApprovalReceipt: Default` is not satisfied
+ --> tests/ui/default.rs:2:38
+  |
+2 | fn main() { let _: ApprovalReceipt = Default::default(); }
+  |                                      ^^^^^^^^^^^^^^^^^^ the trait `Default` is not implemented for `ApprovalReceipt`

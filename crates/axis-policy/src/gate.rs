@@ -1,6 +1,7 @@
 //! Sealed, move-only gate capabilities. Stage A defines types only: no adapter
 //! uses these types yet, and minting is not proof of durable audit or forwarding.
 
+use axis_audit::ApprovalReceipt;
 use axis_contract::{Decision, LegacyRequestContext, OperatingMode};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -147,6 +148,12 @@ impl ExecutionPermit {
 pub enum MintError {
     #[error("execution permit requires Allow, got {0:?}")]
     NotAllowed(Decision),
+    #[error("approved execution requires RequireApproval, got {0:?}")]
+    NotApproval(Decision),
+    #[error("approval receipt wire hash differs from permit bytes")]
+    WireHashMismatch,
+    #[error("approval receipt session differs from permit session")]
+    SessionMismatch,
     #[error("evaluation and session epoch snapshots differ")]
     EpochMismatch,
     #[error("session permit sequence exhausted")]
@@ -165,6 +172,34 @@ pub fn mint(
     if decision.result.decision != Decision::Allow {
         return Err(MintError::NotAllowed(decision.result.decision));
     }
+    mint_evaluated(decision, bytes, session)
+}
+
+/// Consumes a receipt issued by the concrete signed WAL writer. This phase has
+/// no production caller: connecting held commands to permits belongs to C1.
+pub fn mint_approved(
+    decision: EvaluatedDecision,
+    receipt: ApprovalReceipt,
+    bytes: Vec<u8>,
+    session: &mut PermitSession,
+) -> Result<ExecutionPermit, MintError> {
+    if decision.result.decision != Decision::RequireApproval {
+        return Err(MintError::NotApproval(decision.result.decision));
+    }
+    if receipt.session_id() != session.session_id {
+        return Err(MintError::SessionMismatch);
+    }
+    if receipt.wire_hash() != format!("{:x}", Sha256::digest(&bytes)) {
+        return Err(MintError::WireHashMismatch);
+    }
+    mint_evaluated(decision, bytes, session)
+}
+
+fn mint_evaluated(
+    decision: EvaluatedDecision,
+    bytes: Vec<u8>,
+    session: &mut PermitSession,
+) -> Result<ExecutionPermit, MintError> {
     if decision.epochs != session.epochs {
         return Err(MintError::EpochMismatch);
     }

@@ -27,12 +27,14 @@ async fn run(scenario: &str) {
     );
     let counter = Arc::new(AtomicU64::new(0));
     let (audit_tx, mut audit_rx) = mpsc::channel(128);
+    let signed_audit = audit_fixture::sink();
     let links = TapSessionLinks {
         resolver: EngineMetadataResolver::new("127.0.0.1".to_owned(), 3307, &cfg.engine_safety),
         gate: Arc::new(ApprovalGate::new(8)),
         upstream_forward_bytes: counter.clone(),
         audit_tx: Some(audit_tx),
-        audit_sink: Some(audit_fixture::sink()),
+        audit_sink: Some(signed_audit.clone()),
+        approval_writer: Some(signed_audit),
         config: cfg.engine_safety.clone(),
     };
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();

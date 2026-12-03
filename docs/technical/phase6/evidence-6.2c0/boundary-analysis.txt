@@ -1,0 +1,43 @@
+BEFORE EXTRACTION (36715785)
+AuditEvent / AuditEventType / SqlEvidence:
+- ActorType (gate::types re-export) -> axis_contract::ActorType
+- PreparedStatementContext (session::types re-export) -> axis_contract::PreparedStatementContext
+- Decision, DecisionClassification, RiskLevel (policy::types re-export) -> axis_contract types
+- serde Value, uuid: no root dependency
+compute_audit_event_hash: AuditEvent + serde_json + sha2; no additional root dependency.
+AuditLogger WAL/signature/projection/runtime:
+- RequestContext in record_result_evidence_commit_failure -> axis_contract::LegacyRequestContext
+- CheckpointConfig/CheckpointRuntime -> root checkpoint scheduler
+- signer -> signing.rs; crash hooks -> crash_test_hooks.rs
+- projection is JSONL file append only; NO dependency on audit::index.
+- checkpoint_eligible excludes AuditCheckpointAnchorFailed to avoid recursive scheduling.
+signing.rs: no root domain dependency; only crash hooks + external libraries.
+checkpoint.rs:
+- AuditLogger + checkpoint_anchor_failed_event (root event constructor)
+- AuditSigner, KeyEpoch, timestamp/signature helpers
+- reqwest blocking webhook client; file replica; scheduler thread
+crash_test_hooks.rs: no root dependency (OS/filesystem/env only).
+Root event constructors (remain root):
+- fingerprint_sql, normalize_sql[_with_status], Operation, QueryType, ScopeEstimate, SqlTarget
+- ActorType, RequestContext, EvaluationResult, DecisionExplain
+- active_pg_effective_policy_id, ActivePolicyMetadata
+- approval::store::FullSqlUnavailableMigrationEntry
+- SignedCheckpoint for checkpoint warning event constructor
+- build env AXIS_GIT_COMMIT
+Root unit tests (remain root): verifier::test_support and verify_audit_log.
+
+DECISION
+Receipt needs only successful signed WAL append + sync_all. Projection is a
+post-WAL optional best-effort file copy; no index is required. Keep its existing
+implementation with the concrete writer to preserve behavior. Checkpoint runtime,
+anchors, retry scheduling and failure event construction stay root. Move only
+SignedCheckpoint/sign_checkpoint with signing primitive into axis-audit; root
+facade invokes optional checkpoint scheduling AFTER the core returns committed
+event data. No checkpoint/callback/trait can issue an ApprovalReceipt.
+All domain field types already live in axis-contract; no domain type move or
+serde representation change is necessary. There is no unavoidable cycle.
+
+TRUST ROOT
+The installing binary selects which file and signing key the writer uses. This
+is configuration. Claim: if a receipt exists, a signed approval event has been
+fsync'ed to that file. Correctness of that configuration is outside this claim.

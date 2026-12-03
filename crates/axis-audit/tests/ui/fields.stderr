@@ -1,0 +1,32 @@
+error[E0616]: field `event_hash` of struct `ApprovalReceipt` is private
+ --> tests/ui/fields.rs:4:21
+  |
+4 |     let _ = receipt.event_hash;
+  |                     ^^^^^^^^^^ private field
+  |
+help: a method `event_hash` also exists, call it with parentheses
+  |
+4 |     let _ = receipt.event_hash();
+  |                               ++
+
+error[E0616]: field `wire_hash` of struct `ApprovalReceipt` is private
+ --> tests/ui/fields.rs:5:21
+  |
+5 |     let _ = receipt.wire_hash;
+  |                     ^^^^^^^^^ private field
+  |
+help: a method `wire_hash` also exists, call it with parentheses
+  |
+5 |     let _ = receipt.wire_hash();
+  |                              ++
+
+error[E0616]: field `session_id` of struct `ApprovalReceipt` is private
+ --> tests/ui/fields.rs:6:21
+  |
+6 |     let _ = receipt.session_id;
+  |                     ^^^^^^^^^^ private field
+  |
+help: a method `session_id` also exists, call it with parentheses
+  |
+6 |     let _ = receipt.session_id();
+  |                               ++

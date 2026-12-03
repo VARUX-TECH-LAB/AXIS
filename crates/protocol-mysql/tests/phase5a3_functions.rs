@@ -360,9 +360,11 @@ async fn phase5a3_live_native_catalog_and_negative_wire() {
         }
     });
     let drain = tokio::spawn(async move { while event_rx.recv().await.is_some() {} });
+    let signed_audit = audit_fixture::sink();
     let config = TapConfig {
         approval_review_tx: Some(review_tx),
-        audit_sink: Some(audit_fixture::sink()),
+        audit_sink: Some(signed_audit.clone()),
+        approval_writer: Some(signed_audit),
         mysql_policy: policy,
         engine_safety: metadata,
         default_db: "prod_main".into(),

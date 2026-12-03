@@ -1,0 +1,1 @@
+PASS wal=tests/fixtures/audit-historical-v0/audit.log verified_events=24 last_event_hash=b73d6b132968309e1ffb088da4e4e9a101c2fdeb07b9570fe02acfbb3f03b8e0

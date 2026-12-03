@@ -1,0 +1,50 @@
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.96s
+     Running tests/receipt_ui.rs (target/debug/build/axis-audit/6213f3689909847e/out/receipt_ui-6213f3689909847e)
+
+running 1 test
+    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Checking axis-audit-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-audit)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.43s
+
+
+test tests/ui/clone.rs ... ok
+test tests/ui/copy.rs ... ok
+test tests/ui/default.rs ... ok
+test tests/ui/deserialize.rs ... wip
+
+NOTE: writing the following output to `tests/ui/deserialize.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0277]: the trait bound `ApprovalReceipt: serde::Deserialize<'de>` is not satisfied
+ --> tests/ui/deserialize.rs:3:33
+  |
+3 | fn main() { needs_deserialize::<ApprovalReceipt>(); }
+  |                                 ^^^^^^^^^^^^^^^ the trait `for<'de> Deserialize<'de>` is not implemented for `ApprovalReceipt`
+  |
+  = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `ApprovalReceipt` type
+  = note: for types from other crates check whether the crate offers a `serde` feature flag
+  = help: the following other types implement trait `Deserialize<'de>`:
+            &'a Path
+            &'a [u8]
+            &'a serde_json::raw::RawValue
+            &'a str
+            ()
+            (T,)
+            (T0, T1)
+            (T0, T1, T2)
+          and $N others
+note: required by a bound in `needs_deserialize`
+ --> tests/ui/deserialize.rs:2:25
+  |
+2 | fn needs_deserialize<T: for<'de> serde::Deserialize<'de>>() {}
+  |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `needs_deserialize`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/fields.rs ... ok
+test tests/ui/constructor.rs ... ok
+
+
+test sealed_fields_do_not_solve_ack_provenance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+

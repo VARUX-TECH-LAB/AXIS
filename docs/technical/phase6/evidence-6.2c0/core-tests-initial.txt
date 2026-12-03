@@ -1,0 +1,265 @@
+   Compiling thiserror-impl v1.0.69
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+   Compiling thiserror v1.0.69
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.86s
+     Running unittests src/lib.rs (target/debug/build/axis-audit/88b26ca733c80537/out/axis_audit-88b26ca733c80537)
+
+running 1 test
+fixed_wal_bytes=5618 last_hash=Some("5c7ae85b4fc22023bc6b2dd489ce4bff2b7ee93b46bb49a98ba8c691bd90a2f9")
+test logger::fixed_wal_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/receipt_ui.rs (target/debug/build/axis-audit/6213f3689909847e/out/receipt_ui-6213f3689909847e)
+
+running 1 test
+    Checking zeroize v1.9.2
+   Compiling syn v2.0.119
+    Checking serde_core v1.0.229
+    Checking memchr v2.8.3
+    Checking digest v0.11.3
+    Checking libc v0.2.191
+    Checking tracing-core v0.1.36
+    Checking num-traits v0.2.19
+    Checking sha2 v0.11.2
+    Checking getrandom v0.4.3
+    Checking serde v1.0.229
+    Checking serde_json v1.0.154
+    Checking uuid v1.29.3
+    Checking chrono v0.4.45
+    Checking axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling tracing-attributes v0.1.31
+    Checking curve25519-dalek v5.1.0
+    Checking tracing v0.1.44
+    Checking ed25519-dalek v3.0.0
+    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Checking axis-audit-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-audit)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.77s
+
+
+test tests/ui/clone.rs ... wip
+
+NOTE: writing the following output to `tests/ui/clone.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0599]: no method named `clone` found for struct `ApprovalReceipt` in the current scope
+ --> tests/ui/clone.rs:2:62
+  |
+2 | fn clone_receipt(receipt: ApprovalReceipt) { let _ = receipt.clone(); }
+  |                                                              ^^^^^ method not found in `ApprovalReceipt`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/constructor.rs ... wip
+
+NOTE: writing the following output to `tests/ui/constructor.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0599]: no associated function or constant named `new` found for struct `ApprovalReceipt` in the current scope
+ --> tests/ui/constructor.rs:3:30
+  |
+3 |     let _ = ApprovalReceipt::new("event".into(), "wire".into(), "session".into());
+  |                              ^^^ associated function or constant not found in `ApprovalReceipt`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/copy.rs ... wip
+
+NOTE: writing the following output to `tests/ui/copy.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0277]: the trait bound `ApprovalReceipt: Copy` is not satisfied
+ --> tests/ui/copy.rs:3:26
+  |
+3 | fn main() { needs_copy::<ApprovalReceipt>(); }
+  |                          ^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `ApprovalReceipt`
+  |
+note: required by a bound in `needs_copy`
+ --> tests/ui/copy.rs:2:18
+  |
+2 | fn needs_copy<T: Copy>() {}
+  |                  ^^^^ required by this bound in `needs_copy`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/default.rs ... wip
+
+NOTE: writing the following output to `tests/ui/default.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0277]: the trait bound `ApprovalReceipt: Default` is not satisfied
+ --> tests/ui/default.rs:2:38
+  |
+2 | fn main() { let _: ApprovalReceipt = Default::default(); }
+  |                                      ^^^^^^^^^^^^^^^^^^ the trait `Default` is not implemented for `ApprovalReceipt`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/deserialize.rs ... wip
+
+NOTE: writing the following output to `tests/ui/deserialize.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0277]: the trait bound `ApprovalReceipt: serde::Deserialize<'de>` is not satisfied
+ --> tests/ui/deserialize.rs:2:38
+  |
+2 | fn main() { let _: ApprovalReceipt = serde_json::from_str("{}").unwrap(); }
+  |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `serde_core::de::Deserialize<'_>` is not implemented for `ApprovalReceipt`
+  |
+  = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `ApprovalReceipt` type
+  = note: for types from other crates check whether the crate offers a `serde` feature flag
+  = help: the following other types implement trait `serde_core::de::Deserialize<'de>`:
+            &'a Path
+            &'a RawValue
+            &'a [u8]
+            &'a str
+            ()
+            (T,)
+            (T0, T1)
+            (T0, T1, T2)
+          and $N others
+note: required by a bound in `serde_json::from_str`
+ --> $CARGO/serde_json-$VERSION/src/de.rs
+  |
+  | pub fn from_str<'a, T>(s: &'a str) -> Result<T>
+  | where
+  |     T: de::Deserialize<'a>,
+  |        ^^^^^^^^^^^^^^^^^^^ required by this bound in `from_str`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/fields.rs ... wip
+
+NOTE: writing the following output to `tests/ui/fields.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0616]: field `event_hash` of struct `ApprovalReceipt` is private
+ --> tests/ui/fields.rs:4:21
+  |
+4 |     let _ = receipt.event_hash;
+  |                     ^^^^^^^^^^ private field
+  |
+help: a method `event_hash` also exists, call it with parentheses
+  |
+4 |     let _ = receipt.event_hash();
+  |                               ++
+
+error[E0616]: field `wire_hash` of struct `ApprovalReceipt` is private
+ --> tests/ui/fields.rs:5:21
+  |
+5 |     let _ = receipt.wire_hash;
+  |                     ^^^^^^^^^ private field
+  |
+help: a method `wire_hash` also exists, call it with parentheses
+  |
+5 |     let _ = receipt.wire_hash();
+  |                              ++
+
+error[E0616]: field `session_id` of struct `ApprovalReceipt` is private
+ --> tests/ui/fields.rs:6:21
+  |
+6 |     let _ = receipt.session_id;
+  |                     ^^^^^^^^^^ private field
+  |
+help: a method `session_id` also exists, call it with parentheses
+  |
+6 |     let _ = receipt.session_id();
+  |                               ++
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+
+
+test sealed_fields_do_not_solve_ack_provenance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.94s
+
+     Running unittests src/lib.rs (target/debug/build/axis-policy/0ce58799f35dc999/out/axis_policy-0ce58799f35dc999)
+
+running 21 tests
+test evaluator::tests::read_with_select_into_signal_is_overridden_to_block ... ok
+test effective_policy::tests::mysql_identity_uses_its_own_invariant ... ok
+test diff::tests::modified_action_is_detected ... ok
+test diff::tests::removed_rule_is_detected ... ok
+test effective_policy::tests::active_identity_is_independent_of_source_bytes_and_build_commit ... ok
+test effective_policy::tests::same_inputs_produce_same_effective_policy_id ... ok
+test loader::tests::loader_fails_closed_on_unknown_risk_signal ... ok
+test gate::digest_tests::content_digest_fixed_complete_evaluation_fixture ... ok
+test validator::tests::missing_version_returns_invalid ... ok
+test validator::tests::unknown_action_returns_invalid ... ok
+test evaluator::tests::read_with_cte_write_signal_is_override_to_block ... ok
+test risk_signals::tests::known_exact_and_family_signals_are_registered ... ok
+test evaluator::tests::plain_read_without_write_signal_is_not_overridden ... ok
+test validator::tests::duplicate_rule_ids_return_invalid ... ok
+test effective_policy::tests::declared_engine_version_changes_effective_policy_id ... ok
+test validator::tests::unknown_sql_shape_behavior_is_detected ... ok
+test validator::tests::valid_policy_returns_valid_true ... ok
+test validator::tests::dangerous_prod_wildcard_allow_returns_warning ... ok
+test diff::tests::added_rule_is_detected ... ok
+test diff::tests::risky_less_restrictive_change_is_detected ... ok
+test validator::tests::unknown_risk_signal_is_a_loading_error ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gate.rs (target/debug/build/axis-policy/f6c54514e92c8f25/out/gate-f6c54514e92c8f25)
+
+running 6 tests
+test either_epoch_mismatch_rejects_mint ... ok
+test sealing_preserves_existing_evaluation_in_every_mode ... ok
+test digest_is_stable_and_covers_result_content_and_both_epochs ... ok
+test allow_mints_verbatim_bytes_and_bound_metadata_with_increasing_sequence ... ok
+test block_approval_and_tightened_results_never_mint_or_advance_sequence ... ok
+test approved_mint_checks_wire_session_decision_and_epochs_without_advancing_on_failure ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gate_ui.rs (target/debug/build/axis-policy/24816d7fd81f267d/out/gate_ui-24816d7fd81f267d)
+
+running 1 test
+   Compiling zeroize v1.9.2
+   Compiling digest v0.11.3
+   Compiling tracing-core v0.1.36
+   Compiling thiserror-impl v1.0.69
+   Compiling serde_json v1.0.154
+   Compiling sha2 v0.11.2
+   Compiling curve25519-dalek v5.1.0
+   Compiling tracing v0.1.44
+   Compiling ed25519-dalek v3.0.0
+   Compiling axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+   Compiling thiserror v1.0.69
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling axis-policy-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-policy)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.76s
+
+
+test tests/ui/gate/adapter_decision_clone.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_decision_constructor.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_decision_fields.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_decision_mutate.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_mint_twice.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_clone.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_constructor.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_fields.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_twice.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_result_conversion.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_skeleton_fields.rs [should fail to compile] ... ok
+test tests/ui/gate_pass/adapter_evaluates_and_consumes.rs [should pass] ... ok
+
+
+test adapter_cannot_forge_or_reuse_gate_capabilities ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.77s
+
+     Running tests/phase5a3_identity.rs (target/debug/build/axis-policy/afd7c4990facc83c/out/phase5a3_identity-afd7c4990facc83c)
+
+running 1 test
+pg_before=4bd4ea7b30669830f50a06c92dad67ed87f419f900c1821e473e77b4cfdca21b pg_after=4bd4ea7b30669830f50a06c92dad67ed87f419f900c1821e473e77b4cfdca21b mysql_before=1fe515b3a37fcb4630f174ecf654af6c98d48cf8b3b32bf08c3a1e46d4ab06cb mysql_after=2e8169e65b1ed797af8e6d6beac123fa537b960f523a268b051243999839ddcf
+phase6_transport mysql_before=d13c4f70074e2b91e9dd7396425467117205f95ca3f77e084e65277053cfc2ab mysql_after=2e8169e65b1ed797af8e6d6beac123fa537b960f523a268b051243999839ddcf pg_unchanged=true
+phase5b3_fields mysql_before=6529bdb0aeae97d564368633214e798117bc985284ea88a2fc16de4fc2de935d mysql_after=2e8169e65b1ed797af8e6d6beac123fa537b960f523a268b051243999839ddcf pg_unchanged=true
+test phase5a3_protocol_identity_changes_only_for_mysql ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axis_audit
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axis_policy
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -146,12 +146,14 @@ async fn start_tap_links(cfg: TapConfig, mode: WorkerMode) -> TapHandle {
     let counter = Arc::new(std::sync::atomic::AtomicU64::new(0));
     let (audit_tx, audit_rx) = mpsc::channel::<AuditEvent>(8192);
     let store: Arc<Mutex<Vec<AuditEvent>>> = Arc::new(Mutex::new(Vec::new()));
+    let signed_audit = audit_fixture::sink();
     let links = TapSessionLinks {
         resolver,
         gate: Arc::clone(&gate),
         upstream_forward_bytes: Arc::clone(&counter),
         audit_tx: Some(audit_tx),
-        audit_sink: Some(audit_fixture::sink()),
+        audit_sink: Some(signed_audit.clone()),
+        approval_writer: Some(signed_audit),
         config: cfg.engine_safety.clone(),
     };
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -847,12 +849,14 @@ async fn g1_tls_enforcement_plaintext_denied_zero_bytes() {
         let (obs_tx, _obs_rx) = mpsc::channel::<ObservedEvent>(64);
         let (host, port) = split_upstream();
         let gate = Arc::new(ApprovalGate::new(8));
+        let signed_audit = audit_fixture::sink();
         let links = TapSessionLinks {
             resolver: EngineMetadataResolver::new(host, port, &EngineSafetyConfig::default()),
             gate,
             upstream_forward_bytes: Arc::clone(&counter2),
             audit_tx: Some(audit_tx),
-            audit_sink: Some(audit_fixture::sink()),
+            audit_sink: Some(signed_audit.clone()),
+            approval_writer: Some(signed_audit),
             config: EngineSafetyConfig::default(),
         };
         let _ = relay_session_linked(
@@ -987,12 +991,14 @@ async fn g1_sslrequest_denied_unconditional_default_config() {
         let (obs_tx, _obs_rx) = mpsc::channel::<ObservedEvent>(64);
         let (host, port) = split_upstream();
         let gate = Arc::new(ApprovalGate::new(8));
+        let signed_audit = audit_fixture::sink();
         let links = TapSessionLinks {
             resolver: EngineMetadataResolver::new(host, port, &EngineSafetyConfig::default()),
             gate,
             upstream_forward_bytes: Arc::clone(&counter2),
             audit_tx: Some(audit_tx),
-            audit_sink: Some(audit_fixture::sink()),
+            audit_sink: Some(signed_audit.clone()),
+            approval_writer: Some(signed_audit),
             config: EngineSafetyConfig::default(),
         };
         // DEFAULT config — SSLRequest deny koşulsuz olduğu için hiçbir flag

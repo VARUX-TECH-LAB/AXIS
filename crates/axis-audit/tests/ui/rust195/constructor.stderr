@@ -1,0 +1,5 @@
+error[E0599]: no function or associated item named `new` found for struct `ApprovalReceipt` in the current scope
+ --> tests/ui/rust195/constructor.rs:3:30
+  |
+3 |     let _ = ApprovalReceipt::new("event".into(), "wire".into(), "session".into());
+  |                              ^^^ function or associated item not found in `ApprovalReceipt`

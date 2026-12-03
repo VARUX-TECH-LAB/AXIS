@@ -193,3 +193,80 @@ fn sealing_preserves_existing_evaluation_in_every_mode() {
         );
     }
 }
+
+fn receipt(bytes: &[u8], session: &str) -> axis_audit::ApprovalReceipt {
+    use sha2::{Digest, Sha256};
+    let dir = std::env::temp_dir().join(format!("axis-mint-approved-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir(&dir).unwrap();
+    let logger = axis_audit::AuditLogger::new(&dir.join("audit.wal")).unwrap();
+    let mut event: axis_audit::AuditEvent = serde_json::from_str(
+        include_str!("../../../tests/fixtures/audit-historical-v0/audit.log")
+            .lines()
+            .next()
+            .unwrap(),
+    )
+    .unwrap();
+    event.event_type = axis_audit::AuditEventType::MysqlProtocolEvent;
+    event.session_id = Some(session.into());
+    event.payload = serde_json::json!({"event_type":"ApprovalGranted", "approval_outcome":"approved", "operator_identity":"fixture.operator", "jti":"fixture-jti", "wire_hash":format!("{:x}",Sha256::digest(bytes))});
+    let receipt = logger.commit_approval(event, session).unwrap();
+    std::fs::remove_dir_all(dir).unwrap();
+    receipt
+}
+#[test]
+fn approved_mint_checks_wire_session_decision_and_epochs_without_advancing_on_failure() {
+    use axis_policy::gate::mint_approved;
+    let bytes = vec![3, 0, 255, 1];
+    let mut session = PermitSession::new("session-a", EPOCHS);
+    assert!(matches!(
+        mint_approved(
+            evaluate(Decision::RequireApproval),
+            receipt(&bytes, "session-b"),
+            bytes.clone(),
+            &mut session
+        ),
+        Err(MintError::SessionMismatch)
+    ));
+    assert!(matches!(
+        mint_approved(
+            evaluate(Decision::RequireApproval),
+            receipt(&[9], "session-a"),
+            bytes.clone(),
+            &mut session
+        ),
+        Err(MintError::WireHashMismatch)
+    ));
+    for decision in [Decision::Block, Decision::Allow] {
+        assert!(
+            matches!(mint_approved(evaluate(decision),receipt(&bytes,"session-a"),bytes.clone(),&mut session),Err(MintError::NotApproval(actual)) if actual == decision)
+        );
+    }
+    let mut stale_session = PermitSession::new(
+        "session-a",
+        PermitEpochs {
+            policy: 8,
+            ..EPOCHS
+        },
+    );
+    assert!(matches!(
+        mint_approved(
+            evaluate(Decision::RequireApproval),
+            receipt(&bytes, "session-a"),
+            bytes.clone(),
+            &mut stale_session
+        ),
+        Err(MintError::EpochMismatch)
+    ));
+    let decision = evaluate(Decision::RequireApproval);
+    let digest = decision.content_digest().unwrap();
+    let ptr = bytes.as_ptr();
+    let permit =
+        mint_approved(decision, receipt(&bytes, "session-a"), bytes, &mut session).unwrap();
+    assert_eq!(permit.seq(), 1);
+    assert_eq!(permit.session_id(), "session-a");
+    assert_eq!(permit.decision_digest(), &digest);
+    assert_eq!(permit.epochs(), EPOCHS);
+    let bytes = permit.into_bytes();
+    assert_eq!(bytes, [3, 0, 255, 1]);
+    assert_eq!(bytes.as_ptr(), ptr);
+}

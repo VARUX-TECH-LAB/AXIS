@@ -10,6 +10,8 @@ license = "AGPL-3.0-only"
 test-support = []
 
 [dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+axis-audit = { path = "../axis-audit" }
 axis-identity = { path = "../axis-identity" }
 axis-contract = { path = "../axis-contract" }
 axis-policy = { path = "../axis-policy" }

@@ -1,0 +1,15 @@
+{
+  "event_schema": {
+    "text_equal": true,
+    "before_sha256": "44be37da7c48da33d1094165b9755a99f0fed2c2fa5f4ad8eee6c97dba83208e",
+    "after_sha256": "44be37da7c48da33d1094165b9755a99f0fed2c2fa5f4ad8eee6c97dba83208e"
+  },
+  "hash_function": {
+    "text_equal": true,
+    "before_sha256": "9c99e6157b1136a1ec2760335bbbee7cca85ebb600d4e9d076d548fd68a42227",
+    "after_sha256": "9c99e6157b1136a1ec2760335bbbee7cca85ebb600d4e9d076d548fd68a42227"
+  },
+  "signing_only_fault_hook_cfg_expansion": {
+    "text_equal": true
+  }
+}

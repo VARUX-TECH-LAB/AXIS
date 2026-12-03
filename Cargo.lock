@@ -124,6 +124,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "axis-audit"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axis-contract",
+ "base64 0.22.1",
+ "chrono",
+ "ed25519-dalek",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tracing",
+ "trybuild",
+ "uuid",
+ "zeroize",
+]
+
+[[package]]
 name = "axis-contract"
 version = "0.1.0"
 dependencies = [
@@ -146,6 +164,7 @@ dependencies = [
 name = "axis-policy"
 version = "0.1.0"
 dependencies = [
+ "axis-audit",
  "axis-contract",
  "serde",
  "serde_json",
@@ -2240,10 +2259,12 @@ dependencies = [
 name = "protocol-mysql"
 version = "0.1.0"
 dependencies = [
+ "axis-audit",
  "axis-contract",
  "axis-identity",
  "axis-policy",
  "bytes",
+ "chrono",
  "futures-util",
  "mysql_async",
  "rcgen",
@@ -3629,6 +3650,7 @@ name = "varux-db-guard"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "axis-audit",
  "axis-contract",
  "axis-identity",
  "axis-policy",

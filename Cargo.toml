@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/axis-contract", "crates/axis-policy", "crates/axis-identity", "crates/protocol-mysql"]
+members = ["crates/axis-audit", "crates/axis-contract", "crates/axis-policy", "crates/axis-identity", "crates/protocol-mysql"]
 
 [package]
 name = "varux-db-guard"
@@ -10,9 +10,10 @@ license = "AGPL-3.0-only"
 
 [features]
 default = []
-crash-test-hooks = []
+crash-test-hooks = ["axis-audit/crash-test-hooks"]
 
 [dependencies]
+axis-audit = { path = "crates/axis-audit" }
 axis-identity = { path = "crates/axis-identity" }
 protocol-mysql = { path = "crates/protocol-mysql" }
 axis-contract = { path = "crates/axis-contract" }
@@ -52,6 +53,7 @@ unicode-security = "0.1.2"
 mysql_async = "0.34"
 
 [dev-dependencies]
+axis-audit = { path = "crates/axis-audit", features = ["test-support"] }
 protocol-mysql = { path = "crates/protocol-mysql", features = ["test-support"] }
 axis-identity = { path = "crates/axis-identity", features = ["test-support"] }
 tower = { version = "0.5", features = ["util"] }

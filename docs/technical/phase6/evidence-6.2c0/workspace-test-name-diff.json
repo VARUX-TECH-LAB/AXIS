@@ -1,0 +1,14 @@
+{
+  "added": [
+    "logger::fixed_wal_bytes",
+    "sealed_fields_do_not_solve_ack_provenance",
+    "approved_mint_checks_wire_session_decision_and_epochs_without_advancing_on_failure",
+    "mysql_signed_audit::receipt_channel_tests::queue_full_writer_stopped_and_timeout_return_no_receipt",
+    "forged_ack_must_not_produce_receipt",
+    "malformed_or_unbound_approval_never_produces_receipt",
+    "genuine_wal_ack_produces_bound_receipt",
+    "failed_ack_never_produces_receipt",
+    "mysql_transport_preserves_optional_checkpoint_notifications"
+  ],
+  "removed": []
+}

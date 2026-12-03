@@ -145,6 +145,7 @@ pub struct TapConfig {
     pub approval_review_tx: Option<mpsc::Sender<ApprovalReview>>,
     /// Signed WAL transport installed by the hosting application.
     pub audit_sink: Option<Arc<dyn MysqlAuditSink>>,
+    pub approval_writer: Option<Arc<crate::mysql_signed_audit::MysqlSignedAudit>>,
 }
 
 impl Default for TapConfig {
@@ -165,6 +166,7 @@ impl Default for TapConfig {
             mysql_policy: MysqlPolicyRuntime::default(),
             approval_review_tx: None,
             audit_sink: None,
+            approval_writer: None,
         }
     }
 }
@@ -193,6 +195,7 @@ pub struct TapSessionLinks {
     /// engine_*). None when the caller does not collect them.
     pub audit_tx: Option<mpsc::Sender<AuditEvent>>,
     pub audit_sink: Option<Arc<dyn MysqlAuditSink>>,
+    pub approval_writer: Option<Arc<crate::mysql_signed_audit::MysqlSignedAudit>>,
     /// Engine-safety snapshot (timeout, bounds).
     pub config: EngineSafetyConfig,
 }
@@ -215,7 +218,7 @@ fn emit_audit(links: &TapSessionLinks, ev: AuditEvent) {
 }
 
 async fn commit_approval_audit(links: &TapSessionLinks, event: AuditEvent) -> bool {
-    let Some(sink) = &links.audit_sink else {
+    let Some(sink) = &links.approval_writer else {
         warn!("mysql approval audit sink unconfigured; resolution denied");
         return false;
     };
@@ -685,6 +688,7 @@ pub async fn relay_session(
             upstream_forward_bytes: Arc::new(AtomicU64::new(0)),
             audit_tx: None,
             audit_sink: config.audit_sink.clone(),
+            approval_writer: config.approval_writer.clone(),
             config: config.engine_safety.clone(),
         })
     } else {
@@ -731,6 +735,11 @@ async fn relay_session_owned(
     let mut config = config;
     if config.audit_sink.is_none() {
         config.audit_sink = links.as_ref().and_then(|links| links.audit_sink.clone());
+    }
+    if config.approval_writer.is_none() {
+        config.approval_writer = links
+            .as_ref()
+            .and_then(|links| links.approval_writer.clone());
     }
     if config.audit_sink.is_none() {
         warn!("mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed");
@@ -3281,6 +3290,7 @@ mod tests {
             upstream_forward_bytes: Arc::new(AtomicU64::new(0)),
             audit_tx: Some(audit_tx),
             audit_sink: None,
+            approval_writer: None,
             config: config.engine_safety.clone(),
         };
         let raw = encode_packet(payload, 0);
