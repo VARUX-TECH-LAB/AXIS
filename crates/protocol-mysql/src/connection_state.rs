@@ -61,6 +61,7 @@ pub enum ConnectionEvent {
 #[derive(Debug, Clone)]
 pub struct ConnectionState {
     phase: ConnectionPhase,
+    client_expected: bool,
     /// For MFA: counts distinct plugins (factors) negotiated.
     /// Per Part 02 §6.4: record factor count and plugin per factor.
     pub factor_attempt_count: u32,
@@ -75,9 +76,31 @@ impl Default for ConnectionState {
 }
 
 impl ConnectionState {
+    pub(crate) fn accepts_client_packet(&self, payload: &[u8], seq_mismatch: bool) -> bool {
+        if seq_mismatch || !self.client_expected {
+            return false;
+        }
+        match self.phase {
+            ConnectionPhase::ServerHandshakeSent => {
+                is_ssl_request(payload)
+                    || crate::session::parse_handshake_response(payload).is_some()
+            }
+            ConnectionPhase::TlsEstablished => {
+                crate::session::parse_handshake_response(payload).is_some()
+            }
+            ConnectionPhase::AuthInProgress | ConnectionPhase::HandshakeResponseReceived => true,
+            ConnectionPhase::TcpAccepted
+            | ConnectionPhase::TlsUpgradeRequested
+            | ConnectionPhase::AuthFailed
+            | ConnectionPhase::CommandReady
+            | ConnectionPhase::Closed => false,
+        }
+    }
+
     pub fn new() -> Self {
         Self {
             phase: ConnectionPhase::TcpAccepted,
+            client_expected: false,
             factor_attempt_count: 0,
             auth_plugins: Vec::new(),
             handshake_plugin: None,
@@ -122,6 +145,22 @@ impl ConnectionState {
             return true;
         }
 
+        match &event {
+            ConnectionEvent::ServerHandshake
+            | ConnectionEvent::ServerAuthChallenge
+            | ConnectionEvent::TlsHandshakeCompleted => self.client_expected = true,
+            ConnectionEvent::ClientHandshakeResponse
+            | ConnectionEvent::ClientAuthResponse
+            | ConnectionEvent::ClientSslRequest
+            | ConnectionEvent::ServerAuthSuccess
+            | ConnectionEvent::ServerAuthFailed => self.client_expected = false,
+            ConnectionEvent::ClientCommand { .. }
+            | ConnectionEvent::ClientChangeUser
+            | ConnectionEvent::ClientResetConnection
+            | ConnectionEvent::ServerResponse
+            | ConnectionEvent::ClientQuit
+            | ConnectionEvent::Other { .. } => {}
+        }
         match (&self.phase, &event) {
             (ConnectionPhase::TcpAccepted, ConnectionEvent::ServerHandshake) => {
                 self.phase = ConnectionPhase::ServerHandshakeSent;

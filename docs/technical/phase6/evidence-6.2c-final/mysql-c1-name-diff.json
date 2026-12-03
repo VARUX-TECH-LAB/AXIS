@@ -1,0 +1,9 @@
+{
+  "added": [
+    "seven_row_byte_conservation_gate",
+    "tap::tests::decoder_error_closes_without_raw_relay"
+  ],
+  "removed": [
+    "upstream_channel::tests::legacy_sites_preserve_bytes_in_both_states_and_phase_transitions"
+  ]
+}

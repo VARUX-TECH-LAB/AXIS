@@ -247,6 +247,79 @@ impl MysqlPolicyEngine {
 
         evaluation
     }
+    pub(crate) fn evaluate_gate_effects(
+        &self,
+        classification: &MysqlClassification,
+        sql: &str,
+        phase: MysqlDecisionPhase,
+        options: &MysqlPolicyOptions,
+        effects: EffectSet,
+        epochs: axis_policy::gate::PermitEpochs,
+    ) -> Result<axis_policy::gate::EvaluatedDecision, &'static str> {
+        let referential = ReferentialWrites::new();
+        let context = request_context(classification, sql, phase, effects);
+        let evaluator = PolicyEvaluator::new(&self.policy);
+        let mut projected = context.with_target(axis_contract::SqlTarget::default());
+        let strictest = context
+            .target
+            .effects()
+            .iter()
+            .flat_map(|pair| {
+                let (category, query_type, operation) = project_effect(pair.effect, classification);
+                let mut operations = vec![operation];
+                let key = pair.target.db.clone().zip(pair.target.name.clone());
+                if pair.effect == Effect::Write && key.is_some_and(|key| referential.contains(&key))
+                {
+                    for action in [Operation::Update, Operation::Delete] {
+                        if !operations.contains(&action) {
+                            operations.push(action);
+                        }
+                    }
+                }
+                operations
+                    .into_iter()
+                    .map(move |operation| (pair, category, query_type, operation))
+            })
+            .map(|(pair, category, query_type, operation)| {
+                projected.target = pair.target.policy_target();
+                projected.query_type = query_type;
+                projected.operation = operation;
+                projected.risk_signals.clear();
+                if category == classification.category {
+                    projected.risk_signals.clone_from(&context.risk_signals);
+                }
+                projected
+                    .risk_signals
+                    .push(category_signal(category).to_string());
+                if pair.effect == Effect::NoOp {
+                    projected
+                        .risk_signals
+                        .push("mysql.effect.no_op".to_string());
+                }
+                if phase == MysqlDecisionPhase::ComQuery {
+                    append_test_policy_signals(
+                        &mut projected.risk_signals,
+                        category,
+                        &projected.target,
+                        options,
+                    );
+                }
+                evaluator.evaluate_for_gate(&projected, OperatingMode::Enforce, epochs)
+            })
+            .max_by_key(|result| result.result().decision.severity());
+
+        let floor = context.target.decision_floor();
+        let mut decision = strictest.ok_or("empty effect evaluation")?;
+        if floor == Decision::Block {
+            decision = decision.tighten_to_deny("mysql_effects_unknown");
+        } else if floor == Decision::RequireApproval {
+            decision = decision.tighten_to_approval("mysql_effects_unknown");
+        }
+        if let Some(deny) = mysql_security_hard_deny(classification.category, sql) {
+            decision = decision.tighten_to_deny(deny.reason_code);
+        }
+        Ok(decision)
+    }
 }
 
 fn compatibility_rule_name(rule: &str) -> &str {

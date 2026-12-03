@@ -208,7 +208,18 @@ impl MysqlSignedAudit {
                             worker_state.lost(true, error);
                         }
                     }
-                    let _ = confirmation.send(result);
+                    // A timeout or cancelled caller may leave an approval in WAL.
+                    // Disclose it from the concrete writer, after the late commit.
+                    if let Err(Ok(receipt)) = confirmation.send(result) {
+                        let mut event = fresh_event(&worker_template);
+                        event.event_type = AuditEventType::ApprovalExecutionFailed;
+                        event.session_id = Some(receipt.session_id().to_owned());
+                        event.reason_code = Some("approval_execution_not_attempted".to_owned());
+                        event.payload = serde_json::json!({"approval_event_hash": receipt.event_hash(), "wire_hash": receipt.wire_hash(), "reason": "approval acknowledgement receiver gone; execution not attempted"});
+                        if let Err(error) = logger.commit_event(event) {
+                            worker_state.lost(true, &error.to_string());
+                        }
+                    }
                 }
                 Ok(Message::Flush(confirmation)) => {
                     let _ = confirmation.send(flush_gap(
@@ -268,6 +279,10 @@ impl MysqlSignedAudit {
     }
 
     fn wrap(&self, record: MysqlAuditRecord) -> AuditEvent {
+        let failure = matches!(
+            &record,
+            MysqlAuditRecord::Protocol(MysqlEvent::ApprovalExecutionFailed { .. })
+        );
         let (kind, payload) = match record {
             MysqlAuditRecord::Protocol(event) => (
                 AuditEventType::MysqlProtocolEvent,
@@ -279,7 +294,11 @@ impl MysqlSignedAudit {
             ),
         };
         let mut wrapped = fresh_event(&self.template);
-        wrapped.event_type = kind;
+        wrapped.event_type = if failure {
+            AuditEventType::ApprovalExecutionFailed
+        } else {
+            kind
+        };
         wrapped.payload = payload;
         wrapped
     }

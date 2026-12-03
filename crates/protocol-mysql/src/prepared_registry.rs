@@ -162,6 +162,7 @@ pub enum RegistryError {
 pub struct PreparedRegistry {
     entries: HashMap<u32, PreparedStatementEntry>,
     max_entries: usize,
+    authorized: std::collections::HashSet<u32>,
 }
 
 impl Default for PreparedRegistry {
@@ -174,6 +175,7 @@ impl PreparedRegistry {
     pub fn new(max_entries: usize) -> Self {
         Self {
             entries: HashMap::new(),
+            authorized: Default::default(),
             max_entries,
         }
     }
@@ -185,8 +187,22 @@ impl PreparedRegistry {
                 max: self.max_entries,
             });
         }
+        self.authorized.remove(&entry.statement_id);
         self.entries.insert(entry.statement_id, entry);
         Ok(())
+    }
+
+    pub(crate) fn insert_authorized(
+        &mut self,
+        entry: PreparedStatementEntry,
+    ) -> Result<(), RegistryError> {
+        let id = entry.statement_id;
+        self.insert(entry)?;
+        self.authorized.insert(id);
+        Ok(())
+    }
+    pub(crate) fn prepare_was_permitted(&self, id: u32) -> bool {
+        self.authorized.contains(&id)
     }
 
     pub fn get(&self, id: u32) -> Option<&PreparedStatementEntry> {
@@ -198,11 +214,13 @@ impl PreparedRegistry {
     }
 
     pub fn remove(&mut self, id: u32) -> Option<PreparedStatementEntry> {
+        self.authorized.remove(&id);
         self.entries.remove(&id)
     }
 
     pub fn clear(&mut self) {
         self.entries.clear();
+        self.authorized.clear();
     }
 
     pub fn len(&self) -> usize {

@@ -1,0 +1,38 @@
+$ sh -c git status --short; git rev-parse HEAD; git branch --show-current; rustc --version; cargo --version; python3 -c "import importlib.metadata; print(importlib.metadata.version("PyMySQL"))"; docker version
+?? docs/technical/phase6/evidence-6.2c-final/
+ee34c7de0a8373d0fb2afa6192d65fd84654bbaa
+faz6/execution-gate
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import importlib.metadata; print(importlib.metadata.version(PyMySQL))
+                                                                ^^^^^^^
+NameError: name 'PyMySQL' is not defined
+Client:
+ Version:           29.10.1
+ API version:       1.57
+ Go version:        go1.27.4-X:nodwarf5
+ Git commit:        c48360f51c
+ Built:             Wed Nov 25 15:08:58 2026
+ OS/Arch:           linux/amd64
+ Context:           default
+
+Server:
+ Engine:
+  Version:          29.10.1
+  API version:      1.57 (minimum version 1.40)
+  Go version:       go1.27.4-X:nodwarf5
+  Git commit:       54cd494d0b
+  Built:            Wed Nov 25 15:08:58 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.4.2
+  GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51.m
+ runc:
+  Version:          1.6.0
+  GitCommit:        
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0

@@ -9,7 +9,7 @@
 //!          links, which can also exist with engine_safety.enabled == false.
 
 use std::collections::{HashSet, VecDeque};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -47,9 +47,9 @@ use crate::prepared_registry::PreparedRegistry;
 use crate::session::{charset_id_to_name, parse_handshake_response, MySqlSessionState};
 use crate::tls_stream::ClientStream;
 use crate::upstream_channel::{
-    Handshake, LegacyForward, LegacySendError, LegacySite, RelayChannel, UpstreamChannel,
-    UpstreamReadHalf,
+    CommandPermit, Handshake, RelayChannel, UpstreamChannel, UpstreamReadHalf,
 };
+use axis_policy::gate::{mint, mint_approved, mint_handshake, mint_lifecycle, mint_long_data};
 
 // ---- Phase D pending session changes ----
 #[derive(Debug, Clone)]
@@ -217,6 +217,65 @@ fn emit_audit(links: &TapSessionLinks, ev: AuditEvent) {
     }
 }
 
+// Cancellation-safe disclosure: dropping an acknowledged but unused approval is
+// observable even when the relay task is aborted during the fresh resolve.
+struct PendingApproval {
+    receipt: Option<axis_audit::ApprovalReceipt>,
+    writer: Option<Arc<crate::mysql_signed_audit::MysqlSignedAudit>>,
+    session_id: String,
+    wire_hash: String,
+    phase: &'static str,
+    armed: bool,
+}
+impl PendingApproval {
+    fn new(receipt: axis_audit::ApprovalReceipt, links: Option<&TapSessionLinks>) -> Self {
+        Self {
+            session_id: receipt.session_id().to_owned(),
+            wire_hash: receipt.wire_hash().to_owned(),
+            receipt: Some(receipt),
+            writer: links.and_then(|l| l.approval_writer.clone()),
+            phase: "approval acknowledged; execution not attempted",
+            armed: true,
+        }
+    }
+}
+impl Drop for PendingApproval {
+    fn drop(&mut self) {
+        if self.armed {
+            if let Some(writer) = &self.writer {
+                let _ = writer.observe(MysqlAuditRecord::Protocol(
+                    AuditEvent::ApprovalExecutionFailed {
+                        session_id: self.session_id.clone(),
+                        wire_hash: self.wire_hash.clone(),
+                        reason: self.phase.to_owned(),
+                    },
+                ));
+            }
+        }
+    }
+}
+
+fn emit_execution_failure(
+    links: Option<&TapSessionLinks>,
+    session_id: &str,
+    wire_hash: &str,
+    reason: &str,
+) {
+    if let Some(links) = links {
+        emit_audit(
+            links,
+            AuditEvent::ApprovalExecutionFailed {
+                session_id: session_id.to_owned(),
+                wire_hash: wire_hash.to_owned(),
+                reason: reason.to_owned(),
+            },
+        );
+    }
+}
+fn unused_approval(links: Option<&TapSessionLinks>, receipt: &PendingApproval, reason: &str) {
+    emit_execution_failure(links, &receipt.session_id, &receipt.wire_hash, reason);
+}
+
 async fn commit_approval_audit(links: &TapSessionLinks, event: AuditEvent) -> bool {
     let Some(sink) = &links.approval_writer else {
         warn!("mysql approval audit sink unconfigured; resolution denied");
@@ -257,6 +316,75 @@ fn split_host_port(addr: &str) -> (String, u16) {
 /// FAZ H relay-loop outcome: either the session closed, or the client's
 /// SSLRequest was relayed and the dual TLS upgrade must run before any
 /// further reads.
+// The pumps keep closure detection alive during approval waits. Dropping the
+// relay aborts both pumps, so a cancelled session cannot retain a socket.
+struct ReadPump<R> {
+    closed: Arc<AtomicBool>,
+    rx: mpsc::Receiver<std::io::Result<Vec<u8>>>,
+    stop: Option<tokio::sync::oneshot::Sender<()>>,
+    task: Option<tokio::task::JoinHandle<(R, Vec<u8>)>>,
+}
+impl<R: tokio::io::AsyncRead + Unpin + Send + 'static> ReadPump<R> {
+    fn start(mut reader: R) -> Self {
+        let closed = Arc::new(AtomicBool::new(false));
+        let reader_closed = closed.clone();
+        let (tx, rx) = mpsc::channel(2);
+        let (stop, mut stop_rx) = tokio::sync::oneshot::channel::<()>();
+        let task = tokio::spawn(async move {
+            let mut bytes = vec![0u8; 8192];
+            let mut residual = Vec::new();
+            loop {
+                tokio::select! {
+                    biased;
+                    _ = &mut stop_rx => break,
+                    result = reader.read(&mut bytes) => match result {
+                        Ok(0) => { reader_closed.store(true, Ordering::Release); break; }
+                        Ok(n) => {
+                            tokio::select! {
+                                biased;
+                                _ = &mut stop_rx => { residual.extend_from_slice(&bytes[..n]); break; },
+                                sent = tx.send(Ok(bytes[..n].to_vec())) => if sent.is_err() { break; },
+                            }
+                        }
+                        Err(error) => { reader_closed.store(true, Ordering::Release); let _ = tx.try_send(Err(error)); break; }
+                    }
+                }
+            }
+            (reader, residual)
+        });
+        Self {
+            closed,
+            rx,
+            stop: Some(stop),
+            task: Some(task),
+        }
+    }
+    async fn finish(mut self, remaining: &mut Vec<u8>) -> std::io::Result<R> {
+        if let Some(stop) = self.stop.take() {
+            let _ = stop.send(());
+        }
+        let task = self
+            .task
+            .take()
+            .ok_or_else(|| std::io::Error::other("reader task unavailable"))?;
+        let (reader, residual) = task.await.map_err(std::io::Error::other)?;
+        while let Ok(chunk) = self.rx.try_recv() {
+            if let Ok(bytes) = chunk {
+                remaining.extend_from_slice(&bytes);
+            }
+        }
+        remaining.extend_from_slice(&residual);
+        Ok(reader)
+    }
+}
+impl<R> Drop for ReadPump<R> {
+    fn drop(&mut self) {
+        if let Some(task) = &self.task {
+            task.abort();
+        }
+    }
+}
+
 enum RelayOutcome {
     Closed,
     UpgradeClient,
@@ -335,7 +463,11 @@ async fn perform_tls_upgrade(
     let plain_client = match client_stream {
         ClientStream::Plain(t) => t,
         ClientStream::Tls(_) => {
-            unreachable!("perform_tls_upgrade called with downstream already TLS")
+            return (
+                Some(client_stream),
+                Some((upstream_channel, upstream_read)),
+                false,
+            );
         }
     };
     let acceptor = tls.tls_acceptor();
@@ -410,11 +542,11 @@ async fn perform_tls_upgrade(
 
     // 3. Upstream TLS re-encryption (K2). The SSLRequest was already relayed
     // upstream verbatim, so the server is waiting for TLS ClientHello now.
-    match upstream_channel
-        .into_handshake()
-        .upgrade_tls(upstream_read, tls)
-        .await
-    {
+    let upstream_channel = match upstream_channel.into_handshake() {
+        Ok(channel) => channel,
+        Err(_) => return (Some(tls_client), None, false),
+    };
+    match upstream_channel.upgrade_tls(upstream_read, tls).await {
         Ok((upstream_channel, upstream_read)) => {
             state.observe(crate::connection_state::ConnectionEvent::TlsHandshakeCompleted);
             let (u_version, u_cipher) = upstream_read
@@ -488,6 +620,7 @@ async fn perform_tls_upgrade(
 }
 
 pub(crate) struct HoldOutcome {
+    pub receipt: Option<axis_audit::ApprovalReceipt>,
     pub forward: bool,
     pub err: Option<Vec<u8>>,
     pub close: bool,
@@ -497,6 +630,7 @@ pub(crate) struct HoldOutcome {
 /// ApprovalRequested, then wait. Approved -> forward the ORIGINAL packet.
 /// Rejected -> deny ERR. Timed out -> deny ERR + close connection (SPEC DECISION).
 struct HeldCommand<'a> {
+    session_id: &'a str,
     payload: ApprovalPayload,
     sql_evidence: &'a [String],
     reason_code: &'a str,
@@ -510,6 +644,7 @@ async fn run_approval_hold(
     session: &MySqlSessionState,
 ) -> HoldOutcome {
     let HeldCommand {
+        session_id,
         payload,
         sql_evidence,
         reason_code,
@@ -521,11 +656,16 @@ async fn run_approval_hold(
     match links.gate.create_bound(payload, reason_code.to_string()) {
         Some((approval_id, rx)) => {
             if let Some(tx) = review_tx {
+                let Some(pending_payload) = links.gate.pending_payload(approval_id) else {
+                    return HoldOutcome {
+                        receipt: None,
+                        forward: false,
+                        err: Some(synthesize_policy_block(err_seq, "approval cancelled")),
+                        close: true,
+                    };
+                };
                 let request = ApprovalReview {
-                    payload: links
-                        .gate
-                        .pending_payload(approval_id)
-                        .expect("new approval"),
+                    payload: pending_payload,
                     sql_evidence: sql_evidence.to_vec(),
                     id: approval_id,
                     gate: Arc::clone(&links.gate),
@@ -533,6 +673,7 @@ async fn run_approval_hold(
                 if tx.try_send(request).is_err() {
                     links.gate.cancel(approval_id);
                     return HoldOutcome {
+                        receipt: None,
                         forward: false,
                         err: Some(synthesize_policy_block(
                             err_seq,
@@ -572,11 +713,39 @@ async fn run_approval_hold(
                             evidence,
                         },
                     };
-                    let committed = resolution.operator_identity.is_some()
-                        && commit_approval_audit(links, event).await;
+                    let mut receipt = None;
+                    let committed = if resolution.operator_identity.is_none() {
+                        false
+                    } else if resolution.outcome == ApprovalOutcome::Approved {
+                        match &links.approval_writer {
+                            Some(writer) => {
+                                match writer.commit_approved(event.clone(), session_id).await {
+                                    Ok(proof) => {
+                                        receipt = Some(proof);
+                                        if let Some(tx) = &links.audit_tx {
+                                            let _ = tx.try_send(event);
+                                        }
+                                        true
+                                    }
+                                    Err(error) => {
+                                        emit_audit(links, AuditEvent::ApprovalExecutionFailed {
+                                        session_id: session_id.to_owned(),
+                                        wire_hash: audit_binding.wire_hash().to_owned(),
+                                        reason: format!("approval commit failed or timed out; execution not attempted; late commit possible: {error}"),
+                                    });
+                                        false
+                                    }
+                                }
+                            }
+                            None => false,
+                        }
+                    } else {
+                        commit_approval_audit(links, event).await
+                    };
                     resolution.confirm(committed);
                     if !committed {
                         return HoldOutcome {
+                            receipt: None,
                             forward: false,
                             err: Some(synthesize_policy_block(
                                 err_seq,
@@ -587,6 +756,7 @@ async fn run_approval_hold(
                     }
                     if resolution.outcome == ApprovalOutcome::Approved {
                         HoldOutcome {
+                            receipt,
                             forward: true,
                             err: None,
                             close: false,
@@ -594,6 +764,7 @@ async fn run_approval_hold(
                     } else {
                         let msg = format!("BLOCKED by AXIS: approval REJECTED ({})", reason_code);
                         HoldOutcome {
+                            receipt: None,
                             forward: false,
                             err: Some(crate::error::encode_err_packet(
                                 1142, "42000", &msg, err_seq,
@@ -629,7 +800,7 @@ async fn run_approval_hold(
                         warn!(approval_id, "mysql timeout remains unresolved in WAL; command denied and connection closed");
                     }
                     HoldOutcome {
-                        forward: false,
+                        receipt: None,                        forward: false,
                         err: Some(crate::error::encode_err_packet(1142, "42000", "BLOCKED by AXIS: approval TIMEOUT - statement denied, connection will be closed", err_seq)),
                         close: true,
                     }
@@ -645,6 +816,7 @@ async fn run_approval_hold(
                 },
             );
             HoldOutcome {
+                receipt: None,
                 forward: false,
                 err: Some(crate::error::encode_err_packet(
                     1142,
@@ -789,9 +961,6 @@ async fn relay_session_owned(
     server_decoder.reset_sequence();
     client_decoder.reset_sequence();
 
-    let mut client_tmp = vec![0u8; 8192];
-    let mut server_tmp = vec![0u8; 8192];
-
     // FAZ H connection loop: one iteration per transport layer. Normally a
     // single iteration (plaintext); with TLS termination a second iteration
     // runs the same relay loop over the TLS transports after the upgrade.
@@ -804,18 +973,21 @@ async fn relay_session_owned(
         let cur_upstream = upstream_stream
             .take()
             .expect("loop invariant: upstream stream present");
-        let (mut client_read, mut client_write) = tokio::io::split(cur_client);
-        let (mut upstream_write, mut upstream_read) = cur_upstream;
+        let (client_read, mut client_write) = tokio::io::split(cur_client);
+        let mut client_pump = ReadPump::start(client_read);
+        let (mut upstream_write, upstream_read) = cur_upstream;
+        let mut upstream_pump = ReadPump::start(upstream_read);
 
         let outcome = 'relay: loop {
             tokio::select! {
-                res = client_read.read(&mut client_tmp) => {
+                res = client_pump.rx.recv() => {
                     match res {
-                        Ok(0) => { debug!("client closed"); break 'relay RelayOutcome::Closed; }
-                        Ok(n) => {
-                            let chunk = &client_tmp[..n];
-                            client_buf.extend_from_slice(chunk);
+                        None => { debug!("client closed"); break 'relay RelayOutcome::Closed; }
+                        Some(Ok(chunk)) => {
+                            client_buf.extend_from_slice(&chunk);
                             if let Err(e) = drain_client_buffer_active(DrainClientCtx {
+                                client_closed: &client_pump.closed,
+                                upstream_closed: &upstream_pump.closed,
                                 buf: &mut client_buf,
                                 decoder: &mut client_decoder,
                                 state: &mut conn_state,
@@ -838,6 +1010,7 @@ async fn relay_session_owned(
                             .await
                             {
                                 warn!(error=%e, "client buffer drain error");
+                                close_requested = true;
                             }
                             if close_requested {
                                 info!("E4: close requested (approval timeout) - terminating relay loop");
@@ -847,17 +1020,17 @@ async fn relay_session_owned(
                                 break 'relay RelayOutcome::UpgradeClient;
                             }
                         }
-                        Err(e) => { warn!(error=%e, "client read error"); break 'relay RelayOutcome::Closed; }
+                        Some(Err(e)) => { warn!(error=%e, "client read error"); break 'relay RelayOutcome::Closed; }
                     }
                 }
-                res = upstream_read.read(&mut server_tmp) => {
+                res = upstream_pump.rx.recv() => {
                     match res {
-                        Ok(0) => { debug!("upstream closed"); break 'relay RelayOutcome::Closed; }
-                        Ok(n) => {
-                            let chunk = &server_tmp[..n];
-                            server_buf.extend_from_slice(chunk);
+                        None => { debug!("upstream closed"); break 'relay RelayOutcome::Closed; }
+                        Some(Ok(chunk)) => {
+                            server_buf.extend_from_slice(&chunk);
                             if let Err(e) = drain_server_buffer_active(DrainServerCtx {
                                 buf: &mut server_buf,
+                                upstream_writer: &mut upstream_write,
                                 decoder: &mut server_decoder,
                                 state: &mut conn_state,
                                 session: &mut session_state,
@@ -874,17 +1047,25 @@ async fn relay_session_owned(
                             .await
                             {
                                 warn!(error=%e, "server buffer drain error");
+                                break 'relay RelayOutcome::Closed;
                             }
                         }
-                        Err(e) => { warn!(error=%e, "upstream read error"); break 'relay RelayOutcome::Closed; }
+                        Some(Err(e)) => { warn!(error=%e, "upstream read error"); break 'relay RelayOutcome::Closed; }
                     }
                 }
             }
-            upstream_write = upstream_write.sync_phase(conn_state.phase());
         };
 
+        let peer_closed = client_pump.closed.load(Ordering::Acquire)
+            || upstream_pump.closed.load(Ordering::Acquire);
+        let client_read = client_pump.finish(&mut client_buf).await?;
+        let upstream_read = upstream_pump.finish(&mut server_buf).await?;
+        if peer_closed {
+            close_requested = true;
+        }
         match outcome {
             RelayOutcome::Closed => {
+                close_requested = true;
                 client_stream = Some(client_read.unsplit(client_write));
                 upstream_stream = Some((upstream_write, upstream_read));
                 break 'conn;
@@ -920,8 +1101,14 @@ async fn relay_session_owned(
                     // upgrade; session must not continue in any other mode.
                     break 'conn;
                 }
-                client_stream = Some(new_client.expect("ok=true implies client stream"));
-                upstream_stream = Some(new_upstream.expect("ok=true implies upstream stream"));
+                let (Some(new_client), Some(new_upstream)) = (new_client, new_upstream) else {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        "TLS upgrade state mismatch",
+                    ));
+                };
+                client_stream = Some(new_client);
+                upstream_stream = Some(new_upstream);
                 // Continue 'conn: the next iteration re-splits both legs over
                 // the TLS transports and re-enters the unchanged relay loop.
             }
@@ -943,6 +1130,8 @@ async fn relay_session_owned(
         let (mut upstream_write, _upstream_read) = cur_upstream;
         tls_upgrade_requested = false;
         let _ = drain_client_buffer_active(DrainClientCtx {
+            client_closed: &AtomicBool::new(false),
+            upstream_closed: &AtomicBool::new(false),
             buf: &mut client_buf,
             decoder: &mut client_decoder,
             state: &mut conn_state,
@@ -965,6 +1154,7 @@ async fn relay_session_owned(
         .await;
         let _ = drain_server_buffer_active(DrainServerCtx {
             buf: &mut server_buf,
+            upstream_writer: &mut upstream_write,
             decoder: &mut server_decoder,
             state: &mut conn_state,
             session: &mut session_state,
@@ -987,7 +1177,7 @@ async fn relay_session_owned(
 }
 
 /// COM_FIELD_LIST is a wire identifier, not SQL: never interpolate it into SQL.
-fn field_list_effects(
+pub(crate) fn field_list_effects(
     payload: &[u8],
     session: &MySqlSessionState,
 ) -> Result<axis_contract::EffectSet, &'static str> {
@@ -1010,6 +1200,8 @@ fn field_list_effects(
 }
 
 pub struct DrainClientCtx<'a> {
+    pub upstream_closed: &'a AtomicBool,
+    pub client_closed: &'a AtomicBool,
     pub buf: &'a mut Vec<u8>,
     pub decoder: &'a mut FrameDecoder,
     pub state: &'a mut ConnectionState,
@@ -1039,6 +1231,8 @@ pub struct DrainClientCtx<'a> {
 
 async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<()> {
     let DrainClientCtx {
+        client_closed,
+        upstream_closed,
         buf,
         decoder,
         state,
@@ -1085,6 +1279,14 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                 let phase_before = state.phase();
                 let is_command_phase =
                     phase_before == crate::connection_state::ConnectionPhase::CommandReady;
+                if !is_command_phase && !state.accepts_client_packet(&packet.payload, seq_mismatch)
+                {
+                    *close_requested = true;
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        "unexpected or malformed handshake packet",
+                    ));
+                }
                 let (recognized, unknown) = if is_command_phase && !packet.payload.is_empty() {
                     let raw = packet.payload[0];
                     match CommandCode::from_byte(raw) {
@@ -1095,7 +1297,12 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                     (None, false)
                 };
 
-                let should_forward: bool;
+                let gate_session_id = upstream_writer.session_id().to_owned();
+                let scope_was_tainted = *catalog_scope_tainted;
+                let mut approved_receipt = None;
+                let mut gate_decision = None;
+                let gate_epochs = upstream_writer.permits()?.epochs();
+                let mut should_forward: bool;
                 let mut synthesized_err: Option<Vec<u8>> = None;
                 let mut control_reason: Option<String> = None;
                 let mut event_override: Option<crate::connection_state::ConnectionEvent> = None;
@@ -1298,6 +1505,16 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                 &MysqlPolicyOptions::default(),
                                 effects,
                             );
+                            if result.decision == Decision::Allow {
+                                gate_decision = Some(crate::execution_gate::seal(
+                                    &cls,
+                                    &sql,
+                                    result.effects.clone(),
+                                    MysqlDecisionPhase::ComQuery,
+                                    config,
+                                    gate_epochs,
+                                )?);
+                            }
                             should_forward =
                                 packet.payload.len() == 1 && result.decision == Decision::Allow;
                             if !should_forward {
@@ -1360,6 +1577,16 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                             &MysqlPolicyOptions::default(),
                                             effects,
                                         );
+                                        if result.decision == Decision::Allow {
+                                            gate_decision = Some(crate::execution_gate::seal(
+                                                &cls,
+                                                "COM_INIT_DB",
+                                                result.effects.clone(),
+                                                MysqlDecisionPhase::ComQuery,
+                                                config,
+                                                gate_epochs,
+                                            )?);
+                                        }
                                         should_forward = result.decision == Decision::Allow;
                                         if should_forward {
                                             pending_queue.push_back(PendingKind::InitDb(db_name));
@@ -1448,6 +1675,37 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                             "engine_safety.hard_deny".to_string();
                                     }
 
+                                    if decision.decision != Decision::Block {
+                                        for (sql, item) in decision
+                                            .statements
+                                            .iter()
+                                            .zip(&decision.statement_decisions)
+                                        {
+                                            let d = crate::execution_gate::seal_sql(
+                                                sql,
+                                                item.effects.clone(),
+                                                MysqlDecisionPhase::ComQuery,
+                                                config,
+                                                gate_epochs,
+                                                session.active_database.as_deref().unwrap_or(""),
+                                            )?;
+                                            if gate_decision.as_ref().is_none_or(
+                                                |old: &axis_policy::gate::EvaluatedDecision| {
+                                                    old.result().decision.severity()
+                                                        < d.result().decision.severity()
+                                                },
+                                            ) {
+                                                gate_decision = Some(d);
+                                            }
+                                        }
+                                        if decision.decision == Decision::RequireApproval {
+                                            gate_decision = gate_decision.map(|d| {
+                                                d.tighten_to_approval(
+                                                    "packet effect floor requires approval",
+                                                )
+                                            });
+                                        }
+                                    }
                                     info!(
                                         target: "axis_mysql_policy_evidence",
                                         ir_version = axis_contract::IR_VERSION,
@@ -1759,6 +2017,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                         lks,
                                                         config.approval_review_tx.as_ref(),
                                                         HeldCommand {
+                                                            session_id: &gate_session_id,
                                                             payload: approval,
                                                             sql_evidence: &decision.statements,
                                                             reason_code: &reason,
@@ -1767,6 +2026,10 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                         session,
                                                     )
                                                     .await;
+                                                    approved_receipt =
+                                                        hold.receipt.map(|receipt| {
+                                                            PendingApproval::new(receipt, links)
+                                                        });
                                                     synthesized_err = hold.err;
                                                     *close_requested = hold.close;
                                                 } else {
@@ -1908,6 +2171,27 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                         dec.decision = Decision::Block;
                                         dec.reason_code = deny_reason.to_string();
                                     }
+                                    if dec.decision != Decision::Block {
+                                        gate_decision = Some(crate::execution_gate::seal_sql(
+                                            &dec.sql,
+                                            dec.effects.clone(),
+                                            if recognized == Some(CommandCode::StmtPrepare) {
+                                                MysqlDecisionPhase::Prepare
+                                            } else {
+                                                MysqlDecisionPhase::Execute
+                                            },
+                                            config,
+                                            gate_epochs,
+                                            session.active_database.as_deref().unwrap_or(""),
+                                        )?);
+                                        if dec.decision == Decision::RequireApproval {
+                                            gate_decision = gate_decision.map(|d| {
+                                                d.tighten_to_approval(
+                                                    "prepared effect floor requires approval",
+                                                )
+                                            });
+                                        }
+                                    }
                                     match dec.decision {
                                         Decision::Allow => {
                                             should_forward = true;
@@ -1915,14 +2199,22 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                 .push_back(PendingKind::Prepare(dec.sql.clone()));
                                         }
                                         Decision::RequireApproval if links.is_some() => {
-                                            let lks = links.expect("matched session links");
+                                            let lks = links.ok_or_else(|| {
+                                                crate::execution_gate::denied(
+                                                    "missing approval session links",
+                                                )
+                                            })?;
                                             let approval = ApprovalPayload::new(
                                                 &buf[..consumed],
                                                 std::slice::from_ref(&dec.sql),
                                                 [(0, dec.effects.clone())],
-                                                dec.effective_policy_id
-                                                    .clone()
-                                                    .expect("approval requires loaded policy"),
+                                                dec.effective_policy_id.clone().ok_or_else(
+                                                    || {
+                                                        crate::execution_gate::denied(
+                                                            "missing approval policy",
+                                                        )
+                                                    },
+                                                )?,
                                                 ApprovalScope::Prepare,
                                                 lks.config.approval_timeout,
                                             );
@@ -1930,6 +2222,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                 lks,
                                                 config.approval_review_tx.as_ref(),
                                                 HeldCommand {
+                                                    session_id: &gate_session_id,
                                                     payload: approval,
                                                     sql_evidence: std::slice::from_ref(&dec.sql),
                                                     reason_code: &dec.reason_code,
@@ -1938,6 +2231,9 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                 session,
                                             )
                                             .await;
+                                            approved_receipt = hold.receipt.map(|receipt| {
+                                                PendingApproval::new(receipt, links)
+                                            });
                                             should_forward = hold.forward;
                                             synthesized_err = hold.err;
                                             *close_requested = hold.close;
@@ -2075,6 +2371,27 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                         dec.decision = Decision::Block;
                                         dec.reason_code = deny_reason.to_string();
                                     }
+                                    if dec.decision != Decision::Block {
+                                        gate_decision = Some(crate::execution_gate::seal_sql(
+                                            &dec.sql,
+                                            dec.effects.clone(),
+                                            if recognized == Some(CommandCode::StmtPrepare) {
+                                                MysqlDecisionPhase::Prepare
+                                            } else {
+                                                MysqlDecisionPhase::Execute
+                                            },
+                                            config,
+                                            gate_epochs,
+                                            session.active_database.as_deref().unwrap_or(""),
+                                        )?);
+                                        if dec.decision == Decision::RequireApproval {
+                                            gate_decision = gate_decision.map(|d| {
+                                                d.tighten_to_approval(
+                                                    "prepared effect floor requires approval",
+                                                )
+                                            });
+                                        }
+                                    }
                                     match dec.decision {
                                         Decision::Allow => {
                                             should_forward = true;
@@ -2130,9 +2447,13 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                     &buf[..consumed],
                                                     std::slice::from_ref(&dec.sql),
                                                     [(0, dec.effects.clone())],
-                                                    dec.effective_policy_id
-                                                        .clone()
-                                                        .expect("approval requires loaded policy"),
+                                                    dec.effective_policy_id.clone().ok_or_else(
+                                                        || {
+                                                            crate::execution_gate::denied(
+                                                                "missing approval policy",
+                                                            )
+                                                        },
+                                                    )?,
                                                     ApprovalScope::Execute,
                                                     lks.config.approval_timeout,
                                                 );
@@ -2140,6 +2461,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                     lks,
                                                     config.approval_review_tx.as_ref(),
                                                     HeldCommand {
+                                                        session_id: &gate_session_id,
                                                         payload: approval,
                                                         sql_evidence: std::slice::from_ref(
                                                             &dec.sql,
@@ -2150,6 +2472,9 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                     session,
                                                 )
                                                 .await;
+                                                approved_receipt = hold.receipt.map(|receipt| {
+                                                    PendingApproval::new(receipt, links)
+                                                });
                                                 if hold.forward {
                                                     should_forward = true;
                                                 } else {
@@ -2205,7 +2530,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                 ]);
                                 registry.remove(sid);
                             }
-                            should_forward = true;
+                            should_forward = packet.payload.len() == 5;
                         }
                         Some(CommandCode::StmtReset) => {
                             if packet.payload.len() >= 5 {
@@ -2219,7 +2544,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                     entry.long_data.clear();
                                 }
                             }
-                            should_forward = true;
+                            should_forward = packet.payload.len() == 5;
                         }
                         Some(CommandCode::StmtSendLongData) => {
                             if packet.payload.len() < 7 {
@@ -2240,7 +2565,8 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                 let param_id =
                                     u16::from_le_bytes([packet.payload[5], packet.payload[6]]);
                                 let data = &packet.payload[7..];
-                                let entry = registry.get_mut(sid);
+                                let permitted = registry.prepare_was_permitted(sid);
+                                let entry = registry.get_mut(sid).filter(|_| permitted);
                                 if let Some(ent) = entry {
                                     let existing_len: usize =
                                         ent.long_data.values().map(|v| v.len()).sum();
@@ -2260,7 +2586,11 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                         should_forward = true;
                                     }
                                 } else {
-                                    should_forward = true;
+                                    should_forward = false;
+                                    synthesized_err = Some(synthesize_policy_block(
+                                        packet.sequence_id.wrapping_add(1),
+                                        "unknown statement for long data",
+                                    ));
                                 }
                             }
                         }
@@ -2278,7 +2608,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                         Some(CommandCode::ResetConnection) => {
                             // Queue for after upstream OK (Part 04 §22)
                             pending_queue.push_back(PendingKind::ResetConnection);
-                            should_forward = true;
+                            should_forward = packet.payload.len() == 1;
                             info!("COM_RESET_CONNECTION queued pending reset");
                         }
                         Some(
@@ -2340,15 +2670,29 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                             ));
                         }
                         Some(CommandCode::SetOption) => {
-                            // With MULTI_STATEMENTS absent, the effect parser's
-                            // MultiStatementAmbiguity/Block floor still rejects a
-                            // batch, independently of policy or server option state.
-                            should_forward = matches!(packet.payload.as_slice(), [0x1b, 0 | 1, 0]);
+                            let effects = crate::effects::wire_effect(
+                                axis_contract::Target::new(
+                                    axis_contract::TargetKind::Session,
+                                    "multi_statements",
+                                ),
+                                axis_contract::Effect::SessionState,
+                            );
+                            let d = crate::execution_gate::seal_sql(
+                                "USE db",
+                                effects,
+                                MysqlDecisionPhase::ComQuery,
+                                config,
+                                gate_epochs,
+                                "",
+                            )?;
+                            should_forward = matches!(packet.payload.as_slice(), [0x1b, 0 | 1, 0])
+                                && d.result().decision == Decision::Allow;
+                            gate_decision = Some(d);
                             control_reason = Some("mysql.set_option".to_owned());
                             if !should_forward {
                                 synthesized_err = Some(synthesize_policy_block(
                                     packet.sequence_id.wrapping_add(1),
-                                    "BLOCKED by AXIS: malformed COM_SET_OPTION",
+                                    "BLOCKED by AXIS: COM_SET_OPTION denied or malformed",
                                 ));
                             }
                         }
@@ -2367,6 +2711,18 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                         effects,
                                     )
                                 });
+                            if let Ok(result) = &result {
+                                if result.decision == Decision::Allow {
+                                    gate_decision = Some(crate::execution_gate::seal_sql(
+                                        "SELECT 1",
+                                        result.effects.clone(),
+                                        MysqlDecisionPhase::ComQuery,
+                                        config,
+                                        gate_epochs,
+                                        "",
+                                    )?);
+                                }
+                            }
                             should_forward =
                                 matches!(&result, Ok(r) if r.decision == Decision::Allow);
                             let reason = match result {
@@ -2382,7 +2738,24 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                             control_reason = Some(reason);
                         }
                         Some(CommandCode::Statistics) => {
-                            should_forward = packet.payload.len() == 1;
+                            let effects = crate::effects::wire_effect(
+                                axis_contract::Target::new(
+                                    axis_contract::TargetKind::Server,
+                                    "statistics",
+                                ),
+                                axis_contract::Effect::Metadata,
+                            );
+                            let d = crate::execution_gate::seal_sql(
+                                "SELECT 1",
+                                effects,
+                                MysqlDecisionPhase::ComQuery,
+                                config,
+                                gate_epochs,
+                                "",
+                            )?;
+                            should_forward =
+                                packet.payload.len() == 1 && d.result().decision == Decision::Allow;
+                            gate_decision = Some(d);
                             control_reason = Some("mysql.statistics".to_owned());
                             if !should_forward {
                                 synthesized_err = Some(synthesize_policy_block(
@@ -2409,6 +2782,10 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                         }
                         None => {
                             should_forward = false;
+                            event_override =
+                                Some(crate::connection_state::ConnectionEvent::ClientCommand {
+                                    raw_byte: packet.payload.first().copied(),
+                                });
                             let msg = if unknown {
                                 format!("unknown command 0x{:02X}", packet.payload[0])
                             } else {
@@ -2457,6 +2834,20 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                 let phase_violation_raw =
                     state.observe_with_payload(event.clone(), &packet.payload);
                 let phase_violation = phase_violation_raw || seq_mismatch;
+                if phase_violation {
+                    if let Some(receipt) = approved_receipt.take() {
+                        unused_approval(
+                            links,
+                            &receipt,
+                            "phase or sequence mismatch; execution not attempted",
+                        );
+                    }
+                    *close_requested = true;
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        "client protocol state mismatch",
+                    ));
+                }
 
                 let (factor_count, auth_plugins) = if state.phase()
                     == crate::connection_state::ConnectionPhase::AuthInProgress
@@ -2517,51 +2908,173 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                     debug!(%error, "mysql packet observer unavailable; signed transport is independent");
                 }
 
-                // Forward or synthesize
+                // All command writes consume a typed capability owning the exact frame.
+                if should_forward && is_command_phase {
+                    use crate::execution_gate::{classify, CommandClass};
+                    if classify(recognized) == CommandClass::Deny {
+                        should_forward = false;
+                        synthesized_err = Some(synthesize_policy_block(
+                            packet.sequence_id.wrapping_add(1),
+                            "command has no execution decision path",
+                        ));
+                    }
+                }
+                if should_forward
+                    && (client_closed.load(Ordering::Acquire)
+                        || upstream_closed.load(Ordering::Acquire))
+                {
+                    *close_requested = true;
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::ConnectionAborted,
+                        "client closed before dispatch",
+                    ));
+                }
                 if should_forward {
-                    if let Some(rewritten) = rewritten_forward {
-                        if let Some(lks) = links {
-                            lks.upstream_forward_bytes
-                                .fetch_add(rewritten.len() as u64, Ordering::Relaxed);
-                        }
-                        match upstream_writer
-                            .send_legacy(
-                                LegacyForward::new(LegacySite::M01HandshakeRewrite),
-                                &rewritten,
-                            )
-                            .await
-                        {
-                            Ok(()) => {}
-                            Err(LegacySendError::Write(e)) => {
-                                warn!(error=%e, "upstream write failed in drain (rewritten)");
-                                buf.drain(..consumed);
-                                break;
-                            }
-                            Err(LegacySendError::Flush(e)) => {
-                                warn!(error=%e, "upstream flush failed");
-                            }
-                        }
+                    let bytes = rewritten_forward.unwrap_or_else(|| buf[..consumed].to_vec());
+                    let byte_count = bytes.len() as u64;
+                    let result = if !is_command_phase {
+                        let permit = mint_handshake(bytes, upstream_writer.permits()?)
+                            .map_err(crate::execution_gate::denied)?;
+                        upstream_writer.send_handshake(permit).await
                     } else {
-                        let raw_packet = &buf[..consumed];
-                        if let Some(lks) = links {
-                            // Phase E4 evidence counter: every upstream-forwarded byte.
-                            lks.upstream_forward_bytes
-                                .fetch_add(raw_packet.len() as u64, Ordering::Relaxed);
-                        }
-                        match upstream_writer
-                            .send_legacy(LegacyForward::new(LegacySite::M02Forward), raw_packet)
-                            .await
+                        use crate::execution_gate::{classify, CommandClass};
+                        let permit = match classify(recognized) {
+                            CommandClass::Execution => {
+                                let command = recognized.ok_or_else(|| {
+                                    crate::execution_gate::denied("missing command")
+                                })?;
+                                let epochs = upstream_writer.permits()?.epochs();
+                                let evaluation = if approved_receipt.is_some() {
+                                    crate::execution_gate::evaluate(
+                                        command,
+                                        &packet.payload,
+                                        session,
+                                        registry,
+                                        config,
+                                        links,
+                                        scope_was_tainted,
+                                        epochs,
+                                        tracker,
+                                    )
+                                    .await
+                                } else {
+                                    gate_decision.take().ok_or_else(|| {
+                                        crate::execution_gate::denied(
+                                            "missing sealed command decision",
+                                        )
+                                    })
+                                };
+                                let decision = match evaluation {
+                                    Ok(d) => d,
+                                    Err(error) => {
+                                        if let Some(receipt) = approved_receipt.take() {
+                                            unused_approval(
+                                                links,
+                                                &receipt,
+                                                &format!("fresh evaluation denied; {error}"),
+                                            );
+                                        }
+                                        *close_requested = true;
+                                        return Err(error);
+                                    }
+                                };
+                                let permit = if let Some(approval) = approved_receipt.as_mut() {
+                                    let wire_hash = approval.wire_hash.clone();
+                                    if decision.result().decision == Decision::Block {
+                                        unused_approval(
+                                            links,
+                                            approval,
+                                            "fresh evaluation tightened to Block",
+                                        );
+                                        *close_requested = true;
+                                        return Err(crate::execution_gate::denied(
+                                            "approval stale",
+                                        ));
+                                    }
+                                    // Engine uncertainty may have escalated an evaluator Allow.
+                                    let d = decision
+                                        .tighten_to_approval("approved engine or policy hold");
+                                    let receipt = approval.receipt.take().ok_or_else(|| {
+                                        crate::execution_gate::denied(
+                                            "approval receipt already consumed",
+                                        )
+                                    })?;
+                                    let minted = mint_approved(
+                                        d,
+                                        receipt,
+                                        bytes,
+                                        upstream_writer.permits()?,
+                                    );
+                                    if minted.is_ok() {
+                                        approval.phase =
+                                            "upstream dispatch started; execution outcome unknown";
+                                    }
+                                    if minted.is_err() {
+                                        emit_execution_failure(
+                                            links,
+                                            &gate_session_id,
+                                            &wire_hash,
+                                            "approved permit mint failed; execution not attempted",
+                                        );
+                                    }
+                                    minted
+                                } else {
+                                    mint(decision, bytes, upstream_writer.permits()?)
+                                };
+                                CommandPermit::Execution(
+                                    permit.map_err(crate::execution_gate::denied)?,
+                                )
+                            }
+                            CommandClass::Lifecycle(kind) => CommandPermit::Lifecycle(
+                                mint_lifecycle(kind, bytes, upstream_writer.permits()?)
+                                    .map_err(crate::execution_gate::denied)?,
+                            ),
+                            CommandClass::LongData => CommandPermit::LongData(
+                                mint_long_data(bytes, upstream_writer.permits()?)
+                                    .map_err(crate::execution_gate::denied)?,
+                            ),
+                            CommandClass::Deny => {
+                                return Err(crate::execution_gate::denied("denied command"))
+                            }
+                        };
+                        if client_closed.load(Ordering::Acquire)
+                            || upstream_closed.load(Ordering::Acquire)
                         {
-                            Ok(()) => {}
-                            Err(LegacySendError::Write(e)) => {
-                                warn!(error=%e, "upstream write failed in drain");
-                                buf.drain(..consumed);
-                                break;
-                            }
-                            Err(LegacySendError::Flush(e)) => {
-                                warn!(error=%e, "upstream flush failed");
-                            }
+                            *close_requested = true;
+                            return Err(std::io::Error::new(
+                                std::io::ErrorKind::ConnectionAborted,
+                                "client closed during fresh evaluation",
+                            ));
                         }
+                        let seq = permit.seq();
+                        let result = upstream_writer.send_permitted(permit).await;
+                        if let Some(links) = links {
+                            emit_audit(
+                                links,
+                                AuditEvent::PermitConsumed {
+                                    session_id: gate_session_id.clone(),
+                                    permit_seq: seq,
+                                    command: recognized
+                                        .map_or("UNKNOWN", CommandCode::as_str)
+                                        .to_owned(),
+                                    forwarded: result.is_ok(),
+                                },
+                            );
+                        }
+                        result
+                    };
+                    if let Err(error) = result {
+                        // write_all can have written a prefix; never claim execution succeeded.
+                        *close_requested = true;
+                        return Err(error);
+                    }
+                    if let Some(approval) = approved_receipt.as_mut() {
+                        approval.armed = false;
+                    }
+                    if let Some(links) = links {
+                        links
+                            .upstream_forward_bytes
+                            .fetch_add(byte_count, Ordering::Relaxed);
                     }
                 } else if let Some(err_pkt) = synthesized_err {
                     let err_seq = err_pkt[3];
@@ -2619,21 +3132,11 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                         debug!(%error, "mysql packet observer unavailable; signed transport is independent");
                     }
                 }
-                if buf.len() >= 4 {
-                    let len =
-                        (buf[0] as usize) | ((buf[1] as usize) << 8) | ((buf[2] as usize) << 16);
-                    let total = len.checked_add(4).unwrap_or(4);
-                    if buf.len() >= total && total <= buf.len() && len <= 0xFFFFFF {
-                        let raw = buf[..total.min(buf.len())].to_vec();
-                        let _ = upstream_writer
-                            .send_legacy(LegacyForward::new(LegacySite::M03DecodeErrRelay), &raw)
-                            .await;
-                        buf.drain(..total.min(buf.len()));
-                    } else {
-                        buf.drain(..4.min(buf.len()));
-                    }
-                }
-                break;
+                *close_requested = true;
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    e.to_string(),
+                ));
             }
         }
     }
@@ -2641,6 +3144,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
 }
 
 pub struct DrainServerCtx<'a> {
+    pub upstream_writer: &'a mut RelayChannel,
     pub buf: &'a mut Vec<u8>,
     pub decoder: &'a mut FrameDecoder,
     pub state: &'a mut ConnectionState,
@@ -2660,6 +3164,7 @@ pub struct DrainServerCtx<'a> {
 
 async fn drain_server_buffer_active(ctx: DrainServerCtx<'_>) -> std::io::Result<()> {
     let DrainServerCtx {
+        upstream_writer,
         buf,
         decoder,
         state,
@@ -2807,8 +3312,21 @@ async fn drain_server_buffer_active(ctx: DrainServerCtx<'_>) -> std::io::Result<
                 }
                 let event = state.classify_packet(Direction::ServerToClient, &packet.payload, None);
                 let was_continuation = packet.is_continuation;
+                let auth_ok = matches!(
+                    event,
+                    crate::connection_state::ConnectionEvent::ServerAuthSuccess
+                );
                 let phase_violation_raw = state.observe_with_payload(event, &packet.payload);
                 let phase_violation = phase_violation_raw || seq_mismatch;
+                if phase_violation {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::InvalidData,
+                        "server protocol state mismatch",
+                    ));
+                }
+                if auth_ok {
+                    upstream_writer.authentication_complete()?;
+                }
                 let (factor_count, auth_plugins) = if state.phase()
                     == crate::connection_state::ConnectionPhase::AuthInProgress
                     || phase_before == crate::connection_state::ConnectionPhase::AuthInProgress
@@ -2879,7 +3397,7 @@ async fn drain_server_buffer_active(ctx: DrainServerCtx<'_>) -> std::io::Result<
                                         );
                                     entry.column_count = num_columns;
                                     entry.parameter_count = num_params;
-                                    let _ = registry.insert(entry);
+                                    let _ = registry.insert_authorized(entry);
                                     info!(stmt_id=%stmt_id, sql=%sql, "PREPARE registry inserted after upstream OK");
                                 } else if is_err {
                                     info!(sql=%sql, "PREPARE failed upstream, not inserted");
@@ -3306,6 +3824,8 @@ mod tests {
         let mut close = false;
         let mut tls = false;
         drain_client_buffer_active(DrainClientCtx {
+            client_closed: &AtomicBool::new(false),
+            upstream_closed: &AtomicBool::new(false),
             buf: &mut buf,
             decoder: &mut decoder,
             state: &mut state,
@@ -3547,61 +4067,79 @@ mod tests {
 
     #[tokio::test]
     async fn relay_transparent_bytes_unchanged() {
+        // C1: a command before the greeting is no longer transparent.
+        // It closes both legs without forwarding a byte.
         let upstream_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let upstream_addr = upstream_listener.local_addr().unwrap();
-        tokio::spawn(async move {
-            let (mut s, _) = upstream_listener.accept().await.unwrap();
-            let mut buf = vec![0u8; 8192];
-            let _ = s.read(&mut buf).await.unwrap();
-            let ok_payload = vec![0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00];
-            let ok_packet = encode_packet(&ok_payload, 1);
-            s.write_all(&ok_packet).await.unwrap();
-            s.flush().await.unwrap();
-            let _ = s.read(&mut buf).await;
+        let upstream = tokio::spawn(async move {
+            let (mut stream, _) = upstream_listener.accept().await.unwrap();
+            let mut bytes = Vec::new();
+            stream.read_to_end(&mut bytes).await.unwrap();
+            bytes
         });
         let tap_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let tap_addr = tap_listener.local_addr().unwrap();
-        let config = TapConfig::default();
-        let (event_tx, mut event_rx) = mpsc::channel(100);
-        tokio::spawn(async move {
+        let (tx, _rx) = mpsc::channel(100);
+        let relay = tokio::spawn(async move {
             let (client, _) = tap_listener.accept().await.unwrap();
             let upstream = TcpStream::connect(upstream_addr).await.unwrap();
-            let _ = relay_session(client, upstream, config, event_tx).await;
+            relay_session(client, upstream, TapConfig::default(), tx).await
         });
         let mut client = TcpStream::connect(tap_addr).await.unwrap();
-        let payload = vec![0x03, b'S', b'E', b'L', b'E', b'C', b'T', b' ', b'1'];
-        let pkt = encode_packet(&payload, 0);
-        client.write_all(&pkt).await.unwrap();
-        client.flush().await.unwrap();
-        let mut resp = vec![0u8; 1024];
-        let n = tokio::time::timeout(std::time::Duration::from_secs(2), client.read(&mut resp))
+        client
+            .write_all(&encode_packet(b"\x03SELECT 1", 0))
+            .await
+            .unwrap();
+        let n = tokio::time::timeout(std::time::Duration::from_secs(2), client.read(&mut [0; 4]))
             .await
             .unwrap()
             .unwrap();
-        assert!(n >= 4);
-        let len = (resp[0] as usize) | ((resp[1] as usize) << 8) | ((resp[2] as usize) << 16);
-        assert!(len > 0);
-        assert!(n >= 4 + len);
-        let mut events = Vec::new();
-        for _ in 0..5 {
-            if let Ok(ev) =
-                tokio::time::timeout(std::time::Duration::from_millis(200), event_rx.recv()).await
-            {
-                if let Some(e) = ev {
-                    events.push(e);
-                } else {
-                    break;
-                }
-            } else {
-                break;
-            }
-        }
-        assert!(!events.is_empty());
-        let c2s: Vec<_> = events
-            .iter()
-            .filter(|e| e.direction == "client_to_server")
-            .collect();
-        assert!(!c2s.is_empty());
+        assert_eq!(n, 0);
+        relay.await.unwrap().unwrap();
+        assert!(upstream.await.unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn decoder_error_closes_without_raw_relay() {
+        // C1 M03: an oversized decoded frame must never take a raw write path.
+        // It closes both legs without forwarding a byte.
+        let upstream_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let upstream_addr = upstream_listener.local_addr().unwrap();
+        let upstream = tokio::spawn(async move {
+            let (mut stream, _) = upstream_listener.accept().await.unwrap();
+            let mut bytes = Vec::new();
+            stream.read_to_end(&mut bytes).await.unwrap();
+            bytes
+        });
+        let tap_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let tap_addr = tap_listener.local_addr().unwrap();
+        let (tx, _rx) = mpsc::channel(100);
+        let relay = tokio::spawn(async move {
+            let (client, _) = tap_listener.accept().await.unwrap();
+            let upstream = TcpStream::connect(upstream_addr).await.unwrap();
+            relay_session(
+                client,
+                upstream,
+                TapConfig {
+                    max_logical_message_size: 1,
+                    ..Default::default()
+                },
+                tx,
+            )
+            .await
+        });
+        let mut client = TcpStream::connect(tap_addr).await.unwrap();
+        client
+            .write_all(&encode_packet(b"\x03SELECT 1", 0))
+            .await
+            .unwrap();
+        let n = tokio::time::timeout(std::time::Duration::from_secs(2), client.read(&mut [0; 4]))
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(n, 0);
+        relay.await.unwrap().unwrap();
+        assert!(upstream.await.unwrap().is_empty());
     }
 
     #[tokio::test]

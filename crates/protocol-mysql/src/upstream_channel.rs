@@ -4,12 +4,14 @@ use std::marker::PhantomData;
 use std::pin::Pin;
 use std::task::{Context, Poll};
 
-use axis_policy::gate::ExecutionPermit;
+use axis_policy::gate::{
+    ExecutionPermit, HandshakePermit, LifecyclePermit, LongDataPermit, PermitEpochs, PermitSession,
+    ProtocolPermit,
+};
 use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt, ReadHalf, WriteHalf};
 use tokio::net::TcpStream;
 use tokio_rustls::client::TlsStream as ClientTlsStream;
 
-use crate::connection_state::ConnectionPhase;
 use crate::tls::TapTlsConfig;
 
 enum UpstreamStream {
@@ -105,17 +107,27 @@ pub struct UpstreamChannel<State> {
     writer: UpstreamWriteHalf,
     session_id: String,
     last_seq: u64,
+    permits: PermitSession,
     state: PhantomData<State>,
 }
 
 impl UpstreamChannel<Handshake> {
     pub fn new(stream: TcpStream, session_id: impl Into<String>) -> (Self, UpstreamReadHalf) {
+        let session_id = session_id.into();
+        let permits = PermitSession::new(
+            session_id.clone(),
+            PermitEpochs {
+                policy: 0,
+                session_state: 0,
+            },
+        );
         let (reader, writer) = tokio::io::split(UpstreamStream::Plain(stream));
         (
             Self {
                 writer,
-                session_id: session_id.into(),
+                session_id,
                 last_seq: 0,
+                permits,
                 state: PhantomData,
             },
             UpstreamReadHalf(reader, None),
@@ -127,6 +139,7 @@ impl UpstreamChannel<Handshake> {
             writer: self.writer,
             session_id: self.session_id,
             last_seq: self.last_seq,
+            permits: self.permits,
             state: PhantomData,
         }
     }
@@ -140,7 +153,12 @@ impl UpstreamChannel<Handshake> {
         let stream = reader.0.unsplit(self.writer);
         let plain = match stream {
             UpstreamStream::Plain(t) => t,
-            UpstreamStream::Tls(_) => unreachable!("upstream already TLS"),
+            UpstreamStream::Tls(_) => {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "upstream already TLS",
+                ))
+            }
         };
         let upgraded = tls
             .upstream_connector()
@@ -154,6 +172,7 @@ impl UpstreamChannel<Handshake> {
                 writer,
                 session_id: self.session_id,
                 last_seq: self.last_seq,
+                permits: self.permits,
                 state: PhantomData,
             },
             UpstreamReadHalf(reader, tls_info),
@@ -167,6 +186,7 @@ impl UpstreamChannel<Command> {
             writer: self.writer,
             session_id: self.session_id,
             last_seq: self.last_seq,
+            permits: self.permits,
             state: PhantomData,
         }
     }
@@ -179,50 +199,24 @@ impl UpstreamChannel<Command> {
                 "upstream permit session or sequence mismatch",
             ));
         }
-        let seq = permit.seq();
+        self.last_seq = permit.seq();
         self.writer.write_all(&permit.into_bytes()).await?;
-        self.last_seq = seq;
         self.writer.flush().await
     }
 }
 
-// C aşamasının kapanış şartı: bu tip depodan silinir.
-pub(crate) struct LegacyForward {
-    site: LegacySite,
-}
-pub(crate) enum LegacySite {
-    M01HandshakeRewrite,
-    M02Forward,
-    M03DecodeErrRelay,
-}
-impl LegacyForward {
-    pub(crate) fn new(site: LegacySite) -> Self {
-        Self { site }
-    }
-}
-
-#[derive(Debug)]
-pub(crate) enum LegacySendError {
-    Write(io::Error),
-    Flush(io::Error),
-}
-
 impl<State> UpstreamChannel<State> {
-    pub(crate) async fn send_legacy(
-        &mut self,
-        legacy: LegacyForward,
-        bytes: &[u8],
-    ) -> Result<(), LegacySendError> {
-        let written = self.writer.write_all(bytes).await;
-        // M03 historically flushes even after a failed write; its caller ignores errors.
-        if matches!(legacy.site, LegacySite::M03DecodeErrRelay) {
-            let flushed = self.writer.flush().await;
-            written.map_err(LegacySendError::Write)?;
-            flushed.map_err(LegacySendError::Flush)
-        } else {
-            written.map_err(LegacySendError::Write)?;
-            self.writer.flush().await.map_err(LegacySendError::Flush)
+    async fn send_protocol<T>(&mut self, permit: ProtocolPermit<T>) -> io::Result<()> {
+        if permit.session_id() != self.session_id || permit.seq() <= self.last_seq {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "protocol permit session or sequence mismatch",
+            ));
         }
+        // Consume before IO: a partial write must never make this sequence reusable.
+        self.last_seq = permit.seq();
+        self.writer.write_all(&permit.into_bytes()).await?;
+        self.writer.flush().await
     }
 }
 
@@ -236,33 +230,88 @@ impl UpstreamReadHalf {
 pub enum RelayChannel {
     Handshake(UpstreamChannel<Handshake>),
     Command(UpstreamChannel<Command>),
+    Closed,
+}
+
+pub(crate) enum CommandPermit {
+    Execution(ExecutionPermit),
+    Lifecycle(ProtocolPermit<LifecyclePermit>),
+    LongData(ProtocolPermit<LongDataPermit>),
+}
+impl CommandPermit {
+    pub(crate) fn seq(&self) -> u64 {
+        match self {
+            Self::Execution(p) => p.seq(),
+            Self::Lifecycle(p) => p.seq(),
+            Self::LongData(p) => p.seq(),
+        }
+    }
 }
 impl RelayChannel {
-    pub(crate) fn sync_phase(self, phase: ConnectionPhase) -> Self {
-        match (self, phase) {
-            (Self::Handshake(channel), ConnectionPhase::CommandReady) => {
-                Self::Command(channel.authentication_complete())
-            }
-            (Self::Command(channel), ConnectionPhase::AuthInProgress) => {
-                Self::Handshake(channel.begin_reauthentication())
-            }
-            (channel, _) => channel,
-        }
-    }
-    pub(crate) fn into_handshake(self) -> UpstreamChannel<Handshake> {
+    pub(crate) fn permits(&mut self) -> io::Result<&mut PermitSession> {
         match self {
-            Self::Handshake(channel) => channel,
-            Self::Command(_) => unreachable!("TLS upgrade in command phase"),
+            Self::Handshake(c) => Ok(&mut c.permits),
+            Self::Command(c) => Ok(&mut c.permits),
+            Self::Closed => Err(io::Error::new(
+                io::ErrorKind::NotConnected,
+                "closed channel",
+            )),
         }
     }
-    pub(crate) async fn send_legacy(
+    pub(crate) fn session_id(&self) -> &str {
+        match self {
+            Self::Handshake(c) => &c.session_id,
+            Self::Command(c) => &c.session_id,
+            Self::Closed => "",
+        }
+    }
+    pub(crate) fn authentication_complete(&mut self) -> io::Result<()> {
+        match std::mem::replace(self, Self::Closed) {
+            Self::Handshake(channel) => {
+                *self = Self::Command(channel.authentication_complete());
+                Ok(())
+            }
+            other => {
+                drop(other);
+                Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "authentication typestate mismatch",
+                ))
+            }
+        }
+    }
+    pub(crate) fn into_handshake(self) -> io::Result<UpstreamChannel<Handshake>> {
+        match self {
+            Self::Handshake(channel) => Ok(channel),
+            Self::Command(_) | Self::Closed => Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "TLS outside handshake phase",
+            )),
+        }
+    }
+    pub(crate) async fn send_handshake(
         &mut self,
-        legacy: LegacyForward,
-        bytes: &[u8],
-    ) -> Result<(), LegacySendError> {
+        permit: ProtocolPermit<HandshakePermit>,
+    ) -> io::Result<()> {
         match self {
-            Self::Handshake(channel) => channel.send_legacy(legacy, bytes).await,
-            Self::Command(channel) => channel.send_legacy(legacy, bytes).await,
+            Self::Handshake(c) => c.send_protocol(permit).await,
+            Self::Command(_) | Self::Closed => Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "handshake typestate mismatch",
+            )),
+        }
+    }
+    pub(crate) async fn send_permitted(&mut self, permit: CommandPermit) -> io::Result<()> {
+        let Self::Command(channel) = self else {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "command typestate mismatch",
+            ));
+        };
+        match permit {
+            CommandPermit::Execution(p) => channel.send_permitted(p).await,
+            CommandPermit::Lifecycle(p) => channel.send_protocol(p).await,
+            CommandPermit::LongData(p) => channel.send_protocol(p).await,
         }
     }
 }
@@ -413,30 +462,5 @@ mod tests {
         let mut next = [0; 4];
         peer.read_exact(&mut next).await.unwrap();
         assert_eq!(&next, b"next");
-    }
-
-    #[tokio::test]
-    async fn legacy_sites_preserve_bytes_in_both_states_and_phase_transitions() {
-        let (mut channel, _reader, mut peer) = pair().await;
-        channel
-            .send_legacy(LegacyForward::new(LegacySite::M01HandshakeRewrite), b"auth")
-            .await
-            .unwrap();
-        let mut channel =
-            RelayChannel::Handshake(channel).sync_phase(ConnectionPhase::CommandReady);
-        assert!(matches!(channel, RelayChannel::Command(_)));
-        channel
-            .send_legacy(LegacyForward::new(LegacySite::M02Forward), b"command")
-            .await
-            .unwrap();
-        channel = channel.sync_phase(ConnectionPhase::AuthInProgress);
-        assert!(matches!(channel, RelayChannel::Handshake(_)));
-        channel
-            .send_legacy(LegacyForward::new(LegacySite::M03DecodeErrRelay), b"raw")
-            .await
-            .unwrap();
-        let mut received = [0; 14];
-        peer.read_exact(&mut received).await.unwrap();
-        assert_eq!(&received, b"authcommandraw");
     }
 }

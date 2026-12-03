@@ -1,0 +1,14 @@
+    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+error[E0382]: use of moved value: `hold.receipt`
+    --> crates/protocol-mysql/src/tap.rs:2207:72
+     |
+2202 | ...                   approved_receipt = hold.receipt;
+     |                                          ------------ value moved here
+...
+2207 | ...                       approved_receipt = hold.receipt;
+     |                                              ^^^^^^^^^^^^ value used here after move
+     |
+     = note: move occurs because `hold.receipt` has type `std::option::Option<ApprovalReceipt>`, which does not implement the `Copy` trait
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `protocol-mysql` (lib) due to 1 previous error

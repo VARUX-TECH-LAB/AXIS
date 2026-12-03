@@ -48,6 +48,15 @@ impl EvaluatedDecision {
         self
     }
 
+    /// Monotonic adapter escalation for protocol uncertainty or engine risk.
+    pub fn tighten_to_approval(mut self, reason: impl Into<String>) -> Self {
+        if self.result.decision == Decision::Allow {
+            self.result.decision = Decision::RequireApproval;
+            self.result.reason_code = reason.into();
+        }
+        self
+    }
+
     /// SHA-256 of the complete evaluation result and epoch snapshot, with a
     /// domain separator. No adapter-supplied digest is accepted by mint.
     /// EvaluationResult ağacında hash tabanlı koleksiyon yasak. Digest süreç-yereldir, farklı sürümler arasında karşılaştırılmaz.
@@ -91,6 +100,102 @@ impl PermitSession {
             epochs,
         }
     }
+}
+
+impl PermitSession {
+    pub fn session_id(&self) -> &str {
+        &self.session_id
+    }
+    pub fn epochs(&self) -> PermitEpochs {
+        self.epochs
+    }
+    pub fn reserve_sequence(&mut self) -> Result<u64, MintError> {
+        self.last_seq = self
+            .last_seq
+            .checked_add(1)
+            .ok_or(MintError::SequenceExhausted)?;
+        Ok(self.last_seq)
+    }
+}
+
+/// Protocol capability envelope. Its category remains part of its type.
+#[derive(Debug)]
+#[must_use]
+pub struct ProtocolPermit<T> {
+    category: T,
+    bytes: Vec<u8>,
+    session_id: String,
+    seq: u64,
+}
+impl<T> ProtocolPermit<T> {
+    pub fn session_id(&self) -> &str {
+        &self.session_id
+    }
+    pub fn seq(&self) -> u64 {
+        self.seq
+    }
+    pub fn category(&self) -> &T {
+        &self.category
+    }
+    pub fn into_bytes(self) -> Vec<u8> {
+        self.bytes
+    }
+}
+fn protocol_permit<T>(
+    category: T,
+    bytes: Vec<u8>,
+    session: &mut PermitSession,
+) -> Result<ProtocolPermit<T>, MintError> {
+    let seq = session.reserve_sequence()?;
+    Ok(ProtocolPermit {
+        category,
+        bytes,
+        session_id: session.session_id.clone(),
+        seq,
+    })
+}
+pub fn mint_lifecycle(
+    kind: LifecycleKind,
+    bytes: Vec<u8>,
+    session: &mut PermitSession,
+) -> Result<ProtocolPermit<LifecyclePermit>, MintError> {
+    let payload = single_frame_payload(&bytes)?;
+    let (command, length) = match kind {
+        LifecycleKind::Quit => (0x01, 1),
+        LifecycleKind::StatementClose => (0x19, 5),
+        LifecycleKind::StatementReset => (0x1a, 5),
+        LifecycleKind::ResetConnection => (0x1f, 1),
+    };
+    if payload.len() != length || payload.first() != Some(&command) {
+        return Err(MintError::InvalidProtocolBytes);
+    }
+    protocol_permit(LifecyclePermit { kind }, bytes, session)
+}
+pub fn mint_handshake(
+    bytes: Vec<u8>,
+    session: &mut PermitSession,
+) -> Result<ProtocolPermit<HandshakePermit>, MintError> {
+    protocol_permit(HandshakePermit { _sealed: () }, bytes, session)
+}
+pub fn mint_long_data(
+    bytes: Vec<u8>,
+    session: &mut PermitSession,
+) -> Result<ProtocolPermit<LongDataPermit>, MintError> {
+    let payload = single_frame_payload(&bytes)?;
+    if payload.len() < 7 || payload.first() != Some(&0x18) {
+        return Err(MintError::InvalidProtocolBytes);
+    }
+    protocol_permit(LongDataPermit { _sealed: () }, bytes, session)
+}
+fn single_frame_payload(bytes: &[u8]) -> Result<&[u8], MintError> {
+    if bytes.len() < 4 {
+        return Err(MintError::InvalidProtocolBytes);
+    }
+    let length = bytes[0] as usize | ((bytes[1] as usize) << 8) | ((bytes[2] as usize) << 16);
+    if bytes.len() != length + 4 {
+        return Err(MintError::InvalidProtocolBytes);
+    }
+    Ok(&bytes[4..])
 }
 
 /// A single-use capability owning the exact bytes supplied to mint.
@@ -146,6 +251,8 @@ impl ExecutionPermit {
 
 #[derive(Debug, Error)]
 pub enum MintError {
+    #[error("invalid protocol capability frame")]
+    InvalidProtocolBytes,
     #[error("execution permit requires Allow, got {0:?}")]
     NotAllowed(Decision),
     #[error("approved execution requires RequireApproval, got {0:?}")]

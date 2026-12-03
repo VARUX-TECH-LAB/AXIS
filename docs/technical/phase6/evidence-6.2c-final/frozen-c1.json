@@ -1,0 +1,6 @@
+{
+  "tests/fixtures/golden-decision-corpus/decisions.jsonl": "b2dc67db64e8e62610ab596f37e761d79687af34f2acf4fcd4ccb975f379673b",
+  "tests/fixtures/audit-historical-v0/audit.log": "e89561222cf75a2cc1d71d86aa5baffa30ce85fa9cf51ee773efa77689182a8b",
+  "tests/fixtures/audit-historical-v0/epochs.log": "958ade1e06b1b9535e3a334bd90a4b826a2dd1e59288e0a5f15e455d328068fe",
+  "tests/fixtures/audit-historical-v0/SHA256SUMS": "53adf70ee2eaa9e8566eb42a94dc2971d7e7d2cf49e173e20834a3c1a945c280"
+}

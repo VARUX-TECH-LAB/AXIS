@@ -18,6 +18,7 @@ pub mod effects;
 pub mod engine_metadata;
 pub mod engine_safety;
 pub mod error;
+mod execution_gate;
 pub mod framing;
 pub mod implicit_commit;
 pub mod observed_event;

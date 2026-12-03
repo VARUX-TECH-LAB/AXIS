@@ -46,6 +46,9 @@ pub(crate) struct ApprovalAuditBinding {
 }
 
 impl ApprovalAuditBinding {
+    pub(crate) fn wire_hash(&self) -> &str {
+        &self.wire_hash
+    }
     pub(crate) fn new(payload: &ApprovalPayload) -> Self {
         Self {
             effect_set_hash: payload.effect_set_hash(),
@@ -149,6 +152,17 @@ impl std::fmt::Display for EngineTag {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "event_type")]
 pub enum AuditEvent {
+    ApprovalExecutionFailed {
+        session_id: String,
+        wire_hash: String,
+        reason: String,
+    },
+    PermitConsumed {
+        session_id: String,
+        permit_seq: u64,
+        command: String,
+        forwarded: bool,
+    },
     /// Explicit binary startup opt-out, durably committed before listening.
     EngineSafetyDisabled { reason: String },
     /// Explicit command-phase control decision, emitted before forwarding/ERR.
