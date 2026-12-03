@@ -56,6 +56,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         1024,
         std::time::Duration::from_secs(2),
     );
+    audit.start_run().await.map_err(std::io::Error::other)?;
     if !engine_safety.enabled {
         tracing::warn!("MYSQL ENGINE SAFETY DISABLED by AXIS_MYSQL_ENGINE_SAFETY=off: storage/mixed-engine and implicit-commit approval escalation and multi-statement hard-deny are disabled");
         audit
@@ -79,7 +80,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let config = TapConfig {
         engine_safety,
         approval_writer: Some(audit.clone()),
-        audit_sink: Some(audit),
+        audit_sink: Some(audit.clone()),
         approval_review_tx,
         log_events: true,
         ..Default::default()
@@ -96,9 +97,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     });
     eprintln!("MYSQL-SIGNED-TAP listening on {listen} -> {upstream}");
-    if let Err(e) = listener.run(tx).await {
-        eprintln!("MYSQL-SIGNED-TAP stopped: {e}");
-    }
+    listener.run_until(tx, tokio::signal::ctrl_c()).await?;
+    audit.close_run().await.map_err(std::io::Error::other)?;
     Ok(())
 }
 

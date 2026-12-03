@@ -1,0 +1,1 @@
+PASS wal=docs/technical/phase6/evidence-6.2c-final/run-wals-c2/2/audit.wal verified_events=4 last_event_hash=0fd10fcb50a66f82e07025712dec5c6e4a81d9aab60b59acc471ce235e0525bd

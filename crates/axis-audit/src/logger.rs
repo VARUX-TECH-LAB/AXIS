@@ -32,6 +32,9 @@ pub enum AuditEventType {
     MysqlProtocolEvent,
     MysqlObservedEvent,
     MysqlAuditGap,
+    RunStarted,
+    PriorRunUnclean,
+    RunClosedClean,
     DecisionMade,
     ApprovalRequested,
     ApprovalResolved,
@@ -249,6 +252,7 @@ struct AuditIntegrityState {
 }
 
 pub struct AuditLogger {
+    writer_id: Uuid,
     wal_path: PathBuf,
     projection_path: Option<PathBuf>,
     state: Mutex<AuditState>,
@@ -335,6 +339,7 @@ impl AuditLogger {
         let projection_health = initialize_projection_path(projection_path.as_deref());
 
         Ok(Self {
+            writer_id: Uuid::new_v4(),
             wal_path: wal_path.to_path_buf(),
             projection_path,
             state: Mutex::new(AuditState {
@@ -459,6 +464,18 @@ impl AuditLogger {
     /// Returns the actual signed event after the mandatory WAL sync. This value
     /// is evidence data, never authority to construct an ApprovalReceipt.
     pub fn commit_event(&self, event: AuditEvent) -> anyhow::Result<AuditEvent> {
+        if matches!(
+            event.event_type,
+            AuditEventType::RunStarted
+                | AuditEventType::PriorRunUnclean
+                | AuditEventType::RunClosedClean
+        ) {
+            bail!("run boundary requires the concrete run API");
+        }
+        self.commit_internal(event)
+    }
+
+    fn commit_internal(&self, event: AuditEvent) -> anyhow::Result<AuditEvent> {
         let request_id = event.request_id.clone();
         match self.log_inner(event) {
             Ok(event_id) => Ok(event_id),
@@ -1107,6 +1124,102 @@ impl AuditLogger {
             session_id: session_id.to_owned(),
         })
     }
+}
+
+/// Issued only after the concrete WAL flush/sync; consumed by clean close.
+/// No public constructor, Clone, Copy or Deserialize implementation.
+#[derive(Debug)]
+pub struct RunFlushReceipt {
+    writer_id: Uuid,
+    run_id: String,
+}
+
+impl AuditLogger {
+    pub fn start_run(
+        &self,
+        template: &AuditEvent,
+        run_id: &str,
+    ) -> anyhow::Result<Vec<AuditEvent>> {
+        if run_id.is_empty() {
+            bail!("empty run identity");
+        }
+        let mut pending = std::collections::BTreeSet::new();
+        for line in BufReader::new(File::open(&self.wal_path)?).lines() {
+            let event: AuditEvent = serde_json::from_str(&line?)?;
+            match event.event_type {
+                AuditEventType::RunStarted => {
+                    if let Some(id) = event.payload["run_id"].as_str() {
+                        pending.insert(id.to_owned());
+                    }
+                }
+                AuditEventType::RunClosedClean => {
+                    if let Some(id) = event.payload["run_id"].as_str() {
+                        pending.remove(id);
+                    }
+                }
+                AuditEventType::PriorRunUnclean => {
+                    if let Some(id) = event.payload["prior_run_id"].as_str() {
+                        pending.remove(id);
+                    }
+                }
+                _ => {}
+            }
+        }
+        let mut committed = Vec::new();
+        for prior in pending {
+            let mut event = run_event(template, AuditEventType::PriorRunUnclean, run_id);
+            event.payload["prior_run_id"] = Value::String(prior);
+            event.payload["permit_sequence_coverage"] = Value::String("unknown".into());
+            event.payload["lost_events"] = Value::String("unknown".into());
+            committed.push(self.commit_internal(event)?);
+        }
+        committed.push(self.commit_internal(run_event(
+            template,
+            AuditEventType::RunStarted,
+            run_id,
+        ))?);
+        Ok(committed)
+    }
+
+    pub fn flush_for_run(&self, run_id: &str) -> anyhow::Result<RunFlushReceipt> {
+        self.ensure_writable()?;
+        let mut state = self
+            .state
+            .lock()
+            .map_err(|_| anyhow!("audit state poisoned"))?;
+        state.file.flush()?;
+        #[cfg(any(test, feature = "test-support"))]
+        if self.fail_commits.load(Ordering::SeqCst) {
+            bail!("injected WAL flush failure");
+        }
+        state.file.sync_all()?;
+        Ok(RunFlushReceipt {
+            writer_id: self.writer_id,
+            run_id: run_id.to_owned(),
+        })
+    }
+
+    pub fn close_run(
+        &self,
+        template: &AuditEvent,
+        flushed: RunFlushReceipt,
+    ) -> anyhow::Result<AuditEvent> {
+        if flushed.writer_id != self.writer_id {
+            bail!("run flush receipt belongs to another writer");
+        }
+        let mut event = run_event(template, AuditEventType::RunClosedClean, &flushed.run_id);
+        event.payload["flush_acknowledged"] = Value::Bool(true);
+        self.commit_internal(event)
+    }
+}
+fn run_event(template: &AuditEvent, kind: AuditEventType, run_id: &str) -> AuditEvent {
+    let mut event = template.clone();
+    event.event_type = kind;
+    event.event_id = Uuid::new_v4().to_string();
+    event.occurred_at = Utc::now().to_rfc3339();
+    event.timestamp = event.occurred_at.clone();
+    event.payload = serde_json::json!({"run_id": run_id});
+    event
 }
 
 #[cfg(test)]

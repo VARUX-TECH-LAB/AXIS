@@ -293,6 +293,14 @@ async fn commit_approval_audit(links: &TapSessionLinks, event: AuditEvent) -> bo
     true
 }
 
+fn emit_permit_decision(config: &TapConfig, links: Option<&TapSessionLinks>, event: AuditEvent) {
+    if let Some(links) = links {
+        emit_audit(links, event);
+    } else if let Some(sink) = &config.audit_sink {
+        let _ = sink.observe(MysqlAuditRecord::Protocol(event));
+    }
+}
+
 fn observe_packet(config: &TapConfig, event: &ObservedEvent) {
     if let Some(sink) = &config.audit_sink {
         if let Err(error) = sink.observe(MysqlAuditRecord::Observed(event.clone())) {
@@ -2807,19 +2815,23 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                     should_forward = true;
                 }
 
-                if let Some(reason_code) = control_reason {
-                    let event = AuditEvent::ControlCommandDecision {
+                let mut control_event =
+                    control_reason.map(|reason_code| AuditEvent::ControlCommandDecision {
+                        session_id: Some(gate_session_id.clone()),
+                        permit_seq: None,
+                        permit_class: None,
+                        wire_hash: None,
+                        decision_digest: None,
                         command: recognized
                             .map_or("EMPTY_OR_UNKNOWN", CommandCode::as_str)
                             .to_owned(),
                         decision: if should_forward { "ALLOW" } else { "BLOCK" }.to_owned(),
                         reason_code,
                         active_database: session.active_database.clone(),
-                    };
-                    if let Some(lks) = links {
-                        emit_audit(lks, event);
-                    } else {
-                        info!(target: "axis_mysql_audit", event = %event.to_json(), "control command decision");
+                    });
+                if !should_forward {
+                    if let Some(event) = control_event.take() {
+                        emit_permit_decision(config, links, event);
                     }
                 }
 
@@ -2932,9 +2944,22 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                 if should_forward {
                     let bytes = rewritten_forward.unwrap_or_else(|| buf[..consumed].to_vec());
                     let byte_count = bytes.len() as u64;
+                    let wire_hash = format!("{:x}", Sha256::digest(&bytes));
                     let result = if !is_command_phase {
                         let permit = mint_handshake(bytes, upstream_writer.permits()?)
                             .map_err(crate::execution_gate::denied)?;
+                        emit_permit_decision(
+                            config,
+                            links,
+                            AuditEvent::PermitDecision {
+                                session_id: gate_session_id.clone(),
+                                permit_seq: permit.seq(),
+                                permit_class: "Handshake".into(),
+                                command: "AUTH".into(),
+                                wire_hash: wire_hash.clone(),
+                                decision_digest: None,
+                            },
+                        );
                         upstream_writer.send_handshake(permit).await
                     } else {
                         use crate::execution_gate::{classify, CommandClass};
@@ -3037,6 +3062,46 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                 return Err(crate::execution_gate::denied("denied command"))
                             }
                         };
+                        let class = match &permit {
+                            CommandPermit::Execution(_) => "Execution",
+                            CommandPermit::Lifecycle(_) => "Lifecycle",
+                            CommandPermit::LongData(_) => "LongData",
+                        };
+                        let decision_digest = match &permit {
+                            CommandPermit::Execution(p) => Some(
+                                p.decision_digest()
+                                    .iter()
+                                    .map(|byte| format!("{byte:02x}"))
+                                    .collect(),
+                            ),
+                            CommandPermit::Lifecycle(_) | CommandPermit::LongData(_) => None,
+                        };
+                        let event = if let Some(mut event) = control_event.take() {
+                            if let AuditEvent::ControlCommandDecision {
+                                permit_seq,
+                                permit_class,
+                                wire_hash: hash,
+                                decision_digest: digest,
+                                ..
+                            } = &mut event
+                            {
+                                *permit_seq = Some(permit.seq());
+                                *permit_class = Some(class.to_owned());
+                                *hash = Some(wire_hash.clone());
+                                *digest = decision_digest;
+                            }
+                            event
+                        } else {
+                            AuditEvent::PermitDecision {
+                                session_id: gate_session_id.clone(),
+                                permit_seq: permit.seq(),
+                                permit_class: class.into(),
+                                command: recognized.map_or("UNKNOWN", CommandCode::as_str).into(),
+                                wire_hash: wire_hash.clone(),
+                                decision_digest,
+                            }
+                        };
+                        emit_permit_decision(config, links, event);
                         if client_closed.load(Ordering::Acquire)
                             || upstream_closed.load(Ordering::Acquire)
                         {
@@ -3720,17 +3785,32 @@ impl MySqlTapListener {
         }
     }
     pub async fn run(self, event_tx: mpsc::Sender<ObservedEvent>) -> std::io::Result<()> {
+        self.run_until(event_tx, std::future::pending()).await
+    }
+    pub async fn run_until<F>(
+        self,
+        event_tx: mpsc::Sender<ObservedEvent>,
+        shutdown: F,
+    ) -> std::io::Result<()>
+    where
+        F: std::future::Future<Output = std::io::Result<()>>,
+    {
+        tokio::pin!(shutdown);
+        let mut sessions = tokio::task::JoinSet::new();
         let listener = TcpListener::bind(&self.listen_addr).await?;
         info!(listen_addr = %self.listen_addr, upstream_addr = %self.upstream_addr, "MySQL tap listener started");
         let config = Arc::new(self.config);
         let upstream_addr = self.upstream_addr;
         loop {
-            let (client, peer) = listener.accept().await?;
+            let (client, peer) = tokio::select! {
+                result = &mut shutdown => { result?; break; },
+                accepted = listener.accept() => accepted?,
+            };
             info!(peer=%peer, "accepted client");
             let upstream_addr = upstream_addr.clone();
             let config = config.clone();
             let tx = event_tx.clone();
-            tokio::spawn(async move {
+            sessions.spawn(async move {
                 match TcpStream::connect(&upstream_addr).await {
                     Ok(upstream) => {
                         if let Err(e) = relay_session(client, upstream, (*config).clone(), tx).await
@@ -3745,7 +3825,11 @@ impl MySqlTapListener {
                     }
                 }
             });
+            while sessions.try_join_next().is_some() {}
         }
+        sessions.abort_all();
+        while sessions.join_next().await.is_some() {}
+        Ok(())
     }
     pub async fn relay_once(
         client: TcpStream,
@@ -3882,6 +3966,7 @@ mod tests {
                 decision,
                 reason_code,
                 active_database,
+                ..
             } => {
                 assert_eq!(
                     command,

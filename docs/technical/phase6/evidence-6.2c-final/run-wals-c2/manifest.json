@@ -1,0 +1,47 @@
+[
+  {
+    "source_temp_dir": "/tmp/axis-c2-17ff20b2-eeed-4a43-9c1d-bf445f8749fe",
+    "directory": "0",
+    "event_types": [
+      "run_started",
+      "run_closed_clean",
+      "run_started",
+      "run_closed_clean"
+    ],
+    "verify_exit": 0
+  },
+  {
+    "source_temp_dir": "/tmp/axis-c2-d1b43877-2656-4e3f-96af-a3ac75897de8",
+    "directory": "1",
+    "event_types": [
+      "run_started"
+    ],
+    "verify_exit": 0
+  },
+  {
+    "source_temp_dir": "/tmp/axis-c2-067022ed-6f4d-4d10-84d4-b01ef1a64cc5",
+    "directory": "2",
+    "event_types": [
+      "run_started",
+      "prior_run_unclean",
+      "run_started",
+      "run_closed_clean"
+    ],
+    "verify_exit": 0
+  },
+  {
+    "source_temp_dir": "/tmp/axis-c2-6fa15deb-c696-4ebf-9998-b54dc5063f0f",
+    "directory": "3",
+    "event_types": []
+  },
+  {
+    "source_temp_dir": "/tmp/axis-c2-1eb2a399-9e04-46bd-8c26-32c014a74659",
+    "directory": "4",
+    "event_types": [
+      "run_started",
+      "mysql_audit_gap",
+      "run_closed_clean"
+    ],
+    "verify_exit": 0
+  }
+]

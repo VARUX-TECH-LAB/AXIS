@@ -7,4 +7,4 @@ pub mod checkpoint;
 pub mod crash_test_hooks;
 pub mod logger;
 pub mod signing;
-pub use logger::{ApprovalReceipt, AuditEvent, AuditEventType, AuditLogger};
+pub use logger::{ApprovalReceipt, AuditEvent, AuditEventType, AuditLogger, RunFlushReceipt};

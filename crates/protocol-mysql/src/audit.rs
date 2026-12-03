@@ -152,6 +152,14 @@ impl std::fmt::Display for EngineTag {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "event_type")]
 pub enum AuditEvent {
+    PermitDecision {
+        session_id: String,
+        permit_seq: u64,
+        permit_class: String,
+        command: String,
+        wire_hash: String,
+        decision_digest: Option<String>,
+    },
     ApprovalExecutionFailed {
         session_id: String,
         wire_hash: String,
@@ -167,6 +175,16 @@ pub enum AuditEvent {
     EngineSafetyDisabled { reason: String },
     /// Explicit command-phase control decision, emitted before forwarding/ERR.
     ControlCommandDecision {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        session_id: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        permit_seq: Option<u64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        permit_class: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        wire_hash: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        decision_digest: Option<String>,
         command: String,
         decision: String,
         reason_code: String,

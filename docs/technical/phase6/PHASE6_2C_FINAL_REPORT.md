@@ -78,10 +78,9 @@ kanıtı testin sonucu olur. Golden beklentileri değiştirilmedi.
 SetOption beklentileri, F-M04 transparent testleri ve bir ortam koşumunda
 PATH'e venv eklenmemesi. Bunlar final yeşil sonucu gibi sunulmaz.
 
-## C2 — Henüz uygulanmadı
+## C2 — Run sınırları ve seq olayları
 
-RunStarted, PriorRunUnclean, RunClosedClean ve seq aralıklı gap kapanış
-kapıları için tamamlanma iddiası yoktur.
+C2 uygulandı; ayrıntılı kapanış ve kanıtlar aşağıdadır.
 
 ## C3 — Henüz uygulanmadı
 
@@ -145,3 +144,71 @@ Kalan üretim çağrıları tek tek:
 
 Diğer bütün eşleşmeler `cfg(test)` içindedir; ilgili assertion/kurulum hatasını
 test hatasına dönüştürür, listener binary'sine derlenmez.
+
+## C2 doğrulama kapanışı
+
+C1 commit'i: `29a1dd452fb87390f0e2a3d9d27ed82abdd6bdec`.
+C2 workspace **796 passed / 0 failed / 94 ignored**;
+[ham çıktı](evidence-6.2c-final/workspace-c2-final.txt).
+C1'e göre beş yeni kalıcı test vardır; silinen test yoktur.
+
+- `RunStarted`: binary dinlemeye başlamadan somut writer commit ack'i bekler. Hata veya timeout'ta listener açılmaz.
+- `PriorRunUnclean`: önceki RunStarted için temiz kapanış yoksa yeni run başlamadan yazılır. Önceden PriorRunUnclean ile açıklanan run tekrar tekrar bildirilmez. Kaybın kapsamı ve sayısı `unknown` olarak belirtilir.
+- `RunClosedClean`: listener yeni kabulü durdurur, session task'lerini sonlandırıp bekler; sonra bounded writer kuyruğunda flush/sync receipt'i alınır. Receipt ack'i çağırana geçmeden Close mesajı oluşturulamaz. Somut writer yalnız aynı writer'a ait receipt'i tüketerek temiz kapanışı yazar.
+
+Genel `commit_event`/`log` API'si bu üç run olayını reddeder. `RunFlushReceipt`
+private alanlıdır; public constructor, Clone, Copy veya Deserialize yolu yoktur.
+Bu, C0 ApprovalReceipt'in güven kökünü değiştirmez ve receipt ihraç yetkisini
+bir trait'e veya callback'e vermez.
+
+Her mint edilen seq için ağ yazısından önce tek yetkili karar olayı kaydedilir:
+SQL/handshake/diğer lifecycle yollarında `PermitDecision`, mevcut control
+komutlarında seq/class/wire hash ile genişletilmiş `ControlCommandDecision`.
+Kontrol komutu için ikinci bir PermitDecision yazılarak sayım şişirilmez.
+Ağ yazısından sonraki `PermitConsumed.forwarded`, IO sonucudur; upstream SQL'in
+başarıyla çalıştığı iddiası değildir. Ret kararları permit tüketmez ve seq alanı
+boştur; 0 verilmez. Execution kararında evaluator digest'i de korunur.
+
+Gap, run id ile session başına **tam** seq aralıkları taşır. Ayrık kayıplar bir
+aralığa yuvarlanmaz. Metadata en çok 4096 kayıp seq tutar; sınır aşılırsa veya
+ack sonucu belirsizse kapsam `unknown` olur. Olay kayıp sayısı da güvenilir
+olmayan durumda `unknown` yazılır. Ayrı spool eklenmedi.
+
+### Run ve gap testleri
+
+[Beş testin ilk tam çıktısı](evidence-6.2c-final/run-boundaries-c2-initial.txt):
+**5 passed / 0 failed**. Son workspace aynı testleri yeniden geçti.
+Başlangıç commit hatası, generic API'den clean-close sahtesi, temiz run sonrası
+yanlış unclean üretmeme, kapanışsız run'ın açıklanması, flush hatasında clean
+marker olmaması ve a:1–2/a:4/b:9 ayrık gap aralıkları gerçek WAL ile sınandı.
+
+Son workspace koşumunun public WAL/epoch dosyaları
+[manifest](evidence-6.2c-final/run-wals-c2/manifest.json) altında korunur.
+Dolu WAL'lar ayrı verifier binary'siyle yeniden doğrulanmıştır; başlangıç hata
+WAL'ı boştur. Anahtar seed'i test fixture'ının sabit sentetik seed'idir;
+private key dosyası üretilmedi veya kanıtlara kopyalanmadı.
+
+### Tarihsel fixture
+
+[historical-c2.txt](evidence-6.2c-final/historical-c2.txt): **24 event / 2 epoch**,
+aynı `b73d6b132968309e1ffb088da4e4e9a101c2fdeb07b9570fe02acfbb3f03b8e0`.
+Workspace içindeki tarihsel test de geçti.
+
+### fixed_wal_bytes
+
+[fixed-wal-c2.txt](evidence-6.2c-final/fixed-wal-c2.txt): **5618 bayt**,
+aynı `5c7ae85b4fc22023bc6b2dd489ce4bff2b7ee93b46bb49a98ba8c691bd90a2f9`
+son event hash'i. Dondurulmuş WAL'a byte byte assertion geçer.
+
+### Clippy
+
+[clippy-c2-final.txt](evidence-6.2c-final/clippy-c2-final.txt): exit **0**.
+İlk koşumdaki redundant closure kırmızısı
+[clippy-c2.txt](evidence-6.2c-final/clippy-c2.txt) dosyasında korunur; düzeltildi.
+
+### Fmt
+
+`cargo fmt --all` uygulandı; önceki check
+[fmt-c2.txt](evidence-6.2c-final/fmt-c2.txt) içindedir. Commit öncesi tekrar
+kontrol edilir. Yeni protocol event'leri dışındaki tarihsel serde temsili
+ve hash fonksiyonu değiştirilmedi; MySQL /10 dışında yeni sürüm bump'ı yoktur.
