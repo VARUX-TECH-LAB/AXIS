@@ -1,0 +1,12 @@
+$ /tmp/axis-phase6-2b-python/bin/python -m pip show PyMySQL
+Name: PyMySQL
+Version: 1.1.2
+Summary: Pure Python MySQL Driver
+Home-page: 
+Author: 
+Author-email: Inada Naoki <songofacandy@gmail.com>, Yutaka Matsubara <yutaka.matsubara@gmail.com>
+License-Expression: MIT
+Location: /tmp/axis-phase6-2b-python/lib/python3.14/site-packages
+Requires: 
+Required-by: 
+exit=0

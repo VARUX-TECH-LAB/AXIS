@@ -1,0 +1,26 @@
+{
+  "source": "Exit codes observed from the tool calls; receipt test exit 101 rejects the experimental design.",
+  "commands": {
+    "workspace-baseline": 0,
+    "lab-start": 0,
+    "mysql-baseline": 0,
+    "PG-before": 0,
+    "receipt-candidate-initial": 101,
+    "receipt-candidate-final": 101,
+    "receipt-candidate-rust195": 101,
+    "byte-baseline": 0,
+    "workspace-final": 0,
+    "clippy": 0,
+    "fmt": 0,
+    "PG-after": 0,
+    "historical-final": 0,
+    "receipt-genuine-verify": 0,
+    "summary-checks": 0,
+    "reproduction-script": 0,
+    "reproduction-candidate-cargo-test": 101,
+    "production-diff": 0,
+    "lab-cleanup": 0,
+    "raw-whitespace-check": 2,
+    "report-and-helper-whitespace-check": 0
+  }
+}

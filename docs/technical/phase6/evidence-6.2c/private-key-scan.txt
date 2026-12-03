@@ -1,0 +1,2 @@
+$ rg -n BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|"private_key"\s*: /home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/docs/technical/phase6/evidence-6.2c
+exit=1

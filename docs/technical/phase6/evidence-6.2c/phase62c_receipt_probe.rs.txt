@@ -1,0 +1,73 @@
+//! Temporary C1 receipt experiment; never part of the product API.
+#[path = "phase62c_candidate/mod.rs"]
+mod candidate;
+
+use protocol_mysql::audit::{ApprovalAuditEvidence, ApprovalAuditOutcome, AuditEvent};
+use protocol_mysql::audit_transport::{AuditCommit, MysqlAuditRecord, MysqlAuditSink};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+#[derive(Debug)]
+struct AdapterSelectedAck { success: bool, commits: AtomicUsize }
+impl MysqlAuditSink for AdapterSelectedAck {
+    fn observe(&self, _: MysqlAuditRecord) -> Result<(), String> { Ok(()) }
+    fn commit(&self, _: AuditEvent) -> AuditCommit<'_> {
+        self.commits.fetch_add(1, Ordering::SeqCst);
+        Box::pin(async move {
+            if self.success { Ok(()) } else { Err("writer unavailable".into()) }
+        })
+    }
+}
+fn event() -> AuditEvent {
+    AuditEvent::ApprovalGranted {
+        approval_id: 42, hold_ms: 1, upstream_bytes_before_forward: 0,
+        evidence: Some(ApprovalAuditEvidence {
+            approval_outcome: ApprovalAuditOutcome::Approved,
+            effect_set_hash: "e".repeat(64), unknown_set_hash: "a".repeat(64),
+            operator_identity: Some("operator@example.test".into()),
+            jti: Some("candidate-probe".into()), wire_hash: "b".repeat(64),
+        }),
+    }
+}
+#[tokio::test]
+async fn failed_ack_never_produces_receipt() {
+    let sink = AdapterSelectedAck { success: false, commits: AtomicUsize::new(0) };
+    assert!(candidate::commit_approved(&sink, event()).await.is_err());
+    assert_eq!(sink.commits.load(Ordering::SeqCst), 1);
+}
+#[tokio::test]
+async fn genuine_wal_ack_produces_bound_receipt() {
+    use std::{fs, sync::Arc, time::Duration};
+    use varux_db_guard::audit::{logger::AuditLogger, mysql_transport::MysqlSignedAudit,
+        signing::epoch_log_path_for_wal, verifier::verify_audit_log_with_epochs};
+    let dir = std::env::temp_dir().join(format!("axis62c-genuine-{}", uuid::Uuid::new_v4()));
+    fs::create_dir(&dir).unwrap();
+    let wal = dir.join("audit.wal");
+    let logger = Arc::new(AuditLogger::new(&wal).unwrap());
+    let sink = MysqlSignedAudit::new(logger, 16, Duration::from_secs(5));
+    let receipt = candidate::commit_approved(sink.as_ref(), event()).await.unwrap();
+    assert!(receipt.matches(&"b".repeat(64)));
+    assert!(!receipt.matches(&"c".repeat(64)));
+    sink.flush().await.unwrap();
+    let verified = verify_audit_log_with_epochs(&wal, epoch_log_path_for_wal(&wal)).unwrap();
+    assert!(verified.ok, "{verified:?}");
+    assert_eq!(verified.verified_events, 1);
+    println!("GENUINE_ACK verified_events={} last_event_hash={:?}", verified.verified_events, verified.last_event_hash);
+    // Evidence contains only public signed events/epochs, never signing keys.
+    let out = std::env::var_os("AXIS62C_EVIDENCE").unwrap();
+    fs::copy(&wal, std::path::Path::new(&out).join("receipt-genuine.wal")).unwrap();
+    fs::copy(epoch_log_path_for_wal(&wal), std::path::Path::new(&out).join("receipt-genuine.epochs.log")).unwrap();
+    drop(sink);
+    fs::remove_dir_all(dir).unwrap();
+}
+#[tokio::test]
+async fn forged_ack_must_not_produce_receipt() {
+    let sink = AdapterSelectedAck { success: true, commits: AtomicUsize::new(0) };
+    let receipt = candidate::commit_approved(&sink, event()).await;
+    println!("FORGED_ACK commit_calls={} wal_writes=0 receipt_issued={}", sink.commits.load(Ordering::SeqCst), receipt.is_ok());
+    assert!(receipt.is_err(), "UNFORGEABLE_RECEIPT_REQUIRED: adapter-selected Ok(()) minted a receipt without any WAL write");
+}
+#[test]
+fn sealed_fields_do_not_solve_ack_provenance() {
+    let cases = trybuild::TestCases::new();
+    cases.compile_fail("tests/ui/phase62c_candidate/*.rs");
+}

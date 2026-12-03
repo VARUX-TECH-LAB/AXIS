@@ -1,0 +1,45 @@
+{
+  "tests/fixtures/golden-decision-corpus/decisions.jsonl": {
+    "before_sha256": "b2dc67db64e8e62610ab596f37e761d79687af34f2acf4fcd4ccb975f379673b",
+    "after_sha256": "b2dc67db64e8e62610ab596f37e761d79687af34f2acf4fcd4ccb975f379673b",
+    "byte_equal": true
+  },
+  "crates/axis-policy/src/effective_policy.rs": {
+    "before_sha256": "d1b3bf4bb1e81dc9fe7a2cfc7071646c378f4f05e503ffeb2f6093ec74438242",
+    "after_sha256": "d1b3bf4bb1e81dc9fe7a2cfc7071646c378f4f05e503ffeb2f6093ec74438242",
+    "byte_equal": true
+  },
+  "crates/axis-contract/src/effects.rs": {
+    "before_sha256": "89b9d4c166ebc54453cadc58eb18de863438dc27fc99b5b60df979361302f469",
+    "after_sha256": "89b9d4c166ebc54453cadc58eb18de863438dc27fc99b5b60df979361302f469",
+    "byte_equal": true
+  },
+  "tests/fixtures/audit-historical-v0/audit.log": {
+    "before_sha256": "e89561222cf75a2cc1d71d86aa5baffa30ce85fa9cf51ee773efa77689182a8b",
+    "after_sha256": "e89561222cf75a2cc1d71d86aa5baffa30ce85fa9cf51ee773efa77689182a8b",
+    "byte_equal": true
+  },
+  "tests/fixtures/audit-historical-v0/epochs.log": {
+    "before_sha256": "958ade1e06b1b9535e3a334bd90a4b826a2dd1e59288e0a5f15e455d328068fe",
+    "after_sha256": "958ade1e06b1b9535e3a334bd90a4b826a2dd1e59288e0a5f15e455d328068fe",
+    "byte_equal": true
+  },
+  "tests/fixtures/audit-historical-v0/SHA256SUMS": {
+    "before_sha256": "53adf70ee2eaa9e8566eb42a94dc2971d7e7d2cf49e173e20834a3c1a945c280",
+    "after_sha256": "53adf70ee2eaa9e8566eb42a94dc2971d7e7d2cf49e173e20834a3c1a945c280",
+    "byte_equal": true
+  },
+  "golden-mysql": {
+    "rows": 12,
+    "sha256": "cd3b01c630cdfabaf66b52a6bab7c60fb9882bae12d0f02dd472fcdfb80e0bd0"
+  },
+  "golden-postgresql": {
+    "rows": 50,
+    "sha256": "05100ff3f464263dd0757baa3f21f1fb17bc42295dde8e627b410053c7daca12"
+  },
+  "PG-generator": {
+    "before_sha256": "1b22044dcb5434a1f25ec245cb8ca7d4b37e226b2c6467f94a9b3e0fddc842df",
+    "after_sha256": "1b22044dcb5434a1f25ec245cb8ca7d4b37e226b2c6467f94a9b3e0fddc842df",
+    "byte_equal": true
+  }
+}

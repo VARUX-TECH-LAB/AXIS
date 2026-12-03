@@ -1,0 +1,27 @@
+{
+  "comparison": "The historical 6.1.2 file contains 361 passed, not the 345 quoted in the request. It is NOT used as the C baseline. Current C baseline was independently rerun (365 passed).",
+  "added": [
+    {
+      "name": "upstream_channel::tests::legacy_sites_preserve_bytes_in_both_states_and_phase_transitions",
+      "status": "ok",
+      "count": 1
+    },
+    {
+      "name": "upstream_channel::tests::permitted_bytes_are_verbatim_and_reader_is_read_only",
+      "status": "ok",
+      "count": 1
+    },
+    {
+      "name": "upstream_channel::tests::wrong_session_equal_and_decreasing_sequences_write_nothing",
+      "status": "ok",
+      "count": 1
+    }
+  ],
+  "removed": [],
+  "counts": {
+    "request_reference": 345,
+    "historical_6_1_2_log": 361,
+    "fresh_C_baseline": 365
+  },
+  "additional_harness": "upstream_transport_and_typestate_are_sealed: gate_ui.rs executable appears only in the current log; trybuild interleaves its test-name/status line, so the line-based name diff lists only the three channel unit tests."
+}

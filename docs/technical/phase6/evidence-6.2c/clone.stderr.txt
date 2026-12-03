@@ -1,0 +1,14 @@
+error[E0599]: no method named `clone` found for struct `ApprovalReceipt` in the current scope
+ --> tests/ui/phase62c_candidate/clone.rs:3:65
+  |
+3 | fn reuse(receipt: candidate::ApprovalReceipt) { let _ = receipt.clone(); }
+  |                                                                 ^^^^^ method not found in `ApprovalReceipt`
+  |
+ ::: tests/ui/phase62c_candidate/../../phase62c_candidate/mod.rs
+  |
+  | pub struct ApprovalReceipt {
+  | -------------------------- method `clone` not found for this struct
+  |
+  = help: items from traits can only be used if the trait is implemented and in scope
+  = note: the following trait defines an item `clone`, perhaps you need to implement it:
+          candidate #1: `Clone`

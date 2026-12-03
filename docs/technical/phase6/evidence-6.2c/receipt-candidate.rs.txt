@@ -1,0 +1,28 @@
+//! Rejected experiment only: private fields do not authenticate the sink.
+use protocol_mysql::audit::{ApprovalAuditOutcome, AuditEvent};
+use protocol_mysql::audit_transport::MysqlAuditSink;
+
+#[derive(Debug)]
+#[must_use]
+pub struct ApprovalReceipt {
+    wire_hash: String,
+}
+impl ApprovalReceipt {
+    pub fn matches(&self, wire_hash: &str) -> bool { self.wire_hash == wire_hash }
+}
+
+pub async fn commit_approved(
+    sink: &dyn MysqlAuditSink,
+    event: AuditEvent,
+) -> Result<ApprovalReceipt, String> {
+    let wire_hash = match &event {
+        AuditEvent::ApprovalGranted { evidence: Some(e), .. }
+            if e.approval_outcome == ApprovalAuditOutcome::Approved
+                && e.operator_identity.is_some() && e.jti.is_some() => e.wire_hash.clone(),
+        _ => return Err("not an authenticated approval-granted event".into()),
+    };
+    // This really awaits the existing public trait's commit result.
+    // The experiment asks whether that result proves a WAL commit.
+    sink.commit(event).await?;
+    Ok(ApprovalReceipt { wire_hash })
+}

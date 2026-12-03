@@ -1,0 +1,18 @@
+$ docker inspect --format {{index .Config.Labels "axis.test-lab"}} axis-612-mysql-3307
+phase612
+exit=0
+$ docker rm -f axis-612-mysql-3307
+axis-612-mysql-3307
+exit=0
+$ docker inspect --format {{index .Config.Labels "axis.test-lab"}} axis-612-mysql-3311
+phase612
+exit=0
+$ docker rm -f axis-612-mysql-3311
+axis-612-mysql-3311
+exit=0
+$ docker inspect --format {{index .Config.Labels "axis.test-lab"}} axis-612-mysql-3312
+phase612
+exit=0
+$ docker rm -f axis-612-mysql-3312
+axis-612-mysql-3312
+exit=0

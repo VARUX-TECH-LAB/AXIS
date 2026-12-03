@@ -1,0 +1,56 @@
+$ rg -n should_forward|send_legacy|LegacySite:: crates/protocol-mysql/src/tap.rs
+1089:                let should_forward: bool;
+1252:                    should_forward = false;
+1262:                            should_forward = false;
+1292:                            should_forward =
+1294:                            if !should_forward {
+1316:                                        should_forward = false;
+1354:                                        should_forward = result.decision == Decision::Allow;
+1355:                                        if should_forward {
+1369:                                    should_forward = false;
+1769:                                            should_forward = synthesized_err.is_none();
+1770:                                            if should_forward
+1778:                                            if !should_forward {
+1783:                                            should_forward = false;
+1837:                                    should_forward = false;
+1904:                                            should_forward = true;
+1932:                                            should_forward = hold.forward;
+1935:                                            if should_forward {
+1941:                                            should_forward = false;
+2001:                                    should_forward = false;
+2071:                                            should_forward = true;
+2074:                                            should_forward = false;
+2145:                                                    should_forward = true;
+2147:                                                    should_forward = false;
+2152:                                                should_forward = false;
+2167:                                    if should_forward && may_shadow_relations(&dec.effects) {
+2172:                                    should_forward = false;
+2199:                            should_forward = true;
+2213:                            should_forward = true;
+2217:                                should_forward = false;
+2239:                                        should_forward = false;
+2251:                                        should_forward = true;
+2254:                                    should_forward = true;
+2259:                            should_forward = false;
+2272:                            should_forward = true;
+2286:                            should_forward = false;
+2314:                            should_forward = false;
+2326:                            should_forward = false;
+2337:                            should_forward = matches!(packet.payload.as_slice(), [0x1b, 0 | 1, 0]);
+2339:                            if !should_forward {
+2361:                            should_forward =
+2367:                            if !should_forward {
+2376:                            should_forward = packet.payload.len() == 1;
+2378:                            if !should_forward {
+2386:                            should_forward = packet.payload.len() == 1;
+2388:                            if !should_forward {
+2402:                            should_forward = false;
+2418:                    should_forward = false;
+2421:                    should_forward = true;
+2429:                        decision: if should_forward { "ALLOW" } else { "BLOCK" }.to_owned(),
+2512:                if should_forward {
+2519:                            .send_legacy(
+2520:                                LegacyForward::new(LegacySite::M01HandshakeRewrite),
+2543:                            .send_legacy(LegacyForward::new(LegacySite::M02Forward), raw_packet)
+2620:                            .send_legacy(LegacyForward::new(LegacySite::M03DecodeErrRelay), &raw)
+exit=0

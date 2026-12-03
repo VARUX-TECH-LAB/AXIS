@@ -1,0 +1,11 @@
+{
+  "all": "b2dc67db64e8e62610ab596f37e761d79687af34f2acf4fcd4ccb975f379673b",
+  "mysql": {
+    "sha256": "cd3b01c630cdfabaf66b52a6bab7c60fb9882bae12d0f02dd472fcdfb80e0bd0",
+    "rows": 12
+  },
+  "postgresql": {
+    "sha256": "05100ff3f464263dd0757baa3f21f1fb17bc42295dde8e627b410053c7daca12",
+    "rows": 50
+  }
+}

@@ -1,0 +1,5 @@
+error[E0451]: field `wire_hash` of struct `ApprovalReceipt` is private
+ --> tests/ui/phase62c_candidate/private_fields.rs:4:39
+  |
+4 |  let _ = candidate::ApprovalReceipt { wire_hash: "adapter-selected".into() };
+  |                                       ^^^^^^^^^ private field
