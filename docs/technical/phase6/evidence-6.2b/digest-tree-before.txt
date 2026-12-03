@@ -1,0 +1,282 @@
+crates/axis-policy/src/gate.rs
+//! Sealed, move-only gate capabilities. Stage A defines types only: no adapter
+//! uses these types yet, and minting is not proof of durable audit or forwarding.
+
+use axis_contract::{Decision, LegacyRequestContext, OperatingMode};
+use serde::Serialize;
+use sha2::{Digest, Sha256};
+use thiserror::Error;
+
+use crate::evaluator::{EvaluationResult, PolicyEvaluator};
+
+/// Epoch snapshot supplied by the owner of the active policy and session state.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct PermitEpochs {
+    pub policy: u64,
+    pub session_state: u64,
+}
+
+/// An evaluator result that callers can inspect and tighten, but cannot forge.
+/// Deliberately has no Clone, Copy, Default, Deserialize, or mutable result API.
+#[derive(Debug)]
+#[must_use]
+pub struct EvaluatedDecision {
+    result: EvaluationResult,
+    epochs: PermitEpochs,
+}
+
+impl EvaluatedDecision {
+    // Private to this module; the only caller is PolicyEvaluator::evaluate_for_gate.
+    fn new(result: EvaluationResult, epochs: PermitEpochs) -> Self {
+        Self { result, epochs }
+    }
+
+    pub fn result(&self) -> &EvaluationResult {
+        &self.result
+    }
+
+    pub fn epochs(&self) -> PermitEpochs {
+        self.epochs
+    }
+
+    /// Consumes the previous capability. There is no corresponding relax API.
+    /// Retains the evaluator's policy decision as evidence of the original result.
+    pub fn tighten_to_deny(mut self, reason: impl Into<String>) -> Self {
+        self.result.decision = Decision::Block;
+        self.result.reason_code = reason.into();
+        self.result.approval = None;
+        self
+    }
+
+    /// SHA-256 of the complete evaluation result and epoch snapshot, with a
+    /// domain separator. No adapter-supplied digest is accepted by mint.
+    pub fn content_digest(&self) -> Result<[u8; 32], serde_json::Error> {
+        let content = serde_json::to_vec(&(&self.result, self.epochs))?;
+        let mut hash = Sha256::new();
+        hash.update(b"axis-gate-evaluated-decision-v1\0");
+        hash.update(content);
+        Ok(hash.finalize().into())
+    }
+}
+
+
+crates/axis-policy/src/evaluator.rs
+use crate::effective_policy::active_pg_effective_policy_id;
+use crate::loader::{ApprovalPolicy, Policy, TargetMatch, WriteRule};
+pub use crate::types::Decision;
+use crate::types::{DecisionClassification, DecisionExplain, RiskLevel};
+use crate::ActivePolicy;
+use axis_contract::{
+    ActorType, LegacyRequestContext as RequestContext, OperatingMode, Operation, QueryType,
+    ScopeEstimate, SqlTarget,
+};
+
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct EvaluationResult {
+    pub decision: Decision,
+    pub policy_decision: Decision,
+    pub reason_code: String,
+    pub policy_version: String,
+    pub policy_id: Option<String>,
+    pub policy_sha256: Option<String>,
+    pub effective_policy_id: Option<String>,
+    pub matched_rule: String,
+    pub risk_level: RiskLevel,
+    pub explanation: String,
+    pub classification: DecisionClassification,
+    pub risk_tags: Vec<String>,
+    pub matched_rule_id: Option<String>,
+    pub approval: Option<ApprovalPolicy>,
+    pub operating_mode: OperatingMode,
+}
+
+
+crates/axis-policy/src/types.rs
+use serde::{Deserialize, Serialize};
+
+pub use axis_contract::{Decision, DecisionClassification, RiskLevel};
+
+
+crates/axis-policy/src/loader.rs
+#[derive(Debug, Deserialize, Serialize, Clone)]
+pub struct ApprovalPolicy {
+    pub approver_group: String,
+    pub timeout_sec: u64,
+    pub quorum: u8,
+}
+
+
+crates/axis-contract/src/lib.rs
+#![forbid(unsafe_code)]
+
+use std::path::PathBuf;
+use std::str::FromStr;
+
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+
+mod effects;
+pub use effects::*;
+
+#[derive(Debug, Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum QueryType {
+    Read,
+    Write,
+    Ddl,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum Operation {
+    Read,
+    Insert,
+    Update,
+    Delete,
+    Ddl,
+    Dml,
+    Unknown,
+}
+
+impl Operation {
+    pub fn is_write_path(self) -> bool {
+        matches!(
+            self,
+            Self::Insert | Self::Update | Self::Delete | Self::Ddl | Self::Dml
+        )
+    }
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ScopeEstimate {
+    Single,
+    Batch,
+    Unknown,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq, Default)]
+pub struct SqlTarget {
+    pub db: Option<String>,
+    pub schema: Option<String>,
+    pub table: Option<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum Decision {
+    Allow,
+    Block,
+    #[serde(alias = "APPROVAL_REQUIRED")]
+    RequireApproval,
+}
+
+impl Decision {
+    pub fn severity(self) -> u8 {
+        match self {
+            Self::Allow => 0,
+            Self::RequireApproval => 1,
+            Self::Block => 2,
+        }
+    }
+
+    pub fn is_blocking(self) -> bool {
+        matches!(self, Self::Block | Self::RequireApproval)
+    }
+
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Allow => "ALLOW",
+            Self::Block => "BLOCK",
+            Self::RequireApproval => "REQUIRE_APPROVAL",
+        }
+    }
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ActorType {
+    Human,
+    Service,
+    CiCd,
+    AiAgent,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OperatingMode {
+    Shadow,
+    ApprovalFirst,
+    Enforce,
+    EmergencyBypass,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OperatingModeParseError {
+    value: String,
+}
+
+impl std::fmt::Display for OperatingModeParseError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(formatter, "invalid operating mode: {}", self.value)
+    }
+}
+
+impl std::error::Error for OperatingModeParseError {}
+
+impl FromStr for OperatingMode {
+    type Err = OperatingModeParseError;
+
+    fn from_str(raw: &str) -> Result<Self, Self::Err> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "shadow" => Ok(Self::Shadow),
+            "approval_first" | "approval-first" => Ok(Self::ApprovalFirst),
+            "enforce" => Ok(Self::Enforce),
+            "emergency_bypass" | "emergency-bypass" => Ok(Self::EmergencyBypass),
+            _ => Err(OperatingModeParseError {
+                value: raw.to_string(),
+            }),
+        }
+    }
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum RiskLevel {
+    Low,
+    Medium,
+    High,
+    #[default]
+    Critical,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq)]
+pub struct DecisionClassification {
+    pub operation: Operation,
+    pub query_type: QueryType,
+    pub scope: ScopeEstimate,
+    pub env: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub actor_type: Option<ActorType>,
+    pub target: SqlTarget,
+    pub risk_signals: Vec<String>,
+}
+
+impl Default for DecisionClassification {
+    fn default() -> Self {
+        Self {
+            operation: Operation::Unknown,
+            query_type: QueryType::Write,
+            scope: ScopeEstimate::Unknown,
+            env: "unknown".to_string(),
+            actor_type: None,
+            target: SqlTarget::default(),
+            risk_signals: Vec::new(),
+        }
+    }
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+

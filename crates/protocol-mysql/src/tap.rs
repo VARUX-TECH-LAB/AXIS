@@ -45,7 +45,11 @@ use crate::prepared_enforce::{
 };
 use crate::prepared_registry::PreparedRegistry;
 use crate::session::{charset_id_to_name, parse_handshake_response, MySqlSessionState};
-use crate::tls_stream::{ClientStream, UpstreamStream};
+use crate::tls_stream::ClientStream;
+use crate::upstream_channel::{
+    Handshake, LegacyForward, LegacySendError, LegacySite, RelayChannel, UpstreamChannel,
+    UpstreamReadHalf,
+};
 
 // ---- Phase D pending session changes ----
 #[derive(Debug, Clone)]
@@ -277,14 +281,19 @@ enum RelayOutcome {
 #[allow(clippy::too_many_arguments)]
 async fn perform_tls_upgrade(
     client_stream: ClientStream,
-    upstream_stream: UpstreamStream,
+    upstream_channel: RelayChannel,
+    upstream_read: UpstreamReadHalf,
     client_buf: &mut Vec<u8>,
     server_buf: &mut [u8],
     state: &mut ConnectionState,
     session: &MySqlSessionState,
     links: Option<&TapSessionLinks>,
     tls: &Arc<crate::tls::TapTlsConfig>,
-) -> (Option<ClientStream>, Option<UpstreamStream>, bool) {
+) -> (
+    Option<ClientStream>,
+    Option<(RelayChannel, UpstreamReadHalf)>,
+    bool,
+) {
     let active_db = session.active_database.clone();
 
     // 1. Upstream residual plaintext check (fail-closed). Both sockets are
@@ -308,7 +317,11 @@ async fn perform_tls_upgrade(
                 },
             );
         }
-        return (Some(client_stream), Some(upstream_stream), false);
+        return (
+            Some(client_stream),
+            Some((upstream_channel, upstream_read)),
+            false,
+        );
     }
 
     // 2. Downstream TLS handshake. Any TLS records pipelined behind the
@@ -366,7 +379,7 @@ async fn perform_tls_upgrade(
                 },
             );
         }
-        return (None, Some(upstream_stream), false);
+        return (None, Some((upstream_channel, upstream_read)), false);
     }
     let tls_client = match handshake_result {
         Ok(t) => ClientStream::Tls(Box::new(t)),
@@ -385,7 +398,7 @@ async fn perform_tls_upgrade(
             }
             // The client socket was consumed by the failed handshake and is
             // dropped; the upstream socket is still open (caller closes it).
-            return (None, Some(upstream_stream), false);
+            return (None, Some((upstream_channel, upstream_read)), false);
         }
     };
     let (d_version, d_cipher, client_cert_present) = tls_client
@@ -394,18 +407,14 @@ async fn perform_tls_upgrade(
 
     // 3. Upstream TLS re-encryption (K2). The SSLRequest was already relayed
     // upstream verbatim, so the server is waiting for TLS ClientHello now.
-    let plain_upstream = match upstream_stream {
-        UpstreamStream::Plain(t) => t,
-        UpstreamStream::Tls(_) => {
-            unreachable!("perform_tls_upgrade called with upstream already TLS")
-        }
-    };
-    let name = tls.upstream_server_name().clone();
-    match tls.upstream_connector().connect(name, plain_upstream).await {
-        Ok(tls_upstream) => {
+    match upstream_channel
+        .into_handshake()
+        .upgrade_tls(upstream_read, tls)
+        .await
+    {
+        Ok((upstream_channel, upstream_read)) => {
             state.observe(crate::connection_state::ConnectionEvent::TlsHandshakeCompleted);
-            let tls_upstream_stream = UpstreamStream::Tls(Box::new(tls_upstream));
-            let (u_version, u_cipher) = tls_upstream_stream
+            let (u_version, u_cipher) = upstream_read
                 .tls_info()
                 .unwrap_or_else(|| ("unknown".to_string(), "unknown".to_string()));
             if let Some(lks) = links {
@@ -438,7 +447,11 @@ async fn perform_tls_upgrade(
                 client_cert = client_cert_present,
                 "FAZ H: dual TLS upgrade complete (downstream + upstream re-encryption)"
             );
-            (Some(tls_client), Some(tls_upstream_stream), true)
+            (
+                Some(tls_client),
+                Some((RelayChannel::Handshake(upstream_channel), upstream_read)),
+                true,
+            )
         }
         Err(e) => {
             warn!(error = %e, "FAZ H: upstream TLS connect failed - denying session (fail-closed, no plaintext fallback)");
@@ -648,6 +661,12 @@ pub async fn relay_session(
     config: TapConfig,
     event_tx: mpsc::Sender<ObservedEvent>,
 ) -> std::io::Result<()> {
+    let peer = upstream
+        .peer_addr()
+        .map(|a| a.to_string())
+        .unwrap_or_default();
+    let (channel, reader) =
+        UpstreamChannel::<Handshake>::new(upstream, uuid::Uuid::new_v4().to_string());
     // Phase E: when engine-safety is enabled, auto-build per-session links from
     // the upstream peer address (resolver connects there with the configured
     // service account).
@@ -656,10 +675,6 @@ pub async fn relay_session(
         || (config.engine_safety.introspection_user.is_some()
             && config.engine_safety.introspection_password.is_some())
     {
-        let peer = upstream
-            .peer_addr()
-            .map(|a| a.to_string())
-            .unwrap_or_default();
         let (host, port) = split_host_port(&peer);
         info!(upstream = %peer, engine_safety_enabled = config.engine_safety.enabled, "building MySQL session links");
         Some(TapSessionLinks {
@@ -675,7 +690,14 @@ pub async fn relay_session(
     } else {
         None
     };
-    relay_session_linked(client, upstream, config, event_tx, links).await
+    relay_session_owned(
+        client,
+        (RelayChannel::Handshake(channel), reader),
+        config,
+        event_tx,
+        links,
+    )
+    .await
 }
 
 /// relay_session with explicit Phase E links (tests share the gate/resolver/
@@ -683,6 +705,25 @@ pub async fn relay_session(
 pub async fn relay_session_linked(
     client: TcpStream,
     upstream: TcpStream,
+    config: TapConfig,
+    event_tx: mpsc::Sender<ObservedEvent>,
+    links: Option<TapSessionLinks>,
+) -> std::io::Result<()> {
+    let (channel, reader) =
+        UpstreamChannel::<Handshake>::new(upstream, uuid::Uuid::new_v4().to_string());
+    relay_session_owned(
+        client,
+        (RelayChannel::Handshake(channel), reader),
+        config,
+        event_tx,
+        links,
+    )
+    .await
+}
+
+async fn relay_session_owned(
+    client: TcpStream,
+    upstream: (RelayChannel, UpstreamReadHalf),
     config: TapConfig,
     event_tx: mpsc::Sender<ObservedEvent>,
     links: Option<TapSessionLinks>,
@@ -713,7 +754,7 @@ pub async fn relay_session_linked(
     // rustls server handshake + upstream re-encryption). The Options express
     // ownership: after a failed upgrade a consumed socket is genuinely None.
     let mut client_stream: Option<ClientStream> = Some(ClientStream::Plain(client));
-    let mut upstream_stream: Option<UpstreamStream> = Some(UpstreamStream::Plain(upstream));
+    let mut upstream_stream = Some(upstream);
     let mut tls_upgrade_requested = false;
 
     let mut client_decoder = FrameDecoder::new(config.max_logical_message_size);
@@ -755,7 +796,7 @@ pub async fn relay_session_linked(
             .take()
             .expect("loop invariant: upstream stream present");
         let (mut client_read, mut client_write) = tokio::io::split(cur_client);
-        let (mut upstream_read, mut upstream_write) = tokio::io::split(cur_upstream);
+        let (mut upstream_write, mut upstream_read) = cur_upstream;
 
         let outcome = 'relay: loop {
             tokio::select! {
@@ -830,12 +871,13 @@ pub async fn relay_session_linked(
                     }
                 }
             }
+            upstream_write = upstream_write.sync_phase(conn_state.phase());
         };
 
         match outcome {
             RelayOutcome::Closed => {
                 client_stream = Some(client_read.unsplit(client_write));
-                upstream_stream = Some(upstream_read.unsplit(upstream_write));
+                upstream_stream = Some((upstream_write, upstream_read));
                 break 'conn;
             }
             RelayOutcome::UpgradeClient => {
@@ -844,19 +886,18 @@ pub async fn relay_session_linked(
                 // flag is checked after every client read).
                 tls_upgrade_requested = false;
                 client_stream = Some(client_read.unsplit(client_write));
-                upstream_stream = Some(upstream_read.unsplit(upstream_write));
                 let tls_cfg = match &config.tls {
                     Some(t) => Arc::clone(t),
                     None => {
                         warn!("FAZ H: TLS upgrade requested without TLS config - closing (fail-closed)");
+                        upstream_stream = Some((upstream_write, upstream_read));
                         break 'conn;
                     }
                 };
                 let (new_client, new_upstream, ok) = perform_tls_upgrade(
                     client_stream.take().expect("just restored client stream"),
-                    upstream_stream
-                        .take()
-                        .expect("just restored upstream stream"),
+                    upstream_write,
+                    upstream_read,
                     &mut client_buf,
                     &mut server_buf,
                     &mut conn_state,
@@ -890,7 +931,7 @@ pub async fn relay_session_linked(
             }
         };
         let (_client_read, mut client_write) = tokio::io::split(cur_client);
-        let (_upstream_read, mut upstream_write) = tokio::io::split(cur_upstream);
+        let (mut upstream_write, _upstream_read) = cur_upstream;
         tls_upgrade_requested = false;
         let _ = drain_client_buffer_active(DrainClientCtx {
             buf: &mut client_buf,
@@ -969,7 +1010,7 @@ pub struct DrainClientCtx<'a> {
     pub pending_queue: &'a mut VecDeque<PendingKind>,
     pub long_data_max: usize,
     pub global_next: &'a mut u8,
-    pub upstream_writer: &'a mut crate::tls_stream::UpstreamWriteHalf,
+    pub upstream_writer: &'a mut RelayChannel,
     pub client_writer: &'a mut crate::tls_stream::ClientWriteHalf,
     pub tx: &'a mpsc::Sender<ObservedEvent>,
     pub config: &'a TapConfig,
@@ -2474,13 +2515,22 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                             lks.upstream_forward_bytes
                                 .fetch_add(rewritten.len() as u64, Ordering::Relaxed);
                         }
-                        if let Err(e) = upstream_writer.write_all(&rewritten).await {
-                            warn!(error=%e, "upstream write failed in drain (rewritten)");
-                            buf.drain(..consumed);
-                            break;
-                        }
-                        if let Err(e) = upstream_writer.flush().await {
-                            warn!(error=%e, "upstream flush failed");
+                        match upstream_writer
+                            .send_legacy(
+                                LegacyForward::new(LegacySite::M01HandshakeRewrite),
+                                &rewritten,
+                            )
+                            .await
+                        {
+                            Ok(()) => {}
+                            Err(LegacySendError::Write(e)) => {
+                                warn!(error=%e, "upstream write failed in drain (rewritten)");
+                                buf.drain(..consumed);
+                                break;
+                            }
+                            Err(LegacySendError::Flush(e)) => {
+                                warn!(error=%e, "upstream flush failed");
+                            }
                         }
                     } else {
                         let raw_packet = &buf[..consumed];
@@ -2489,13 +2539,19 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                             lks.upstream_forward_bytes
                                 .fetch_add(raw_packet.len() as u64, Ordering::Relaxed);
                         }
-                        if let Err(e) = upstream_writer.write_all(raw_packet).await {
-                            warn!(error=%e, "upstream write failed in drain");
-                            buf.drain(..consumed);
-                            break;
-                        }
-                        if let Err(e) = upstream_writer.flush().await {
-                            warn!(error=%e, "upstream flush failed");
+                        match upstream_writer
+                            .send_legacy(LegacyForward::new(LegacySite::M02Forward), raw_packet)
+                            .await
+                        {
+                            Ok(()) => {}
+                            Err(LegacySendError::Write(e)) => {
+                                warn!(error=%e, "upstream write failed in drain");
+                                buf.drain(..consumed);
+                                break;
+                            }
+                            Err(LegacySendError::Flush(e)) => {
+                                warn!(error=%e, "upstream flush failed");
+                            }
                         }
                     }
                 } else if let Some(err_pkt) = synthesized_err {
@@ -2560,8 +2616,9 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                     let total = len.checked_add(4).unwrap_or(4);
                     if buf.len() >= total && total <= buf.len() && len <= 0xFFFFFF {
                         let raw = buf[..total.min(buf.len())].to_vec();
-                        let _ = upstream_writer.write_all(&raw).await;
-                        let _ = upstream_writer.flush().await;
+                        let _ = upstream_writer
+                            .send_legacy(LegacyForward::new(LegacySite::M03DecodeErrRelay), &raw)
+                            .await;
                         buf.drain(..total.min(buf.len()));
                     } else {
                         buf.drain(..4.min(buf.len()));
@@ -3198,7 +3255,9 @@ mod tests {
         let (mut client, tap_client) = tcp_pair().await;
         let (tap_upstream, mut upstream) = tcp_pair().await;
         let (_, mut client_writer) = tokio::io::split(ClientStream::Plain(tap_client));
-        let (_, mut upstream_writer) = tokio::io::split(UpstreamStream::Plain(tap_upstream));
+        let (channel, _upstream_reader) =
+            UpstreamChannel::<Handshake>::new(tap_upstream, "control-test");
+        let mut upstream_writer = RelayChannel::Command(channel.authentication_complete());
         let mut state = ConnectionState::new();
         for event in [
             ConnectionEvent::ServerHandshake,

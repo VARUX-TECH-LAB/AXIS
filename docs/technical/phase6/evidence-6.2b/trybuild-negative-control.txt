@@ -1,0 +1,53 @@
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.62s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/negative_control_ui.rs (target/debug/build/protocol-mysql/8949db7c9667ddfb/out/negative_control_ui-8949db7c9667ddfb)
+
+running 1 test
+   Compiling protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+
+
+test tests/ui/channel_pass/negative_control.rs ... error
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0599]: the method `write_all` exists for struct `UpstreamChannel<protocol_mysql::upstream_channel::Command>`, but its trait bounds were not satisfied
+ --> tests/ui/channel_pass/negative_control.rs:4:13
+  |
+4 |     channel.write_all(b"intentional outside upstream write").await.unwrap();
+  |             ^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
+  |
+ ::: src/upstream_channel.rs
+  |
+  | pub struct UpstreamChannel<State> {
+  | --------------------------------- doesn't satisfy `_: AsyncWriteExt` or `_: AsyncWrite`
+  |
+  = note: the following trait bounds were not satisfied:
+          `UpstreamChannel<protocol_mysql::upstream_channel::Command>: AsyncWrite`
+          which is required by `UpstreamChannel<protocol_mysql::upstream_channel::Command>: AsyncWriteExt`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+
+
+test intentional_outside_write_must_fail_the_pass_gate ... FAILED
+
+failures:
+
+---- intentional_outside_write_must_fail_the_pass_gate stdout ----
+
+thread 'intentional_outside_write_must_fail_the_pass_gate' (43902) panicked at /home/vl3/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/trybuild-1.0.126/src/run.rs:104:13:
+1 of 1 tests failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    intentional_outside_write_must_fail_the_pass_gate
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+error: test failed, to rerun pass `-p protocol-mysql --test negative_control_ui`
+exit=101 (expected 101)
+Temporary negative-control fixture and harness removed.

@@ -1,0 +1,4 @@
+#[test]
+fn intentional_outside_write_must_fail_the_pass_gate() {
+    trybuild::TestCases::new().pass("tests/ui/channel_pass/negative_control.rs");
+}

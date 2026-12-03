@@ -1,0 +1,11 @@
+error[E0603]: enum `UpstreamStream` is private
+ --> tests/ui/channel/private_stream.rs:1:39
+  |
+1 | use protocol_mysql::upstream_channel::UpstreamStream;
+  |                                       ^^^^^^^^^^^^^^ private enum
+  |
+note: the enum `UpstreamStream` is defined here
+ --> src/upstream_channel.rs
+  |
+  | enum UpstreamStream {
+  | ^^^^^^^^^^^^^^^^^^^

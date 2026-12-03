@@ -1,0 +1,5 @@
+error[E0599]: no method named `get_mut` found for struct `UpstreamChannel<State>` in the current scope
+ --> tests/ui/channel/get_mut.rs:2:73
+  |
+2 | fn forbidden(mut channel: UpstreamChannel<Handshake>) { let _ = channel.get_mut(); }
+  |                                                                         ^^^^^^^ method not found in `UpstreamChannel<protocol_mysql::upstream_channel::Handshake>`

@@ -1,0 +1,2 @@
+127.0.0.1:3307 unavailable: [Errno 111] Connection refused
+Canlı MySQL matrisi: koşulmadı (lab yok).

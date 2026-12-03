@@ -70,7 +70,8 @@ pub use tap::{
     TapConfig, TapSessionLinks,
 };
 pub use tls::{TapTlsConfig, TapTlsSpec, TlsConfigError};
-pub use tls_stream::{ClientStream, UpstreamStream};
+pub use tls_stream::ClientStream;
+pub mod upstream_channel;
 pub use tokenizer::split_mysql_statements;
 
 /// Crate-level version for evidence (audit)

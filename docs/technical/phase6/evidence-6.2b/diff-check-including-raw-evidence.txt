@@ -1,0 +1,4 @@
+docs/technical/phase6/evidence-6.2b/digest-tree-before.txt:282: new blank line at EOF.
+docs/technical/phase6/evidence-6.2b/workspace-baseline.txt:779: trailing whitespace.
++G1 RAW PyMySQL PREFERRED must resolve (connect or fail) through tap, stdout: 
+exit=2

@@ -1,0 +1,8 @@
+error[E0599]: no method named `send_permitted` found for struct `Adapter<UpstreamChannel<protocol_mysql::upstream_channel::Handshake>>` in the current scope
+  --> tests/ui/channel/handshake_permit.rs:11:128
+   |
+ 3 | struct Adapter<T>(T);
+   | ----------------- method `send_permitted` not found for this struct
+...
+11 | async fn forbidden(channel: UpstreamChannel<Handshake>, permit: ExecutionPermit) { let mut channel = Adapter(channel); channel.send_permitted(pe...
+   |                                                                                                                                ^^^^^^^^^^^^^^ method not found in `Adapter<UpstreamChannel<protocol_mysql::upstream_channel::Handshake>>`

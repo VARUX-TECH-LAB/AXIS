@@ -1,0 +1,119 @@
+$ rg -n UpstreamStream|UpstreamWriteHalf crates/protocol-mysql/src -g !upstream_channel.rs
+exit=1
+
+$ rg -n tokio::io::split\([^\n]*upstream|upstream\w*\.unsplit|upstream_connector\(\)\.connect crates/protocol-mysql/src -g !upstream_channel.rs
+exit=1
+
+$ rg -n upstream\w*\.(write|write_all|flush|shutdown)|copy_bidirectional|into_split|try_clone|AsRawFd|AsFd crates/protocol-mysql/src -g !upstream_channel.rs
+exit=1
+
+$ rg -n split\(|unsplit|write_all|\.flush|\.connect|send_permitted|send_legacy crates/protocol-mysql/src/upstream_channel.rs
+88:/// Opaque read-only half. It cannot be unsplit or used to recover a socket.
+113:        let (reader, writer) = tokio::io::split(UpstreamStream::Plain(stream));
+140:        let stream = reader.0.unsplit(self.writer);
+147:            .connect(tls.upstream_server_name().clone(), plain)
+151:        let (reader, writer) = tokio::io::split(stream);
+175:    pub async fn send_permitted(&mut self, permit: ExecutionPermit) -> io::Result<()> {
+183:        self.writer.write_all(&permit.into_bytes()).await?;
+185:        self.writer.flush().await
+211:    pub(crate) async fn send_legacy(
+216:        let written = self.writer.write_all(bytes).await;
+219:            let flushed = self.writer.flush().await;
+224:            self.writer.flush().await.map_err(LegacySendError::Flush)
+258:    pub(crate) async fn send_legacy(
+264:            Self::Handshake(channel) => channel.send_legacy(legacy, bytes).await,
+265:            Self::Command(channel) => channel.send_legacy(legacy, bytes).await,
+361:            .send_permitted(permit(&mut permits, &bytes))
+367:        peer.write_all(b"reply").await.unwrap();
+371:            .send_permitted(permit(&mut permits, &[]))
+384:                .send_permitted(permit(&mut other, b"wrong"))
+394:        channel.send_permitted(second).await.unwrap();
+400:        assert!(channel.send_permitted(first).await.is_err());
+404:            .send_permitted(permit(&mut duplicate, b"equal"))
+410:            .send_permitted(permit(&mut permits, b"next"))
+422:            .send_legacy(LegacyForward::new(LegacySite::M01HandshakeRewrite), b"auth")
+429:            .send_legacy(LegacyForward::new(LegacySite::M02Forward), b"command")
+435:            .send_legacy(LegacyForward::new(LegacySite::M03DecodeErrRelay), b"raw")
+exit=0
+
+$ rg -n split\(|unsplit|send_legacy|LegacySite::|send_permitted crates/protocol-mysql/src/tap.rs
+798:        let (mut client_read, mut client_write) = tokio::io::split(cur_client);
+879:                client_stream = Some(client_read.unsplit(client_write));
+888:                client_stream = Some(client_read.unsplit(client_write));
+933:        let (_client_read, mut client_write) = tokio::io::split(cur_client);
+973:        // Split halves drop here (no unsplit needed): both halves dropping
+2519:                            .send_legacy(
+2520:                                LegacyForward::new(LegacySite::M01HandshakeRewrite),
+2543:                            .send_legacy(LegacyForward::new(LegacySite::M02Forward), raw_packet)
+2620:                            .send_legacy(LegacyForward::new(LegacySite::M03DecodeErrRelay), &raw)
+3257:        let (_, mut client_writer) = tokio::io::split(ClientStream::Plain(tap_client));
+exit=0
+
+$ rg -n ChangeUser|ClientChangeUser|Override event|CommandReady|AuthInProgress crates/protocol-mysql/src/connection_state.rs crates/protocol-mysql/src/tap.rs
+crates/protocol-mysql/src/connection_state.rs:15:    AuthInProgress,
+crates/protocol-mysql/src/connection_state.rs:17:    CommandReady,
+crates/protocol-mysql/src/connection_state.rs:29:            Self::AuthInProgress => "AuthInProgress",
+crates/protocol-mysql/src/connection_state.rs:31:            Self::CommandReady => "CommandReady",
+crates/protocol-mysql/src/connection_state.rs:54:    ClientChangeUser,
+crates/protocol-mysql/src/connection_state.rs:107:            if (self.phase == ConnectionPhase::AuthInProgress
+crates/protocol-mysql/src/connection_state.rs:146:                self.phase = ConnectionPhase::AuthInProgress;
+crates/protocol-mysql/src/connection_state.rs:156:                self.phase = ConnectionPhase::AuthInProgress;
+crates/protocol-mysql/src/connection_state.rs:182:                self.phase = ConnectionPhase::AuthInProgress;
+crates/protocol-mysql/src/connection_state.rs:192:            (ConnectionPhase::AuthInProgress, ConnectionEvent::ServerAuthChallenge) => {
+crates/protocol-mysql/src/connection_state.rs:209:            (ConnectionPhase::AuthInProgress, ConnectionEvent::ClientAuthResponse) => {
+crates/protocol-mysql/src/connection_state.rs:212:            (ConnectionPhase::AuthInProgress, ConnectionEvent::ServerAuthSuccess) => {
+crates/protocol-mysql/src/connection_state.rs:213:                self.phase = ConnectionPhase::CommandReady;
+crates/protocol-mysql/src/connection_state.rs:215:            (ConnectionPhase::AuthInProgress, ConnectionEvent::ServerAuthFailed) => {
+crates/protocol-mysql/src/connection_state.rs:219:                self.phase = ConnectionPhase::CommandReady;
+crates/protocol-mysql/src/connection_state.rs:224:            (ConnectionPhase::CommandReady, ConnectionEvent::ClientCommand { .. }) => {}
+crates/protocol-mysql/src/connection_state.rs:225:            (ConnectionPhase::CommandReady, ConnectionEvent::ClientChangeUser) => {
+crates/protocol-mysql/src/connection_state.rs:226:                self.phase = ConnectionPhase::AuthInProgress;
+crates/protocol-mysql/src/connection_state.rs:231:            (ConnectionPhase::CommandReady, ConnectionEvent::ClientResetConnection) => {}
+crates/protocol-mysql/src/connection_state.rs:232:            (ConnectionPhase::CommandReady, ConnectionEvent::ServerResponse) => {}
+crates/protocol-mysql/src/connection_state.rs:233:            (ConnectionPhase::CommandReady, ConnectionEvent::ClientQuit) => {
+crates/protocol-mysql/src/connection_state.rs:284:            (ConnectionPhase::AuthInProgress, ConnectionEvent::ServerAuthChallenge) => false,
+crates/protocol-mysql/src/connection_state.rs:285:            (ConnectionPhase::AuthInProgress, ConnectionEvent::ClientAuthResponse) => false,
+crates/protocol-mysql/src/connection_state.rs:286:            (ConnectionPhase::AuthInProgress, ConnectionEvent::ServerAuthSuccess) => false,
+crates/protocol-mysql/src/connection_state.rs:287:            (ConnectionPhase::AuthInProgress, ConnectionEvent::ServerAuthFailed) => false,
+crates/protocol-mysql/src/connection_state.rs:288:            (ConnectionPhase::AuthInProgress, _) => true,
+crates/protocol-mysql/src/connection_state.rs:292:            (ConnectionPhase::CommandReady, ConnectionEvent::ClientCommand { .. }) => false,
+crates/protocol-mysql/src/connection_state.rs:293:            (ConnectionPhase::CommandReady, ConnectionEvent::ClientChangeUser) => false,
+crates/protocol-mysql/src/connection_state.rs:294:            (ConnectionPhase::CommandReady, ConnectionEvent::ClientResetConnection) => false,
+crates/protocol-mysql/src/connection_state.rs:295:            (ConnectionPhase::CommandReady, ConnectionEvent::ServerResponse) => false,
+crates/protocol-mysql/src/connection_state.rs:296:            (ConnectionPhase::CommandReady, ConnectionEvent::ClientQuit) => false,
+crates/protocol-mysql/src/connection_state.rs:297:            (ConnectionPhase::CommandReady, _) => true,
+crates/protocol-mysql/src/connection_state.rs:332:            (ConnectionPhase::AuthInProgress, Direction::ServerToClient) => {
+crates/protocol-mysql/src/connection_state.rs:341:            (ConnectionPhase::AuthInProgress, Direction::ClientToServer) => {
+crates/protocol-mysql/src/connection_state.rs:344:            (ConnectionPhase::CommandReady, Direction::ClientToServer) => {
+crates/protocol-mysql/src/connection_state.rs:347:                    Some(crate::command::CommandCode::ChangeUser) => {
+crates/protocol-mysql/src/connection_state.rs:348:                        ConnectionEvent::ClientChangeUser
+crates/protocol-mysql/src/connection_state.rs:367:            (ConnectionPhase::CommandReady, Direction::ServerToClient) => {
+crates/protocol-mysql/src/connection_state.rs:473:        assert_eq!(s.phase(), ConnectionPhase::AuthInProgress);
+crates/protocol-mysql/src/connection_state.rs:482:        assert_eq!(s.phase(), ConnectionPhase::AuthInProgress);
+crates/protocol-mysql/src/connection_state.rs:494:        assert_eq!(s.phase(), ConnectionPhase::AuthInProgress);
+crates/protocol-mysql/src/connection_state.rs:527:        assert_eq!(s.phase(), ConnectionPhase::CommandReady);
+crates/protocol-mysql/src/connection_state.rs:544:        assert_eq!(s.phase(), ConnectionPhase::CommandReady);
+crates/protocol-mysql/src/connection_state.rs:555:        assert_eq!(s.phase(), ConnectionPhase::CommandReady);
+crates/protocol-mysql/src/connection_state.rs:560:        assert_eq!(s.phase(), ConnectionPhase::CommandReady);
+crates/protocol-mysql/src/connection_state.rs:580:        assert_eq!(s.phase(), ConnectionPhase::CommandReady);
+crates/protocol-mysql/src/connection_state.rs:581:        let v = s.observe(ConnectionEvent::ClientChangeUser);
+crates/protocol-mysql/src/connection_state.rs:583:        assert_eq!(s.phase(), ConnectionPhase::AuthInProgress);
+crates/protocol-mysql/src/connection_state.rs:586:        assert_eq!(s.phase(), ConnectionPhase::CommandReady);
+crates/protocol-mysql/src/connection_state.rs:597:        assert_eq!(s.phase(), ConnectionPhase::CommandReady);
+crates/protocol-mysql/src/tap.rs:1062:            phase == crate::connection_state::ConnectionPhase::CommandReady && actual == 0;
+crates/protocol-mysql/src/tap.rs:1078:                    phase_before == crate::connection_state::ConnectionPhase::CommandReady;
+crates/protocol-mysql/src/tap.rs:1260:                        Some(CommandCode::ChangeUser) => {
+crates/protocol-mysql/src/tap.rs:1268:                            // Override event to avoid AuthInProgress transition
+crates/protocol-mysql/src/tap.rs:2394:                                // of CommandReady and expose the phase relay path.
+crates/protocol-mysql/src/tap.rs:2440:                // Determine event to observe (override for ChangeUser deny)
+crates/protocol-mysql/src/tap.rs:2453:                    == crate::connection_state::ConnectionPhase::AuthInProgress
+crates/protocol-mysql/src/tap.rs:2454:                    || phase_before == crate::connection_state::ConnectionPhase::AuthInProgress
+crates/protocol-mysql/src/tap.rs:2470:                } else if state.phase() == crate::connection_state::ConnectionPhase::CommandReady
+crates/protocol-mysql/src/tap.rs:2589:                        == crate::connection_state::ConnectionPhase::AuthInProgress
+crates/protocol-mysql/src/tap.rs:2688:                if phase_before == crate::connection_state::ConnectionPhase::CommandReady
+crates/protocol-mysql/src/tap.rs:2804:                    == crate::connection_state::ConnectionPhase::AuthInProgress
+crates/protocol-mysql/src/tap.rs:2805:                    || phase_before == crate::connection_state::ConnectionPhase::AuthInProgress
+crates/protocol-mysql/src/tap.rs:3137:                        == crate::connection_state::ConnectionPhase::AuthInProgress
+crates/protocol-mysql/src/tap.rs:3271:            crate::connection_state::ConnectionPhase::CommandReady
+crates/protocol-mysql/src/tap.rs:3324:                crate::connection_state::ConnectionPhase::CommandReady
+exit=0

@@ -49,6 +49,7 @@ impl EvaluatedDecision {
 
     /// SHA-256 of the complete evaluation result and epoch snapshot, with a
     /// domain separator. No adapter-supplied digest is accepted by mint.
+    /// EvaluationResult ağacında hash tabanlı koleksiyon yasak. Digest süreç-yereldir, farklı sürümler arasında karşılaştırılmaz.
     pub fn content_digest(&self) -> Result<[u8; 32], serde_json::Error> {
         let content = serde_json::to_vec(&(&self.result, self.epochs))?;
         let mut hash = Sha256::new();
@@ -216,4 +217,68 @@ pub struct LongDataPermit {
 #[must_use]
 pub struct HandshakePermit {
     _sealed: (),
+}
+
+#[cfg(test)]
+mod digest_tests {
+    use super::*;
+    use crate::loader::ApprovalPolicy;
+    use axis_contract::{
+        ActorType, DecisionClassification, Operation, QueryType, RiskLevel, ScopeEstimate,
+        SqlTarget,
+    };
+
+    #[test]
+    fn content_digest_fixed_complete_evaluation_fixture() {
+        let result = EvaluationResult {
+            decision: Decision::RequireApproval,
+            policy_decision: Decision::RequireApproval,
+            reason_code: "fixture-reason".into(),
+            policy_version: "fixture-v1".into(),
+            policy_id: Some("fixture-policy".into()),
+            policy_sha256: Some("a".repeat(64)),
+            effective_policy_id: Some("b".repeat(64)),
+            matched_rule: "fixture-rule".into(),
+            risk_level: RiskLevel::High,
+            explanation: "fixture explanation".into(),
+            classification: DecisionClassification {
+                operation: Operation::Update,
+                query_type: QueryType::Write,
+                scope: ScopeEstimate::Batch,
+                env: "prod".into(),
+                actor_type: Some(ActorType::Human),
+                target: SqlTarget {
+                    db: Some("db".into()),
+                    schema: Some("schema".into()),
+                    table: Some("table".into()),
+                },
+                risk_signals: vec!["signal-a".into(), "signal-b".into()],
+            },
+            risk_tags: vec!["tag-a".into(), "tag-b".into()],
+            matched_rule_id: Some("rule-id".into()),
+            approval: Some(ApprovalPolicy {
+                approver_group: "dba".into(),
+                timeout_sec: 900,
+                quorum: 2,
+            }),
+            operating_mode: OperatingMode::Enforce,
+        };
+        let decision = EvaluatedDecision::new(
+            result,
+            PermitEpochs {
+                policy: 7,
+                session_state: 11,
+            },
+        );
+        let actual: String = decision
+            .content_digest()
+            .unwrap()
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect();
+        assert_eq!(
+            actual,
+            "42989dbdc0c051731c0799e9d2a3583b1416dfcf45fe039316205d48cc5035c4"
+        );
+    }
 }

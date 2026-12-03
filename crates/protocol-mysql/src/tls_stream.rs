@@ -12,7 +12,6 @@ use std::task::{Context, Poll};
 
 use tokio::io::{AsyncRead, AsyncWrite, ReadHalf, WriteHalf};
 use tokio::net::TcpStream;
-use tokio_rustls::client::TlsStream as ClientTlsStream;
 use tokio_rustls::server::TlsStream as ServerTlsStream;
 
 /// Downstream leg (client -> tap). Starts plaintext; upgrades to TLS when
@@ -21,13 +20,6 @@ use tokio_rustls::server::TlsStream as ServerTlsStream;
 pub enum ClientStream {
     Plain(TcpStream),
     Tls(Box<ServerTlsStream<TcpStream>>),
-}
-
-/// Upstream leg (tap -> MySQL). Starts plaintext; upgrades to TLS (tap acts
-/// as TLS client) after the tap relays the SSLRequest upstream.
-pub enum UpstreamStream {
-    Plain(TcpStream),
-    Tls(Box<ClientTlsStream<TcpStream>>),
 }
 
 macro_rules! delegate_rw {
@@ -75,7 +67,6 @@ macro_rules! delegate_rw {
 }
 
 delegate_rw!(ClientStream);
-delegate_rw!(UpstreamStream);
 
 impl ClientStream {
     pub fn is_tls(&self) -> bool {
@@ -108,33 +99,6 @@ impl ClientStream {
     }
 }
 
-impl UpstreamStream {
-    pub fn is_tls(&self) -> bool {
-        matches!(self, Self::Tls(_))
-    }
-
-    pub fn tls_info(&self) -> Option<(String, String)> {
-        match self {
-            Self::Plain(_) => None,
-            Self::Tls(s) => {
-                let conn = s.get_ref().1;
-                let version = conn
-                    .protocol_version()
-                    .map(|v| format!("{v:?}"))
-                    .unwrap_or_else(|| "unknown".to_string());
-                let cipher = conn
-                    .negotiated_cipher_suite()
-                    .and_then(|c| c.suite().as_str())
-                    .map(|s| s.to_string())
-                    .unwrap_or_else(|| "unknown".to_string());
-                Some((version, cipher))
-            }
-        }
-    }
-}
-
 /// Re-export the split halves so tap.rs ctx types stay concrete.
 pub type ClientReadHalf = ReadHalf<ClientStream>;
 pub type ClientWriteHalf = WriteHalf<ClientStream>;
-pub type UpstreamReadHalf = ReadHalf<UpstreamStream>;
-pub type UpstreamWriteHalf = WriteHalf<UpstreamStream>;

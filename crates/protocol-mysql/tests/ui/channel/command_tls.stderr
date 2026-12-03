@@ -1,0 +1,8 @@
+error[E0599]: no method named `upgrade_tls` found for struct `Adapter<UpstreamChannel<protocol_mysql::upstream_channel::Command>>` in the current scope
+  --> tests/ui/channel/command_tls.rs:10:151
+   |
+ 2 | struct Adapter<T>(T);
+   | ----------------- method `upgrade_tls` not found for this struct
+...
+10 | async fn forbidden(channel: UpstreamChannel<Command>, reader: UpstreamReadHalf, tls: &TapTlsConfig) { let channel = Adapter(channel); let _ = channel.upgrade_tls(re...
+   |                                                                                                                                                       ^^^^^^^^^^^ method not found in `Adapter<UpstreamChannel<protocol_mysql::upstream_channel::Command>>`

@@ -2259,6 +2259,7 @@ dependencies = [
  "tokio-rustls",
  "tracing",
  "tracing-subscriber",
+ "trybuild",
  "uuid",
  "varux-db-guard",
 ]
