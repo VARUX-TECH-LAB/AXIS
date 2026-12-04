@@ -55,8 +55,8 @@ use crate::config::{AuthConfig, AuthMode, OperatingMode, RuntimeConfig, RuntimeP
 use crate::db::postgres::{DbExecutionErrorKind, QueryExecutor};
 use crate::errors::{safe_public_reason, AxisErrorBody, AxisErrorCode, AxisErrorResponse};
 use crate::gate::classifier::{
-    analyze_sql, fingerprint_sql, normalize_sql, normalize_sql_with_status, ClassificationError,
-    Operation, QueryType, ScopeEstimate, SqlAnalysis, SqlTarget,
+    analyze_sql, fingerprint_sql, normalize_sql, ClassificationError, Operation, QueryType,
+    ScopeEstimate, SqlAnalysis, SqlTarget,
 };
 use crate::gate::enforcer::{EnforcementOutcome, Enforcer};
 use crate::gate::types::{ActorType, QueryRequest, RequestContext};
@@ -5011,7 +5011,8 @@ struct ApprovalListItem {
 
 impl From<&ApprovalRecord> for ApprovalListItem {
     fn from(record: &ApprovalRecord) -> Self {
-        let safe_sql = normalize_sql_with_status(
+        // Approval DTOs are PostgreSQL-only; mask through the PG adapter (Phase 7B).
+        let safe_sql = crate::gate::masking::mask_pg_sql(
             record
                 .raw_sql
                 .as_deref()
@@ -5029,9 +5030,9 @@ impl From<&ApprovalRecord> for ApprovalListItem {
             host: record.context.host.clone(),
             env: record.env.clone(),
             session_id: record.session_id.clone(),
-            raw_sql_redacted: Some(safe_sql.sql_normalized.clone()),
-            sql_normalized: safe_sql.sql_normalized,
-            normalization_failed: safe_sql.normalization_failed,
+            raw_sql_redacted: Some(safe_sql.as_str().to_string()),
+            normalization_failed: safe_sql.failed(),
+            sql_normalized: safe_sql.into_string(),
             sql_fingerprint: record.sql_fingerprint.clone(),
             classification: record.classification.clone(),
             target: record.classification.target.clone(),
