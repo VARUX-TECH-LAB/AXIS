@@ -1,0 +1,607 @@
+$ git diff --cached --check
+docs/technical/phase6/evidence-6.3a/01-workspace-baseline.txt:886: trailing whitespace.
++G1 RAW PyMySQL PREFERRED must resolve (connect or fail) through tap, stdout: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:3: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:7: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:6: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:20: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:19: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:35: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:34: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:39: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:38: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:47: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:46: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:56: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:55: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:61: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:60: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:76: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:75: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:83: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:82: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:210: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:209: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:502: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:501: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:518: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:517: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:562: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:561: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:580: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:579: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:584: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:583: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:589: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:588: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:592: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:591: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:599: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:598: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:614: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:613: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:642: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:641: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:653: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:652: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:658: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:657: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:666: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:665: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:669: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:668: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:674: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:673: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:678: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:677: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:683: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:682: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:714: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:713: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:744: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:743: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:765: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:764: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:824: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:823: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:832: trailing whitespace.
++crates/protocol-mysql/src/effects.rs:831: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:848: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:2: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:850: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:4: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:853: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:7: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:861: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:15: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:872: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:26: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:888: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:42: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:896: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:50: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:910: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:64: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:943: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:97: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:945: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:99: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:961: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:115: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:981: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:135: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:996: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:150: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1002: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:156: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1021: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:175: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1037: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:191: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1050: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:204: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1074: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:228: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1081: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:235: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1086: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:240: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1098: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:252: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1110: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:264: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1123: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:277: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1139: trailing whitespace.
++crates/protocol-mysql/src/prepared_enforce.rs:293: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1167: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:3: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1170: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:6: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1172: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:8: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1208: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:44: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1282: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:118: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1291: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:127: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1302: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:138: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1315: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:151: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1325: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:161: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1344: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:180: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1350: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:186: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1356: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:192: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1389: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:225: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1397: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:233: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1409: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:245: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1422: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:258: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1426: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:262: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1430: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:266: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1435: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:271: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1440: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:276: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1444: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:280: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1448: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:284: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1453: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:289: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1457: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:293: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1470: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:306: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1505: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:341: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1521: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:357: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1530: trailing whitespace.
++crates/protocol-mysql/src/prepared_registry.rs:366: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1546: trailing whitespace.
++crates/protocol-mysql/src/execution_gate.rs:3: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1549: trailing whitespace.
++crates/protocol-mysql/src/execution_gate.rs:6: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1562: trailing whitespace.
++crates/protocol-mysql/src/execution_gate.rs:19: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1570: trailing whitespace.
++crates/protocol-mysql/src/execution_gate.rs:27: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1596: trailing whitespace.
++crates/protocol-mysql/src/execution_gate.rs:53: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1600: trailing whitespace.
++crates/protocol-mysql/src/execution_gate.rs:57: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1802: trailing whitespace.
++crates/protocol-mysql/src/execution_gate.rs:259: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1825: trailing whitespace.
++crates/protocol-mysql/src/execution_gate.rs:282: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1843: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:6: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1846: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:9: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1855: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:18: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1859: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:22: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1862: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:25: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1864: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:27: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1871: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:34: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1881: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:44: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1890: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:53: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1899: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:62: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1905: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:68: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1912: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:75: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1917: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:80: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1923: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:86: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1947: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:110: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1951: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:114: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1955: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:118: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1972: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:135: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:1990: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:153: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2053: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:216: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2074: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:237: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2084: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:247: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2147: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:310: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2161: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:324: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2171: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:334: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2177: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:340: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2186: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:349: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2194: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:357: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2198: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:361: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2205: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:368: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2222: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:385: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2240: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:403: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2269: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:432: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2319: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:482: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2350: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:513: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2382: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:545: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2390: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:553: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2407: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:570: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2423: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:586: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2443: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:606: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2457: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:620: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2461: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:624: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2464: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:627: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2474: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:637: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2481: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:644: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2577: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:740: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2586: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:749: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2602: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:765: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2612: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:775: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2619: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:782: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2651: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:814: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2658: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:821: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2667: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:830: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2681: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:844: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2706: trailing whitespace.
++crates/protocol-mysql/src/policy_bridge.rs:869: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2732: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:6: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2739: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:13: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2743: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:17: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2749: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:23: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2764: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:38: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2776: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:50: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2783: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:57: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2793: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:67: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2795: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:69: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2816: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:90: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2828: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:102: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2831: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:105: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2840: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:114: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2853: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:127: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2875: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:149: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2885: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:159: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2921: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:195: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2934: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:208: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2944: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:218: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2958: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:232: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2973: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:247: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2979: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:253: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:2986: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:260: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3066: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:340: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3109: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:383: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3150: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:424: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3173: trailing whitespace.
++crates/protocol-mysql/src/upstream_channel.rs:447: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3238: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:2: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3241: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:5: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3245: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:9: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3250: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:14: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3252: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:16: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3258: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:22: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3267: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:31: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3279: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:43: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3334: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:98: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3338: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:102: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3346: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:110: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3386: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:150: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3402: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:166: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3413: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:177: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3422: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:186: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3446: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:210: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3480: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:244: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3495: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:259: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3522: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:286: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3530: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:294: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3546: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:310: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3561: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:325: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3568: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:332: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3592: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:356: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3601: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:365: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3608: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:372: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3612: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:376: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3621: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:385: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3625: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:389: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3628: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:392: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3644: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:408: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3657: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:421: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3663: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:427: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3675: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:439: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3699: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:463: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3706: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:470: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3717: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:481: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3725: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:489: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3733: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:497: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3790: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:554: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3831: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:595: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3847: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:611: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3857: trailing whitespace.
++crates/protocol-mysql/src/catalog_effects.rs:621: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3878: trailing whitespace.
++crates/axis-policy/src/gate.rs:4: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3884: trailing whitespace.
++crates/axis-policy/src/gate.rs:10: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3886: trailing whitespace.
++crates/axis-policy/src/gate.rs:12: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3893: trailing whitespace.
++crates/axis-policy/src/gate.rs:19: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3902: trailing whitespace.
++crates/axis-policy/src/gate.rs:28: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3908: trailing whitespace.
++crates/axis-policy/src/gate.rs:34: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3912: trailing whitespace.
++crates/axis-policy/src/gate.rs:38: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3916: trailing whitespace.
++crates/axis-policy/src/gate.rs:42: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3925: trailing whitespace.
++crates/axis-policy/src/gate.rs:51: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3934: trailing whitespace.
++crates/axis-policy/src/gate.rs:60: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3946: trailing whitespace.
++crates/axis-policy/src/gate.rs:72: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3959: trailing whitespace.
++crates/axis-policy/src/gate.rs:85: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3969: trailing whitespace.
++crates/axis-policy/src/gate.rs:95: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3979: trailing whitespace.
++crates/axis-policy/src/gate.rs:105: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:3995: trailing whitespace.
++crates/axis-policy/src/gate.rs:121: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4059: trailing whitespace.
++crates/axis-policy/src/gate.rs:185: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4071: trailing whitespace.
++crates/axis-policy/src/gate.rs:197: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4088: trailing whitespace.
++crates/axis-policy/src/gate.rs:214: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4092: trailing whitespace.
++crates/axis-policy/src/gate.rs:218: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4096: trailing whitespace.
++crates/axis-policy/src/gate.rs:222: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4100: trailing whitespace.
++crates/axis-policy/src/gate.rs:226: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4104: trailing whitespace.
++crates/axis-policy/src/gate.rs:230: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4110: trailing whitespace.
++crates/axis-policy/src/gate.rs:236: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4130: trailing whitespace.
++crates/axis-policy/src/gate.rs:256: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4143: trailing whitespace.
++crates/axis-policy/src/gate.rs:269: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4163: trailing whitespace.
++crates/axis-policy/src/gate.rs:289: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4187: trailing whitespace.
++crates/axis-policy/src/gate.rs:313: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4196: trailing whitespace.
++crates/axis-policy/src/gate.rs:322: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4202: trailing whitespace.
++crates/axis-policy/src/gate.rs:328: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4208: trailing whitespace.
++crates/axis-policy/src/gate.rs:334: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4216: trailing whitespace.
++crates/axis-policy/src/gate.rs:342: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4224: trailing whitespace.
++crates/axis-policy/src/gate.rs:350: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4233: trailing whitespace.
++crates/axis-policy/src/gate.rs:359: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4290: trailing whitespace.
++crates/axis-contract/src/effects.rs:2: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4292: trailing whitespace.
++crates/axis-contract/src/effects.rs:4: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4294: trailing whitespace.
++crates/axis-contract/src/effects.rs:6: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4298: trailing whitespace.
++crates/axis-contract/src/effects.rs:10: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4316: trailing whitespace.
++crates/axis-contract/src/effects.rs:28: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4324: trailing whitespace.
++crates/axis-contract/src/effects.rs:36: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4334: trailing whitespace.
++crates/axis-contract/src/effects.rs:46: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4353: trailing whitespace.
++crates/axis-contract/src/effects.rs:65: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4370: trailing whitespace.
++crates/axis-contract/src/effects.rs:82: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4376: trailing whitespace.
++crates/axis-contract/src/effects.rs:88: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4396: trailing whitespace.
++crates/axis-contract/src/effects.rs:108: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4404: trailing whitespace.
++crates/axis-contract/src/effects.rs:116: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4410: trailing whitespace.
++crates/axis-contract/src/effects.rs:122: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4418: trailing whitespace.
++crates/axis-contract/src/effects.rs:130: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4428: trailing whitespace.
++crates/axis-contract/src/effects.rs:140: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4435: trailing whitespace.
++crates/axis-contract/src/effects.rs:147: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4441: trailing whitespace.
++crates/axis-contract/src/effects.rs:153: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4465: trailing whitespace.
++crates/axis-contract/src/effects.rs:177: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4469: trailing whitespace.
++crates/axis-contract/src/effects.rs:181: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4473: trailing whitespace.
++crates/axis-contract/src/effects.rs:185: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4477: trailing whitespace.
++crates/axis-contract/src/effects.rs:189: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4497: trailing whitespace.
++crates/axis-contract/src/effects.rs:209: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4520: trailing whitespace.
++crates/axis-contract/src/effects.rs:232: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4524: trailing whitespace.
++crates/axis-contract/src/effects.rs:236: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4582: trailing whitespace.
++policies/mysql_baseline_v1.json:40: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4649: trailing whitespace.
++policies/mysql_baseline_v1.json:107: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4716: trailing whitespace.
++policies/mysql_baseline_v1.json:174: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4817: trailing whitespace.
++crates/protocol-mysql/tests/execution_evidence.rs:31: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:4866: trailing whitespace.
++crates/protocol-mysql/tests/execution_evidence.rs:80: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:5008: trailing whitespace.
++crates/protocol-mysql/tests/execution_evidence.rs:222: 
+docs/technical/phase6/evidence-6.3a/02-source-numbered.txt:5071: trailing whitespace.
++crates/protocol-mysql/tests/execution_evidence.rs:285: 
+docs/technical/phase6/evidence-6.3a/03-tap-inventory.txt:429: trailing whitespace.
++crates/protocol-mysql/src/tap.rs:2974: 
+docs/technical/phase6/evidence-6.3a/03-tap-inventory.txt:432: trailing whitespace.
++crates/protocol-mysql/src/tap.rs:2977: 
+docs/technical/phase6/evidence-6.3a/03-tap-inventory.txt:440: trailing whitespace.
++crates/protocol-mysql/src/tap.rs:2985: 
+docs/technical/phase6/evidence-6.3a/03-tap-inventory.txt:618: trailing whitespace.
++crates/protocol-mysql/src/tap.rs:3496: 
+docs/technical/phase6/evidence-6.3a/03-tap-inventory.txt:667: trailing whitespace.
++docs/technical/phase6/PHASE6_1_INVENTORY.md:391: 
+docs/technical/phase6/evidence-6.3a/03-tap-inventory.txt:688: trailing whitespace.
++crates/protocol-mysql/tests/phase_g_compat.rs:577: 
+docs/technical/phase6/evidence-6.3a/03-tap-inventory.txt:702: trailing whitespace.
++crates/protocol-mysql/tests/phase_g_compat.rs:591: 
+docs/technical/phase6/evidence-6.3a/03-tap-inventory.txt:715: trailing whitespace.
++crates/protocol-mysql/tests/phase_g_compat.rs:604: 
+docs/technical/phase6/evidence-6.3a/04-workspace-venv.txt:1638: new blank line at EOF.
+docs/technical/phase6/evidence-6.3a/06-wire-long-data.txt:14: new blank line at EOF.
+docs/technical/phase6/evidence-6.3a/10-golden-and-reason-search.txt:15: trailing whitespace.
++crates/protocol-mysql/tests/golden_decision_corpus.rs:3: 
+docs/technical/phase6/evidence-6.3a/10-golden-and-reason-search.txt:20: trailing whitespace.
++crates/protocol-mysql/tests/golden_decision_corpus.rs:8: 
+docs/technical/phase6/evidence-6.3a/10-golden-and-reason-search.txt:32: trailing whitespace.
++crates/protocol-mysql/tests/golden_decision_corpus.rs:20: 
+docs/technical/phase6/evidence-6.3a/10-golden-and-reason-search.txt:37: trailing whitespace.
++crates/protocol-mysql/tests/golden_decision_corpus.rs:25: 
+docs/technical/phase6/evidence-6.3a/10-golden-and-reason-search.txt:42: trailing whitespace.
++crates/protocol-mysql/tests/golden_decision_corpus.rs:30: 
+docs/technical/phase6/evidence-6.3a/10-golden-and-reason-search.txt:47: trailing whitespace.
++crates/protocol-mysql/tests/golden_decision_corpus.rs:35: 
+docs/technical/phase6/evidence-6.3a/10-golden-and-reason-search.txt:106: trailing whitespace.
++crates/protocol-mysql/tests/golden_decision_corpus.rs:94: 
+docs/technical/phase6/evidence-6.3a/10-golden-and-reason-search.txt:122: trailing whitespace.
++crates/protocol-mysql/tests/golden_decision_corpus.rs:110: 
+docs/technical/phase6/evidence-6.3a/10-golden-and-reason-search.txt:191: trailing whitespace.
++crates/protocol-mysql/tests/golden_decision_corpus.rs:179: 
+exit_code=2
+$ git diff --cached --check -- docs/technical/phase6/PHASE6_3A_REPORT.md
+exit_code=0
+Full raw-evidence check reports original log whitespace and blank source lines after numbered prefixes; retained verbatim. Report-only check passes.

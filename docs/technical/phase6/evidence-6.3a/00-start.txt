@@ -1,0 +1,17 @@
+$ pwd
+/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public
+exit_code=0
+$ git status --porcelain=v1
+?? docs/technical/phase6/evidence-6.3a/
+exit_code=0
+$ git rev-parse HEAD
+2134009219841c2e432b161de51343c9c56206ff
+exit_code=0
+$ git branch --show-current
+main
+exit_code=0
+$ git status --short
+?? docs/technical/phase6/evidence-6.3a/
+exit_code=0
+$ git ls-files "*AGENTS.md"
+exit_code=0

@@ -404,6 +404,7 @@ fn session_scope_drift_detection() {
         active_database: Some("db1".to_string()),
         charset_client: 45,
         character_set_client_str: "utf8mb4".to_string(),
+        sql_mode: String::new(),
         prepared_at_seq: 0,
     };
     // No drift

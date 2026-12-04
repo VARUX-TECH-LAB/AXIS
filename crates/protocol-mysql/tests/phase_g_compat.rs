@@ -42,7 +42,11 @@ use protocol_mysql::engine_metadata::{EngineCategory, EngineMetadataResolver, En
 use protocol_mysql::engine_safety::engine_safety_hard_deny;
 use protocol_mysql::implicit_commit::is_implicit_commit_statement;
 use protocol_mysql::observed_event::ObservedEvent;
-use protocol_mysql::prepared_enforce::decide_prepare_v2;
+use protocol_mysql::prepared_enforce::{
+    create_entry_from_prepare, decide_execute, decide_prepare_v2, ExecuteDecision,
+    PREPARE_ONLY_ADMITTED,
+};
+use protocol_mysql::prepared_registry::PreparedRegistry;
 use protocol_mysql::session::MySqlSessionState;
 use protocol_mysql::tap::{relay_session_linked, TapConfig, TapSessionLinks};
 use tokio::net::{TcpListener, TcpStream};
@@ -545,12 +549,17 @@ fn g_unit_prisma_ddl_implicit_commit_and_category() {
         );
         println!("G RAW prisma DDL REQUIRE_APPROVAL + implicit-commit ok: {sql}");
     }
-    // Prepared DDL yolu: Faz C değişmezi — PREPARE'da BLOCK (hold'dan güçlü).
+    // Prepared DDL yolu (Faz 6.3B): PREPARE yalnızca PrepareOnly kabulü alır;
+    // DDL policy'si EXECUTE'ta uygulanır ve baseline altında BLOCK verir.
     let mut prep = vec![0x16u8];
     prep.extend_from_slice("CREATE TABLE `Post` (`id` INT NOT NULL PRIMARY KEY)".as_bytes());
     let dec = decide_prepare_v2(&prep, &sess, "testdb").unwrap();
-    assert_eq!(dec.decision, Decision::Block);
-    println!("G RAW prepared DDL PREPARE BLOCK (documented, hold-stronger path)");
+    assert_eq!(dec.decision, Decision::Allow);
+    assert_eq!(dec.reason_code, PREPARE_ONLY_ADMITTED);
+    let exec = execute_prepared(&dec.sql, 0, &sess);
+    assert_eq!(exec.decision, Decision::Block);
+    assert_eq!(exec.reason_code, "ddl_blocked_at_execute");
+    println!("G RAW prepared DDL PREPARE PrepareOnly => EXECUTE BLOCK (Faz 6.3B)");
 }
 
 // ---------------------------------------------------------------------------
@@ -582,24 +591,34 @@ fn g_unit_go_interpolate_vs_prepare_policy_paths() {
     assert_eq!(pdec.category, MysqlCategory::Write);
     assert_eq!(
         pdec.decision,
-        Decision::Block,
-        "G RAW go-interpolated=OFF (PREPARE) write must be BLOCK at PREPARE (Faz C invariant)"
+        Decision::Allow,
+        "G RAW go-interpolated=OFF (PREPARE) write is PrepareOnly at PREPARE (Faz 6.3B)"
     );
+    assert_eq!(pdec.reason_code, PREPARE_ONLY_ADMITTED);
+    let edec = execute_prepared(&pdec.sql, 2, &sess);
+    assert_eq!(
+        edec.decision,
+        Decision::Block,
+        "G RAW go-interpolated=OFF write must be BLOCK at EXECUTE (default policy)"
+    );
+    assert_eq!(edec.reason_code, "write_blocked_at_execute");
     println!(
-        "G RAW go interpolate=OFF (PREPARE binary) => PREPARE BLOCK (Faz C path, hold-stronger)"
+        "G RAW go interpolate=OFF (PREPARE binary) => PREPARE PrepareOnly, EXECUTE WRITE/BLOCK (Faz 6.3B)"
     );
 
-    // Katalog bağımlılığı olan hazırlanan SELECT onay gerektirir.
+    // Katalog bağımlılığı olan hazırlanan SELECT, EXECUTE'ta onay gerektirir.
     let mut prep_sel = vec![0x16u8];
     prep_sel.extend_from_slice("SELECT * FROM g_go WHERE id = ?".as_bytes());
     let sdec = decide_prepare_v2(&prep_sel, &sess, "testdb").unwrap();
-    assert_eq!(sdec.decision, Decision::RequireApproval);
-    assert!(sdec
+    assert_eq!(sdec.decision, Decision::Allow);
+    let sexec = execute_prepared(&sdec.sql, 1, &sess);
+    assert_eq!(sexec.decision, Decision::RequireApproval);
+    assert!(sexec
         .effects
         .unknown()
         .iter()
         .any(|effect| effect.reason == axis_contract::UnknownReason::ViewResolutionRequired));
-    println!("G RAW prepared SELECT => REQUIRE_APPROVAL");
+    println!("G RAW prepared SELECT => PREPARE PrepareOnly, EXECUTE REQUIRE_APPROVAL");
 }
 
 // ---------------------------------------------------------------------------
@@ -1566,4 +1585,24 @@ async fn g_friction_replication_and_change_user_e2e() {
         "G RAW COM_CHANGE_USER must forward 0 bytes upstream"
     );
     println!("G RAW COM_CHANGE_USER 0 bytes upstream (pool reconnect friction documented)");
+}
+
+/// Faz 6.3B: registers an admitted PREPARE and evaluates one EXECUTE with
+/// every parameter bound to NULL (the value cannot change the target).
+fn execute_prepared(sql: &str, params: u16, sess: &MySqlSessionState) -> ExecuteDecision {
+    let mut reg = PreparedRegistry::new(4);
+    reg.insert(create_entry_from_prepare(1, sql.to_owned(), params, sess))
+        .unwrap();
+    let mut exec = vec![0x17u8];
+    exec.extend_from_slice(&1u32.to_le_bytes());
+    exec.push(0);
+    exec.extend_from_slice(&1u32.to_le_bytes());
+    if params > 0 {
+        exec.extend(std::iter::repeat_n(0xffu8, usize::from(params).div_ceil(8)));
+        exec.push(1);
+        for _ in 0..params {
+            exec.extend_from_slice(&[0x06, 0]);
+        }
+    }
+    decide_execute(&exec, &reg, sess, "testdb").unwrap()
 }

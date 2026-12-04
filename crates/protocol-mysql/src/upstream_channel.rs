@@ -12,6 +12,7 @@ use tokio::net::TcpStream;
 use tokio_rustls::client::TlsStream as ClientTlsStream;
 
 use crate::connection_state::HandshakePermit;
+use crate::prepare_only::PrepareOnlyPermit;
 use crate::prepared_registry::LongDataPermit;
 use crate::tls::TapTlsConfig;
 
@@ -206,6 +207,19 @@ impl UpstreamChannel<Command> {
         self.writer.flush().await
     }
 
+    /// Forwards an admitted PREPARE frame. Never authorizes an EXECUTE.
+    async fn send_prepare_only(&mut self, permit: PrepareOnlyPermit) -> io::Result<()> {
+        if permit.session_id() != self.session_id || permit.seq() <= self.last_seq {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "prepare permit session or sequence mismatch",
+            ));
+        }
+        self.last_seq = permit.seq();
+        self.writer.write_all(&permit.into_bytes()).await?;
+        self.writer.flush().await
+    }
+
     pub fn begin_reauthentication(self) -> UpstreamChannel<Handshake> {
         UpstreamChannel {
             writer: self.writer,
@@ -260,6 +274,7 @@ pub enum RelayChannel {
 
 pub(crate) enum CommandPermit {
     Execution(ExecutionPermit),
+    PrepareOnly(PrepareOnlyPermit),
     Lifecycle(ProtocolPermit<LifecyclePermit>),
     LongData(LongDataPermit),
 }
@@ -267,6 +282,7 @@ impl CommandPermit {
     pub(crate) fn seq(&self) -> u64 {
         match self {
             Self::Execution(p) => p.seq(),
+            Self::PrepareOnly(p) => p.seq(),
             Self::Lifecycle(p) => p.seq(),
             Self::LongData(p) => p.seq(),
         }
@@ -332,6 +348,7 @@ impl RelayChannel {
         };
         match permit {
             CommandPermit::Execution(p) => channel.send_permitted(p).await,
+            CommandPermit::PrepareOnly(p) => channel.send_prepare_only(p).await,
             CommandPermit::Lifecycle(p) => channel.send_protocol(p).await,
             CommandPermit::LongData(p) => channel.send_long_data(p).await,
         }

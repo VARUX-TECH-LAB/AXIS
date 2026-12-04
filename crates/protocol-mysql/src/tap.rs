@@ -40,8 +40,7 @@ use crate::implicit_commit::{is_implicit_commit_statement, ImplicitCommitKind};
 use crate::observed_event::{build_observed_event_with_plugins, ObservedEvent};
 use crate::policy_bridge::{MysqlDecisionPhase, MysqlPolicyOptions, MysqlPolicyRuntime};
 use crate::prepared_enforce::{
-    decide_execute_with_policy, decide_prepare_with_policy, evaluate_prepared_catalog,
-    fingerprint_sql,
+    admit_prepare, decide_execute_with_policy, evaluate_prepared_catalog, fingerprint_sql,
 };
 use crate::prepared_registry::PreparedRegistry;
 use crate::session::{charset_id_to_name, parse_handshake_response, MySqlSessionState};
@@ -1341,6 +1340,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                 let scope_was_tainted = *catalog_scope_tainted;
                 let mut approved_receipt = None;
                 let mut gate_decision = None;
+                let mut prepare_admission = None;
                 let gate_epochs = upstream_writer.permits()?.epochs();
                 let mut should_forward: bool;
                 let mut synthesized_err: Option<Vec<u8>> = None;
@@ -2155,36 +2155,11 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                             }
                         }
                         Some(CommandCode::StmtPrepare) => {
-                            let policy_options = mysql_policy_options(config);
-                            match decide_prepare_with_policy(
-                                &packet.payload,
-                                session,
-                                "",
-                                &config.mysql_policy,
-                                &policy_options,
-                            ) {
+                            // Faz 6.3B: PREPARE executes no SQL. It is admitted as
+                            // PrepareOnly unless a policy-independent invariant
+                            // denies it; write/DDL/approval policy runs at EXECUTE.
+                            match admit_prepare(&packet.payload, session, "") {
                                 Ok(mut dec) => {
-                                    if let Some(lks) = links.filter(|_| {
-                                        !*catalog_scope_tainted
-                                            && catalog_charset_known(session, &dec.sql)
-                                    }) {
-                                        if let Some(result) = evaluate_prepared_catalog(
-                                            &lks.resolver,
-                                            &config.mysql_policy,
-                                            &policy_options,
-                                            MysqlDecisionPhase::Prepare,
-                                            &dec.sql,
-                                            &dec.effects,
-                                        )
-                                        .await
-                                        {
-                                            dec.decision = result.decision;
-                                            dec.reason_code = result.reason_code;
-                                            dec.matched_rule = result.matched_rule;
-                                            dec.effective_policy_id = result.effective_policy_id;
-                                            dec.effects = result.effects;
-                                        }
-                                    }
                                     // Faz E.1: Engine Safety Contract for prepared
                                     // statements (Unsupported is crate-owned deny).
                                     if let Some(deny_reason) =
@@ -2211,134 +2186,53 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                         dec.decision = Decision::Block;
                                         dec.reason_code = deny_reason.to_string();
                                     }
-                                    if dec.decision != Decision::Block {
-                                        gate_decision = Some(crate::execution_gate::seal_sql(
-                                            &dec.sql,
-                                            dec.effects.clone(),
-                                            if recognized == Some(CommandCode::StmtPrepare) {
-                                                MysqlDecisionPhase::Prepare
-                                            } else {
-                                                MysqlDecisionPhase::Execute
-                                            },
-                                            config,
-                                            gate_epochs,
-                                            session.active_database.as_deref().unwrap_or(""),
-                                        )?);
-                                        if dec.decision == Decision::RequireApproval {
-                                            gate_decision = gate_decision.map(|d| {
-                                                d.tighten_to_approval(
-                                                    "prepared effect floor requires approval",
-                                                )
-                                            });
-                                        }
-                                    }
-                                    match dec.decision {
-                                        Decision::Allow => {
-                                            should_forward = true;
-                                            pending_queue
-                                                .push_back(PendingKind::Prepare(dec.sql.clone()));
-                                        }
-                                        Decision::RequireApproval if links.is_some() => {
-                                            let lks = links.ok_or_else(|| {
-                                                crate::execution_gate::denied(
-                                                    "missing approval session links",
-                                                )
-                                            })?;
-                                            let approval = ApprovalPayload::new(
+                                    if dec.decision == Decision::Allow {
+                                        prepare_admission =
+                                            Some(crate::prepare_only::PrepareAdmission::admit(
+                                                &dec,
                                                 &buf[..consumed],
-                                                std::slice::from_ref(&dec.sql),
-                                                [(0, dec.effects.clone())],
-                                                dec.effective_policy_id.clone().ok_or_else(
-                                                    || {
-                                                        crate::execution_gate::denied(
-                                                            "missing approval policy",
-                                                        )
+                                            )?);
+                                        should_forward = true;
+                                        pending_queue.push_back(PendingKind::Prepare(dec.sql));
+                                    } else {
+                                        should_forward = false;
+                                        let err_seq = packet.sequence_id.wrapping_add(1);
+                                        let msg = format!(
+                                            "BLOCKED by AXIS policy: {} ({})",
+                                            dec.reason_code,
+                                            dec.category.as_str()
+                                        );
+                                        synthesized_err = Some(crate::error::encode_err_packet(
+                                            1142, "42000", &msg, err_seq,
+                                        ));
+                                        // FAZ F (F1/F2): prepared FileIo never
+                                        // reaches upstream (stronger than hold).
+                                        if dec.category == crate::classifier::MysqlCategory::FileIo
+                                        {
+                                            if let Some(lks) = links {
+                                                emit_audit(
+                                                    lks,
+                                                    AuditEvent::SecurityBlocked {
+                                                        kind: "local_infile_upstream".to_string(),
+                                                        detail: format!(
+                                                            "prepare denied: {}",
+                                                            dec.reason_code
+                                                        ),
+                                                        statement_digest: Some(fingerprint_sql(
+                                                            &dec.sql,
+                                                        )),
+                                                        active_database: session
+                                                            .active_database
+                                                            .clone(),
                                                     },
-                                                )?,
-                                                ApprovalScope::Prepare,
-                                                lks.config.approval_timeout,
-                                            );
-                                            let hold = run_approval_hold(
-                                                lks,
-                                                config.approval_review_tx.as_ref(),
-                                                HeldCommand {
-                                                    session_id: &gate_session_id,
-                                                    payload: approval,
-                                                    sql_evidence: std::slice::from_ref(&dec.sql),
-                                                    reason_code: &dec.reason_code,
-                                                    err_seq: packet.sequence_id.wrapping_add(1),
-                                                },
-                                                session,
-                                            )
-                                            .await;
-                                            approved_receipt = hold.receipt.map(|receipt| {
-                                                PendingApproval::new(receipt, links)
-                                            });
-                                            should_forward = hold.forward;
-                                            synthesized_err = hold.err;
-                                            *close_requested = hold.close;
-                                            if should_forward {
-                                                pending_queue
-                                                    .push_back(PendingKind::Prepare(dec.sql));
-                                            }
-                                        }
-                                        Decision::Block | Decision::RequireApproval => {
-                                            should_forward = false;
-                                            let err_seq = packet.sequence_id.wrapping_add(1);
-                                            let msg = if dec.decision == Decision::Block {
-                                                format!(
-                                                    "BLOCKED by AXIS policy: {} ({})",
-                                                    dec.reason_code,
-                                                    dec.category.as_str()
-                                                )
-                                            } else {
-                                                format!(
-                                                    "AXIS approval required: {} ({})",
-                                                    dec.reason_code,
-                                                    dec.category.as_str()
-                                                )
-                                            };
-                                            let code = 1142;
-                                            let state_code = if dec.decision == Decision::Block {
-                                                "42000"
-                                            } else {
-                                                "HY000"
-                                            };
-                                            let err_pkt = crate::error::encode_err_packet(
-                                                code, state_code, &msg, err_seq,
-                                            );
-                                            synthesized_err = Some(err_pkt);
-                                            // FAZ F (F1/F2): prepared FileIo never
-                                            // reaches upstream (stronger than hold).
-                                            if dec.category
-                                                == crate::classifier::MysqlCategory::FileIo
-                                            {
-                                                if let Some(lks) = links {
-                                                    emit_audit(
-                                                        lks,
-                                                        AuditEvent::SecurityBlocked {
-                                                            kind: "local_infile_upstream"
-                                                                .to_string(),
-                                                            detail: format!(
-                                                                "prepare denied: {}",
-                                                                dec.reason_code
-                                                            ),
-                                                            statement_digest: Some(
-                                                                fingerprint_sql(&dec.sql),
-                                                            ),
-                                                            active_database: session
-                                                                .active_database
-                                                                .clone(),
-                                                        },
-                                                    );
-                                                }
-                                                info!(
-                                                    decision = "BLOCK",
-                                                    category = "FILE_IO",
-                                                    sql = %dec.sql,
-                                                    "FAZ F: blocked FileIo/LOCAL INFILE at PREPARE (COM_QUERY dışı yol)"
                                                 );
                                             }
+                                            info!(
+                                                decision = "BLOCK",
+                                                category = "FILE_IO",
+                                                sql = %dec.sql,
+                                                "FAZ F: blocked FileIo/LOCAL INFILE at PREPARE (COM_QUERY dışı yol)"
+                                            );
                                         }
                                     }
                                 }
@@ -2587,6 +2481,13 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                             should_forward = packet.payload.len() == 5;
                         }
                         Some(CommandCode::StmtSendLongData) => {
+                            // F-M02 (Faz 6.3B, accepted risk): long data for an
+                            // admitted PrepareOnly statement reaches upstream
+                            // before any EXECUTE decision. It is not buffered;
+                            // exposure is bounded by `long_data_max` per
+                            // statement, the server executes nothing for it, and
+                            // any EXECUTE of a statement with long data is denied
+                            // (PreparedParameterDependent/Block).
                             if packet.payload.len() < 7 {
                                 should_forward = false;
                                 let err_seq = packet.sequence_id.wrapping_add(1);
@@ -3107,6 +3008,16 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                     permit.map_err(crate::execution_gate::denied)?,
                                 )
                             }
+                            CommandClass::PrepareOnly => {
+                                let admission = prepare_admission.take().ok_or_else(|| {
+                                    crate::execution_gate::denied("missing prepare admission")
+                                })?;
+                                CommandPermit::PrepareOnly(crate::prepare_only::mint_prepare_only(
+                                    admission,
+                                    bytes,
+                                    upstream_writer.permits()?,
+                                )?)
+                            }
                             CommandClass::Lifecycle(kind) => CommandPermit::Lifecycle(
                                 mint_lifecycle(kind, bytes, upstream_writer.permits()?)
                                     .map_err(crate::execution_gate::denied)?,
@@ -3122,12 +3033,19 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                         };
                         let class = match &permit {
                             CommandPermit::Execution(_) => "Execution",
+                            CommandPermit::PrepareOnly(_) => "PrepareOnly",
                             CommandPermit::Lifecycle(_) => "Lifecycle",
                             CommandPermit::LongData(_) => "LongData",
                         };
                         let decision_digest = match &permit {
                             CommandPermit::Execution(p) => Some(
                                 p.decision_digest()
+                                    .iter()
+                                    .map(|byte| format!("{byte:02x}"))
+                                    .collect(),
+                            ),
+                            CommandPermit::PrepareOnly(p) => Some(
+                                p.admission_digest()
                                     .iter()
                                     .map(|byte| format!("{byte:02x}"))
                                     .collect(),

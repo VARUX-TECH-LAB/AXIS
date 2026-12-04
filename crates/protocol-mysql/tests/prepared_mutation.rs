@@ -68,6 +68,7 @@ fn mutation_scope_drift_must_be_detected() {
         active_database: Some("db1".to_string()),
         charset_client: 45,
         character_set_client_str: "utf8mb4".to_string(),
+        sql_mode: String::new(),
         prepared_at_seq: 0,
     };
     let entry = PreparedStatementEntry {
@@ -107,6 +108,7 @@ fn mutation_execute_time_policy_must_be_re_evaluated() {
         active_database: Some("testdb".to_string()),
         charset_client: 45,
         character_set_client_str: "utf8mb4".to_string(),
+        sql_mode: String::new(),
         prepared_at_seq: 0,
     };
     let entry = make_entry(11, "SELECT * FROM t WHERE id = ?");
@@ -135,7 +137,7 @@ fn mutation_block_must_enforce_zero_bytes() {
     let sess = MySqlSessionState::default();
     let payload = {
         let mut v = vec![0x16];
-        v.extend_from_slice(b"DELETE FROM users WHERE id = 1");
+        v.extend_from_slice(b"SELECT * FROM users INTO OUTFILE '/tmp/x'");
         v
     };
     let dec =
@@ -143,6 +145,34 @@ fn mutation_block_must_enforce_zero_bytes() {
     assert_eq!(dec.decision, protocol_mysql::com_query::Decision::Block);
     // If BLOCK byte-zero not enforced, upstream would receive bytes, but our tap ensures delta 0 (see e2e_wire_block_zero_bytes)
     println!("MUTATION 5 PASS: BLOCK byte-zero enforcement present (prepare BLOCK)");
+}
+
+#[test]
+fn mutation_write_prepare_only_cannot_skip_execute_policy() {
+    // Faz 6.3B: a write PREPARE is admitted as PrepareOnly; the write must
+    // still be denied by the fresh EXECUTE decision under the baseline policy.
+    use protocol_mysql::com_query::Decision;
+    use protocol_mysql::prepared_enforce::{
+        create_entry_from_prepare, decide_execute, PREPARE_ONLY_ADMITTED,
+    };
+    let sess = MySqlSessionState::default();
+    let mut payload = vec![0x16];
+    payload.extend_from_slice(b"DELETE FROM users WHERE id = 1");
+    let dec =
+        protocol_mysql::prepared_enforce::decide_prepare_v2(&payload, &sess, "testdb").unwrap();
+    assert_eq!(dec.decision, Decision::Allow);
+    assert_eq!(dec.reason_code, PREPARE_ONLY_ADMITTED);
+    let mut reg = PreparedRegistry::new(10);
+    reg.insert(create_entry_from_prepare(5, dec.sql, 0, &sess))
+        .unwrap();
+    let mut exec = vec![0x17];
+    exec.extend_from_slice(&5u32.to_le_bytes());
+    exec.push(0);
+    exec.extend_from_slice(&1u32.to_le_bytes());
+    let d = decide_execute(&exec, &reg, &sess, "testdb").unwrap();
+    assert_eq!(d.decision, Decision::Block);
+    assert_eq!(d.reason_code, "write_blocked_at_execute");
+    println!("MUTATION 5b PASS: PrepareOnly write still BLOCK at EXECUTE");
 }
 
 #[test]
