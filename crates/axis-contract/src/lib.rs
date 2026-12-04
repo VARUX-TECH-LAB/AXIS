@@ -9,6 +9,7 @@ use uuid::Uuid;
 
 mod effects;
 pub use effects::*;
+pub mod masking;
 
 #[derive(Debug, Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
