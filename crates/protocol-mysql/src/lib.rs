@@ -23,6 +23,7 @@ pub mod error;
 mod execution_gate;
 pub mod framing;
 pub mod implicit_commit;
+pub mod masking;
 pub mod observed_event;
 pub mod policy_bridge;
 mod prepare_only;
