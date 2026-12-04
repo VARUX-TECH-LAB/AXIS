@@ -1,0 +1,24 @@
+== distinct sql blocks + event_type in tests/fixtures/audit-historical-v0/audit.log
+events 24
+24 request_received {"classifier": "Write", "fingerprint": "158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5", "normalized": "insert into accounts(id, name) values (?, ?)", "operation": "Insert", "params": null, "raw": "INSERT INTO accounts(id, name) VALUES (?, ?)"}
+top-level keys of event[0] in serialized order: ['event_id', 'request_id', 'event_type', 'occurred_at', 'timestamp', 'recorded_at', 'actor', 'actor_type', 'app', 'tenant', 'role', 'host', 'env', 'session_id', 'sql', 'sql_fingerprint', 'target', 'scope', 'risk_signals', 'decision', 'policy_decision', 'reason_code', 'policy_version', 'payload', 'sequence_number', 'key_id', 'signature', 'previous_hash', 'event_hash']
+sql keys order: ['operation', 'classifier', 'fingerprint', 'normalized', 'raw', 'params']
+
+== same for tests/fixtures/audit-serde-v1/audit.log
+events 3
+{'{"classifier": "Read", "fingerprint": "375fa1233f1f09a898484552d9b3f921b1a96a5aeeb550fd4e9926d0db5477d7", "normalized": "select $1", "operation": "Read", "params": null, "raw": "select $1"}'}
+
+$ cat tests/fixtures/audit-historical-v0/SHA256SUMS
+5f3c9abe9c8d1d40842227780f1f8a5ec4c126f8191275a865e42689f7ce9d24  TEST-KEY-1.private.json
+b8e9e39695546755d16eb7d3e953f470db5f3e1d1ea34a15ca8fa8df8a2de1fc  TEST-KEY-1.public.json
+da8e941ad37d51a8b705e60b1ec645bb614be1ba9f2e33feb4bcf20e9355557f  TEST-KEY-2.private.json
+a9e6f6c5f407e64330863f18af9021f6bf813b022c6a2d48037019868d2c52da  TEST-KEY-2.public.json
+e89561222cf75a2cc1d71d86aa5baffa30ce85fa9cf51ee773efa77689182a8b  audit.log
+958ade1e06b1b9535e3a334bd90a4b826a2dd1e59288e0a5f15e455d328068fe  epochs.log
+$ sha256sum -c (from fixture dir)
+TEST-KEY-1.private.json: Tamam
+TEST-KEY-1.public.json: Tamam
+TEST-KEY-2.private.json: Tamam
+TEST-KEY-2.public.json: Tamam
+audit.log: Tamam
+epochs.log: Tamam

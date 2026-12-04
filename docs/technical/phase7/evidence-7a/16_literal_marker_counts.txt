@@ -1,0 +1,19 @@
+$ grep -c <marker> over mysql-run/{audit.wal,epochs.log,tap.stdout.txt,tap.stderr.txt}
+LEAK_INSERT_7A             wal=0 epochs=0 stdout=0 stderr=0
+LEAK_BACKTICK_7A           wal=0 epochs=0 stdout=0 stderr=0
+LEAK_ESCAPE_7A             wal=0 epochs=0 stdout=0 stderr=0
+4C45414B5F4845585F3741     wal=0 epochs=0 stdout=0 stderr=0
+LEAK_HEX_7A                wal=0 epochs=0 stdout=0 stderr=0
+LEAK_DASHCOMMENT_7A        wal=0 epochs=0 stdout=0 stderr=0
+LEAK_HASHCOMMENT_7A        wal=0 epochs=0 stdout=0 stderr=0
+LEAK_ML1_7A                wal=0 epochs=0 stdout=0 stderr=0
+LEAK_ML2_7A                wal=0 epochs=0 stdout=0 stderr=0
+LEAK_UPDATE_NOWHERE_7A     wal=0 epochs=0 stdout=0 stderr=0
+LEAK_DDL_COMMENT_7A        wal=0 epochs=0 stdout=0 stderr=0
+4711                       wal=0 epochs=0 stdout=0 stderr=0
+LEAK_MULTI_7A              wal=0 epochs=0 stdout=0 stderr=0
+LEAK_DELETE_7A             wal=0 epochs=0 stdout=0 stderr=0
+$ printf '<unparseable>' | sha256sum
+a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8  -
+$ grep -c 'sql = \|sql=' tap.stderr.txt (raw-SQL tracing lines)
+0

@@ -1158,8 +1158,8 @@ fn canonical_words(sql: &str) -> String {
         .to_ascii_lowercase()
 }
 
-pub const UNPARSEABLE_SQL_PLACEHOLDER: &str = "<unparseable>";
-const MAX_NORMALIZATION_INPUT_BYTES: usize = 262_144;
+pub const UNPARSEABLE_SQL_PLACEHOLDER: &str = axis_contract::masking::UNPARSEABLE_SQL_PLACEHOLDER;
+pub(crate) const MAX_NORMALIZATION_INPUT_BYTES: usize = 262_144;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SafeSqlNormalization {

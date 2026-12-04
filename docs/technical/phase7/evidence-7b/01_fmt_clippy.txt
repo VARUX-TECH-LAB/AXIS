@@ -1,0 +1,11 @@
+$ git rev-parse HEAD; git status --porcelain
+2edd549df0e28a9acf8b0235e1ce5faaaa9c4f04
+?? docs/technical/phase7/evidence-7b/
+?? tests/masking_boundary.rs
+$ cargo fmt --all -- --check
+EXIT=0
+$ cargo clippy --locked --workspace -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.34s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+EXIT=0

@@ -1287,8 +1287,9 @@ fn redacted_context(context: &RequestContext) -> RequestContext {
     redacted
 }
 
+/// Approval evidence is PostgreSQL-only; mask through the PG adapter (Phase 7B).
 fn redact_sql(sql: &str) -> String {
-    crate::gate::classifier::normalize_sql(sql)
+    crate::gate::masking::mask_pg_sql(sql).into_string()
 }
 
 fn approval_request_hash(context: &RequestContext, policy_version: &str) -> anyhow::Result<String> {

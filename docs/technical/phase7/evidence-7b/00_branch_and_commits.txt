@@ -1,0 +1,9 @@
+$ git branch --show-current; git log --oneline main..HEAD; git rev-parse main origin/main
+faz7/adapter-masking
+2edd549 Selman Vural <vuralselman00@gmail.com> | Selman Vural | feat(mysql): add MySQL SqlMasker and mask transport template with it (7B3)
+5ba1bd2 Selman Vural <vuralselman00@gmail.com> | Selman Vural | refactor(audit): mask evidence SQL through the adapter SqlMasker (7B2)
+d4f8c93 Selman Vural <vuralselman00@gmail.com> | Selman Vural | feat(contract): add SqlMasker trait, conformance suite and PG masker (7B1)
+b086b47 Selman Vural <vuralselman00@gmail.com> | Selman Vural | docs(phase7): record phase 7A evidence boundary discovery
+f314fe25225b778e64b5b91c11f18a73622a23b4
+f314fe25225b778e64b5b91c11f18a73622a23b4
+$ baseline before 7B on main f314fe2 (this session, venv): passed=814 failed=0 ignored=94 EXIT=0

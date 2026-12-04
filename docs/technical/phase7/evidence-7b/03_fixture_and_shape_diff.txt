@@ -1,0 +1,28 @@
+$ git diff --stat main -- tests/fixtures
+ tests/fixtures/masking-conformance/corpus.jsonl | 70 +++++++++++++++++++++++++
+ 1 file changed, 70 insertions(+)
+$ git diff --name-status main -- tests/fixtures/golden-decision-corpus tests/fixtures/audit-historical-v0 tests/fixtures/audit-serde-v1 (empty = unchanged)
+$ git diff main -- crates/axis-audit crates/protocol-mysql/src/audit.rs (SqlEvidence/AuditEvent/MySQL payload shape; empty = unchanged)
+$ git diff --stat main..HEAD (code commits 7B1-7B3)
+ crates/axis-contract/src/lib.rs                    |   1 +
+ crates/axis-contract/src/masking.rs                | 351 +++++++++++++++++++++
+ crates/protocol-mysql/src/lib.rs                   |   1 +
+ crates/protocol-mysql/src/masking.rs               | 344 ++++++++++++++++++++
+ .../tests/masking_conformance_mysql.rs             |  29 ++
+ src/approval/store.rs                              |   3 +-
+ src/audit/logger.rs                                |  56 +++-
+ src/audit/mysql_transport.rs                       |  74 ++++-
+ src/gate/classifier.rs                             |   4 +-
+ src/gate/listener.rs                               |  13 +-
+ src/gate/masking.rs                                |  40 +++
+ src/gate/mod.rs                                    |   1 +
+ tests/fixtures/masking-conformance/corpus.jsonl    |  70 ++++
+ tests/masking_conformance_pg.rs                    |  82 +++++
+ 14 files changed, 1036 insertions(+), 33 deletions(-)
+$ (cd tests/fixtures/audit-historical-v0 && sha256sum -c SHA256SUMS)
+TEST-KEY-1.private.json: Tamam
+TEST-KEY-1.public.json: Tamam
+TEST-KEY-2.private.json: Tamam
+TEST-KEY-2.public.json: Tamam
+audit.log: Tamam
+epochs.log: Tamam

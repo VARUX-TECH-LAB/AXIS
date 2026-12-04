@@ -1,0 +1,11 @@
+# Reproduce: copy to an empty dir, replace <REPO> with the repository path, copy <REPO>/Cargo.lock, then: cargo build --offline && ./target/debug/probe7a
+[package]
+name = "probe7a"
+version = "0.0.0"
+edition = "2021"
+publish = false
+[dependencies]
+varux-db-guard = { path = "<REPO>" }
+protocol-mysql = { path = "<REPO>/crates/protocol-mysql" }
+serde_json = "1"
+[workspace]

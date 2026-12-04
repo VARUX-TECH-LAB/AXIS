@@ -1,0 +1,97 @@
+total_events 193
+distinct sql evidence blocks across ALL events: ['{"classifier": "Read", "fingerprint": "a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8", "normalized": "<unparseable>", "operation": "Read", "params": null, "raw": "<unparseable>"}']
+distinct top-level sql_fingerprint: ['a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8']
+event_type counts: {'run_started': 1, 'mysql_protocol_event': 75, 'mysql_observed_event': 117}
+SESSION -
+  line=1 type=run_started command=None class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+  line=2 type=SecurityBlocked command=None class=None kind=capability_stripped statement_digest=None wire_hash=None decision_digest=None
+  line=19 type=SecurityBlocked command=None class=None kind=capability_stripped statement_digest=None wire_hash=None decision_digest=None
+  line=33 type=SecurityBlocked command=None class=None kind=capability_stripped statement_digest=None wire_hash=None decision_digest=None
+  line=45 type=SecurityBlocked command=None class=None kind=capability_stripped statement_digest=None wire_hash=None decision_digest=None
+  line=65 type=SecurityBlocked command=None class=None kind=capability_stripped statement_digest=None wire_hash=None decision_digest=None
+  line=86 type=SecurityBlocked command=None class=None kind=capability_stripped statement_digest=None wire_hash=None decision_digest=None
+  line=105 type=SecurityBlocked command=None class=None kind=capability_stripped statement_digest=None wire_hash=None decision_digest=None
+  line=119 type=SecurityBlocked command=None class=None kind=capability_stripped statement_digest=None wire_hash=None decision_digest=None
+  line=131 type=SecurityBlocked command=None class=None kind=capability_stripped statement_digest=None wire_hash=None decision_digest=None
+  line=145 type=SecurityBlocked command=None class=None kind=capability_stripped statement_digest=None wire_hash=None decision_digest=None
+  line=165 type=SecurityBlocked command=None class=None kind=capability_stripped statement_digest=None wire_hash=None decision_digest=None
+  line=175 type=EngineSafetyHardDeny command=None class=None kind=multi_statement statement_digest=e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5 wire_hash=None decision_digest=None
+  line=180 type=SecurityBlocked command=None class=None kind=capability_stripped statement_digest=None wire_hash=None decision_digest=None
+SESSION 2adf6afd-60df-4475-b2a3-cbb94b910ad8
+  line=4 type=PermitDecision command=AUTH class=Handshake kind=None statement_digest=None wire_hash=122376c7b69b987441aba0d0fd1f29b2fabfcd742abc040817a49f364577246f decision_digest=None
+  line=7 type=PermitDecision command=AUTH class=Handshake kind=None statement_digest=None wire_hash=5b78ee77e214c84372deb7b3d9c405ecde3f34ccbce4b85bc3760e24144965b2 decision_digest=None
+  line=10 type=PermitDecision command=AUTH class=Handshake kind=None statement_digest=None wire_hash=8cf8032652cda99385a241fe58f51a06a169aa07e3857cfba7ea5fab3ed40ca9 decision_digest=None
+  line=14 type=PermitDecision command=COM_QUERY class=Execution kind=None statement_digest=None wire_hash=bdbb423b90ff9a35ea2082dc3ec5e5d820efca65633f60113ed069e5b53db680 decision_digest=f28379ee16c7b912c0b6197d4a28cf78691638acbcf5fa3e7461a926b80cd478
+  line=15 type=PermitConsumed command=COM_QUERY class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+SESSION 7c7f62a7-4329-4464-833c-dd3117112f39
+  line=21 type=PermitDecision command=AUTH class=Handshake kind=None statement_digest=None wire_hash=5a6051b6d369e204909eead513cea78119c3ac58be1868f2d66e34a113d8d4bb decision_digest=None
+  line=26 type=PermitDecision command=COM_QUERY class=Execution kind=None statement_digest=None wire_hash=bdbb423b90ff9a35ea2082dc3ec5e5d820efca65633f60113ed069e5b53db680 decision_digest=f28379ee16c7b912c0b6197d4a28cf78691638acbcf5fa3e7461a926b80cd478
+  line=27 type=PermitConsumed command=COM_QUERY class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+  line=31 type=ControlCommandDecision command=COM_QUIT class=Lifecycle kind=None statement_digest=None wire_hash=a1cb20470d89874f33383802c72d3c27a0668ebffd81934705ab0cfcbf1a1e3a decision_digest=None
+  line=32 type=PermitConsumed command=COM_QUIT class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+SESSION ddc95da3-2b23-49ce-946b-fb1ca98d3e66
+  line=35 type=PermitDecision command=AUTH class=Handshake kind=None statement_digest=None wire_hash=a18bcd4bd8e9a8def9806d74a2463d14e7afda9449645a0f4df95dd82628ee59 decision_digest=None
+  line=40 type=PermitDecision command=COM_QUERY class=Execution kind=None statement_digest=None wire_hash=bdbb423b90ff9a35ea2082dc3ec5e5d820efca65633f60113ed069e5b53db680 decision_digest=f28379ee16c7b912c0b6197d4a28cf78691638acbcf5fa3e7461a926b80cd478
+  line=41 type=PermitConsumed command=COM_QUERY class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+SESSION ecb104fb-fbe0-4b68-a5e2-2abd2fd7a3d3
+  line=47 type=PermitDecision command=AUTH class=Handshake kind=None statement_digest=None wire_hash=a9e355fea23d394c66c43a61bce0abbabdaae458e0bc7ca7d28b2e0345437a06 decision_digest=None
+  line=52 type=PermitDecision command=COM_QUERY class=Execution kind=None statement_digest=None wire_hash=bdbb423b90ff9a35ea2082dc3ec5e5d820efca65633f60113ed069e5b53db680 decision_digest=f28379ee16c7b912c0b6197d4a28cf78691638acbcf5fa3e7461a926b80cd478
+  line=53 type=PermitConsumed command=COM_QUERY class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+  line=56 type=PermitDecision command=COM_QUERY class=Execution kind=None statement_digest=None wire_hash=aca818b995b2147c088b39c2edaa15c1f36493ca6d79525a5af813eb1bbf739b decision_digest=d0c37082d2033785de7cc20f1405198ae65bf20931a72596ac06a080cb08c705
+  line=57 type=PermitConsumed command=COM_QUERY class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+  line=63 type=ControlCommandDecision command=COM_QUIT class=Lifecycle kind=None statement_digest=None wire_hash=a1cb20470d89874f33383802c72d3c27a0668ebffd81934705ab0cfcbf1a1e3a decision_digest=None
+  line=64 type=PermitConsumed command=COM_QUIT class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+SESSION a5934bc0-d1b0-4009-8698-0216b06ca04b
+  line=67 type=PermitDecision command=AUTH class=Handshake kind=None statement_digest=None wire_hash=bebb1813aaa15adfbe4d891a7d8bdacd5568a459ad07f5a1a527bcae385d05d8 decision_digest=None
+  line=72 type=PermitDecision command=COM_QUERY class=Execution kind=None statement_digest=None wire_hash=bdbb423b90ff9a35ea2082dc3ec5e5d820efca65633f60113ed069e5b53db680 decision_digest=f28379ee16c7b912c0b6197d4a28cf78691638acbcf5fa3e7461a926b80cd478
+  line=73 type=PermitConsumed command=COM_QUERY class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+  line=76 type=PermitDecision command=COM_QUERY class=Execution kind=None statement_digest=None wire_hash=16d801190199077100edfb83f22be3e6cd8ea23f789074d52f5277e08b5464b3 decision_digest=3fe7050a2e70a50c47e53104a6e8ae7b975f9f3bb1005687fc8fd8fba0e6d2f0
+  line=77 type=PermitConsumed command=COM_QUERY class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+  line=84 type=ControlCommandDecision command=COM_QUIT class=Lifecycle kind=None statement_digest=None wire_hash=a1cb20470d89874f33383802c72d3c27a0668ebffd81934705ab0cfcbf1a1e3a decision_digest=None
+  line=85 type=PermitConsumed command=COM_QUIT class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+SESSION b5f997f5-20bb-4a3f-9c83-f39c3f02b679
+  line=88 type=PermitDecision command=AUTH class=Handshake kind=None statement_digest=None wire_hash=35661ad9a549870f857a812544a91b775ff9f25d1db56df51019c9b5b54e2f29 decision_digest=None
+  line=93 type=PermitDecision command=COM_QUERY class=Execution kind=None statement_digest=None wire_hash=bdbb423b90ff9a35ea2082dc3ec5e5d820efca65633f60113ed069e5b53db680 decision_digest=f28379ee16c7b912c0b6197d4a28cf78691638acbcf5fa3e7461a926b80cd478
+  line=94 type=PermitConsumed command=COM_QUERY class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+  line=97 type=PermitDecision command=COM_QUERY class=Execution kind=None statement_digest=None wire_hash=5db516ddbce11389f006c597133d89b79df330d39922a0e99b6b9781dcaf2de0 decision_digest=3fe7050a2e70a50c47e53104a6e8ae7b975f9f3bb1005687fc8fd8fba0e6d2f0
+  line=98 type=PermitConsumed command=COM_QUERY class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+SESSION 299bb491-adae-4818-9090-19abf530ba23
+  line=107 type=PermitDecision command=AUTH class=Handshake kind=None statement_digest=None wire_hash=8d74a902a1911ef56035fa7a7a0ae47d25e1a189de07f8ea4069ef367b0fe87f decision_digest=None
+  line=112 type=PermitDecision command=COM_QUERY class=Execution kind=None statement_digest=None wire_hash=bdbb423b90ff9a35ea2082dc3ec5e5d820efca65633f60113ed069e5b53db680 decision_digest=f28379ee16c7b912c0b6197d4a28cf78691638acbcf5fa3e7461a926b80cd478
+  line=113 type=PermitConsumed command=COM_QUERY class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+  line=117 type=ControlCommandDecision command=COM_QUIT class=Lifecycle kind=None statement_digest=None wire_hash=a1cb20470d89874f33383802c72d3c27a0668ebffd81934705ab0cfcbf1a1e3a decision_digest=None
+  line=118 type=PermitConsumed command=COM_QUIT class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+SESSION 1f74b97f-dae2-4789-a7e3-26f3d492217c
+  line=121 type=PermitDecision command=AUTH class=Handshake kind=None statement_digest=None wire_hash=4210a45daccc7975d21375f7a63f17b3b13f1334d01caf95a3584bd50bfb99e9 decision_digest=None
+  line=126 type=PermitDecision command=COM_QUERY class=Execution kind=None statement_digest=None wire_hash=bdbb423b90ff9a35ea2082dc3ec5e5d820efca65633f60113ed069e5b53db680 decision_digest=f28379ee16c7b912c0b6197d4a28cf78691638acbcf5fa3e7461a926b80cd478
+  line=127 type=PermitConsumed command=COM_QUERY class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+SESSION 8adfc234-b26d-4fdd-b8fb-7b51a602c962
+  line=133 type=PermitDecision command=AUTH class=Handshake kind=None statement_digest=None wire_hash=9969c33b9be2cab3b53cc03e364614d8ad49c18fca543c3d607d61529b740ada decision_digest=None
+  line=138 type=PermitDecision command=COM_QUERY class=Execution kind=None statement_digest=None wire_hash=bdbb423b90ff9a35ea2082dc3ec5e5d820efca65633f60113ed069e5b53db680 decision_digest=f28379ee16c7b912c0b6197d4a28cf78691638acbcf5fa3e7461a926b80cd478
+  line=139 type=PermitConsumed command=COM_QUERY class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+  line=143 type=ControlCommandDecision command=COM_QUIT class=Lifecycle kind=None statement_digest=None wire_hash=a1cb20470d89874f33383802c72d3c27a0668ebffd81934705ab0cfcbf1a1e3a decision_digest=None
+  line=144 type=PermitConsumed command=COM_QUIT class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+SESSION 48f5781b-2613-4e73-a1ab-26e150f31a85
+  line=147 type=PermitDecision command=AUTH class=Handshake kind=None statement_digest=None wire_hash=a3c860b4c4dad88b06e3532a63397e440a4d417485fc8396d1fe2f87a0132a50 decision_digest=None
+  line=152 type=PermitDecision command=COM_QUERY class=Execution kind=None statement_digest=None wire_hash=bdbb423b90ff9a35ea2082dc3ec5e5d820efca65633f60113ed069e5b53db680 decision_digest=f28379ee16c7b912c0b6197d4a28cf78691638acbcf5fa3e7461a926b80cd478
+  line=153 type=PermitConsumed command=COM_QUERY class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+  line=156 type=PermitDecision command=COM_QUERY class=Execution kind=None statement_digest=None wire_hash=2bb66b336b0a530ea6a0273d1f34c0e43d56fa64a9b219c4e8ad70e1a47bc396 decision_digest=d0c37082d2033785de7cc20f1405198ae65bf20931a72596ac06a080cb08c705
+  line=157 type=PermitConsumed command=COM_QUERY class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+  line=163 type=ControlCommandDecision command=COM_QUIT class=Lifecycle kind=None statement_digest=None wire_hash=a1cb20470d89874f33383802c72d3c27a0668ebffd81934705ab0cfcbf1a1e3a decision_digest=None
+  line=164 type=PermitConsumed command=COM_QUIT class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+SESSION 24ce3d8e-655c-404a-b8cc-bef746ba544e
+  line=167 type=PermitDecision command=AUTH class=Handshake kind=None statement_digest=None wire_hash=e49468558170a7c54e686d1ac57a64a56a1267a75932411ca685f9b15fbc2ba2 decision_digest=None
+  line=172 type=PermitDecision command=COM_QUERY class=Execution kind=None statement_digest=None wire_hash=bdbb423b90ff9a35ea2082dc3ec5e5d820efca65633f60113ed069e5b53db680 decision_digest=f28379ee16c7b912c0b6197d4a28cf78691638acbcf5fa3e7461a926b80cd478
+  line=173 type=PermitConsumed command=COM_QUERY class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+  line=178 type=ControlCommandDecision command=COM_QUIT class=Lifecycle kind=None statement_digest=None wire_hash=a1cb20470d89874f33383802c72d3c27a0668ebffd81934705ab0cfcbf1a1e3a decision_digest=None
+  line=179 type=PermitConsumed command=COM_QUIT class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+SESSION e10ad463-3c39-4d79-9187-369d254221a5
+  line=182 type=PermitDecision command=AUTH class=Handshake kind=None statement_digest=None wire_hash=4a5483175c481c2ece397e09fd3ac6138f9b8092eedb888e507e8d7bc75e96a5 decision_digest=None
+  line=187 type=PermitDecision command=COM_QUERY class=Execution kind=None statement_digest=None wire_hash=bdbb423b90ff9a35ea2082dc3ec5e5d820efca65633f60113ed069e5b53db680 decision_digest=f28379ee16c7b912c0b6197d4a28cf78691638acbcf5fa3e7461a926b80cd478
+  line=188 type=PermitConsumed command=COM_QUERY class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+  line=192 type=ControlCommandDecision command=COM_QUIT class=Lifecycle kind=None statement_digest=None wire_hash=a1cb20470d89874f33383802c72d3c27a0668ebffd81934705ab0cfcbf1a1e3a decision_digest=None
+  line=193 type=PermitConsumed command=COM_QUIT class=None kind=None statement_digest=None wire_hash=None decision_digest=None
+== one observed event (payload keys) for shape:
+{"auth_plugin_per_factor": ["caching_sha2_password"], "connection_phase": "AuthInProgress", "direction": "client_to_server", "factor_attempt_count": 1, "is_continuation": false, "payload_len": 256, "payload_len_raw": null, "phase_violation": false, "raw_command_byte": null, "recognized_command": null, "run_id": "c40429ed-0f73-4ba1-baec-49357f82cb0a", "sequence_id": 5, "unknown_command": false}
+== full first COM_QUERY-bearing protocol event (verbatim line):
+{"event_id": "bff666ac-d628-4ba2-9c12-08d7a8fc42c3", "request_id": "eefcc8e1-503b-479b-a4f5-4915d91938e0", "event_type": "mysql_protocol_event", "occurred_at": "2026-12-04T18:08:56.488665713+00:00", "timestamp": "2026-12-04T18:08:56.488665713+00:00", "recorded_at": "2026-12-04T18:08:56.493369562+00:00", "actor": "mysql-relay", "app": "mysql-tap", "tenant": "", "role": "", "host": "", "env": "mysql", "session_id": "48f5781b-2613-4e73-a1ab-26e150f31a85", "sql": {"operation": "Read", "classifier": "Read", "fingerprint": "a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8", "normalized": "<unparseable>", "raw": "<unparseable>", "params": null}, "sql_fingerprint": "a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8", "target": {"db": null, "schema": null, "table": null}, "scope": "Unknown", "risk_signals": [], "decision": null, "policy_decision": null, "reason_code": null, "policy_version": null, "build_commit": "2134009219841c2e432b161de51343c9c56206ff", "payload": {"command": "COM_QUERY", "decision_digest": "d0c37082d2033785de7cc20f1405198ae65bf20931a72596ac06a080cb08c705", "event_type": "PermitDecision", "permit_class": "Execution", "permit_seq": 3, "run_id": "c40429ed-0f73-4ba1-baec-49357f82cb0a", "session_id": "48f5781b-2613-4e73-a1ab-26e150f31a85", "wire_hash": "2bb66b336b0a530ea6a0273d1f34c0e43d56fa64a9b219c4e8ad70e1a47bc396"}, "sequence_number": 155, "key_id": "1c70d9d9-9767-422d-ab56-540477311c6a", "signature": "Bb/JjKYj85K0CNT7AUP7beBZAGDTFIY0e80ylKNomaVxAmuoV57H09C3FRjZknn+F/azZQT+wAIOFr/dNbNIAg==", "previous_hash": "f7ee77b0b820de4d17296e4ac81ff86ea88f9f133819a8f4c790b432db4d41bc", "event_hash": "47f11125a1ad166c03f3ef0afaf26d271747d61c8b9a984564b4cda16a5321d3"}

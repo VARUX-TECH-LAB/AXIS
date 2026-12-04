@@ -1,7 +1,5 @@
-use crate::gate::classifier::{
-    fingerprint_sql, normalize_sql, normalize_sql_with_status, Operation, QueryType, ScopeEstimate,
-    SqlTarget,
-};
+use crate::gate::classifier::{fingerprint_sql, Operation, QueryType, ScopeEstimate, SqlTarget};
+use crate::gate::masking::{mask_pg_sql, PG_SQL_MASKER};
 use crate::gate::types::{ActorType, RequestContext};
 use crate::policy::effective_policy::active_pg_effective_policy_id;
 use crate::policy::evaluator::EvaluationResult;
@@ -10,6 +8,7 @@ use crate::policy::types::{Decision, DecisionExplain, RiskLevel};
 #[cfg(feature = "crash-test-hooks")]
 use anyhow::Context;
 pub use axis_audit::logger::*;
+use axis_contract::masking::{MaskContext, SqlMasker};
 use chrono::Utc;
 use serde_json::{json, Value};
 use std::path::Path;
@@ -101,8 +100,9 @@ impl AuditLogger {
         Ok(())
     }
 }
+/// PostgreSQL evidence redaction, through the PG adapter's masker (Phase 7B).
 pub fn redact_sql_for_evidence(sql: &str) -> String {
-    normalize_sql(sql)
+    mask_pg_sql(sql).into_string()
 }
 
 pub fn request_received_event(context: &RequestContext) -> AuditEvent {
@@ -268,7 +268,7 @@ fn policy_audit_context(env: &str, sql: impl Into<String>) -> RequestContext {
 
 fn system_audit_context(env: &str, sql: impl Into<String>, risk_signal: &str) -> RequestContext {
     let sql = sql.into();
-    let normalized = normalize_sql(&sql);
+    let normalized = mask_pg_sql(&sql).into_string();
     RequestContext {
         request_id: Uuid::new_v4(),
         actor: "axis-system".to_string(),
@@ -833,11 +833,43 @@ pub fn create_audit_event(
     risk_tags: Vec<String>,
     payload: Value,
 ) -> AuditEvent {
+    create_audit_event_with_masker(
+        &PG_SQL_MASKER,
+        context,
+        event_type,
+        decision,
+        policy_decision,
+        reason_code,
+        policy_version,
+        explain,
+        risk_tags,
+        payload,
+    )
+}
+
+/// Phase 7B: the evidence boundary masks SQL only through the protocol
+/// adapter's [`SqlMasker`]; this layer never calls a dialect parser itself.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "same explicit security context as create_audit_event plus the adapter masker"
+)]
+pub fn create_audit_event_with_masker(
+    masker: &dyn SqlMasker,
+    context: &RequestContext,
+    event_type: AuditEventType,
+    decision: Option<Decision>,
+    policy_decision: Option<Decision>,
+    reason_code: Option<String>,
+    policy_version: Option<String>,
+    explain: Option<&DecisionExplain>,
+    risk_tags: Vec<String>,
+    payload: Value,
+) -> AuditEvent {
     // Never trust a caller-provided normalized projection for audit evidence.
-    // Recompute it at the evidence boundary so utility/DDL statements that
-    // libpg_query does not parameterize cannot carry literals into the WAL.
-    let safe_sql = normalize_sql_with_status(&context.sql);
-    let safe_fingerprint = fingerprint_sql(&safe_sql.sql_normalized);
+    // Recompute it at the evidence boundary with the adapter's masker so
+    // statements the dialect parser cannot safely parameterize fail closed.
+    let safe_sql = masker.mask(&context.sql, &MaskContext::default());
+    let safe_fingerprint = fingerprint_sql(safe_sql.as_str());
     let explain_decision = explain.map(|explain| explain.decision);
     let explain_reason_code = explain.map(|explain| explain.reason_code.clone());
     let explain_policy_version = explain.map(|explain| explain.policy_version.clone());
@@ -880,8 +912,8 @@ pub fn create_audit_event(
             operation: format!("{:?}", context.operation),
             classifier: format!("{:?}", context.query_type),
             fingerprint: safe_fingerprint.clone(),
-            normalized: safe_sql.sql_normalized.clone(),
-            raw: safe_sql.sql_normalized,
+            normalized: safe_sql.as_str().to_string(),
+            raw: safe_sql.into_string(),
             params: None,
         },
         sql_fingerprint: Some(safe_fingerprint),

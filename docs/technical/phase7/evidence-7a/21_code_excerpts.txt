@@ -1,0 +1,603 @@
+HEAD 2134009219841c2e432b161de51343c9c56206ff
+
+=== src/gate/ast_normalizer.rs:59-76
+   59  pub fn normalize_and_parse(sql: &str) -> Result<NormalizedStatement, NormalizationError> {
+   60      reject_bidi_controls(sql)?;
+   61      let normalized = sql.nfc().collect::<String>();
+   62      reject_identifier_confusables(&normalized)?;
+   63  
+   64      let parse = catch_unwind(AssertUnwindSafe(|| pg_query::parse(&normalized)))
+   65          .map_err(|_| NormalizationError::ParserPanicked)?
+   66          .map_err(|_| NormalizationError::ParserRejected)?;
+   67      let pg_normalized = catch_unwind(AssertUnwindSafe(|| pg_query::normalize(&normalized)))
+   68          .map_err(|_| NormalizationError::ParserPanicked)?
+   69          .map_err(|_| NormalizationError::ParserRejected)?;
+   70  
+   71      Ok(NormalizedStatement {
+   72          sql: normalized,
+   73          parse: parse.protobuf,
+   74          pg_normalized,
+   75      })
+   76  }
+
+=== src/gate/classifier.rs:1161-1237
+ 1161  pub const UNPARSEABLE_SQL_PLACEHOLDER: &str = "<unparseable>";
+ 1162  const MAX_NORMALIZATION_INPUT_BYTES: usize = 262_144;
+ 1163  
+ 1164  #[derive(Debug, Clone, PartialEq, Eq)]
+ 1165  pub struct SafeSqlNormalization {
+ 1166      pub sql_normalized: String,
+ 1167      pub normalization_failed: bool,
+ 1168  }
+ 1169  
+ 1170  pub fn normalize_sql_with_status(sql: &str) -> SafeSqlNormalization {
+ 1171      if sql.len() > MAX_NORMALIZATION_INPUT_BYTES {
+ 1172          return failed_sql_normalization();
+ 1173      }
+ 1174      let Ok(normalized) = normalize_and_parse(sql) else {
+ 1175          return failed_sql_normalization();
+ 1176      };
+ 1177      if normalized.parse.stmts.len() != 1 {
+ 1178          return failed_sql_normalization();
+ 1179      }
+ 1180      let Some(sql_normalized) = privacy_safe_normalized_sql(&normalized) else {
+ 1181          return failed_sql_normalization();
+ 1182      };
+ 1183      SafeSqlNormalization {
+ 1184          sql_normalized,
+ 1185          normalization_failed: false,
+ 1186      }
+ 1187  }
+ 1188  
+ 1189  /// libpg_query only parameterizes constants for statement classes handled by
+ 1190  /// PostgreSQL's query normalization path. Utility/DDL nodes can be parsed
+ 1191  /// successfully while retaining their original literals, so this boundary is
+ 1192  /// deliberately an allowlist rather than a "parse succeeded" check.
+ 1193  fn privacy_safe_normalized_sql(normalized: &NormalizedStatement) -> Option<String> {
+ 1194      let node = normalized
+ 1195          .parse
+ 1196          .stmts
+ 1197          .first()?
+ 1198          .stmt
+ 1199          .as_ref()?
+ 1200          .node
+ 1201          .as_ref()?;
+ 1202      if !pg_normalization_parameterizes_literals(node) {
+ 1203          return None;
+ 1204      }
+ 1205  
+ 1206      let sql = canonical_policy_normalized_sql(&normalized.pg_normalized);
+ 1207      (!sql.is_empty()).then_some(sql)
+ 1208  }
+ 1209  
+ 1210  fn pg_normalization_parameterizes_literals(node: &NodeEnum) -> bool {
+ 1211      matches!(
+ 1212          node,
+ 1213          NodeEnum::SelectStmt(_)
+ 1214              | NodeEnum::InsertStmt(_)
+ 1215              | NodeEnum::UpdateStmt(_)
+ 1216              | NodeEnum::DeleteStmt(_)
+ 1217              | NodeEnum::MergeStmt(_)
+ 1218              | NodeEnum::VariableSetStmt(_)
+ 1219              | NodeEnum::CreateRoleStmt(_)
+ 1220              | NodeEnum::AlterRoleStmt(_)
+ 1221              | NodeEnum::CreateFunctionStmt(_)
+ 1222              | NodeEnum::CreateSubscriptionStmt(_)
+ 1223              | NodeEnum::DeclareCursorStmt(_)
+ 1224              | NodeEnum::ExplainStmt(_)
+ 1225      )
+ 1226  }
+ 1227  
+ 1228  fn failed_sql_normalization() -> SafeSqlNormalization {
+ 1229      SafeSqlNormalization {
+ 1230          sql_normalized: UNPARSEABLE_SQL_PLACEHOLDER.to_string(),
+ 1231          normalization_failed: true,
+ 1232      }
+ 1233  }
+ 1234  
+ 1235  pub fn normalize_sql(sql: &str) -> String {
+ 1236      normalize_sql_with_status(sql).sql_normalized
+ 1237  }
+
+=== src/audit/logger.rs:104-106
+  104  pub fn redact_sql_for_evidence(sql: &str) -> String {
+  105      normalize_sql(sql)
+  106  }
+
+=== src/audit/logger.rs:836-875
+  836      // Never trust a caller-provided normalized projection for audit evidence.
+  837      // Recompute it at the evidence boundary so utility/DDL statements that
+  838      // libpg_query does not parameterize cannot carry literals into the WAL.
+  839      let safe_sql = normalize_sql_with_status(&context.sql);
+  840      let safe_fingerprint = fingerprint_sql(&safe_sql.sql_normalized);
+  841      let explain_decision = explain.map(|explain| explain.decision);
+  842      let explain_reason_code = explain.map(|explain| explain.reason_code.clone());
+  843      let explain_policy_version = explain.map(|explain| explain.policy_version.clone());
+  844      let explain_policy_id = explain.and_then(|explain| explain.policy_id.clone());
+  845      let explain_policy_sha256 = explain.and_then(|explain| explain.policy_sha256.clone());
+  846      let explain_effective_policy_id = explain
+  847          .and_then(|explain| explain.effective_policy_id.clone())
+  848          .or_else(|| {
+  849              explain_policy_sha256
+  850                  .as_deref()
+  851                  .map(active_pg_effective_policy_id)
+  852          });
+  853      let occurred_at = Utc::now().to_rfc3339();
+  854      let final_reason_code = explain_reason_code.or(reason_code);
+  855      let approval_id = payload
+  856          .get("approval_id")
+  857          .and_then(Value::as_str)
+  858          .map(ToString::to_string);
+  859      let execution_status = payload
+  860          .get("execution_status")
+  861          .and_then(Value::as_str)
+  862          .map(ToString::to_string);
+  863      AuditEvent {
+  864          event_id: Uuid::new_v4().to_string(),
+  865          request_id: context.request_id.to_string(),
+  866          event_type,
+  867          occurred_at: occurred_at.clone(),
+  868          timestamp: occurred_at,
+  869          recorded_at: Utc::now().to_rfc3339(),
+  870          actor: context.actor.clone(),
+  871          actor_type: context.actor_type,
+  872          app: context.app.clone(),
+  873          tenant: context.tenant.clone(),
+  874          role: context.role.clone(),
+  875          host: context.host.clone(),
+
+=== src/approval/store.rs:350-370
+  350          let conn = self.open()?;
+  351          let now = now_text();
+  352          let expires_at = (Utc::now() + TimeDelta::seconds(self.ttl_seconds)).to_rfc3339();
+  353          let context_for_store = redacted_context(context);
+  354          let actor_type = actor_type_label(context.actor_type).to_string();
+  355          let policy_id = explain
+  356              .policy_id
+  357              .clone()
+  358              .and_then(non_empty_opt)
+  359              .unwrap_or_else(|| "unknown".to_string());
+  360          let policy_sha256 = explain
+  361              .policy_sha256
+  362              .clone()
+  363              .and_then(non_empty_opt)
+  364              .unwrap_or_else(|| "unknown".to_string());
+  365          let request_hash = approval_request_hash(context, &explain.policy_version)?;
+  366          let raw_sql_redacted = redact_sql(&context.sql);
+  367          let classification_json = serde_json::to_string(&explain.classification)?;
+  368          let context_json = serde_json::to_string(&context_for_store)?;
+  369          let approval_json = serde_json::to_string(&approval)?;
+  370          let prepared_statement_json = context
+
+=== src/approval/store.rs:1280-1292
+ 1280  fn redacted_context(context: &RequestContext) -> RequestContext {
+ 1281      let mut redacted = context.clone();
+ 1282      let sql_normalized = redact_sql(&context.sql);
+ 1283      redacted.sql = sql_normalized.clone();
+ 1284      redacted.sql_fingerprint = crate::gate::classifier::fingerprint_sql(&sql_normalized);
+ 1285      redacted.sql_normalized = sql_normalized;
+ 1286      redacted.params = None;
+ 1287      redacted
+ 1288  }
+ 1289  
+ 1290  fn redact_sql(sql: &str) -> String {
+ 1291      crate::gate::classifier::normalize_sql(sql)
+ 1292  }
+
+=== src/gate/listener.rs:5012-5022
+ 5012  impl From<&ApprovalRecord> for ApprovalListItem {
+ 5013      fn from(record: &ApprovalRecord) -> Self {
+ 5014          let safe_sql = normalize_sql_with_status(
+ 5015              record
+ 5016                  .raw_sql
+ 5017                  .as_deref()
+ 5018                  .unwrap_or(record.context.sql.as_str()),
+ 5019          );
+ 5020          Self {
+ 5021              approval_id: record.approval_id.clone(),
+ 5022              status: record.status,
+
+=== src/gate/listener.rs:5137-5175
+ 5137      let Some(sql) = record.raw_sql.clone() else {
+ 5138          return structured_error_for_state(
+ 5139              &state,
+ 5140              "approval_execution_blocked",
+ 5141              json!({
+ 5142                  "approval_id": approval_id,
+ 5143                  "reason": "full_sql_unavailable",
+ 5144              }),
+ 5145              None,
+ 5146              "/approvals/:approval_id/sql",
+ 5147              "GET",
+ 5148          );
+ 5149      };
+ 5150  
+ 5151      let mut audit_context = record.context.clone();
+ 5152      audit_context.request_id = Uuid::new_v4();
+ 5153      audit_context.actor = revealed_by.clone();
+ 5154      audit_context.actor_type = Some(ActorType::Human);
+ 5155      audit_context.app = "approval-api".to_string();
+ 5156      audit_context.role = "operator".to_string();
+ 5157      let audit_event_id = match state.audit_logger.log(approval_sql_revealed_event(
+ 5158          &audit_context,
+ 5159          &record.approval_id,
+ 5160          &revealed_by,
+ 5161      )) {
+ 5162          Ok(event_id) => event_id,
+ 5163          Err(_) => {
+ 5164              return structured_error_for_state(
+ 5165                  &state,
+ 5166                  "approval_audit_failed",
+ 5167                  json!({ "approval_id": approval_id, "reason": "reveal_audit_commit_failed" }),
+ 5168                  Some(audit_context.request_id.to_string()),
+ 5169                  "/approvals/:approval_id/sql",
+ 5170                  "GET",
+ 5171              );
+ 5172          }
+ 5173      };
+ 5174      if state
+ 5175          .approval_store
+
+=== src/audit/mysql_transport.rs:10-64
+   10  pub fn new_signed_audit(
+   11      logger: Arc<AuditLogger>,
+   12      capacity: usize,
+   13      confirmation_timeout: Duration,
+   14  ) -> Arc<MysqlSignedAudit> {
+   15      let template = create_audit_event(
+   16          &transport_context(),
+   17          AuditEventType::MysqlProtocolEvent,
+   18          None,
+   19          None,
+   20          None,
+   21          None,
+   22          None,
+   23          vec![],
+   24          Value::Null,
+   25      );
+   26      let writer = logger.wal_writer();
+   27      let (tx, rx) = std::sync::mpsc::channel();
+   28      std::thread::spawn(move || {
+   29          while let Ok(event) = rx.recv() {
+   30              if let Err(error) = logger.observe_checkpoint_event(&event) {
+   31                  tracing::warn!(%error, "mysql post-WAL checkpoint observation failed");
+   32              }
+   33          }
+   34      });
+   35      MysqlSignedAudit::new(writer, template, Some(tx), capacity, confirmation_timeout)
+   36  }
+   37  
+   38  fn transport_context() -> RequestContext {
+   39      RequestContext {
+   40          request_id: uuid::Uuid::new_v4(),
+   41          actor: "mysql-relay".into(),
+   42          actor_type: None,
+   43          app: "mysql-tap".into(),
+   44          tenant: String::new(),
+   45          role: String::new(),
+   46          host: String::new(),
+   47          env: "mysql".into(),
+   48          session_id: None,
+   49          prepared_statement: None,
+   50          sql: String::new(),
+   51          sql_normalized: String::new(),
+   52          sql_fingerprint: String::new(),
+   53          query_type: QueryType::Read,
+   54          operation: Operation::Read,
+   55          target: SqlTarget {
+   56              db: None,
+   57              schema: None,
+   58              table: None,
+   59          },
+   60          scope: ScopeEstimate::Unknown,
+   61          risk_signals: vec![],
+   62          params: None,
+   63          trusted_context: None,
+   64          identity_conflicts: vec![],
+
+=== crates/protocol-mysql/src/mysql_signed_audit.rs:356-385
+  356      fn wrap(&self, record: MysqlAuditRecord) -> AuditEvent {
+  357          let failure = matches!(
+  358              &record,
+  359              MysqlAuditRecord::Protocol(MysqlEvent::ApprovalExecutionFailed { .. })
+  360          );
+  361          let (kind, payload) = match record {
+  362              MysqlAuditRecord::Protocol(event) => (
+  363                  AuditEventType::MysqlProtocolEvent,
+  364                  serde_json::to_value(event).expect("mysql event serializes"),
+  365              ),
+  366              MysqlAuditRecord::Observed(event) => (
+  367                  AuditEventType::MysqlObservedEvent,
+  368                  serde_json::to_value(event).expect("mysql observation serializes"),
+  369              ),
+  370          };
+  371          let mut wrapped = fresh_event(&self.template);
+  372          wrapped.event_type = if failure {
+  373              AuditEventType::ApprovalExecutionFailed
+  374          } else {
+  375              kind
+  376          };
+  377          wrapped.payload = payload;
+  378          if let Some(fields) = wrapped.payload.as_object_mut() {
+  379              fields.insert("run_id".into(), Value::String(self.run_id.clone()));
+  380              if let Some(session_id) = fields.get("session_id").and_then(Value::as_str) {
+  381                  wrapped.session_id = Some(session_id.to_owned());
+  382              }
+  383          }
+  384          wrapped
+  385      }
+
+=== crates/protocol-mysql/src/prepared_enforce.rs:229-234
+  229  pub fn fingerprint_sql(sql: &str) -> String {
+  230      let mut hasher = Sha256::new();
+  231      hasher.update(sql.trim().as_bytes());
+  232      let result = hasher.finalize();
+  233      result.iter().map(|b| format!("{:02x}", b)).collect()
+  234  }
+
+=== crates/protocol-mysql/src/classifier.rs:66-75
+   66      let trimmed = sql.trim();
+   67      if trimmed.is_empty() {
+   68          return Err("empty_sql".to_string());
+   69      }
+   70      // For multi-statement, this function is called per statement, so we expect single statement
+   71      // Normalize for detection: lower case, but preserve original for target extraction
+   72      let lower = trimmed.to_ascii_lowercase();
+   73      // Helper to check contains word outside string - for now simple lower contains
+   74      // We should strip comments? For test, simple is enough.
+   75      let sql_norm = normalize_for_classify(trimmed);
+
+=== crates/protocol-mysql/src/classifier.rs:498-500
+  498  fn normalize_for_classify(sql: &str) -> String {
+  499      sql.trim().to_ascii_lowercase()
+  500  }
+
+=== crates/protocol-mysql/src/policy_bridge.rs:483-512
+  483  fn request_context(
+  484      classification: &MysqlClassification,
+  485      sql: &str,
+  486      phase: MysqlDecisionPhase,
+  487      effects: EffectSet,
+  488  ) -> RequestContext {
+  489      RequestContext {
+  490          request_id: uuid::Uuid::new_v4(),
+  491          actor: "mysql-client".to_string(),
+  492          actor_type: Some(ActorType::Service),
+  493          app: phase.app().to_string(),
+  494          tenant: "mysql".to_string(),
+  495          role: "mysql-client".to_string(),
+  496          host: "mysql-tap".to_string(),
+  497          env: "mysql".to_string(),
+  498          session_id: None,
+  499          prepared_statement: None,
+  500          sql: sql.to_string(),
+  501          sql_normalized: classification.sql_normalized.clone(),
+  502          sql_fingerprint: format!("{:x}", Sha256::digest(sql.trim().as_bytes())),
+  503          query_type: classification.query_type,
+  504          operation: classification.operation,
+  505          target: effects,
+  506          scope: classification.scope,
+  507          risk_signals: classification.risk_signals.clone(),
+  508          params: None,
+  509          trusted_context: None,
+  510          identity_conflicts: Vec::new(),
+  511      }
+  512  }
+
+=== crates/protocol-mysql/src/com_query.rs:184-189
+  184              if overall_decision != Decision::Allow
+  185                  || (overall_category == MysqlCategory::Read && cls.category != MysqlCategory::Read)
+  186              {
+  187                  overall_category = cls.category;
+  188                  selected_sql.clone_from(stmt_sql);
+  189              }
+
+=== crates/protocol-mysql/src/tap.rs:1695-1706
+ 1695                                                      {
+ 1696                                                          "multi_statement".to_string()
+ 1697                                                      } else {
+ 1698                                                          "unsupported_statement".to_string()
+ 1699                                                      },
+ 1700                                                      statement_count: Some(
+ 1701                                                          decision.statements.len(),
+ 1702                                                      ),
+ 1703                                                      statement_digest: fingerprint_sql(
+ 1704                                                          &decision.sql,
+ 1705                                                      ),
+ 1706                                                      active_database: session
+
+=== crates/protocol-mysql/src/tap.rs:3018-3026
+ 3018                          upstream_writer.send_handshake(permit).await
+ 3019                      } else {
+ 3020                          let bytes = buf[..consumed].to_vec();
+ 3021                          byte_count = bytes.len() as u64;
+ 3022                          let wire_hash = format!("{:x}", Sha256::digest(&bytes));
+ 3023                          use crate::execution_gate::{classify, CommandClass};
+ 3024                          let permit = match classify(recognized) {
+ 3025                              CommandClass::Execution => {
+ 3026                                  let command = recognized.ok_or_else(|| {
+
+=== crates/protocol-mysql/src/approval.rs:135-140
+  135          }
+  136          Self {
+  137              wire_hash: hash(wire),
+  138              statement_digest: hash_json(&statements),
+  139              ir_version: IR_VERSION,
+  140              protocol: "mysql",
+
+=== crates/protocol-mysql/src/approval.rs:179-184
+  179  #[derive(Clone)]
+  180  pub struct ApprovalReview {
+  181      pub payload: ApprovalPayload,
+  182      pub sql_evidence: Vec<String>,
+  183      pub(crate) id: u64,
+  184      pub(crate) gate: Arc<ApprovalGate>,
+
+=== crates/protocol-mysql/src/approval.rs:208-219
+  208  impl std::fmt::Display for ApprovalReview {
+  209      fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+  210          let effects =
+  211              serde_json::to_string_pretty(&self.payload.effect_set).map_err(|_| std::fmt::Error)?;
+  212          let unknowns =
+  213              serde_json::to_string_pretty(&self.payload.unknown_set).map_err(|_| std::fmt::Error)?;
+  214          let statements =
+  215              serde_json::to_string_pretty(&self.sql_evidence).map_err(|_| std::fmt::Error)?;
+  216          write!(
+  217              formatter,
+  218              "Effects\n{effects}\nUnknown effects\n{unknowns}\nSQL evidence\n{statements}"
+  219          )
+
+=== src/bin/axis-mysql-tap.rs:105-107
+  105  async fn review_terminal(review: &ApprovalReview) -> bool {
+  106      eprintln!("{review}");
+  107      eprintln!("Identity proof audience: {}", review.identity_audience());
+
+=== crates/axis-audit/src/logger.rs:128-202
+  128  #[derive(Debug, Serialize, Deserialize, Clone)]
+  129  pub struct AuditEvent<P = Value> {
+  130      pub event_id: String,
+  131      pub request_id: String,
+  132      pub event_type: AuditEventType,
+  133      pub occurred_at: String,
+  134      #[serde(default, skip_serializing_if = "String::is_empty")]
+  135      pub timestamp: String,
+  136      pub recorded_at: String,
+  137      pub actor: String,
+  138      #[serde(default, skip_serializing_if = "Option::is_none")]
+  139      pub actor_type: Option<ActorType>,
+  140      pub app: String,
+  141      pub tenant: String,
+  142      pub role: String,
+  143      pub host: String,
+  144      pub env: String,
+  145      #[serde(default, skip_serializing_if = "Option::is_none")]
+  146      pub session_id: Option<String>,
+  147      #[serde(default, skip_serializing_if = "Option::is_none")]
+  148      pub prepared_statement: Option<PreparedStatementContext>,
+  149      pub sql: SqlEvidence,
+  150      #[serde(default, skip_serializing_if = "Option::is_none")]
+  151      pub sql_fingerprint: Option<String>,
+  152      #[serde(default, skip_serializing_if = "Option::is_none")]
+  153      pub approval_id: Option<String>,
+  154      #[serde(default, skip_serializing_if = "Option::is_none")]
+  155      pub execution_status: Option<String>,
+  156      pub target: Value,
+  157      pub scope: String,
+  158      pub risk_signals: Vec<String>,
+  159      pub decision: Option<Decision>,
+  160      pub policy_decision: Option<Decision>,
+  161      pub reason_code: Option<String>,
+  162      #[serde(default, skip_serializing_if = "Option::is_none")]
+  163      pub reason: Option<String>,
+  164      #[serde(default, skip_serializing_if = "Option::is_none")]
+  165      pub matched_rule: Option<String>,
+  166      pub policy_version: Option<String>,
+  167      #[serde(default, skip_serializing_if = "Option::is_none")]
+  168      pub policy_id: Option<String>,
+  169      #[serde(default, skip_serializing_if = "Option::is_none")]
+  170      pub policy_sha256: Option<String>,
+  171      #[serde(default, skip_serializing_if = "Option::is_none")]
+  172      pub effective_policy_id: Option<String>,
+  173      /// Build provenance is intentionally separate from effective policy identity.
+  174      /// `None` is omitted so frozen pre-Phase-3 records retain their exact hash input.
+  175      #[serde(default, skip_serializing_if = "Option::is_none")]
+  176      pub build_commit: Option<String>,
+  177      #[serde(default, skip_serializing_if = "Option::is_none")]
+  178      pub risk_level: Option<RiskLevel>,
+  179      #[serde(default, skip_serializing_if = "Option::is_none")]
+  180      pub explanation: Option<String>,
+  181      #[serde(default, skip_serializing_if = "Option::is_none")]
+  182      pub classification: Option<DecisionClassification>,
+  183      pub payload: P,
+  184      #[serde(default, skip_serializing_if = "Option::is_none")]
+  185      pub sequence_number: Option<u64>,
+  186      #[serde(default, skip_serializing_if = "Option::is_none")]
+  187      pub key_id: Option<Uuid>,
+  188      #[serde(default, skip_serializing_if = "Option::is_none")]
+  189      pub signature: Option<String>,
+  190      pub previous_hash: Option<String>,
+  191      pub event_hash: Option<String>,
+  192  }
+  193  
+  194  #[derive(Debug, Serialize, Deserialize, Clone)]
+  195  pub struct SqlEvidence {
+  196      pub operation: String,
+  197      pub classifier: String,
+  198      pub fingerprint: String,
+  199      pub normalized: String,
+  200      pub raw: String,
+  201      pub params: Option<Value>,
+  202  }
+
+=== crates/axis-audit/src/logger.rs:717-727
+  717  pub fn compute_audit_event_hash<P: Serialize + Clone>(
+  718      event: &AuditEvent<P>,
+  719  ) -> serde_json::Result<String> {
+  720      let mut event_for_hash = event.clone();
+  721      event_for_hash.event_hash = None;
+  722      event_for_hash.key_id = None;
+  723      event_for_hash.signature = None;
+  724      let canonical = serde_json::to_string(&event_for_hash)?;
+  725      let hash = Sha256::digest(canonical.as_bytes());
+  726      Ok(format!("{:x}", hash))
+  727  }
+
+=== src/audit/verifier.rs:475-495
+  475  
+  476          // The legacy envelope fixes field order. Hash the payload bytes
+  477          // verbatim, even if their schema evolves independently.
+  478          let audit_event = match serde_json::from_str::<AuditEvent<&RawValue>>(&line) {
+  479              Ok(event) => event,
+  480              Err(error) => {
+  481                  return Ok(report.failed(
+  482                      line_number,
+  483                      "canonicalization_error",
+  484                      format!("canonicalization error at line {line_number}: {error}"),
+  485                  ));
+  486              }
+  487          };
+  488          let computed_hash = match compute_audit_event_hash(&audit_event) {
+  489              Ok(hash) => hash,
+  490              Err(error) => {
+  491                  return Ok(report.failed(
+  492                      line_number,
+  493                      "canonicalization_error",
+  494                      format!("canonicalization error at line {line_number}: {error}"),
+  495                  ));
+
+=== crates/axis-contract/src/lib.rs:266-300
+  266  
+  267  #[derive(Debug, Clone, Serialize, Deserialize)]
+  268  pub struct RequestContext<T = EffectSet> {
+  269      pub request_id: Uuid,
+  270      pub actor: String,
+  271      #[serde(default, skip_serializing_if = "Option::is_none")]
+  272      pub actor_type: Option<ActorType>,
+  273      pub app: String,
+  274      pub tenant: String,
+  275      pub role: String,
+  276      pub host: String,
+  277      pub env: String,
+  278      #[serde(default, skip_serializing_if = "Option::is_none")]
+  279      pub session_id: Option<String>,
+  280      #[serde(default, skip_serializing_if = "Option::is_none")]
+  281      pub prepared_statement: Option<PreparedStatementContext>,
+  282      pub sql: String,
+  283      pub sql_normalized: String,
+  284      pub sql_fingerprint: String,
+  285      pub query_type: QueryType,
+  286      pub operation: Operation,
+  287      pub target: T,
+  288      pub scope: ScopeEstimate,
+  289      pub risk_signals: Vec<String>,
+  290      pub params: Option<serde_json::Value>,
+  291      #[serde(default, skip_serializing_if = "Option::is_none")]
+  292      pub trusted_context: Option<TrustedRequestContext>,
+  293      #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  294      pub identity_conflicts: Vec<TrustedIdentityConflict>,
+  295  }
+  296  
+  297  pub type LegacyRequestContext = RequestContext<SqlTarget>;
+  298  
+  299  impl<T> RequestContext<T> {
+  300      pub fn with_target<U>(&self, target: U) -> RequestContext<U> {

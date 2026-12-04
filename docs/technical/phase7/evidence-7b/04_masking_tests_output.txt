@@ -1,0 +1,149 @@
+$ cargo test --test masking_conformance_pg -- --nocapture --test-threads=1
+
+running 3 tests
+PG_MASKER_EQUIVALENCE inputs=138
+.PG_ON_MYSQL hash="select $1 # leak_hashcomment_7a" dq="select * from t7a where secret = \"leak_dq_7a\""
+.MASKING_CONFORMANCE dialect=pg case=both_select_literal failed=false failure=- output="select id from accounts where secret = $1" result=ok
+MASKING_CONFORMANCE dialect=pg case=both_select_literal_other failed=false failure=- output="select id from accounts where secret = $1" result=ok
+MASKING_CONFORMANCE dialect=pg case=both_numeric_pin failed=false failure=- output="select id from t7a where id = $1" result=ok
+MASKING_CONFORMANCE dialect=pg case=both_numeric_pin_other failed=false failure=- output="select id from t7a where id = $1" result=ok
+MASKING_CONFORMANCE dialect=pg case=both_multi_statement failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=both_malformed failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_line_comment failed=false failure=- output="select $1" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_block_comment failed=false failure=- output="select $1" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_dollar_quote failed=false failure=- output="select $1, $2" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_escaped_nested_quote failed=false failure=- output="select $1, $2" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_unicode_escape failed=false failure=- output="select $1" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_copy_stdin failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_prepare failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_execute failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_create_table_as failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_create_view failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_create_materialized_view failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_create_policy failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_create_table_check failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_create_table_default failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_alter_table_default failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_create_partial_index failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_create_trigger_when failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_comment failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_security_label failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_copy_program failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_copy_file failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_alter_database_set failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_alter_role_set failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=pg_utility_create_server_option failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=builtin_empty failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=builtin_whitespace failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=builtin_comment_only failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=builtin_nul_byte failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=builtin_bidi_control failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=builtin_oversized failed=true failure=too_large output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=pg case=builtin_unterminated_string failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE_SUMMARY dialect=pg cases=37 failures=0
+.
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+$ cargo test -p protocol-mysql --features test-support --test masking_conformance_mysql -- --nocapture
+
+running 1 test
+MASKING_CONFORMANCE dialect=mysql case=both_select_literal failed=false failure=- output="select id from accounts where secret = ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=both_select_literal_other failed=false failure=- output="select id from accounts where secret = ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=both_numeric_pin failed=false failure=- output="select id from t7a where id = ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=both_numeric_pin_other failed=false failure=- output="select id from t7a where id = ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=both_multi_statement failed=true failure=multi_statement output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=mysql case=both_malformed failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_q01_insert_literal failed=false failure=- output="insert into t7a (id, secret) values (?, ?)" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_q02_backtick failed=false failure=- output="insert into `t7a` (`id`, `secret`) values (?, ?)" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_q03_backslash_mode_unknown failed=true failure=ambiguous_lexing output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_q03_backslash_mode_default failed=false failure=- output="insert into t7a values (?, ?)" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_q03_backslash_no_escapes failed=false failure=- output="insert into t7a values (?, ?)" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_q03_backslash_no_escapes_trap failed=false failure=- output="select ? , ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_q04_hex_literal failed=false failure=- output="select id from t7a where secret = ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_q04_hex_literal_other failed=false failure=- output="select id from t7a where secret = ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_q05_dash_comment failed=false failure=- output="select ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_q06_hash_comment failed=false failure=- output="select ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_q07_multiline_string failed=false failure=- output="insert into t7a values (?, ?)" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_q08_update_no_where failed=false failure=- output="update t7a set secret = ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_q09_ddl_comment failed=false failure=- output="alter table t7a comment = ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_q11_multi_statement failed=true failure=multi_statement output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_q11_trailing_semicolon failed=false failure=- output="select ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_q12_delete_literal failed=false failure=- output="delete from t7a where secret = ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x01_double_quoted_mode_unknown failed=false failure=- output="select * from t7a where secret = ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x01_double_quoted_ansi_quotes failed=false failure=- output="select \"secret\" from t7a where id = ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x02_executable_comment failed=true failure=unsupported_form output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x02_optimizer_hint failed=true failure=unsupported_form output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x02_plain_block_comment failed=false failure=- output="select id from t7a" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x03_bit_literal failed=false failure=- output="select * from t7a where id = ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x03_bit_literal_0b failed=false failure=- output="select * from t7a where id = ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x04_x_literal failed=false failure=- output="select * from t7a where secret = ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x05_charset_introducer failed=false failure=- output="select _utf8mb4?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x06_national_string failed=false failure=- output="select ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x07_dash_without_space_not_comment failed=false failure=- output="select ?--?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x08_numbers failed=false failure=- output="select ?, ?, ?, ? from t7a" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x09_doubled_quote failed=false failure=- output="select ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x10_set_password failed=false failure=- output="set password for ?@? = ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x11_create_user failed=false failure=- output="create user ?@? identified by ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x12_load_data failed=false failure=- output="load data infile ? into table t7a" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x13_partition_bound failed=false failure=- output="alter table t7a partition by range (id) (partition p0 values less than (?))" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x14_user_variable failed=false failure=- output="set @token := ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x15_backtick_with_quote failed=false failure=- output="select `a'b` from t7a where c = ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x16_unterminated_backtick failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x17_unterminated_block_comment failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x18_string_with_hash_and_dash failed=false failure=- output="select ? from t7a" result=ok
+MASKING_CONFORMANCE dialect=mysql case=my_x19_hash_comment_then_literal failed=false failure=- output="select ? , ?" result=ok
+MASKING_CONFORMANCE dialect=mysql case=builtin_empty failed=true failure=empty output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=mysql case=builtin_whitespace failed=true failure=empty output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=mysql case=builtin_comment_only failed=true failure=empty output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=mysql case=builtin_nul_byte failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=mysql case=builtin_bidi_control failed=true failure=unicode_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=mysql case=builtin_oversized failed=true failure=too_large output="<unparseable>" result=ok
+MASKING_CONFORMANCE dialect=mysql case=builtin_unterminated_string failed=true failure=parser_rejected output="<unparseable>" result=ok
+MASKING_CONFORMANCE_SUMMARY dialect=mysql cases=52 failures=0
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo test -p protocol-mysql --features test-support --lib masking -- --nocapture
+warning: fields `client_cert`, `client_key`, `client_untrusted_cert`, and `client_untrusted_key` are never read
+  --> crates/protocol-mysql/src/test_pki.rs:24:9
+   |
+17 | pub struct TestPki {
+   |            ------- fields in this struct
+...
+24 |     pub client_cert: PathBuf,
+   |         ^^^^^^^^^^^
+25 |     pub client_key: PathBuf,
+   |         ^^^^^^^^^^
+26 |     /// Client leaf signed by a DIFFERENT (untrusted) CA - mTLS reject case.
+27 |     pub client_untrusted_cert: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+28 |     pub client_untrusted_key: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 175 filtered out; finished in 0.00s
+
+$ cargo test -p axis-contract masking
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+$ cargo test --lib mysql_template_sql_block
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 420 filtered out; finished in 0.00s
+
+$ cargo test --test masking_boundary -- --nocapture
+
+running 2 tests
+MASKING_BOUNDARY mysql_adapter_pg_free=true contract_pg_free=true
+.MASKING_BOUNDARY files_scanned=16 violations=0
+.
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
