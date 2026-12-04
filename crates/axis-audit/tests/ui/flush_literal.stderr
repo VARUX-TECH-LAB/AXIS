@@ -1,0 +1,5 @@
+error[E0451]: fields `writer_id` and `run_id` of struct `RunFlushReceipt` are private
+ --> tests/ui/flush_literal.rs:3:31
+  |
+3 |     let _ = RunFlushReceipt { writer_id: uuid::Uuid::nil(), run_id: "unflushed".into() };
+  |                               ^^^^^^^^^ private field       ^^^^^^ private field

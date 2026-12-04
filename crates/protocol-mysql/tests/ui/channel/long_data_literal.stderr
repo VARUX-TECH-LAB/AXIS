@@ -1,0 +1,8 @@
+error[E0451]: fields `bytes`, `session_id` and `seq` of struct `LongDataPermit` are private
+ --> tests/ui/channel/long_data_literal.rs:3:30
+  |
+3 |     let _ = LongDataPermit { bytes: vec![], session_id: "s".into(), seq: 1 };
+  |                              ^^^^^          ^^^^^^^^^^              ^^^ private field
+  |                              |              |
+  |                              |              private field
+  |                              private field

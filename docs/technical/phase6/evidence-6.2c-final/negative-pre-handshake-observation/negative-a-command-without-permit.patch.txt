@@ -1,0 +1,11 @@
+--- crates/protocol-mysql/src/tap.rs
++++ crates/protocol-mysql/src/tap.rs
+@@ -3173,7 +3173,7 @@
+                         }
+                         #[cfg(any(test, feature = "test-support"))]
+                         execution_fault(config, ExecutionFaultStage::MintToSend);
+-                        let result = upstream_writer.send_permitted(permit).await;
++                        let result = upstream_writer.send_permitted(Vec::new()).await;
+                         #[cfg(any(test, feature = "test-support"))]
+                         execution_fault(config, ExecutionFaultStage::SendToOutcome);
+                         if let Some(links) = links {

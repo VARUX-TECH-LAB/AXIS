@@ -1,0 +1,7 @@
+a-command-without-permit 101 True
+b-unclassified-command 101 True
+c-decoder-raw-relay 101 True
+d-clean-close-without-ack 101 True
+e-approved-mint-without-receipt 101 True
+f-socket-method-lint 101 True
+g-socket-type-lint 101 True

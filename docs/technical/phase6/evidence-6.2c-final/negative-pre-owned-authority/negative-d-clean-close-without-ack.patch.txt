@@ -1,0 +1,11 @@
+--- crates/axis-audit/src/logger.rs
++++ crates/axis-audit/src/logger.rs
+@@ -468,7 +468,7 @@
+             event.event_type,
+             AuditEventType::RunStarted
+                 | AuditEventType::PriorRunUnclean
+-                | AuditEventType::RunClosedClean
++
+         ) {
+             bail!("run boundary requires the concrete run API");
+         }

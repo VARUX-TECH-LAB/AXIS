@@ -159,6 +159,25 @@ pub enum RegistryError {
     InvalidId,
 }
 
+/// Only an existing, permitted prepare can authorize a long-data frame.
+#[derive(Debug)]
+pub struct LongDataPermit {
+    bytes: Vec<u8>,
+    session_id: String,
+    seq: u64,
+}
+impl LongDataPermit {
+    pub(crate) fn session_id(&self) -> &str {
+        &self.session_id
+    }
+    pub(crate) fn seq(&self) -> u64 {
+        self.seq
+    }
+    pub(crate) fn into_bytes(self) -> Vec<u8> {
+        self.bytes
+    }
+}
+
 pub struct PreparedRegistry {
     entries: HashMap<u32, PreparedStatementEntry>,
     max_entries: usize,
@@ -172,6 +191,38 @@ impl Default for PreparedRegistry {
 }
 
 impl PreparedRegistry {
+    pub(crate) fn mint_long_data(
+        &self,
+        bytes: Vec<u8>,
+        permits: &mut axis_policy::gate::PermitSession,
+    ) -> std::io::Result<LongDataPermit> {
+        let denied = || {
+            std::io::Error::new(
+                std::io::ErrorKind::PermissionDenied,
+                "long data requires an existing permitted prepare",
+            )
+        };
+        if bytes.len() < 11 {
+            return Err(denied());
+        }
+        let length = bytes[0] as usize | ((bytes[1] as usize) << 8) | ((bytes[2] as usize) << 16);
+        if length + 4 != bytes.len() || bytes[4] != 0x18 {
+            return Err(denied());
+        }
+        let id = u32::from_le_bytes([bytes[5], bytes[6], bytes[7], bytes[8]]);
+        if !self.entries.contains_key(&id) || !self.prepare_was_permitted(id) {
+            return Err(denied());
+        }
+        let seq = permits
+            .reserve_sequence()
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        Ok(LongDataPermit {
+            bytes,
+            session_id: permits.session_id().to_owned(),
+            seq,
+        })
+    }
+
     pub fn new(max_entries: usize) -> Self {
         Self {
             entries: HashMap::new(),
@@ -251,6 +302,41 @@ mod tests {
             session_scope_snapshot: SessionScopeSnapshot::default(),
             long_data: HashMap::new(),
         }
+    }
+
+    #[test]
+    fn long_data_mint_requires_existing_authorized_prepare_without_consuming_failure_seq() {
+        use axis_policy::gate::{PermitEpochs, PermitSession};
+        let mut permits = PermitSession::new(
+            "s",
+            PermitEpochs {
+                policy: 0,
+                session_state: 0,
+            },
+        );
+        let mut registry = PreparedRegistry::new(8);
+        let raw = crate::framing::encode_packet(&[0x18, 7, 0, 0, 0, 0, 0, b'x'], 0);
+        assert!(registry.mint_long_data(raw.clone(), &mut permits).is_err());
+        registry.insert(make_entry(7)).unwrap();
+        assert!(registry.mint_long_data(raw.clone(), &mut permits).is_err());
+        registry.insert_authorized(make_entry(7)).unwrap();
+        assert!(registry
+            .mint_long_data(
+                crate::framing::encode_packet(b"\x03SELECT 1", 0),
+                &mut permits
+            )
+            .is_err());
+        let permit = registry.mint_long_data(raw.clone(), &mut permits).unwrap();
+        assert_eq!(permit.seq(), 1);
+        assert_eq!(permit.into_bytes(), raw);
+        registry.remove(7);
+        assert!(registry
+            .mint_long_data(
+                crate::framing::encode_packet(&[0x18, 7, 0, 0, 0, 0, 0], 0),
+                &mut permits
+            )
+            .is_err());
+        println!("LONG_DATA_AUTHORITY unknown_id=deny unapproved_prepare=deny wrong_command=deny permitted_prepare=permit removed_id=deny failure_advances_seq=false");
     }
 
     #[test]

@@ -1,0 +1,21 @@
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.24s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/execution_evidence.rs (target/debug/build/protocol-mysql/124cd06b04a189a7/out/execution_evidence-124cd06b04a189a7)
+
+running 4 tests
+test killed_run_child ... ok
+SIGKILL signal=9 prior_run=c33db675-9a46-41ee-bef9-a86b03981159 coverage=unknown lost_events=unknown
+SIGNED_EVIDENCE path=/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/docs/technical/phase6/evidence-6.2c-final/owned-authority-wire/sigkill-2ea565f6-1e1d-4e77-b9fe-34eca227f619 events=4
+test sigkill_subprocess_is_prior_run_unclean ... ok
+COUNT_EQUALITY frames=5 execution=1 handshake=1 lifecycle=2 long_data=1 exceptions=0 consumed_seq=5 decision_seq=5 gap=0
+APPROVAL_FAULT commit_error=no_receipt timeout=no_receipt late_commit=disclosed permits=0 forwarded_frames=0
+SIGNED_EVIDENCE path=/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/docs/technical/phase6/evidence-6.2c-final/owned-authority-wire/approval-timeout-42f42e56-f82a-491c-89b2-93d40cd36d03 events=6
+SIGNED_EVIDENCE path=/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/docs/technical/phase6/evidence-6.2c-final/owned-authority-wire/wire-dd7a3171-6fe7-4059-9a59-83f41c4c710d events=19
+test approval_commit_failure_and_late_timeout_never_forward_and_disclose_unused_approval ... ok
+test real_frames_equal_all_four_permit_classes_and_consumed_sequences ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+

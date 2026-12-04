@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/docs/technical/phase6/evidence-6.2c-final/summarize-final.py", line 33, in <module>
+    assert (OUT/'versions-before.txt').read_bytes().replace(b'protocol-mysql-invariants/9',b'protocol-mysql-invariants/10')==versions
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

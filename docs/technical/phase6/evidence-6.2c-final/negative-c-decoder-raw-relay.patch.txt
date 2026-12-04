@@ -1,0 +1,10 @@
+--- crates/protocol-mysql/src/tap.rs
++++ crates/protocol-mysql/src/tap.rs
+@@ -3233,6 +3233,7 @@
+             Ok(None) => break,
+             Err(e) => {
+                 warn!(error=%e, "client frame decode error");
++                let _ = upstream_writer.send_permitted(buf.clone()).await;
+                 if buf.len() >= 4 {
+                     let len =
+                         (buf[0] as usize) | ((buf[1] as usize) << 8) | ((buf[2] as usize) << 16);

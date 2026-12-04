@@ -5,13 +5,14 @@ use std::pin::Pin;
 use std::task::{Context, Poll};
 
 use axis_policy::gate::{
-    ExecutionPermit, HandshakePermit, LifecyclePermit, LongDataPermit, PermitEpochs, PermitSession,
-    ProtocolPermit,
+    ExecutionPermit, LifecyclePermit, PermitEpochs, PermitSession, ProtocolPermit,
 };
 use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt, ReadHalf, WriteHalf};
 use tokio::net::TcpStream;
 use tokio_rustls::client::TlsStream as ClientTlsStream;
 
+use crate::connection_state::HandshakePermit;
+use crate::prepared_registry::LongDataPermit;
 use crate::tls::TapTlsConfig;
 
 enum UpstreamStream {
@@ -112,6 +113,18 @@ pub struct UpstreamChannel<State> {
 }
 
 impl UpstreamChannel<Handshake> {
+    async fn send_handshake(&mut self, permit: HandshakePermit) -> io::Result<()> {
+        if permit.session_id() != self.session_id || permit.seq() <= self.last_seq {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "protocol permit session or sequence mismatch",
+            ));
+        }
+        self.last_seq = permit.seq();
+        self.writer.write_all(&permit.into_bytes()).await?;
+        self.writer.flush().await
+    }
+
     pub fn new(stream: TcpStream, session_id: impl Into<String>) -> (Self, UpstreamReadHalf) {
         let session_id = session_id.into();
         let permits = PermitSession::new(
@@ -181,6 +194,18 @@ impl UpstreamChannel<Handshake> {
 }
 
 impl UpstreamChannel<Command> {
+    async fn send_long_data(&mut self, permit: LongDataPermit) -> io::Result<()> {
+        if permit.session_id() != self.session_id || permit.seq() <= self.last_seq {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "protocol permit session or sequence mismatch",
+            ));
+        }
+        self.last_seq = permit.seq();
+        self.writer.write_all(&permit.into_bytes()).await?;
+        self.writer.flush().await
+    }
+
     pub fn begin_reauthentication(self) -> UpstreamChannel<Handshake> {
         UpstreamChannel {
             writer: self.writer,
@@ -191,7 +216,7 @@ impl UpstreamChannel<Command> {
         }
     }
 
-    /// Stage B has no production caller. The permit owns the exact bytes sent.
+    /// The permit owns the exact bytes sent; consumption precedes IO.
     pub async fn send_permitted(&mut self, permit: ExecutionPermit) -> io::Result<()> {
         if permit.session_id() != self.session_id || permit.seq() <= self.last_seq {
             return Err(io::Error::new(
@@ -236,7 +261,7 @@ pub enum RelayChannel {
 pub(crate) enum CommandPermit {
     Execution(ExecutionPermit),
     Lifecycle(ProtocolPermit<LifecyclePermit>),
-    LongData(ProtocolPermit<LongDataPermit>),
+    LongData(LongDataPermit),
 }
 impl CommandPermit {
     pub(crate) fn seq(&self) -> u64 {
@@ -289,12 +314,9 @@ impl RelayChannel {
             )),
         }
     }
-    pub(crate) async fn send_handshake(
-        &mut self,
-        permit: ProtocolPermit<HandshakePermit>,
-    ) -> io::Result<()> {
+    pub(crate) async fn send_handshake(&mut self, permit: HandshakePermit) -> io::Result<()> {
         match self {
-            Self::Handshake(c) => c.send_protocol(permit).await,
+            Self::Handshake(c) => c.send_handshake(permit).await,
             Self::Command(_) | Self::Closed => Err(io::Error::new(
                 io::ErrorKind::InvalidData,
                 "handshake typestate mismatch",
@@ -311,7 +333,7 @@ impl RelayChannel {
         match permit {
             CommandPermit::Execution(p) => channel.send_permitted(p).await,
             CommandPermit::Lifecycle(p) => channel.send_protocol(p).await,
-            CommandPermit::LongData(p) => channel.send_protocol(p).await,
+            CommandPermit::LongData(p) => channel.send_long_data(p).await,
         }
     }
 }
@@ -462,5 +484,26 @@ mod tests {
         let mut next = [0; 4];
         peer.read_exact(&mut next).await.unwrap();
         assert_eq!(&next, b"next");
+    }
+    #[tokio::test]
+    async fn upstream_reset_after_consumption_never_reuses_sequence() {
+        let (channel, mut reader, peer) = pair().await;
+        #[allow(
+            deprecated,
+            reason = "test-only SO_LINGER zero forces a real kernel TCP reset"
+        )]
+        fn reset(peer: TcpStream) {
+            peer.set_linger(Some(Duration::ZERO)).unwrap();
+        }
+        reset(peer);
+        let _ = timeout(Duration::from_secs(1), reader.read(&mut [0; 1]))
+            .await
+            .unwrap();
+        let mut channel = channel.authentication_complete();
+        let mut permits = session("session-a");
+        let permit = permit(&mut permits, b"must fail after reset");
+        assert!(channel.send_permitted(permit).await.is_err());
+        assert_eq!(channel.last_seq, 1);
+        println!("UPSTREAM_WRITE_FAULT real_tcp_reset=true consumed_seq=1 success_frames=0 sequence_reusable=false");
     }
 }

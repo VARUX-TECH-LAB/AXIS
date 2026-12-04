@@ -1,0 +1,25 @@
+$ cargo +1.95.0 test -p axis-audit --test receipt_ui
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.56s
+     Running tests/receipt_ui.rs (target/debug/deps/receipt_ui-a22c0f5e0b46a84a)
+
+running 1 test
+    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Checking axis-audit-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-audit)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.54s
+
+
+test tests/ui/clone.rs ... ok
+test tests/ui/copy.rs ... ok
+test tests/ui/default.rs ... ok
+test tests/ui/deserialize.rs ... ok
+test tests/ui/fields.rs ... ok
+test tests/ui/literal.rs ... ok
+test tests/ui/flush_literal.rs ... ok
+test tests/ui/rust195/constructor.rs ... ok
+
+
+test sealed_fields_do_not_solve_ack_provenance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+

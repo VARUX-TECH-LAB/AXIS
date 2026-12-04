@@ -49,7 +49,7 @@ use crate::tls_stream::ClientStream;
 use crate::upstream_channel::{
     CommandPermit, Handshake, RelayChannel, UpstreamChannel, UpstreamReadHalf,
 };
-use axis_policy::gate::{mint, mint_approved, mint_handshake, mint_lifecycle, mint_long_data};
+use axis_policy::gate::{mint, mint_approved, mint_lifecycle};
 
 // ---- Phase D pending session changes ----
 #[derive(Debug, Clone)]
@@ -81,8 +81,38 @@ pub fn is_database_allowed(db: &str) -> bool {
     crate::policy_bridge::mysql_database_security_hard_deny(db).is_none()
 }
 
+#[cfg(any(test, feature = "test-support"))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExecutionFaultStage {
+    BeforeMint,
+    MintToSend,
+    SendToOutcome,
+}
+#[cfg(any(test, feature = "test-support"))]
+#[derive(Clone)]
+pub struct ExecutionFault {
+    pub stage: ExecutionFaultStage,
+    pub logger: Arc<axis_audit::AuditLogger>,
+}
+#[cfg(any(test, feature = "test-support"))]
+impl std::fmt::Debug for ExecutionFault {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_tuple("ExecutionFault").field(&self.stage).finish()
+    }
+}
+#[cfg(any(test, feature = "test-support"))]
+fn execution_fault(config: &TapConfig, stage: ExecutionFaultStage) {
+    if let Some(fault) = &config.execution_fault {
+        if fault.stage == stage {
+            fault.logger.set_fail_commits(true);
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct TapConfig {
+    #[cfg(any(test, feature = "test-support"))]
+    pub execution_fault: Option<ExecutionFault>,
     pub max_logical_message_size: usize,
     pub event_channel_capacity: usize,
     pub log_events: bool,
@@ -151,6 +181,8 @@ pub struct TapConfig {
 impl Default for TapConfig {
     fn default() -> Self {
         Self {
+            #[cfg(any(test, feature = "test-support"))]
+            execution_fault: None,
             max_logical_message_size: 16 * 1024 * 1024,
             event_channel_capacity: 1024,
             log_events: true,
@@ -2835,6 +2867,37 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                     }
                 }
 
+                // Mint while the state still expects this client turn. The
+                // state owns the constructor and rechecks framing and shape.
+                let mut handshake_authorization = if should_forward && !is_command_phase {
+                    let bytes = rewritten_forward
+                        .take()
+                        .unwrap_or_else(|| buf[..consumed].to_vec());
+                    let permit = state.mint_handshake(
+                        bytes,
+                        expected,
+                        upstream_writer.permits()?,
+                        config.max_logical_message_size,
+                    )?;
+                    // No await or closure check may separate mint from its
+                    // sequence observation, even if the permit is later dropped.
+                    emit_permit_decision(
+                        config,
+                        links,
+                        AuditEvent::PermitDecision {
+                            session_id: gate_session_id.clone(),
+                            permit_seq: permit.seq(),
+                            permit_class: "Handshake".into(),
+                            command: "AUTH".into(),
+                            wire_hash: permit.wire_hash(),
+                            decision_digest: None,
+                        },
+                    );
+                    Some(permit)
+                } else {
+                    None
+                };
+
                 // Determine event to observe (override for ChangeUser deny)
                 let event = if let Some(ov) = event_override {
                     ov
@@ -2941,27 +3004,22 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                         "client closed before dispatch",
                     ));
                 }
+                #[cfg(any(test, feature = "test-support"))]
+                if should_forward && is_command_phase {
+                    execution_fault(config, ExecutionFaultStage::BeforeMint);
+                }
                 if should_forward {
-                    let bytes = rewritten_forward.unwrap_or_else(|| buf[..consumed].to_vec());
-                    let byte_count = bytes.len() as u64;
-                    let wire_hash = format!("{:x}", Sha256::digest(&bytes));
+                    let byte_count;
                     let result = if !is_command_phase {
-                        let permit = mint_handshake(bytes, upstream_writer.permits()?)
-                            .map_err(crate::execution_gate::denied)?;
-                        emit_permit_decision(
-                            config,
-                            links,
-                            AuditEvent::PermitDecision {
-                                session_id: gate_session_id.clone(),
-                                permit_seq: permit.seq(),
-                                permit_class: "Handshake".into(),
-                                command: "AUTH".into(),
-                                wire_hash: wire_hash.clone(),
-                                decision_digest: None,
-                            },
-                        );
+                        let permit = handshake_authorization.take().ok_or_else(|| {
+                            crate::execution_gate::denied("missing handshake authorization")
+                        })?;
+                        byte_count = permit.byte_len() as u64;
                         upstream_writer.send_handshake(permit).await
                     } else {
+                        let bytes = buf[..consumed].to_vec();
+                        byte_count = bytes.len() as u64;
+                        let wire_hash = format!("{:x}", Sha256::digest(&bytes));
                         use crate::execution_gate::{classify, CommandClass};
                         let permit = match classify(recognized) {
                             CommandClass::Execution => {
@@ -3031,8 +3089,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                         upstream_writer.permits()?,
                                     );
                                     if minted.is_ok() {
-                                        approval.phase =
-                                            "upstream dispatch started; execution outcome unknown";
+                                        approval.phase = "permit minted; execution not attempted";
                                     }
                                     if minted.is_err() {
                                         emit_execution_failure(
@@ -3055,7 +3112,8 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                     .map_err(crate::execution_gate::denied)?,
                             ),
                             CommandClass::LongData => CommandPermit::LongData(
-                                mint_long_data(bytes, upstream_writer.permits()?)
+                                registry
+                                    .mint_long_data(bytes, upstream_writer.permits()?)
                                     .map_err(crate::execution_gate::denied)?,
                             ),
                             CommandClass::Deny => {
@@ -3112,7 +3170,14 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                             ));
                         }
                         let seq = permit.seq();
+                        if let Some(approval) = approved_receipt.as_mut() {
+                            approval.phase = "upstream dispatch started; execution outcome unknown";
+                        }
+                        #[cfg(any(test, feature = "test-support"))]
+                        execution_fault(config, ExecutionFaultStage::MintToSend);
                         let result = upstream_writer.send_permitted(permit).await;
+                        #[cfg(any(test, feature = "test-support"))]
+                        execution_fault(config, ExecutionFaultStage::SendToOutcome);
                         if let Some(links) = links {
                             emit_audit(
                                 links,
@@ -3891,8 +3956,8 @@ mod tests {
             gate: Arc::new(ApprovalGate::new(8)),
             upstream_forward_bytes: Arc::new(AtomicU64::new(0)),
             audit_tx: Some(audit_tx),
-            audit_sink: None,
-            approval_writer: None,
+            audit_sink: config.audit_sink.clone(),
+            approval_writer: config.approval_writer.clone(),
             config: config.engine_safety.clone(),
         };
         let raw = encode_packet(payload, 0);
@@ -3982,9 +4047,173 @@ mod tests {
                     "CONTROL_AUDIT command={command} decision={decision} reason={reason_code}"
                 );
             }
+            AuditEvent::PermitDecision {
+                permit_seq,
+                permit_class,
+                ..
+            } if config.execution_fault.is_some() => {
+                assert_eq!(permit_seq, 1);
+                assert_eq!(permit_class, "Execution");
+            }
             other => panic!("unexpected audit {other:?}"),
         }
         response
+    }
+
+    #[tokio::test]
+    async fn cancelled_session_discloses_acknowledged_unused_receipt() {
+        let dir = std::env::temp_dir().join(format!("axis-c3-unused-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let logger = Arc::new(axis_audit::AuditLogger::new(&dir.join("audit.wal")).unwrap());
+        let template = serde_json::from_str(
+            include_str!("../../../tests/fixtures/audit-historical-v0/audit.log")
+                .lines()
+                .next()
+                .unwrap(),
+        )
+        .unwrap();
+        let writer = crate::mysql_signed_audit::MysqlSignedAudit::new(
+            logger,
+            template,
+            None,
+            64,
+            std::time::Duration::from_secs(2),
+        );
+        writer.start_run().await.unwrap();
+        let receipt = writer
+            .commit_approved(
+                AuditEvent::ApprovalGranted {
+                    approval_id: 7,
+                    hold_ms: 0,
+                    upstream_bytes_before_forward: 0,
+                    evidence: Some(crate::audit::ApprovalAuditEvidence {
+                        approval_outcome: ApprovalAuditOutcome::Approved,
+                        effect_set_hash: "e".repeat(64),
+                        unknown_set_hash: "a".repeat(64),
+                        operator_identity: Some("test.operator".into()),
+                        jti: Some("unused-receipt".into()),
+                        wire_hash: "b".repeat(64),
+                    }),
+                },
+                "closed-session",
+            )
+            .await
+            .unwrap();
+        let config = EngineSafetyConfig::default();
+        let links = TapSessionLinks {
+            resolver: EngineMetadataResolver::new("127.0.0.1".into(), 1, &config),
+            gate: Arc::new(ApprovalGate::new(1)),
+            upstream_forward_bytes: Arc::new(AtomicU64::new(0)),
+            audit_tx: None,
+            audit_sink: Some(writer.clone()),
+            approval_writer: Some(writer.clone()),
+            config,
+        };
+        let guard = PendingApproval::new(receipt, Some(&links));
+        let (ready_tx, ready_rx) = tokio::sync::oneshot::channel();
+        let task = tokio::spawn(async move {
+            let _guard = guard;
+            let _ = ready_tx.send(());
+            std::future::pending::<()>().await;
+        });
+        ready_rx.await.unwrap();
+        task.abort();
+        assert!(task.await.unwrap_err().is_cancelled());
+        writer.flush().await.unwrap();
+        writer.close_run().await.unwrap();
+        let events: Vec<serde_json::Value> = std::fs::read_to_string(dir.join("audit.wal"))
+            .unwrap()
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        assert!(events
+            .iter()
+            .any(|event| event["event_type"] == "approval_execution_failed"
+                && event["payload"]["session_id"] == "closed-session"
+                && event["payload"]["reason"]
+                    .as_str()
+                    .unwrap()
+                    .contains("not attempted")));
+        assert!(!events
+            .iter()
+            .any(|event| event["payload"]["permit_seq"].is_u64()));
+        println!("UNUSED_APPROVAL task_cancelled=true genuine_receipt=true execution_not_attempted=true wal={}", dir.display());
+    }
+
+    #[tokio::test]
+    async fn writer_fault_windows_preserve_forward_and_sequence_coverage() {
+        use crate::mysql_signed_audit::MysqlSignedAudit;
+        use axis_audit::AuditLogger;
+        for stage in [
+            ExecutionFaultStage::BeforeMint,
+            ExecutionFaultStage::MintToSend,
+            ExecutionFaultStage::SendToOutcome,
+        ] {
+            let dir = std::env::temp_dir().join(format!("axis-c3-fault-{}", uuid::Uuid::new_v4()));
+            std::fs::create_dir_all(&dir).unwrap();
+            let logger = Arc::new(AuditLogger::new(&dir.join("audit.wal")).unwrap());
+            let template = serde_json::from_str(
+                include_str!("../../../tests/fixtures/audit-historical-v0/audit.log")
+                    .lines()
+                    .next()
+                    .unwrap(),
+            )
+            .unwrap();
+            let writer = MysqlSignedAudit::new(
+                logger.clone(),
+                template,
+                None,
+                64,
+                std::time::Duration::from_secs(2),
+            );
+            writer.start_run().await.unwrap();
+            let mut config = TapConfig {
+                audit_sink: Some(writer.clone()),
+                approval_writer: Some(writer.clone()),
+                execution_fault: Some(ExecutionFault {
+                    stage,
+                    logger: logger.clone(),
+                }),
+                ..Default::default()
+            };
+            config.engine_safety.enabled = false;
+            control_command_case(b"\x03SELECT 1", true, config).await;
+            tokio::time::timeout(std::time::Duration::from_secs(2), async {
+                while writer.snapshot().writer_failures == 0 {
+                    tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+                }
+            })
+            .await
+            .unwrap();
+            logger.set_fail_commits(false);
+            writer.flush().await.unwrap();
+            writer.close_run().await.unwrap();
+            let rows: Vec<serde_json::Value> = std::fs::read_to_string(dir.join("audit.wal"))
+                .unwrap()
+                .lines()
+                .map(|line| serde_json::from_str(line).unwrap())
+                .collect();
+            let mut covered = std::collections::BTreeSet::new();
+            for row in &rows {
+                if row["payload"]["event_type"] == "PermitDecision" {
+                    covered.insert(row["payload"]["permit_seq"].as_u64().unwrap());
+                }
+                if let Some(ranges) = row["payload"]["permit_sequence_ranges"].as_array() {
+                    for range in ranges {
+                        for seq in range["start_seq"].as_u64().unwrap()
+                            ..=range["end_seq"].as_u64().unwrap()
+                        {
+                            covered.insert(seq);
+                        }
+                    }
+                }
+            }
+            assert_eq!(covered, [1].into());
+            assert!(rows
+                .iter()
+                .any(|row| row["event_type"] == "mysql_audit_gap"));
+            println!("FAULT_WINDOW stage={stage:?} forwarded_frames=1 execution_permits=1 exceptions=0 consumed_seq=1 covered={covered:?} wal={}", dir.display());
+        }
     }
 
     #[tokio::test]

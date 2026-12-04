@@ -1,5 +1,6 @@
-//! Sealed, move-only gate capabilities. Stage A defines types only: no adapter
-//! uses these types yet, and minting is not proof of durable audit or forwarding.
+//! Sealed, move-only execution and lifecycle capabilities. Protocol-specific
+//! handshake and long-data capabilities are issued by their protocol owners.
+//! Minting is not proof of forwarding or SQL execution.
 
 use axis_audit::ApprovalReceipt;
 use axis_contract::{Decision, LegacyRequestContext, OperatingMode};
@@ -171,22 +172,6 @@ pub fn mint_lifecycle(
     }
     protocol_permit(LifecyclePermit { kind }, bytes, session)
 }
-pub fn mint_handshake(
-    bytes: Vec<u8>,
-    session: &mut PermitSession,
-) -> Result<ProtocolPermit<HandshakePermit>, MintError> {
-    protocol_permit(HandshakePermit { _sealed: () }, bytes, session)
-}
-pub fn mint_long_data(
-    bytes: Vec<u8>,
-    session: &mut PermitSession,
-) -> Result<ProtocolPermit<LongDataPermit>, MintError> {
-    let payload = single_frame_payload(&bytes)?;
-    if payload.len() < 7 || payload.first() != Some(&0x18) {
-        return Err(MintError::InvalidProtocolBytes);
-    }
-    protocol_permit(LongDataPermit { _sealed: () }, bytes, session)
-}
 fn single_frame_payload(bytes: &[u8]) -> Result<&[u8], MintError> {
     if bytes.len() < 4 {
         return Err(MintError::InvalidProtocolBytes);
@@ -282,8 +267,8 @@ pub fn mint(
     mint_evaluated(decision, bytes, session)
 }
 
-/// Consumes a receipt issued by the concrete signed WAL writer. This phase has
-/// no production caller: connecting held commands to permits belongs to C1.
+/// Consumes a receipt issued by the concrete signed WAL writer. The MySQL
+/// adapter uses this path only for a re-evaluated, approved hold.
 pub fn mint_approved(
     decision: EvaluatedDecision,
     receipt: ApprovalReceipt,
@@ -326,7 +311,7 @@ fn mint_evaluated(
     Ok(permit)
 }
 
-/// Lifecycle categories only; no lifecycle permit can be minted in stage A.
+/// Lifecycle categories accepted by the checked frame mint.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LifecycleKind {
     Quit,
@@ -347,14 +332,16 @@ impl LifecyclePermit {
     }
 }
 
-/// Reserved capability; deliberately has no constructor or mint path yet.
+/// Unmintable Stage A compatibility placeholder. The active protocol-owned
+/// capability is issued beside the connection state or prepared registry.
 #[derive(Debug)]
 #[must_use]
 pub struct LongDataPermit {
     _sealed: (),
 }
 
-/// Reserved capability; deliberately has no constructor or mint path yet.
+/// Unmintable Stage A compatibility placeholder. The active protocol-owned
+/// capability is issued beside the connection state or prepared registry.
 #[derive(Debug)]
 #[must_use]
 pub struct HandshakePermit {

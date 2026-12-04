@@ -24,6 +24,8 @@ struct Gap {
 
 #[derive(Default)]
 struct State {
+    #[cfg(any(test, feature = "test-support"))]
+    approval_delay_ms: AtomicU64,
     closing: AtomicBool,
     started: AtomicBool,
     start_acknowledged: AtomicBool,
@@ -226,6 +228,10 @@ impl MysqlSignedAudit {
                     }
                 }
                 Ok(Message::Approval(event, session_id, confirmation)) => {
+                    #[cfg(any(test, feature = "test-support"))]
+                    std::thread::sleep(Duration::from_millis(
+                        worker_state.approval_delay_ms.load(Ordering::Acquire),
+                    ));
                     let result = flush_gap(
                         &logger,
                         &worker_state,
@@ -421,6 +427,13 @@ impl MysqlSignedAudit {
                 Err("mysql_audit_confirmation_timeout".into())
             }
         }
+    }
+
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn set_approval_delay_for_test(&self, millis: u64) {
+        self.state
+            .approval_delay_ms
+            .store(millis, Ordering::Release);
     }
 
     pub fn run_id(&self) -> &str {

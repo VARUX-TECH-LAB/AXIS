@@ -5,6 +5,32 @@
 
 use serde::{Deserialize, Serialize};
 
+/// Issued by the live connection state only after a complete expected frame.
+#[derive(Debug)]
+pub struct HandshakePermit {
+    bytes: Vec<u8>,
+    session_id: String,
+    seq: u64,
+}
+impl HandshakePermit {
+    pub(crate) fn session_id(&self) -> &str {
+        &self.session_id
+    }
+    pub(crate) fn seq(&self) -> u64 {
+        self.seq
+    }
+    pub(crate) fn byte_len(&self) -> usize {
+        self.bytes.len()
+    }
+    pub(crate) fn wire_hash(&self) -> String {
+        use sha2::Digest;
+        format!("{:x}", sha2::Sha256::digest(&self.bytes))
+    }
+    pub(crate) fn into_bytes(self) -> Vec<u8> {
+        self.bytes
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ConnectionPhase {
     TcpAccepted,
@@ -76,6 +102,36 @@ impl Default for ConnectionState {
 }
 
 impl ConnectionState {
+    pub(crate) fn mint_handshake(
+        &self,
+        bytes: Vec<u8>,
+        expected_wire_seq: u8,
+        permits: &mut axis_policy::gate::PermitSession,
+        max_size: usize,
+    ) -> std::io::Result<HandshakePermit> {
+        let invalid = |reason: String| std::io::Error::new(std::io::ErrorKind::InvalidData, reason);
+        let mut decoder = crate::framing::FrameDecoder::new(max_size);
+        decoder.set_expected_sequence(expected_wire_seq);
+        let (packet, consumed) = decoder
+            .decode(&bytes)
+            .map_err(|error| invalid(error.to_string()))?
+            .ok_or_else(|| invalid("incomplete handshake frame".into()))?;
+        if consumed != bytes.len()
+            || packet.is_continuation
+            || !self.accepts_client_packet(&packet.payload, false)
+        {
+            return Err(invalid("unexpected or malformed handshake frame".into()));
+        }
+        let seq = permits
+            .reserve_sequence()
+            .map_err(|error| invalid(error.to_string()))?;
+        Ok(HandshakePermit {
+            bytes,
+            session_id: permits.session_id().to_owned(),
+            seq,
+        })
+    }
+
     pub(crate) fn accepts_client_packet(&self, payload: &[u8], seq_mismatch: bool) -> bool {
         if seq_mismatch || !self.client_expected {
             return false;
@@ -146,9 +202,13 @@ impl ConnectionState {
         }
 
         match &event {
-            ConnectionEvent::ServerHandshake
-            | ConnectionEvent::ServerAuthChallenge
-            | ConnectionEvent::TlsHandshakeCompleted => self.client_expected = true,
+            ConnectionEvent::ServerHandshake | ConnectionEvent::TlsHandshakeCompleted => {
+                self.client_expected = true
+            }
+            // caching_sha2 fast-auth success is followed by server OK, not a client reply.
+            ConnectionEvent::ServerAuthChallenge => {
+                self.client_expected = !payload.starts_with(&[0x01, 0x03])
+            }
             ConnectionEvent::ClientHandshakeResponse
             | ConnectionEvent::ClientAuthResponse
             | ConnectionEvent::ClientSslRequest
@@ -482,6 +542,65 @@ fn parse_plugin_from_auth_switch(payload: &[u8]) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn handshake_mint_requires_expected_turn_complete_shape_and_sequence() {
+        use axis_policy::gate::{PermitEpochs, PermitSession};
+        let mut permits = PermitSession::new(
+            "s",
+            PermitEpochs {
+                policy: 0,
+                session_state: 0,
+            },
+        );
+        let mut state = ConnectionState::new();
+        let mut payload = vec![0; 32];
+        payload[..4].copy_from_slice(&0x8200u32.to_le_bytes());
+        payload[8] = 45;
+        payload.extend_from_slice(b"u\0\0");
+        let raw = crate::framing::encode_packet(&payload, 1);
+        assert!(state
+            .mint_handshake(raw.clone(), 1, &mut permits, 1024)
+            .is_err());
+        state.observe(ConnectionEvent::ServerHandshake);
+        assert!(state
+            .mint_handshake(raw.clone(), 2, &mut permits, 1024)
+            .is_err());
+        assert!(state
+            .mint_handshake(raw.clone(), 1, &mut permits, 1)
+            .is_err());
+        assert!(state
+            .mint_handshake(
+                crate::framing::encode_packet(b"bad", 1),
+                1,
+                &mut permits,
+                1024
+            )
+            .is_err());
+        let permit = state
+            .mint_handshake(raw.clone(), 1, &mut permits, 1024)
+            .unwrap();
+        assert_eq!(permit.seq(), 1);
+        assert_eq!(permit.into_bytes(), raw);
+        state.observe(ConnectionEvent::ClientHandshakeResponse);
+        let reply = crate::framing::encode_packet(b"response", 3);
+        assert!(state
+            .mint_handshake(reply.clone(), 3, &mut permits, 1024)
+            .is_err());
+        let mut full = state.clone();
+        state.observe_with_payload(ConnectionEvent::ServerAuthChallenge, &[1, 3]);
+        assert!(state
+            .mint_handshake(reply.clone(), 3, &mut permits, 1024)
+            .is_err());
+        full.observe_with_payload(ConnectionEvent::ServerAuthChallenge, &[1, 4]);
+        assert_eq!(
+            full.mint_handshake(reply, 3, &mut permits, 1024)
+                .unwrap()
+                .seq(),
+            2
+        );
+        println!("HANDSHAKE_AUTHORITY pre_greeting=deny malformed=deny wrong_seq=deny oversized=deny unsolicited_reply=deny fast_auth_success_reply=deny expected_reply=permit");
+    }
 
     #[test]
     fn tcp_accepted_only_server_handshake() {

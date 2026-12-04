@@ -1,0 +1,18 @@
+disallowed-methods = [
+  { path = "tokio::net::TcpStream::try_write", reason = "Upstream writes require a consumed permit" },
+  { path = "tokio::net::TcpStream::try_write_vectored", reason = "Upstream writes require a consumed permit" },
+  { path = "tokio::net::TcpStream::into_std", reason = "Do not recover an unguarded socket" },
+  { path = "tokio::net::TcpStream::into_split", reason = "Owned socket halves escape the sealed upstream channel" },
+  { path = "std::net::TcpStream::try_clone", reason = "Do not duplicate an upstream socket" },
+  { path = "std::os::fd::AsRawFd::as_raw_fd", reason = "Raw descriptors escape the permit boundary" },
+  { path = "std::os::fd::AsFd::as_fd", reason = "Borrowed descriptors escape the permit boundary" },
+  { path = "std::os::fd::IntoRawFd::into_raw_fd", reason = "Raw descriptors escape the permit boundary" },
+  { path = "tokio::io::copy", reason = "Unclassified raw relays cannot enforce command permits" },
+  { path = "tokio::io::copy_bidirectional", reason = "Unclassified raw relays cannot enforce command permits" },
+]
+disallowed-types = [
+  { path = "tokio::net::tcp::OwnedWriteHalf", reason = "Keep upstream socket ownership sealed" },
+  { path = "std::net::TcpStream", reason = "Do not recover a synchronous upstream socket" },
+  { path = "socket2::Socket", reason = "Do not reconstruct an upstream socket" },
+  { path = "socket2::SockRef", reason = "Do not recover an upstream socket reference" },
+]

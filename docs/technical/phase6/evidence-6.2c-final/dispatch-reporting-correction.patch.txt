@@ -1,0 +1,21 @@
+--- crates/protocol-mysql/src/tap.rs
++++ crates/protocol-mysql/src/tap.rs
+@@ -3067,7 +3067,7 @@
+                                         upstream_writer.permits()?,
+                                     );
+                                     if minted.is_ok() {
+-                                        approval.phase = "upstream dispatch started; execution outcome unknown";
++                                        approval.phase = "permit minted; execution not attempted";
+                                     }
+                                     if minted.is_err() {
+                                         emit_execution_failure(
+@@ -3147,6 +3147,9 @@
+                             ));
+                         }
+                         let seq = permit.seq();
++                        if let Some(approval) = approved_receipt.as_mut() {
++                            approval.phase = "upstream dispatch started; execution outcome unknown";
++                        }
+                         #[cfg(any(test, feature = "test-support"))]
+                         execution_fault(config, ExecutionFaultStage::MintToSend);
+                         let result = upstream_writer.send_permitted(permit).await;

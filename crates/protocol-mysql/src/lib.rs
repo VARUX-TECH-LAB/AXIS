@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+#![deny(clippy::disallowed_methods, clippy::disallowed_types)]
 //! protocol-mysql - AXIS MySQL Phase A Wire Observer
 //! Transparent relay + parallel decode-log tap.
 //! Phase A has no policy/enforcement, only observation.

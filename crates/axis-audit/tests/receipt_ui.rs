@@ -8,6 +8,7 @@ fn sealed_fields_do_not_solve_ack_provenance() {
         "deserialize",
         "fields",
         "literal",
+        "flush_literal",
     ] {
         cases.compile_fail(format!("tests/ui/{fixture}.rs"));
     }

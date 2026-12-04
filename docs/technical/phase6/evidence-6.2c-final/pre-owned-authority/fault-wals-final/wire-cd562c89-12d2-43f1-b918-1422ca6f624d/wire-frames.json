@@ -1,0 +1,31 @@
+{
+  "consumed_sequences": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "decision_sequences": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "exceptions": 0,
+  "frame_count": 5,
+  "frame_sha256": [
+    "d03210a73b70157855f5e557b8bb1d2dec965d5bcce06f3c5fdd7b630b83c6e8",
+    "8accffd348c2af7a99dab37ee1bfaf671de723c526104a75a77380f9527a4099",
+    "b68797fe97dce9a672bf322dd2213179ea4fe7346af98c15e68ec6501e5ecb5b",
+    "891adc080a9cdf028c0fbf852de4565c7482994b389604bebb8eb9171c72582d",
+    "a1cb20470d89874f33383802c72d3c27a0668ebffd81934705ab0cfcbf1a1e3a"
+  ],
+  "permit_classes": {
+    "Execution": 1,
+    "Handshake": 1,
+    "Lifecycle": 2,
+    "LongData": 1
+  }
+}

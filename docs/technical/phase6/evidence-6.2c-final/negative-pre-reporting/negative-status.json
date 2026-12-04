@@ -1,0 +1,51 @@
+{
+  "a-command-without-permit": {
+    "exit": 101,
+    "expected_diagnostic": "E0308",
+    "diagnostic_found": true,
+    "source_restored": true,
+    "restored_sha256": "162eaa5f82866e4d25a056b70a569a2c832cb51f652d745695e752567e392e19"
+  },
+  "b-unclassified-command": {
+    "exit": 101,
+    "expected_diagnostic": "E0004",
+    "diagnostic_found": true,
+    "source_restored": true,
+    "restored_sha256": "c02dbac2ac5a9d7b9b7dc80dd183775432d8a328cc9cb7c8c76fd4e4151a3476"
+  },
+  "c-decoder-raw-relay": {
+    "exit": 101,
+    "expected_diagnostic": "E0308",
+    "diagnostic_found": true,
+    "source_restored": true,
+    "restored_sha256": "162eaa5f82866e4d25a056b70a569a2c832cb51f652d745695e752567e392e19"
+  },
+  "d-clean-close-without-ack": {
+    "exit": 101,
+    "expected_diagnostic": "logger.commit_event(forged).is_err()",
+    "diagnostic_found": true,
+    "source_restored": true,
+    "restored_sha256": "f62bdd78685c2ddf03023ed19c8fa9f3556f81e3bab6761a15be81adebff681f"
+  },
+  "e-approved-mint-without-receipt": {
+    "exit": 101,
+    "expected_diagnostic": "E0308",
+    "diagnostic_found": true,
+    "source_restored": true,
+    "restored_sha256": "162eaa5f82866e4d25a056b70a569a2c832cb51f652d745695e752567e392e19"
+  },
+  "f-socket-method-lint": {
+    "exit": 101,
+    "expected_diagnostic": "disallowed_methods",
+    "diagnostic_found": true,
+    "source_restored": true,
+    "restored_sha256": "e7dd849828ea61a83c0c8a162e338d6f55e71783c90f60dd4e5f3976be902a11"
+  },
+  "g-socket-type-lint": {
+    "exit": 101,
+    "expected_diagnostic": "disallowed_types",
+    "diagnostic_found": true,
+    "source_restored": true,
+    "restored_sha256": "e7dd849828ea61a83c0c8a162e338d6f55e71783c90f60dd4e5f3976be902a11"
+  }
+}

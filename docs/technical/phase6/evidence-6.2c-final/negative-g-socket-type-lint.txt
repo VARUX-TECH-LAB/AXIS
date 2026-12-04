@@ -1,0 +1,17 @@
+$ cargo clippy --workspace -- -D warnings
+    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+error: use of a disallowed type `std::net::TcpStream`
+  --> crates/protocol-mysql/src/lib.rs:89:28
+   |
+89 | fn negative_socket_type(_: std::net::TcpStream) {}
+   |                            ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: Do not recover a synchronous upstream socket
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#disallowed_types
+note: the lint level is defined here
+  --> crates/protocol-mysql/src/lib.rs:2:37
+   |
+ 2 | #![deny(clippy::disallowed_methods, clippy::disallowed_types)]
+   |                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `protocol-mysql` (lib) due to 1 previous error
