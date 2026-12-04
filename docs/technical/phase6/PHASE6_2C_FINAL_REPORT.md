@@ -1,5 +1,7 @@
 # AXIS Faz 6.2C — Devam: MySQL yapısal yürütme kapısı
 
+Ham kanıtlarda yerel yollar (`/home/vl3`, `/tmp/...`) değiştirilmeden korunmuştur; sır veya anahtar içermez.
+
 2026-12-03–04, Europe/Istanbul. Rapor tercihi: bu ayrı final dosyasıdır;
 `PHASE6_2C_REPORT.md` içindeki durdurma raporu korunmuştur.
 Ham çıktılar: [evidence-6.2c-final](evidence-6.2c-final/).
@@ -38,7 +40,7 @@ C0 `host-lab.sh` bu oturumda üç disposable MySQL 8.4.11 konteynerini kurdu:
 
 ## C1 — Adayın sınırları ve doğrulama durumu
 
-**C1 tamamlandı.** C2 ve C3 tamamlanma beyanı değildir.
+**C1 tamamlandı.**
 Üretim adayı şu değişiklikleri içerir:
 
 - Command fazında tek yazma API'si `send_permitted`; Execution, Lifecycle ve LongData kategorileri ayrı capability taşır. İstisna listesi boştur.
