@@ -305,6 +305,7 @@ async fn e2e_scope_drift() {
             active_database: Some("testdb".to_string()),
             charset_client: 45,
             character_set_client_str: "utf8mb4".to_string(),
+            sql_mode: String::new(),
             prepared_at_seq: 0,
         };
         let entry = protocol_mysql::prepared_registry::PreparedStatementEntry {
@@ -387,11 +388,13 @@ async fn e2e_wire_block_zero_bytes() {
     tokio::time::sleep(std::time::Duration::from_millis(100)).await;
     // Now test via the prepared registry directly: simulate a BLOCK prepare via tap logic
     // For wire level, we test that a dangerous PREPARE is not forwarded
-    // We can do this by directly calling decide_prepare and checking that we would not forward
+    // We can do this by directly calling decide_prepare and checking that we would not forward.
+    // Faz 6.3B: a write PREPARE is admitted as PrepareOnly (write policy runs at
+    // EXECUTE); only invariant hard-denies such as file I/O block at PREPARE.
     let sess = protocol_mysql::session::MySqlSessionState::default();
     let payload = {
         let mut v = vec![0x16];
-        v.extend_from_slice(b"DELETE FROM users WHERE id = 1");
+        v.extend_from_slice(b"SELECT * FROM users INTO OUTFILE '/tmp/x'");
         v
     };
     let dec =

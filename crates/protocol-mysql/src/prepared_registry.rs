@@ -121,7 +121,10 @@ pub struct SessionScopeSnapshot {
     pub active_database: Option<String>,
     pub charset_client: u8,
     pub character_set_client_str: String,
-    // sql_mode and others can be added; for now we track these
+    /// Faz 6.3B: `sql_mode` changes how the server parses and coerces the
+    /// statement, so a PREPARE-to-EXECUTE change is scope drift. Empty means
+    /// the server default AXIS has not observed being changed.
+    pub sql_mode: String,
     pub prepared_at_seq: u8,
 }
 
@@ -131,6 +134,7 @@ impl Default for SessionScopeSnapshot {
             active_database: None,
             charset_client: 45,
             character_set_client_str: "utf8mb4".to_string(),
+            sql_mode: String::new(),
             prepared_at_seq: 0,
         }
     }

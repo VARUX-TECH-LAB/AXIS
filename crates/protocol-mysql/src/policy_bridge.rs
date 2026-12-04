@@ -568,7 +568,10 @@ fn category_signal(category: MysqlCategory) -> &'static str {
     }
 }
 
-fn mysql_security_hard_deny(category: MysqlCategory, sql: &str) -> Option<MysqlInvariantDeny> {
+pub(crate) fn mysql_security_hard_deny(
+    category: MysqlCategory,
+    sql: &str,
+) -> Option<MysqlInvariantDeny> {
     match category {
         MysqlCategory::FileIo => Some(MysqlInvariantDeny {
             reason_code: "mysql_file_io_hard_deny",

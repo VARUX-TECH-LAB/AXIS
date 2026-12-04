@@ -9,9 +9,7 @@ use crate::{
     com_query::{decide_com_query_with_catalog, Decision},
     command::CommandCode,
     policy_bridge::{MysqlDecisionPhase, MysqlPolicyOptions, MysqlPolicyRuntime},
-    prepared_enforce::{
-        decide_execute_with_policy, decide_prepare_with_policy, evaluate_prepared_catalog,
-    },
+    prepared_enforce::{decide_execute_with_policy, evaluate_prepared_catalog},
     prepared_registry::PreparedRegistry,
     session::MySqlSessionState,
     tap::{TapConfig, TapSessionLinks},
@@ -20,6 +18,8 @@ use crate::{
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum CommandClass {
     Execution,
+    /// Faz 6.3B: COM_STMT_PREPARE parses and registers; it executes no SQL.
+    PrepareOnly,
     Lifecycle(axis_policy::gate::LifecycleKind),
     LongData,
     Deny,
@@ -29,9 +29,10 @@ pub(crate) enum CommandClass {
 pub(crate) fn classify(command: Option<CommandCode>) -> CommandClass {
     use CommandCode::*;
     match command {
-        Some(
-            Query | StmtPrepare | StmtExecute | InitDb | FieldList | Ping | Statistics | SetOption,
-        ) => CommandClass::Execution,
+        Some(Query | StmtExecute | InitDb | FieldList | Ping | Statistics | SetOption) => {
+            CommandClass::Execution
+        }
+        Some(StmtPrepare) => CommandClass::PrepareOnly,
         Some(Quit) => CommandClass::Lifecycle(axis_policy::gate::LifecycleKind::Quit),
         Some(StmtClose) => {
             CommandClass::Lifecycle(axis_policy::gate::LifecycleKind::StatementClose)
@@ -98,32 +99,18 @@ pub(crate) async fn evaluate(
                 requests.push((sql, statement.effects, MysqlDecisionPhase::ComQuery));
             }
         }
-        CommandCode::StmtPrepare | CommandCode::StmtExecute => {
-            let phase;
-            let (sql, mut effects, mut decision) = if command == CommandCode::StmtPrepare {
-                phase = MysqlDecisionPhase::Prepare;
-                let d = decide_prepare_with_policy(
-                    payload,
-                    session,
-                    "",
-                    &config.mysql_policy,
-                    &options,
-                )
-                .map_err(denied)?;
-                (d.sql, d.effects, d.decision)
-            } else {
-                phase = MysqlDecisionPhase::Execute;
-                let d = decide_execute_with_policy(
-                    payload,
-                    registry,
-                    session,
-                    "",
-                    &config.mysql_policy,
-                    &options,
-                )
-                .map_err(denied)?;
-                (d.sql, d.effects, d.decision)
-            };
+        CommandCode::StmtExecute => {
+            let phase = MysqlDecisionPhase::Execute;
+            let d = decide_execute_with_policy(
+                payload,
+                registry,
+                session,
+                "",
+                &config.mysql_policy,
+                &options,
+            )
+            .map_err(denied)?;
+            let (sql, mut effects, mut decision) = (d.sql, d.effects, d.decision);
             if let Some(resolver) = resolver {
                 if let Some(d) = evaluate_prepared_catalog(
                     resolver,
@@ -182,6 +169,8 @@ pub(crate) async fn evaluate(
             crate::tap::field_list_effects(payload, session).map_err(denied)?,
             MysqlDecisionPhase::ComQuery,
         )),
+        // PREPARE is admitted as PrepareOnly and never held for approval.
+        CommandCode::StmtPrepare => return Err(denied("prepare has no execution decision")),
         CommandCode::Quit
         | CommandCode::StmtClose
         | CommandCode::StmtReset

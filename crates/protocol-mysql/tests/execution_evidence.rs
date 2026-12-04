@@ -201,10 +201,10 @@ async fn real_frames_equal_all_four_permit_classes_and_consumed_sequences() {
     assert_eq!(
         classes,
         [
-            ("Execution", 1),
             ("Handshake", 1),
             ("Lifecycle", 2),
-            ("LongData", 1)
+            ("LongData", 1),
+            ("PrepareOnly", 1)
         ]
         .into()
     );
@@ -216,7 +216,124 @@ async fn real_frames_equal_all_four_permit_classes_and_consumed_sequences() {
         .iter()
         .any(|event| event["event_type"] == "mysql_audit_gap"));
     fs::write(path.join("wire-frames.json"),serde_json::to_vec_pretty(&json!({"frame_count":received.len(),"permit_classes":classes,"exceptions":0,"consumed_sequences":[1,2,3,4,5],"decision_sequences":[1,2,3,4,5],"frame_sha256":received.iter().map(|b|format!("{:x}",Sha256::digest(b))).collect::<Vec<_>>()})).unwrap()).unwrap();
-    println!("COUNT_EQUALITY frames=5 execution=1 handshake=1 lifecycle=2 long_data=1 exceptions=0 consumed_seq=5 decision_seq=5 gap=0");
+    println!("COUNT_EQUALITY frames=5 prepare_only=1 handshake=1 lifecycle=2 long_data=1 exceptions=0 consumed_seq=5 decision_seq=5 gap=0");
+    verify(&path);
+}
+
+/// Faz 6.3B: a write PREPARE reaches upstream only as a PrepareOnly frame; the
+/// fresh EXECUTE decision denies the write and its frame never reaches upstream.
+#[tokio::test]
+async fn write_prepare_only_frame_forwarded_execute_denied_with_zero_bytes() {
+    let path = directory("prepare-only");
+    let (_logger, audit) = writer(&path, Duration::from_secs(2));
+    audit.start_run().await.unwrap();
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let server_addr = listener.local_addr().unwrap();
+    let server = tokio::spawn(async move {
+        let (mut socket, _) = listener.accept().await.unwrap();
+        let mut received = Vec::new();
+        socket.write_all(&encode_packet(&[0x0a], 0)).await.unwrap();
+        received.push(frame(&mut socket).await);
+        socket
+            .write_all(&encode_packet(&[0, 0, 0, 2, 0, 0, 0], 2))
+            .await
+            .unwrap();
+        received.push(frame(&mut socket).await);
+        let mut prepare_ok = vec![0];
+        prepare_ok.extend_from_slice(&7u32.to_le_bytes());
+        prepare_ok.extend_from_slice(&[0, 0, 1, 0, 0, 0, 0]);
+        socket
+            .write_all(&encode_packet(&prepare_ok, 1))
+            .await
+            .unwrap();
+        // Everything after PREPARE_OK until the client disconnects.
+        let mut rest = Vec::new();
+        socket.read_to_end(&mut rest).await.unwrap();
+        received.push(rest);
+        received
+    });
+    let tap = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let tap_addr = tap.local_addr().unwrap();
+    let counter = Arc::new(AtomicU64::new(0));
+    let counter_for_relay = counter.clone();
+    let audit_for_relay = audit.clone();
+    let relay = tokio::spawn(async move {
+        let (client, _) = tap.accept().await.unwrap();
+        let upstream = TcpStream::connect(server_addr).await.unwrap();
+        let mut config = TapConfig {
+            audit_sink: Some(audit_for_relay.clone()),
+            approval_writer: Some(audit_for_relay.clone()),
+            ..Default::default()
+        };
+        config.engine_safety.enabled = false;
+        let links = TapSessionLinks {
+            resolver: EngineMetadataResolver::new(
+                "127.0.0.1".into(),
+                server_addr.port(),
+                &config.engine_safety,
+            ),
+            gate: Arc::new(ApprovalGate::new(8)),
+            upstream_forward_bytes: counter_for_relay,
+            audit_tx: None,
+            audit_sink: Some(audit_for_relay.clone()),
+            approval_writer: Some(audit_for_relay),
+            config: config.engine_safety.clone(),
+        };
+        let (tx, _rx) = mpsc::channel(128);
+        relay_session_linked(client, upstream, config, tx, Some(links))
+            .await
+            .unwrap();
+    });
+    let mut client = TcpStream::connect(tap_addr).await.unwrap();
+    frame(&mut client).await;
+    let mut auth = vec![0; 32];
+    auth[..4].copy_from_slice(&0x8200u32.to_le_bytes());
+    auth[8] = 45;
+    auth.extend_from_slice(b"u\0\0");
+    client.write_all(&encode_packet(&auth, 1)).await.unwrap();
+    frame(&mut client).await;
+    let prepare = encode_packet(b"\x16INSERT INTO t VALUES (?)", 0);
+    client.write_all(&prepare).await.unwrap();
+    let prepare_ok = frame(&mut client).await;
+    assert_eq!(prepare_ok[4], 0, "PREPARE_OK must reach the client");
+    // EXECUTE stmt 7, one NULL parameter.
+    let execute = [0x17, 7, 0, 0, 0, 0, 1, 0, 0, 0, 0x01, 1, 0x06, 0];
+    client.write_all(&encode_packet(&execute, 0)).await.unwrap();
+    let err = frame(&mut client).await;
+    assert_eq!(err[4], 0xff, "EXECUTE must be denied by AXIS");
+    let message = String::from_utf8_lossy(&err[4..]).to_string();
+    assert!(message.contains("write_blocked_at_execute"), "{message}");
+    drop(client);
+    let received = tokio::time::timeout(Duration::from_secs(3), server)
+        .await
+        .unwrap()
+        .unwrap();
+    tokio::time::timeout(Duration::from_secs(3), relay)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(received[1], prepare, "PREPARE frame forwarded byte-exact");
+    assert!(received[2].is_empty(), "no upstream byte after PREPARE");
+    assert_eq!(
+        counter.load(Ordering::Relaxed),
+        received.iter().map(|bytes| bytes.len() as u64).sum::<u64>()
+    );
+    audit.flush().await.unwrap();
+    audit.close_run().await.unwrap();
+    let events = rows(&path);
+    let classes: Vec<_> = events
+        .iter()
+        .filter(|event| event["payload"]["event_type"] == "PermitDecision")
+        .map(|event| {
+            event["payload"]["permit_class"]
+                .as_str()
+                .unwrap()
+                .to_owned()
+        })
+        .collect();
+    // No Execution permit was minted for the denied EXECUTE.
+    assert_eq!(classes, ["Handshake", "PrepareOnly"]);
+    println!("PREPARE_ONLY_WIRE prepare_forwarded=1 execute_upstream_bytes=0 classes={classes:?}");
     verify(&path);
 }
 
