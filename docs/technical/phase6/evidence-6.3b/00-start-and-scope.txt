@@ -1,0 +1,16 @@
+af5055a33586f6dd4699343832fc25f97720143d
+ M crates/protocol-mysql/src/execution_gate.rs
+ M crates/protocol-mysql/src/lib.rs
+ M crates/protocol-mysql/src/policy_bridge.rs
+ M crates/protocol-mysql/src/prepared_enforce.rs
+ M crates/protocol-mysql/src/prepared_registry.rs
+ M crates/protocol-mysql/src/tap.rs
+ M crates/protocol-mysql/src/upstream_channel.rs
+ M crates/protocol-mysql/tests/execution_evidence.rs
+ M crates/protocol-mysql/tests/phase_g_compat.rs
+ M crates/protocol-mysql/tests/prepared_e2e.rs
+ M crates/protocol-mysql/tests/prepared_lifecycle.rs
+ M crates/protocol-mysql/tests/prepared_mutation.rs
+?? crates/protocol-mysql/src/prepare_only.rs
+?? docs/technical/phase6/PHASE6_3B_REPORT.md
+?? docs/technical/phase6/evidence-6.3b/
