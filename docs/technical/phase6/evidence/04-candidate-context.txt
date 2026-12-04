@@ -1,0 +1,2079 @@
+$ rg -n -C 3 'write_all|poll_write|write_vectored|\.write\(|flush|SinkExt|\.send\(|copy_bidirectional|io::copy|split\(|into_split|BufWriter|try_clone|AsRawFd|into_inner|get_mut' crates/ src/ --type rust
+src/session/store.rs-50-    ) -> Result<(), SessionStoreError> {
+src/session/store.rs-51-        let mut inner = self
+src/session/store.rs-52-            .inner
+src/session/store.rs:53:            .write()
+src/session/store.rs:54:            .unwrap_or_else(|error| error.into_inner());
+src/session/store.rs-55-        let session_exists = inner.sessions.contains_key(session_id);
+src/session/store.rs-56-
+src/session/store.rs-57-        if !session_exists && inner.sessions.len() >= MAX_SESSIONS {
+--
+src/session/store.rs-71-    }
+src/session/store.rs-72-
+src/session/store.rs-73-    pub fn resolve(&self, session_id: &str, name: &str) -> Option<PreparedStatementRecord> {
+src/session/store.rs:74:        let inner = self.inner.read().unwrap_or_else(|error| error.into_inner());
+src/session/store.rs-75-        inner
+src/session/store.rs-76-            .sessions
+src/session/store.rs-77-            .get(session_id)
+--
+src/session/store.rs-85-    pub fn deallocate(&self, session_id: &str, name: &str) -> bool {
+src/session/store.rs-86-        let mut inner = self
+src/session/store.rs-87-            .inner
+src/session/store.rs:88:            .write()
+src/session/store.rs:89:            .unwrap_or_else(|error| error.into_inner());
+src/session/store.rs:90:        let Some(session) = inner.sessions.get_mut(session_id) else {
+src/session/store.rs-91-            return false;
+src/session/store.rs-92-        };
+src/session/store.rs-93-        let removed = session.prepared.remove(name).is_some();
+--
+src/session/store.rs-100-    pub fn deallocate_all(&self, session_id: &str) -> usize {
+src/session/store.rs-101-        let mut inner = self
+src/session/store.rs-102-            .inner
+src/session/store.rs:103:            .write()
+src/session/store.rs:104:            .unwrap_or_else(|error| error.into_inner());
+src/session/store.rs-105-        inner
+src/session/store.rs-106-            .sessions
+src/session/store.rs-107-            .remove(session_id)
+--
+src/security/redaction.rs-443-            token.push(ch);
+src/security/redaction.rs-444-            continue;
+src/security/redaction.rs-445-        }
+src/security/redaction.rs:446:        flush_token(&mut out, &mut token);
+src/security/redaction.rs-447-        out.push(ch);
+src/security/redaction.rs-448-    }
+src/security/redaction.rs:449:    flush_token(&mut out, &mut token);
+src/security/redaction.rs-450-    out
+src/security/redaction.rs-451-}
+src/security/redaction.rs-452-
+src/security/redaction.rs:453:fn flush_token(out: &mut String, token: &mut String) {
+src/security/redaction.rs-454-    if token.is_empty() {
+src/security/redaction.rs-455-        return;
+src/security/redaction.rs-456-    }
+--
+src/security/redaction.rs-463-}
+src/security/redaction.rs-464-
+src/security/redaction.rs-465-fn looks_like_jwt(value: &str) -> bool {
+src/security/redaction.rs:466:    let parts: Vec<_> = value.split('.').collect();
+src/security/redaction.rs-467-    parts.len() == 3
+src/security/redaction.rs-468-        && parts[0].len() >= 8
+src/security/redaction.rs-469-        && parts[1].len() >= 8
+--
+src/security/pg_hba.rs-222-    };
+src/security/pg_hba.rs-223-    if raw.starts_with('{') && raw.ends_with('}') {
+src/security/pg_hba.rs-224-        raw[1..raw.len() - 1]
+src/security/pg_hba.rs:225:            .split(',')
+src/security/pg_hba.rs-226-            .map(|item| item.trim_matches('"').trim().to_string())
+src/security/pg_hba.rs-227-            .filter(|item| !item.is_empty())
+src/security/pg_hba.rs-228-            .collect()
+src/security/pg_hba.rs-229-    } else {
+src/security/pg_hba.rs:230:        raw.split(',')
+src/security/pg_hba.rs-231-            .map(|item| item.trim_matches('"').trim().to_string())
+src/security/pg_hba.rs-232-            .filter(|item| !item.is_empty())
+src/security/pg_hba.rs-233-            .collect()
+--
+src/runtime/mod.rs-131-        let mut counters = self
+src/runtime/mod.rs-132-            .prometheus
+src/runtime/mod.rs-133-            .lock()
+src/runtime/mod.rs:134:            .unwrap_or_else(|error| error.into_inner());
+src/runtime/mod.rs-135-        *counters
+src/runtime/mod.rs-136-            .decisions_by_rule
+src/runtime/mod.rs-137-            .entry((decision.to_string(), matched_rule.to_string()))
+--
+src/runtime/mod.rs-143-        let mut counters = self
+src/runtime/mod.rs-144-            .prometheus
+src/runtime/mod.rs-145-            .lock()
+src/runtime/mod.rs:146:            .unwrap_or_else(|error| error.into_inner());
+src/runtime/mod.rs-147-        for (index, upper_bound) in REQUEST_LATENCY_BUCKETS_SECONDS.iter().enumerate() {
+src/runtime/mod.rs-148-            if seconds <= *upper_bound {
+src/runtime/mod.rs-149-                counters.request_latency_bucket_counts[index] += 1;
+--
+src/runtime/mod.rs-159-        let mut counters = self
+src/runtime/mod.rs-160-            .prometheus
+src/runtime/mod.rs-161-            .lock()
+src/runtime/mod.rs:162:            .unwrap_or_else(|error| error.into_inner());
+src/runtime/mod.rs-163-        counters.audit_verification_performed = true;
+src/runtime/mod.rs-164-        counters.last_chain_verified = chain_verified;
+src/runtime/mod.rs-165-    }
+--
+src/runtime/mod.rs-168-        let counters = self
+src/runtime/mod.rs-169-            .prometheus
+src/runtime/mod.rs-170-            .lock()
+src/runtime/mod.rs:171:            .unwrap_or_else(|error| error.into_inner());
+src/runtime/mod.rs-172-        PrometheusMetricsSnapshot {
+src/runtime/mod.rs-173-            decisions_by_rule: counters.decisions_by_rule.clone(),
+src/runtime/mod.rs-174-            request_latency_bucket_counts: counters.request_latency_bucket_counts,
+--
+src/runtime/mod.rs-184-        let mut counters = self
+src/runtime/mod.rs-185-            .error_counts
+src/runtime/mod.rs-186-            .lock()
+src/runtime/mod.rs:187:            .unwrap_or_else(|error| error.into_inner());
+src/runtime/mod.rs-188-        *counters
+src/runtime/mod.rs-189-            .by_code
+src/runtime/mod.rs-190-            .entry(code.as_str().to_string())
+--
+src/runtime/mod.rs-218-        let mut counters = self
+src/runtime/mod.rs-219-            .error_counts
+src/runtime/mod.rs-220-            .lock()
+src/runtime/mod.rs:221:            .unwrap_or_else(|error| error.into_inner());
+src/runtime/mod.rs-222-        *counters.by_code.entry(code.to_string()).or_insert(0) += 1;
+src/runtime/mod.rs-223-        *counters
+src/runtime/mod.rs-224-            .by_category
+--
+src/runtime/mod.rs-258-        let counters = self
+src/runtime/mod.rs-259-            .error_counts
+src/runtime/mod.rs-260-            .lock()
+src/runtime/mod.rs:261:            .unwrap_or_else(|error| error.into_inner());
+src/runtime/mod.rs-262-        RuntimeErrorMetricsSnapshot {
+src/runtime/mod.rs-263-            total: self.errors_total.load(Ordering::Relaxed),
+src/runtime/mod.rs-264-            by_code: counters.by_code.clone(),
+--
+crates/protocol-mysql/tests/prepared_mutation.rs-172-    let mut entry = make_entry(20, "SELECT ?");
+crates/protocol-mysql/tests/prepared_mutation.rs-173-    entry.long_data.insert(0, vec![1, 2, 3, 4]);
+crates/protocol-mysql/tests/prepared_mutation.rs-174-    reg.insert(entry).unwrap();
+crates/protocol-mysql/tests/prepared_mutation.rs:175:    let e = reg.get_mut(20).unwrap();
+crates/protocol-mysql/tests/prepared_mutation.rs-176-    e.long_data.clear();
+crates/protocol-mysql/tests/prepared_mutation.rs-177-    assert!(e.long_data.is_empty());
+crates/protocol-mysql/tests/prepared_mutation.rs-178-    // If RESET not clearing, long_data would persist
+--
+src/runtime/logs.rs-246-    }
+src/runtime/logs.rs-247-
+src/runtime/logs.rs-248-    pub fn append(&self, draft: RuntimeLogDraft) -> RuntimeLogEntry {
+src/runtime/logs.rs:249:        let mut state = self.state.lock().unwrap_or_else(|error| error.into_inner());
+src/runtime/logs.rs-250-        state.sequence = state.sequence.saturating_add(1);
+src/runtime/logs.rs-251-        let timestamp = Utc::now();
+src/runtime/logs.rs-252-        let entry = RuntimeLogEntry {
+--
+src/runtime/logs.rs-296-        &self,
+src/runtime/logs.rs-297-        filter: RuntimeLogFilter,
+src/runtime/logs.rs-298-    ) -> Result<RuntimeLogsResponse, RuntimeLogQueryError> {
+src/runtime/logs.rs:299:        let state = self.state.lock().unwrap_or_else(|error| error.into_inner());
+src/runtime/logs.rs-300-        let mut after_cursor = filter.cursor.is_none();
+src/runtime/logs.rs-301-        let mut matching = Vec::new();
+src/runtime/logs.rs-302-
+--
+src/runtime/logs.rs-342-    pub fn len(&self) -> usize {
+src/runtime/logs.rs-343-        self.state
+src/runtime/logs.rs-344-            .lock()
+src/runtime/logs.rs:345:            .unwrap_or_else(|error| error.into_inner())
+src/runtime/logs.rs-346-            .entries
+src/runtime/logs.rs-347-            .len()
+src/runtime/logs.rs-348-    }
+--
+crates/protocol-mysql/tests/prepared_lifecycle.rs-258-    entry.long_data.insert(0, vec![1, 2, 3, 4]);
+crates/protocol-mysql/tests/prepared_lifecycle.rs-259-    reg.insert(entry).unwrap();
+crates/protocol-mysql/tests/prepared_lifecycle.rs-260-    // Simulate RESET
+crates/protocol-mysql/tests/prepared_lifecycle.rs:261:    let e = reg.get_mut(6).unwrap();
+crates/protocol-mysql/tests/prepared_lifecycle.rs-262-    e.long_data.clear();
+crates/protocol-mysql/tests/prepared_lifecycle.rs-263-    assert!(e.long_data.is_empty());
+crates/protocol-mysql/tests/prepared_lifecycle.rs-264-    println!("PASS: RESET clears param state");
+--
+crates/protocol-mysql/tests/prepared_lifecycle.rs-292-    // Simulate accumulating 1MB + 1MB =2MB within 16MB limit
+crates/protocol-mysql/tests/prepared_lifecycle.rs-293-    entry.long_data.insert(0, vec![0u8; 1024 * 1024]);
+crates/protocol-mysql/tests/prepared_lifecycle.rs-294-    reg.insert(entry).unwrap();
+crates/protocol-mysql/tests/prepared_lifecycle.rs:295:    let e = reg.get_mut(7).unwrap();
+crates/protocol-mysql/tests/prepared_lifecycle.rs-296-    e.long_data
+crates/protocol-mysql/tests/prepared_lifecycle.rs:297:        .get_mut(&0)
+crates/protocol-mysql/tests/prepared_lifecycle.rs-298-        .unwrap()
+crates/protocol-mysql/tests/prepared_lifecycle.rs-299-        .extend_from_slice(&vec![0u8; 1024 * 1024]);
+crates/protocol-mysql/tests/prepared_lifecycle.rs-300-    assert_eq!(e.long_data[&0].len(), 2 * 1024 * 1024);
+--
+src/policy/store.rs-513-        fs::create_dir_all(parent)?;
+src/policy/store.rs-514-    }
+src/policy/store.rs-515-
+src/policy/store.rs:516:    let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
+src/policy/store.rs-517-    serde_json::to_writer_pretty(&mut file, value)?;
+src/policy/store.rs:518:    file.write_all(b"\n")?;
+src/policy/store.rs-519-    file.sync_all()?;
+src/policy/store.rs-520-    Ok(())
+src/policy/store.rs-521-}
+--
+src/policy/store.rs-535-    {
+src/policy/store.rs-536-        let mut file = File::create(&tmp_path)?;
+src/policy/store.rs-537-        serde_json::to_writer_pretty(&mut file, value)?;
+src/policy/store.rs:538:        file.write_all(b"\n")?;
+src/policy/store.rs-539-        file.sync_all()?;
+src/policy/store.rs-540-    }
+src/policy/store.rs-541-
+--
+crates/protocol-mysql/tests/prepared_e2e.rs-255-    reg.insert(entry).unwrap();
+crates/protocol-mysql/tests/prepared_e2e.rs-256-    let max = 16 * 1024 * 1024;
+crates/protocol-mysql/tests/prepared_e2e.rs-257-    let big = vec![0u8; max + 1];
+crates/protocol-mysql/tests/prepared_e2e.rs:258:    let e = reg.get_mut(99).unwrap();
+crates/protocol-mysql/tests/prepared_e2e.rs-259-    let current = 0;
+crates/protocol-mysql/tests/prepared_e2e.rs-260-    assert!(current + big.len() > max);
+crates/protocol-mysql/tests/prepared_e2e.rs-261-    println!(
+--
+src/policy/manifest.rs-437-    let metadata = candidate.metadata.clone();
+src/policy/manifest.rs-438-    let mut guard =
+src/policy/manifest.rs-439-        active_policy
+src/policy/manifest.rs:440:            .write()
+src/policy/manifest.rs-441-            .map_err(|_| PolicyIntegrityError::InvalidPolicyManifest {
+src/policy/manifest.rs-442-                message: "active policy lock is poisoned".to_string(),
+src/policy/manifest.rs-443-            })?;
+--
+src/policy/manifest.rs-588-        .filter(|issue| {
+src/policy/manifest.rs-589-            matches!(
+src/policy/manifest.rs-590-                issue.code.as_str(),
+src/policy/manifest.rs:591:                "default_write_allow"
+src/policy/manifest.rs-592-                    | "unknown_sql_shape_behavior"
+src/policy/manifest.rs-593-                    | "dangerous_ddl_allow"
+src/policy/manifest.rs-594-                    | "missing_delete_without_where_guard"
+--
+src/policy/manifest.rs-773-                        "target": {"db": ["prod_main"], "schema": ["public"], "table": ["orders"]}
+src/policy/manifest.rs-774-                    },
+src/policy/manifest.rs-775-                    "decision": "ALLOW",
+src/policy/manifest.rs:776:                    "reason_code": "write_allowed"
+src/policy/manifest.rs-777-                }
+src/policy/manifest.rs-778-            ],
+src/policy/manifest.rs-779-            "risk_tags": []
+--
+crates/protocol-mysql/tests/phase_h_tls.rs-89-where
+crates/protocol-mysql/tests/phase_h_tls.rs-90-    S: tokio::io::AsyncWrite + Unpin,
+crates/protocol-mysql/tests/phase_h_tls.rs-91-{
+crates/protocol-mysql/tests/phase_h_tls.rs:92:    timeout(STEP, stream.write_all(&encode_packet(payload, seq)))
+crates/protocol-mysql/tests/phase_h_tls.rs-93-        .await
+crates/protocol-mysql/tests/phase_h_tls.rs-94-        .expect("timeout: tls write")
+crates/protocol-mysql/tests/phase_h_tls.rs-95-        .expect("tls write");
+crates/protocol-mysql/tests/phase_h_tls.rs:96:    timeout(STEP, stream.flush())
+crates/protocol-mysql/tests/phase_h_tls.rs-97-        .await
+crates/protocol-mysql/tests/phase_h_tls.rs:98:        .expect("timeout: tls flush")
+crates/protocol-mysql/tests/phase_h_tls.rs:99:        .expect("tls flush");
+crates/protocol-mysql/tests/phase_h_tls.rs-100-}
+crates/protocol-mysql/tests/phase_h_tls.rs-101-
+crates/protocol-mysql/tests/phase_h_tls.rs-102-/// Extract the capability flags from a HandshakeV10 greeting payload.
+--
+crates/protocol-mysql/tests/phase_h_tls.rs-192-        .expect("mock accept");
+crates/protocol-mysql/tests/phase_h_tls.rs-193-    // 1. greeting (seq 0): LOCAL + SSL advertised
+crates/protocol-mysql/tests/phase_h_tls.rs-194-    let greeting = make_greeting_payload(0x0000_0000);
+crates/protocol-mysql/tests/phase_h_tls.rs:195:    timeout(STEP, sock.write_all(&encode_packet(&greeting, 0)))
+crates/protocol-mysql/tests/phase_h_tls.rs-196-        .await
+crates/protocol-mysql/tests/phase_h_tls.rs-197-        .expect("timeout: mock greeting write")
+crates/protocol-mysql/tests/phase_h_tls.rs-198-        .expect("mock greeting write");
+crates/protocol-mysql/tests/phase_h_tls.rs:199:    timeout(STEP, sock.flush())
+crates/protocol-mysql/tests/phase_h_tls.rs-200-        .await
+crates/protocol-mysql/tests/phase_h_tls.rs:201:        .expect("timeout: mock greeting flush")
+crates/protocol-mysql/tests/phase_h_tls.rs:202:        .expect("mock flush");
+crates/protocol-mysql/tests/phase_h_tls.rs-203-    // 2. SSLRequest (seq 1) — exactly 32 payload bytes
+crates/protocol-mysql/tests/phase_h_tls.rs-204-    let mut header = [0u8; 4];
+crates/protocol-mysql/tests/phase_h_tls.rs-205-    timeout(STEP, sock.read_exact(&mut header))
+--
+crates/protocol-mysql/tests/phase_h_tls.rs-266-    // SSLRequest (seq 1)
+crates/protocol-mysql/tests/phase_h_tls.rs-267-    timeout(
+crates/protocol-mysql/tests/phase_h_tls.rs-268-        STEP,
+crates/protocol-mysql/tests/phase_h_tls.rs:269:        sock.write_all(&encode_packet(&make_ssl_request_payload(), 1)),
+crates/protocol-mysql/tests/phase_h_tls.rs-270-    )
+crates/protocol-mysql/tests/phase_h_tls.rs-271-    .await
+crates/protocol-mysql/tests/phase_h_tls.rs-272-    .expect("timeout: sslrequest write")
+crates/protocol-mysql/tests/phase_h_tls.rs-273-    .expect("sslrequest write");
+crates/protocol-mysql/tests/phase_h_tls.rs:274:    timeout(STEP, sock.flush())
+crates/protocol-mysql/tests/phase_h_tls.rs-275-        .await
+crates/protocol-mysql/tests/phase_h_tls.rs:276:        .expect("timeout: sslrequest flush")
+crates/protocol-mysql/tests/phase_h_tls.rs:277:        .expect("flush");
+crates/protocol-mysql/tests/phase_h_tls.rs-278-    // TLS handshake
+crates/protocol-mysql/tests/phase_h_tls.rs-279-    let connector = TlsConnector::from(client_cfg);
+crates/protocol-mysql/tests/phase_h_tls.rs-280-    let name = ServerName::try_from("127.0.0.1".to_string()).expect("server name");
+--
+crates/protocol-mysql/tests/phase_h_tls.rs-315-    let _greet = read_packet_with_header(&mut sock).await;
+crates/protocol-mysql/tests/phase_h_tls.rs-316-    timeout(
+crates/protocol-mysql/tests/phase_h_tls.rs-317-        STEP,
+crates/protocol-mysql/tests/phase_h_tls.rs:318:        sock.write_all(&encode_packet(&make_ssl_request_payload(), 1)),
+crates/protocol-mysql/tests/phase_h_tls.rs-319-    )
+crates/protocol-mysql/tests/phase_h_tls.rs-320-    .await
+crates/protocol-mysql/tests/phase_h_tls.rs-321-    .expect("timeout: sslrequest write")
+crates/protocol-mysql/tests/phase_h_tls.rs-322-    .expect("sslrequest write");
+crates/protocol-mysql/tests/phase_h_tls.rs:323:    timeout(STEP, sock.flush())
+crates/protocol-mysql/tests/phase_h_tls.rs-324-        .await
+crates/protocol-mysql/tests/phase_h_tls.rs:325:        .expect("timeout: sslrequest flush")
+crates/protocol-mysql/tests/phase_h_tls.rs:326:        .expect("flush");
+crates/protocol-mysql/tests/phase_h_tls.rs-327-    let connector = TlsConnector::from(rustls_client_config(pki, cert));
+crates/protocol-mysql/tests/phase_h_tls.rs-328-    let name = ServerName::try_from("127.0.0.1".to_string()).unwrap();
+crates/protocol-mysql/tests/phase_h_tls.rs-329-    match timeout(STEP, connector.connect(name, sock)).await {
+--
+crates/protocol-mysql/tests/phase_h_tls.rs-332-        Ok(Ok(mut stream)) => {
+crates/protocol-mysql/tests/phase_h_tls.rs-333-            // Try to complete auth: the tap must never answer with an auth OK.
+crates/protocol-mysql/tests/phase_h_tls.rs-334-            let hr = encode_packet(&make_handshake_response_payload(), 2);
+crates/protocol-mysql/tests/phase_h_tls.rs:335:            let _ = timeout(STEP, stream.write_all(&hr)).await;
+crates/protocol-mysql/tests/phase_h_tls.rs:336:            let _ = timeout(STEP, stream.flush()).await;
+crates/protocol-mysql/tests/phase_h_tls.rs-337-            let mut sink = vec![0u8; 256];
+crates/protocol-mysql/tests/phase_h_tls.rs-338-            match timeout(STEP, stream.read(&mut sink)).await {
+crates/protocol-mysql/tests/phase_h_tls.rs-339-                Err(_) => panic!("{what}: connection stayed alive for 10s - mTLS did not fire"),
+--
+crates/protocol-mysql/tests/phase_h_tls.rs-457-    tokio::spawn(async move {
+crates/protocol-mysql/tests/phase_h_tls.rs-458-        if let Ok((mut sock, _)) = dead_listener.accept().await {
+crates/protocol-mysql/tests/phase_h_tls.rs-459-            let greeting = make_greeting_payload(0x0000_0000);
+crates/protocol-mysql/tests/phase_h_tls.rs:460:            let _ = sock.write_all(&encode_packet(&greeting, 0)).await;
+crates/protocol-mysql/tests/phase_h_tls.rs:461:            let _ = sock.flush().await;
+crates/protocol-mysql/tests/phase_h_tls.rs-462-            let mut sink = [0u8; 64];
+crates/protocol-mysql/tests/phase_h_tls.rs-463-            // Read until EOF (tap closes when the mTLS handshake fails).
+crates/protocol-mysql/tests/phase_h_tls.rs-464-            let _ = timeout(Duration::from_secs(30), sock.read(&mut sink)).await;
+--
+crates/protocol-mysql/tests/phase_h_tls.rs-497-    tokio::spawn(async move {
+crates/protocol-mysql/tests/phase_h_tls.rs-498-        if let Ok((mut sock, _)) = dead_listener.accept().await {
+crates/protocol-mysql/tests/phase_h_tls.rs-499-            let greeting = make_greeting_payload(0x0000_0000);
+crates/protocol-mysql/tests/phase_h_tls.rs:500:            let _ = sock.write_all(&encode_packet(&greeting, 0)).await;
+crates/protocol-mysql/tests/phase_h_tls.rs:501:            let _ = sock.flush().await;
+crates/protocol-mysql/tests/phase_h_tls.rs-502-            let mut sink = [0u8; 64];
+crates/protocol-mysql/tests/phase_h_tls.rs-503-            let _ = timeout(Duration::from_secs(30), sock.read(&mut sink)).await;
+crates/protocol-mysql/tests/phase_h_tls.rs-504-        }
+--
+crates/protocol-mysql/tests/phase_h_tls.rs-545-            .expect("timeout: mock accept")
+crates/protocol-mysql/tests/phase_h_tls.rs-546-        {
+crates/protocol-mysql/tests/phase_h_tls.rs-547-            let greeting = make_greeting_payload(0x0000_0000);
+crates/protocol-mysql/tests/phase_h_tls.rs:548:            let _ = sock.write_all(&encode_packet(&greeting, 0)).await;
+crates/protocol-mysql/tests/phase_h_tls.rs:549:            let _ = sock.flush().await;
+crates/protocol-mysql/tests/phase_h_tls.rs-550-            let mut header = [0u8; 4];
+crates/protocol-mysql/tests/phase_h_tls.rs-551-            if timeout(STEP, sock.read_exact(&mut header))
+crates/protocol-mysql/tests/phase_h_tls.rs-552-                .await
+--
+crates/protocol-mysql/tests/phase_h_tls.rs-600-        {
+crates/protocol-mysql/tests/phase_h_tls.rs-601-            // We are the upstream server: the greeting comes FROM us.
+crates/protocol-mysql/tests/phase_h_tls.rs-602-            let greeting = make_greeting_payload(0x0000_0000);
+crates/protocol-mysql/tests/phase_h_tls.rs:603:            timeout(STEP, sock.write_all(&encode_packet(&greeting, 0)))
+crates/protocol-mysql/tests/phase_h_tls.rs-604-                .await
+crates/protocol-mysql/tests/phase_h_tls.rs-605-                .expect("timeout: mock greeting write")
+crates/protocol-mysql/tests/phase_h_tls.rs-606-                .expect("mock greeting write");
+crates/protocol-mysql/tests/phase_h_tls.rs:607:            timeout(STEP, sock.flush())
+crates/protocol-mysql/tests/phase_h_tls.rs-608-                .await
+crates/protocol-mysql/tests/phase_h_tls.rs:609:                .expect("mock flush")
+crates/protocol-mysql/tests/phase_h_tls.rs:610:                .expect("mock flush");
+crates/protocol-mysql/tests/phase_h_tls.rs-611-            // Then NOTHING must arrive (the SSLRequest never reaches upstream):
+crates/protocol-mysql/tests/phase_h_tls.rs-612-            // read until EOF.
+crates/protocol-mysql/tests/phase_h_tls.rs-613-            let mut sink = [0u8; 64];
+--
+crates/protocol-mysql/tests/phase_h_tls.rs-641-    // Send SSLRequest anyway -> ERR 1047 (handshake-phase, seq 2).
+crates/protocol-mysql/tests/phase_h_tls.rs-642-    timeout(
+crates/protocol-mysql/tests/phase_h_tls.rs-643-        STEP,
+crates/protocol-mysql/tests/phase_h_tls.rs:644:        sock.write_all(&encode_packet(&make_ssl_request_payload(), 1)),
+crates/protocol-mysql/tests/phase_h_tls.rs-645-    )
+crates/protocol-mysql/tests/phase_h_tls.rs-646-    .await
+crates/protocol-mysql/tests/phase_h_tls.rs-647-    .expect("timeout: sslrequest write")
+crates/protocol-mysql/tests/phase_h_tls.rs-648-    .expect("sslrequest write");
+crates/protocol-mysql/tests/phase_h_tls.rs:649:    timeout(STEP, sock.flush())
+crates/protocol-mysql/tests/phase_h_tls.rs-650-        .await
+crates/protocol-mysql/tests/phase_h_tls.rs:651:        .expect("timeout: sslrequest flush")
+crates/protocol-mysql/tests/phase_h_tls.rs:652:        .expect("flush");
+crates/protocol-mysql/tests/phase_h_tls.rs-653-    let (err_seq, err_payload) = read_packet_tls(&mut sock).await;
+crates/protocol-mysql/tests/phase_h_tls.rs-654-    assert_eq!(err_seq, 2);
+crates/protocol-mysql/tests/phase_h_tls.rs-655-    assert_eq!(err_payload[0], 0xFF);
+--
+crates/protocol-mysql/tests/phase_h_tls.rs-702-        let mut combined = encode_packet(&make_ssl_request_payload(), 1);
+crates/protocol-mysql/tests/phase_h_tls.rs-703-        combined.extend_from_slice(&header);
+crates/protocol-mysql/tests/phase_h_tls.rs-704-        combined.extend_from_slice(&hello);
+crates/protocol-mysql/tests/phase_h_tls.rs:705:        socket.write_all(&combined).await.unwrap();
+crates/protocol-mysql/tests/phase_h_tls.rs:706:        tokio::io::copy_bidirectional(&mut forwarding_io, &mut socket).await
+crates/protocol-mysql/tests/phase_h_tls.rs-707-    });
+crates/protocol-mysql/tests/phase_h_tls.rs-708-
+crates/protocol-mysql/tests/phase_h_tls.rs-709-    let mut client = timeout(STEP, handshake)
+--
+src/pgwire/upstream.rs-112-            return Ok(Box::new(stream));
+src/pgwire/upstream.rs-113-        }
+src/pgwire/upstream.rs-114-
+src/pgwire/upstream.rs:115:        stream.write_all(&POSTGRES_SSL_REQUEST).await?;
+src/pgwire/upstream.rs:116:        stream.flush().await?;
+src/pgwire/upstream.rs-117-        let mut response = [0u8; 1];
+src/pgwire/upstream.rs-118-        stream.read_exact(&mut response).await?;
+src/pgwire/upstream.rs-119-        if response != *b"S" {
+--
+crates/protocol-mysql/tests/phase_g_compat.rs-1124-    let script = format!(
+crates/protocol-mysql/tests/phase_g_compat.rs-1125-        r#"import pymysql, sys
+crates/protocol-mysql/tests/phase_g_compat.rs-1126-TABLE = "{table}"
+crates/protocol-mysql/tests/phase_g_compat.rs:1127:print("PY DBG connecting to 127.0.0.1:{port}", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs-1128-# NOT: AXIS tap v1 plaintext relay'dir (TLS bridge YOK). PyMySQL default
+crates/protocol-mysql/tests/phase_g_compat.rs-1129-# PREFERRED SSL modu tap üzerinden handshake timeout'a düşer (OPEN ITEM
+crates/protocol-mysql/tests/phase_g_compat.rs-1130-# G-TLS, raporda). Bu yüzden gerçek-driver kanıtı plaintext ile koşar.
+crates/protocol-mysql/tests/phase_g_compat.rs-1131-conn = pymysql.connect(host='127.0.0.1', port={port}, user='testuser', password='testpass', database='testdb', autocommit=False, connect_timeout=8, read_timeout=8, write_timeout=8, charset='utf8mb4', ssl_disabled=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1132:print("PY RAW connect+auth ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs-1133-cur = conn.cursor()
+crates/protocol-mysql/tests/phase_g_compat.rs:1134:cur.execute("SET NAMES utf8mb4"); print("PY RAW SET NAMES ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1135:cur.execute("SELECT @@version"); print("PY RAW version:", cur.fetchone()[0], flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1136:cur.execute("SHOW VARIABLES LIKE 'max_allowed_packet'"); print("PY RAW SHOW VARIABLES rows:", len(cur.fetchall()), flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1137:cur.execute("SELECT 1"); assert cur.fetchone()[0] == 1; print("PY RAW SELECT 1 ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1138:cur.execute(f"INSERT INTO {{TABLE}} VALUES (1, 'py-alice')"); print("PY RAW INSERT ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1139:cur.execute(f"SELECT COUNT(*) FROM {{TABLE}} WHERE id = 1"); assert cur.fetchone()[0] == 1; print("PY RAW SELECT ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1140:cur.execute(f"SELECT * FROM {{TABLE}} WHERE id = %s", (1,)); row = cur.fetchone(); assert row[0] == 1; print("PY RAW prepared-style SELECT %s ok:", row, flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1141:cur.execute(f"UPDATE {{TABLE}} SET note='py-bob' WHERE id = 1"); print("PY RAW UPDATE ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1142:conn.commit(); print("PY RAW COMMIT ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs-1143-cur.execute(f"INSERT INTO {{TABLE}} VALUES (2, 'py-tx-rollback')")
+crates/protocol-mysql/tests/phase_g_compat.rs:1144:conn.rollback(); print("PY RAW ROLLBACK ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1145:cur.execute(f"SELECT COUNT(*) FROM {{TABLE}} WHERE id = 2"); assert cur.fetchone()[0] == 0; print("PY RAW rollback-effective ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1146:cur.execute(f"DELETE FROM {{TABLE}} WHERE id = 1"); conn.commit(); print("PY RAW DELETE+COMMIT ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1147:cur.close(); conn.close(); print("PY RAW close ok", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs:1148:print("PY REAL DRIVER PASS", flush=True)
+crates/protocol-mysql/tests/phase_g_compat.rs-1149-"#,
+crates/protocol-mysql/tests/phase_g_compat.rs-1150-        port = tap_addr.port()
+crates/protocol-mysql/tests/phase_g_compat.rs-1151-    );
+--
+crates/protocol-mysql/tests/phase_g_compat.rs-1512-        hs.extend_from_slice(&[0u8; 10]);
+crates/protocol-mysql/tests/phase_g_compat.rs-1513-        hs.extend_from_slice(&[1u8; 13]);
+crates/protocol-mysql/tests/phase_g_compat.rs-1514-        hs.extend_from_slice(b"caching_sha2_password\x00");
+crates/protocol-mysql/tests/phase_g_compat.rs:1515:        up.write_all(&encode_packet(&hs, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs-1516-        let mut hdr = [0u8; 4];
+crates/protocol-mysql/tests/phase_g_compat.rs-1517-        up.read_exact(&mut hdr).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs-1518-        let len = (hdr[0] as usize) | ((hdr[1] as usize) << 8) | ((hdr[2] as usize) << 16);
+crates/protocol-mysql/tests/phase_g_compat.rs-1519-        let mut payload = vec![0u8; len];
+crates/protocol-mysql/tests/phase_g_compat.rs-1520-        up.read_exact(&mut payload).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs-1521-        let ok = vec![0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00];
+crates/protocol-mysql/tests/phase_g_compat.rs:1522:        up.write_all(&encode_packet(&ok, 2)).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:1523:        let _ = up_tx.send(up);
+crates/protocol-mysql/tests/phase_g_compat.rs-1524-    });
+crates/protocol-mysql/tests/phase_g_compat.rs-1525-    let mut client = TcpStream::connect(tap_addr).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs-1526-    let (_seq, _hs) = read_packet(&mut client).await;
+--
+crates/protocol-mysql/tests/phase_g_compat.rs-1535-    hsr.extend_from_slice(&[2u8; 20]);
+crates/protocol-mysql/tests/phase_g_compat.rs-1536-    hsr.extend_from_slice(b"testdb\x00");
+crates/protocol-mysql/tests/phase_g_compat.rs-1537-    hsr.extend_from_slice(b"caching_sha2_password\x00");
+crates/protocol-mysql/tests/phase_g_compat.rs:1538:    client.write_all(&encode_packet(&hsr, 1)).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs-1539-    let (seq_ok, ok_payload) = read_packet(&mut client).await;
+crates/protocol-mysql/tests/phase_g_compat.rs-1540-    assert_eq!(seq_ok, 2);
+crates/protocol-mysql/tests/phase_g_compat.rs-1541-    assert_eq!(ok_payload[0], 0x00);
+--
+crates/protocol-mysql/tests/phase_g_compat.rs-1544-    let mut change_user = vec![0x11u8];
+crates/protocol-mysql/tests/phase_g_compat.rs-1545-    change_user.extend_from_slice(b"testuser\x00");
+crates/protocol-mysql/tests/phase_g_compat.rs-1546-    client
+crates/protocol-mysql/tests/phase_g_compat.rs:1547:        .write_all(&encode_packet(&change_user, 0))
+crates/protocol-mysql/tests/phase_g_compat.rs-1548-        .await
+crates/protocol-mysql/tests/phase_g_compat.rs-1549-        .unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs-1550-    let (seq, resp) = read_packet(&mut client).await;
+--
+src/pgwire/tests.rs-16-};
+src/pgwire/tests.rs-17-use super::extended::messages::{
+src/pgwire/tests.rs-18-    build_bind_frame, build_close_portal_frame, build_describe_portal_frame, build_execute_frame,
+src/pgwire/tests.rs:19:    build_flush_frame, build_parse_frame, build_sync_frame,
+src/pgwire/tests.rs-20-};
+src/pgwire/tests.rs-21-use super::forwarder::{
+src/pgwire/tests.rs-22-    backend_message, read_backend_frame, BackendFrame, BackendIoFuture, BackendTransport,
+--
+src/pgwire/tests.rs-1421-}
+src/pgwire/tests.rs-1422-
+src/pgwire/tests.rs-1423-#[tokio::test]
+src/pgwire/tests.rs:1424:async fn extended_query_describe_close_and_flush_are_forwarded_when_not_discarding() {
+src/pgwire/tests.rs-1425-    let fixture = Fixture::new(policy_with_defaults(
+src/pgwire/tests.rs-1426-        Some(Decision::Allow),
+src/pgwire/tests.rs-1427-        Decision::Block,
+--
+src/pgwire/tests.rs-1472-        .handle_frontend_frame(
+src/pgwire/tests.rs-1473-            &mut axis_client,
+src/pgwire/tests.rs-1474-            &mut backend,
+src/pgwire/tests.rs:1475:            frontend_frame(build_flush_frame()),
+src/pgwire/tests.rs-1476-        )
+src/pgwire/tests.rs-1477-        .await
+src/pgwire/tests.rs:1478:        .expect("flush");
+src/pgwire/tests.rs-1479-
+src/pgwire/tests.rs-1480-    assert_eq!(
+src/pgwire/tests.rs-1481-        frontend_tags(&backend.written),
+--
+src/pgwire/tests.rs-1507-    let bind = build_bind_frame("danger_portal", "danger", &[0], &[Some(b"72005")], &[0]);
+src/pgwire/tests.rs-1508-    let real_execute = build_execute_frame("danger_portal", 0);
+src/pgwire/tests.rs-1509-    let close = build_close_portal_frame("danger_portal");
+src/pgwire/tests.rs:1510:    let flush = build_flush_frame();
+src/pgwire/tests.rs-1511-    let sync = build_sync_frame();
+src/pgwire/tests.rs-1512-
+src/pgwire/tests.rs-1513-    session
+--
+src/pgwire/tests.rs-1527-        .await
+src/pgwire/tests.rs-1528-        .expect("discard close");
+src/pgwire/tests.rs-1529-    session
+src/pgwire/tests.rs:1530:        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(flush))
+src/pgwire/tests.rs-1531-        .await
+src/pgwire/tests.rs:1532:        .expect("discard flush");
+src/pgwire/tests.rs-1533-    session
+src/pgwire/tests.rs-1534-        .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(sync))
+src/pgwire/tests.rs-1535-        .await
+--
+src/pgwire/tests.rs-3455-        .expect("connect to test axis listener");
+src/pgwire/tests.rs-3456-    let started_at = Instant::now();
+src/pgwire/tests.rs-3457-    client
+src/pgwire/tests.rs:3458:        .write_all(&cancel_request_packet(12_345, 67_890))
+src/pgwire/tests.rs-3459-        .await
+src/pgwire/tests.rs-3460-        .expect("write CancelRequest packet");
+src/pgwire/tests.rs-3461-    let mut response = Vec::new();
+--
+src/pgwire/tests.rs-3534-        .expect("connect to test axis listener");
+src/pgwire/tests.rs-3535-    let started_at = Instant::now();
+src/pgwire/tests.rs-3536-    client
+src/pgwire/tests.rs:3537:        .write_all(&cancel_request_packet(
+src/pgwire/tests.rs-3538-            registration.proxy_key.process_id,
+src/pgwire/tests.rs-3539-            registration.proxy_key.secret_key,
+src/pgwire/tests.rs-3540-        ))
+--
+src/pgwire/tests.rs-3578-            .expect("accept backend session");
+src/pgwire/tests.rs-3579-        read_startup_packet_bytes(&mut session_stream).await;
+src/pgwire/tests.rs-3580-        session_stream
+src/pgwire/tests.rs:3581:            .write_all(&backend_message(b'R', &0i32.to_be_bytes()))
+src/pgwire/tests.rs-3582-            .await
+src/pgwire/tests.rs-3583-            .expect("write AuthenticationOk");
+src/pgwire/tests.rs-3584-        let mut real_key_payload = Vec::with_capacity(8);
+src/pgwire/tests.rs-3585-        real_key_payload.extend_from_slice(&real_key.process_id.to_be_bytes());
+src/pgwire/tests.rs-3586-        real_key_payload.extend_from_slice(&real_key.secret_key.to_be_bytes());
+src/pgwire/tests.rs-3587-        session_stream
+src/pgwire/tests.rs:3588:            .write_all(&backend_message(b'K', &real_key_payload))
+src/pgwire/tests.rs-3589-            .await
+src/pgwire/tests.rs-3590-            .expect("write real BackendKeyData");
+src/pgwire/tests.rs-3591-        session_stream
+src/pgwire/tests.rs:3592:            .write_all(&backend_message(b'Z', b"I"))
+src/pgwire/tests.rs-3593-            .await
+src/pgwire/tests.rs-3594-            .expect("write ReadyForQuery");
+src/pgwire/tests.rs-3595-
+--
+src/pgwire/tests.rs-3645-        .await
+src/pgwire/tests.rs-3646-        .expect("connect normal client");
+src/pgwire/tests.rs-3647-    client
+src/pgwire/tests.rs:3648:        .write_all(&startup_packet("varux", "prod_main"))
+src/pgwire/tests.rs-3649-        .await
+src/pgwire/tests.rs-3650-        .expect("write startup packet");
+src/pgwire/tests.rs-3651-    let authentication = read_backend_frame(&mut client)
+--
+src/pgwire/tests.rs-3681-        .await
+src/pgwire/tests.rs-3682-        .expect("connect cancel client");
+src/pgwire/tests.rs-3683-    cancel_client
+src/pgwire/tests.rs:3684:        .write_all(&cancel_request_packet(
+src/pgwire/tests.rs-3685-            proxy_key.process_id,
+src/pgwire/tests.rs-3686-            proxy_key.secret_key,
+src/pgwire/tests.rs-3687-        ))
+--
+src/pgwire/tests.rs-3749-            .expect("accept backend session");
+src/pgwire/tests.rs-3750-        read_startup_packet_bytes(&mut session_stream).await;
+src/pgwire/tests.rs-3751-        session_stream
+src/pgwire/tests.rs:3752:            .write_all(&backend_message(b'R', &0i32.to_be_bytes()))
+src/pgwire/tests.rs-3753-            .await
+src/pgwire/tests.rs-3754-            .expect("write AuthenticationOk");
+src/pgwire/tests.rs-3755-        let mut real_key_payload = Vec::with_capacity(8);
+src/pgwire/tests.rs-3756-        real_key_payload.extend_from_slice(&real_key.process_id.to_be_bytes());
+src/pgwire/tests.rs-3757-        real_key_payload.extend_from_slice(&real_key.secret_key.to_be_bytes());
+src/pgwire/tests.rs-3758-        session_stream
+src/pgwire/tests.rs:3759:            .write_all(&backend_message(b'K', &real_key_payload))
+src/pgwire/tests.rs-3760-            .await
+src/pgwire/tests.rs-3761-            .expect("write real BackendKeyData");
+src/pgwire/tests.rs-3762-        session_stream
+src/pgwire/tests.rs:3763:            .write_all(&backend_message(b'Z', b"I"))
+src/pgwire/tests.rs-3764-            .await
+src/pgwire/tests.rs-3765-            .expect("write ReadyForQuery");
+src/pgwire/tests.rs-3766-
+--
+src/pgwire/tests.rs-3791-            .expect("read backend CancelRequest");
+src/pgwire/tests.rs-3792-
+src/pgwire/tests.rs-3793-        session_stream
+src/pgwire/tests.rs:3794:            .write_all(&error_response_frame(
+src/pgwire/tests.rs-3795-                "57014",
+src/pgwire/tests.rs-3796-                "canceling statement due to user request",
+src/pgwire/tests.rs-3797-            ))
+src/pgwire/tests.rs-3798-            .await
+src/pgwire/tests.rs-3799-            .expect("write ErrorResponse 57014");
+src/pgwire/tests.rs-3800-        session_stream
+src/pgwire/tests.rs:3801:            .write_all(&backend_message(b'Z', b"I"))
+src/pgwire/tests.rs-3802-            .await
+src/pgwire/tests.rs-3803-            .expect("write ReadyForQuery after error");
+src/pgwire/tests.rs-3804-
+--
+src/pgwire/tests.rs-3815-            select_len += n;
+src/pgwire/tests.rs-3816-        }
+src/pgwire/tests.rs-3817-        session_stream
+src/pgwire/tests.rs:3818:            .write_all(&backend_message(b'C', b"SELECT 1\0"))
+src/pgwire/tests.rs-3819-            .await
+src/pgwire/tests.rs-3820-            .expect("write CommandComplete");
+src/pgwire/tests.rs-3821-        session_stream
+src/pgwire/tests.rs:3822:            .write_all(&backend_message(b'Z', b"I"))
+src/pgwire/tests.rs-3823-            .await
+src/pgwire/tests.rs-3824-            .expect("write ReadyForQuery after SELECT 1");
+src/pgwire/tests.rs-3825-
+--
+src/pgwire/tests.rs-3866-        .await
+src/pgwire/tests.rs-3867-        .expect("connect normal client");
+src/pgwire/tests.rs-3868-    client
+src/pgwire/tests.rs:3869:        .write_all(&startup_packet("varux", "prod_main"))
+src/pgwire/tests.rs-3870-        .await
+src/pgwire/tests.rs-3871-        .expect("write startup packet");
+src/pgwire/tests.rs-3872-    read_backend_frame(&mut client)
+--
+src/pgwire/tests.rs-3894-    };
+src/pgwire/tests.rs-3895-
+src/pgwire/tests.rs-3896-    client
+src/pgwire/tests.rs:3897:        .write_all(&simple_query("SELECT pg_sleep(30)"))
+src/pgwire/tests.rs-3898-        .await
+src/pgwire/tests.rs-3899-        .expect("write long running query");
+src/pgwire/tests.rs-3900-    tokio::time::sleep(Duration::from_millis(300)).await;
+--
+src/pgwire/tests.rs-3903-        .await
+src/pgwire/tests.rs-3904-        .expect("connect cancel client");
+src/pgwire/tests.rs-3905-    cancel_client
+src/pgwire/tests.rs:3906:        .write_all(&cancel_request_packet(
+src/pgwire/tests.rs-3907-            proxy_key.process_id,
+src/pgwire/tests.rs-3908-            proxy_key.secret_key,
+src/pgwire/tests.rs-3909-        ))
+--
+src/pgwire/tests.rs-3932-    assert_eq!(ready.payload, b"I");
+src/pgwire/tests.rs-3933-
+src/pgwire/tests.rs-3934-    client
+src/pgwire/tests.rs:3935:        .write_all(&simple_query("SELECT 1"))
+src/pgwire/tests.rs-3936-        .await
+src/pgwire/tests.rs-3937-        .expect("write recovery query");
+src/pgwire/tests.rs-3938-    let command_complete = read_backend_frame(&mut client)
+--
+src/pgwire/tests.rs-4196-        .await
+src/pgwire/tests.rs-4197-        .expect("connect to test axis listener");
+src/pgwire/tests.rs-4198-    client
+src/pgwire/tests.rs:4199:        .write_all(&startup_packet("varux", "prod_main"))
+src/pgwire/tests.rs-4200-        .await
+src/pgwire/tests.rs-4201-        .expect("write startup packet");
+src/pgwire/tests.rs-4202-
+--
+src/pgwire/tests.rs-4234-    let old_hook = std::panic::take_hook();
+src/pgwire/tests.rs-4235-    std::panic::set_hook(Box::new(|_| {}));
+src/pgwire/tests.rs-4236-    let _ = std::panic::catch_unwind(|| {
+src/pgwire/tests.rs:4237:        let _guard = policy_lock.write().expect("write lock");
+src/pgwire/tests.rs-4238-        panic!("poison active policy lock for test");
+src/pgwire/tests.rs-4239-    });
+src/pgwire/tests.rs-4240-    std::panic::set_hook(old_hook);
+--
+src/pgwire/tests.rs-4338-}
+src/pgwire/tests.rs-4339-
+src/pgwire/tests.rs-4340-impl BackendTransport for RecordingBackend {
+src/pgwire/tests.rs:4341:    fn write_all<'a>(&'a mut self, bytes: &'a [u8]) -> BackendIoFuture<'a, ()> {
+src/pgwire/tests.rs-4342-        Box::pin(async move {
+src/pgwire/tests.rs-4343-            if self.fail_writes {
+src/pgwire/tests.rs-4344-                return Err(io::Error::new(
+--
+src/pgwire/tests.rs-4599-        .open(path)
+src/pgwire/tests.rs-4600-        .expect("open WAL for corrupt tail append");
+src/pgwire/tests.rs-4601-    writeln!(file, "{{not valid json").expect("append corrupt WAL tail");
+src/pgwire/tests.rs:4602:    file.flush().expect("flush corrupt WAL tail");
+src/pgwire/tests.rs-4603-}
+src/pgwire/tests.rs-4604-
+src/pgwire/tests.rs-4605-fn startup_packet(user: &str, database: &str) -> Vec<u8> {
+--
+crates/protocol-mysql/tests/phase_g1_fixes.rs-706-        hs.extend_from_slice(&[0u8; 10]);
+crates/protocol-mysql/tests/phase_g1_fixes.rs-707-        hs.extend_from_slice(&[7u8; 13]);
+crates/protocol-mysql/tests/phase_g1_fixes.rs-708-        hs.extend_from_slice(b"caching_sha2_password\x00");
+crates/protocol-mysql/tests/phase_g1_fixes.rs:709:        up.write_all(&encode_packet(&hs, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs-710-        let mut buf = vec![0u8; 8192];
+crates/protocol-mysql/tests/phase_g1_fixes.rs-711-        loop {
+crates/protocol-mysql/tests/phase_g1_fixes.rs-712-            match tokio::time::timeout(Duration::from_secs(8), up.read(&mut buf)).await {
+--
+crates/protocol-mysql/tests/phase_g1_fixes.rs-748-    // ölçtüğümüz şey bağlantı değil, gönderilen ilk frame'in şekli.
+crates/protocol-mysql/tests/phase_g1_fixes.rs-749-    let script = format!(
+crates/protocol-mysql/tests/phase_g1_fixes.rs-750-        r#"import pymysql
+crates/protocol-mysql/tests/phase_g1_fixes.rs:751:print("PY DBG connecting PREFERRED to 127.0.0.1:{port}", flush=True)
+crates/protocol-mysql/tests/phase_g1_fixes.rs-752-try:
+crates/protocol-mysql/tests/phase_g1_fixes.rs-753-    conn = pymysql.connect(host='127.0.0.1', port={port}, user='u', password='p', database='testdb', connect_timeout=4, read_timeout=4, write_timeout=4, charset='utf8mb4')
+crates/protocol-mysql/tests/phase_g1_fixes.rs:754:    print("PY NOTE: connected (mock completed auth?) secure={}", conn._secure, flush=True)
+crates/protocol-mysql/tests/phase_g1_fixes.rs-755-except Exception as e:
+crates/protocol-mysql/tests/phase_g1_fixes.rs:756:    print(f"PY RAW client gave up: {{type(e).__name__}}: {{e}}", flush=True)
+crates/protocol-mysql/tests/phase_g1_fixes.rs-757-"#,
+crates/protocol-mysql/tests/phase_g1_fixes.rs-758-        port = tap_addr.port()
+crates/protocol-mysql/tests/phase_g1_fixes.rs-759-    );
+--
+crates/protocol-mysql/tests/phase_g1_fixes.rs-887-        hs.extend_from_slice(&[0u8; 10]);
+crates/protocol-mysql/tests/phase_g1_fixes.rs-888-        hs.extend_from_slice(&[7u8; 13]);
+crates/protocol-mysql/tests/phase_g1_fixes.rs-889-        hs.extend_from_slice(b"caching_sha2_password\x00");
+crates/protocol-mysql/tests/phase_g1_fixes.rs:890:        up.write_all(&encode_packet(&hs, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs-891-        // HSR'yi OKU (tap iletmeyecek — 0 byte kanıtı bu read'in timeout'u).
+crates/protocol-mysql/tests/phase_g1_fixes.rs:892:        let _ = up_tx.send(up);
+crates/protocol-mysql/tests/phase_g1_fixes.rs-893-    });
+crates/protocol-mysql/tests/phase_g1_fixes.rs-894-
+crates/protocol-mysql/tests/phase_g1_fixes.rs-895-    let mut client = TcpStream::connect(tap_addr).await.unwrap();
+--
+crates/protocol-mysql/tests/phase_g1_fixes.rs-906-    hsr.extend_from_slice(&[2u8; 20]);
+crates/protocol-mysql/tests/phase_g1_fixes.rs-907-    hsr.extend_from_slice(b"testdb\x00");
+crates/protocol-mysql/tests/phase_g1_fixes.rs-908-    hsr.extend_from_slice(b"caching_sha2_password\x00");
+crates/protocol-mysql/tests/phase_g1_fixes.rs:909:    client.write_all(&encode_packet(&hsr, 1)).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs-910-    println!("G1 RAW strict: plaintext HSR sent (no SSLRequest)");
+crates/protocol-mysql/tests/phase_g1_fixes.rs-911-
+crates/protocol-mysql/tests/phase_g1_fixes.rs-912-    let (seq, resp) = read_packet(&mut client).await;
+--
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1028-        hs.extend_from_slice(&[0u8; 10]);
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1029-        hs.extend_from_slice(&[7u8; 13]);
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1030-        hs.extend_from_slice(b"caching_sha2_password\x00");
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1031:        up.write_all(&encode_packet(&hs, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1032:        let _ = up_tx.send(up);
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1033-    });
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1034-
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1035-    let mut client = TcpStream::connect(tap_addr).await.unwrap();
+--
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1042-    ssl_req.push(45);
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1043-    ssl_req.extend_from_slice(&[0u8; 23]);
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1044-    assert_eq!(ssl_req.len(), 32);
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1045:    client.write_all(&encode_packet(&ssl_req, 1)).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1046-    println!("G1 RAW: synthetic SSLRequest sent (32B, CLIENT_SSL set, default config)");
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1047-
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1048-    let (seq, resp) = read_packet(&mut client).await;
+--
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1145-            0x2B, 0x72, 0x33, 0x29, 0x28, 0x78, 0x51, 0x0A, 0x26, 0x32, 0x4D, 0x36, 0x00,
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1146-        ]);
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1147-        hs.extend_from_slice(b"caching_sha2_password\x00");
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1148:        up.write_all(&encode_packet(&hs, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1149-        // Client'tan gelecek bir şeyi okumaya çalışma — test greeting'i
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1150-        // okuyup kapanır; mock tarafı relay sonlanınca düşer.
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1151-        let mut buf = vec![0u8; 1024];
+--
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1243-        r#"import pymysql
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1244-try:
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1245-    conn = pymysql.connect(host='127.0.0.1', port={port}, user='testuser', password='testpass', database='testdb', connect_timeout=5, read_timeout=5, write_timeout=5, charset='utf8mb4', ssl_disabled=True)
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1246:    print("PY UNEXPECTED: plaintext connected under enforcement", flush=True)
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1247-except Exception as e:
+crates/protocol-mysql/tests/phase_g1_fixes.rs:1248:    print(f"PY RAW strict denied as expected: {{type(e).__name__}}: {{e}}", flush=True)
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1249-"#,
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1250-        port = tap2.addr.port()
+crates/protocol-mysql/tests/phase_g1_fixes.rs-1251-    );
+--
+crates/protocol-mysql/tests/phase_f_hardening.rs-503-        hs.extend_from_slice(&[0u8; 10]);
+crates/protocol-mysql/tests/phase_f_hardening.rs-504-        hs.extend_from_slice(&[1u8; 13]);
+crates/protocol-mysql/tests/phase_f_hardening.rs-505-        hs.extend_from_slice(b"caching_sha2_password\x00");
+crates/protocol-mysql/tests/phase_f_hardening.rs:506:        up.write_all(&encode_packet(&hs, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs-507-        // Expect client handshake response (seq1), reply OK (seq2).
+crates/protocol-mysql/tests/phase_f_hardening.rs-508-        let mut hdr = [0u8; 4];
+crates/protocol-mysql/tests/phase_f_hardening.rs-509-        up.read_exact(&mut hdr).await.unwrap();
+--
+crates/protocol-mysql/tests/phase_f_hardening.rs-514-        // raw payload length + caps in a side channel is complex; the dedicated
+crates/protocol-mysql/tests/phase_f_hardening.rs-515-        // capability test below uses its own inline mock. Here just complete auth.
+crates/protocol-mysql/tests/phase_f_hardening.rs-516-        let ok = vec![0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00];
+crates/protocol-mysql/tests/phase_f_hardening.rs:517:        up.write_all(&encode_packet(&ok, 2)).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs:518:        let _ = up_tx.send(up);
+crates/protocol-mysql/tests/phase_f_hardening.rs-519-    });
+crates/protocol-mysql/tests/phase_f_hardening.rs-520-    // Raw client through the tap.
+crates/protocol-mysql/tests/phase_f_hardening.rs-521-    let mut client = TcpStream::connect(tap_addr).await.unwrap();
+--
+crates/protocol-mysql/tests/phase_f_hardening.rs-533-    hsr.extend_from_slice(&[2u8; 20]); // fake auth
+crates/protocol-mysql/tests/phase_f_hardening.rs-534-    hsr.extend_from_slice(b"testdb\x00");
+crates/protocol-mysql/tests/phase_f_hardening.rs-535-    hsr.extend_from_slice(b"caching_sha2_password\x00");
+crates/protocol-mysql/tests/phase_f_hardening.rs:536:    client.write_all(&encode_packet(&hsr, 1)).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs-537-    // Server OK.
+crates/protocol-mysql/tests/phase_f_hardening.rs-538-    let (seq_ok, ok_payload) = read_packet(&mut client).await;
+crates/protocol-mysql/tests/phase_f_hardening.rs-539-    assert_eq!(seq_ok, 2);
+--
+crates/protocol-mysql/tests/phase_f_hardening.rs-571-        v.extend_from_slice(b"SELECT 1");
+crates/protocol-mysql/tests/phase_f_hardening.rs-572-        v
+crates/protocol-mysql/tests/phase_f_hardening.rs-573-    };
+crates/protocol-mysql/tests/phase_f_hardening.rs:574:    client.write_all(&encode_packet(&q, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs-575-    // Mock upstream side: read the forwarded query.
+crates/protocol-mysql/tests/phase_f_hardening.rs-576-    let mut hdr = [0u8; 4];
+crates/protocol-mysql/tests/phase_f_hardening.rs-577-    tokio::time::timeout(Duration::from_secs(3), _upstream.read_exact(&mut hdr))
+--
+crates/protocol-mysql/tests/phase_f_hardening.rs-588-    assert_eq!(payload[0], 0x03);
+crates/protocol-mysql/tests/phase_f_hardening.rs-589-    // Reply OK so the client side stays in sync, then verify liveness.
+crates/protocol-mysql/tests/phase_f_hardening.rs-590-    let ok = vec![0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00];
+crates/protocol-mysql/tests/phase_f_hardening.rs:591:    _upstream.write_all(&encode_packet(&ok, 1)).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs-592-    let (seq, ok_back) = read_packet(&mut client).await;
+crates/protocol-mysql/tests/phase_f_hardening.rs-593-    assert_eq!(ok_back[0], 0x00);
+crates/protocol-mysql/tests/phase_f_hardening.rs-594-    println!(
+--
+crates/protocol-mysql/tests/phase_f_hardening.rs-609-        v.extend_from_slice(b"SELECT 1");
+crates/protocol-mysql/tests/phase_f_hardening.rs-610-        v
+crates/protocol-mysql/tests/phase_f_hardening.rs-611-    };
+crates/protocol-mysql/tests/phase_f_hardening.rs:612:    client.write_all(&encode_packet(&q, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs-613-    // Mock upstream reads the query...
+crates/protocol-mysql/tests/phase_f_hardening.rs-614-    let mut hdr = [0u8; 4];
+crates/protocol-mysql/tests/phase_f_hardening.rs-615-    tokio::time::timeout(Duration::from_secs(5), upstream.read_exact(&mut hdr))
+--
+crates/protocol-mysql/tests/phase_f_hardening.rs-624-    let mut infile_req = vec![0xFB];
+crates/protocol-mysql/tests/phase_f_hardening.rs-625-    infile_req.extend_from_slice(b"/etc/passwd");
+crates/protocol-mysql/tests/phase_f_hardening.rs-626-    upstream
+crates/protocol-mysql/tests/phase_f_hardening.rs:627:        .write_all(&encode_packet(&infile_req, 1))
+crates/protocol-mysql/tests/phase_f_hardening.rs-628-        .await
+crates/protocol-mysql/tests/phase_f_hardening.rs-629-        .unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs-630-    println!("F1 RAW: mock upstream sent 0xFB LOCAL INFILE Request (seq 1)");
+--
+crates/protocol-mysql/tests/phase_f_hardening.rs-955-    ] {
+crates/protocol-mysql/tests/phase_f_hardening.rs-956-        let (mut client, mut upstream, _) = mock_handshake_pair().await;
+crates/protocol-mysql/tests/phase_f_hardening.rs-957-        // Synthetic replication command (minimal payload: command byte only).
+crates/protocol-mysql/tests/phase_f_hardening.rs:958:        client.write_all(&encode_packet(&[byte], 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs-959-        println!("F3 RAW synthetic: sent {} ({:#04x})", name, byte);
+crates/protocol-mysql/tests/phase_f_hardening.rs-960-        let (seq, resp) = read_packet(&mut client).await;
+crates/protocol-mysql/tests/phase_f_hardening.rs-961-        println!(
+--
+crates/protocol-mysql/tests/phase_f_hardening.rs-987-            v.extend_from_slice(b"SELECT 1");
+crates/protocol-mysql/tests/phase_f_hardening.rs-988-            v
+crates/protocol-mysql/tests/phase_f_hardening.rs-989-        };
+crates/protocol-mysql/tests/phase_f_hardening.rs:990:        client.write_all(&encode_packet(&q, 0)).await.unwrap();
+crates/protocol-mysql/tests/phase_f_hardening.rs-991-        let mut hdr = [0u8; 4];
+crates/protocol-mysql/tests/phase_f_hardening.rs-992-        tokio::time::timeout(Duration::from_secs(3), upstream.read_exact(&mut hdr))
+crates/protocol-mysql/tests/phase_f_hardening.rs-993-            .await
+--
+src/pgwire/session.rs-119-        cx: &mut Context<'_>,
+src/pgwire/session.rs-120-        buf: &mut ReadBuf<'_>,
+src/pgwire/session.rs-121-    ) -> Poll<io::Result<()>> {
+src/pgwire/session.rs:122:        match self.get_mut() {
+src/pgwire/session.rs-123-            Self::Plain(stream) => Pin::new(stream).poll_read(cx, buf),
+src/pgwire/session.rs-124-            Self::Tls(stream) => Pin::new(stream).poll_read(cx, buf),
+src/pgwire/session.rs-125-            Self::Upgrading => Poll::Ready(Err(io::Error::new(
+--
+src/pgwire/session.rs-131-}
+src/pgwire/session.rs-132-
+src/pgwire/session.rs-133-impl AsyncWrite for PgwireClientStream {
+src/pgwire/session.rs:134:    fn poll_write(
+src/pgwire/session.rs-135-        self: Pin<&mut Self>,
+src/pgwire/session.rs-136-        cx: &mut Context<'_>,
+src/pgwire/session.rs-137-        bytes: &[u8],
+src/pgwire/session.rs-138-    ) -> Poll<io::Result<usize>> {
+src/pgwire/session.rs:139:        match self.get_mut() {
+src/pgwire/session.rs:140:            Self::Plain(stream) => Pin::new(stream).poll_write(cx, bytes),
+src/pgwire/session.rs:141:            Self::Tls(stream) => Pin::new(stream).poll_write(cx, bytes),
+src/pgwire/session.rs-142-            Self::Upgrading => Poll::Ready(Err(io::Error::new(
+src/pgwire/session.rs-143-                io::ErrorKind::NotConnected,
+src/pgwire/session.rs-144-                "PostgreSQL client TLS upgrade is not complete",
+--
+src/pgwire/session.rs-146-        }
+src/pgwire/session.rs-147-    }
+src/pgwire/session.rs-148-
+src/pgwire/session.rs:149:    fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+src/pgwire/session.rs:150:        match self.get_mut() {
+src/pgwire/session.rs:151:            Self::Plain(stream) => Pin::new(stream).poll_flush(cx),
+src/pgwire/session.rs:152:            Self::Tls(stream) => Pin::new(stream).poll_flush(cx),
+src/pgwire/session.rs-153-            Self::Upgrading => Poll::Ready(Err(io::Error::new(
+src/pgwire/session.rs-154-                io::ErrorKind::NotConnected,
+src/pgwire/session.rs-155-                "PostgreSQL client TLS upgrade is not complete",
+--
+src/pgwire/session.rs-158-    }
+src/pgwire/session.rs-159-
+src/pgwire/session.rs-160-    fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+src/pgwire/session.rs:161:        match self.get_mut() {
+src/pgwire/session.rs-162-            Self::Plain(stream) => Pin::new(stream).poll_shutdown(cx),
+src/pgwire/session.rs-163-            Self::Tls(stream) => Pin::new(stream).poll_shutdown(cx),
+src/pgwire/session.rs-164-            Self::Upgrading => Poll::Ready(Err(io::Error::new(
+--
+src/pgwire/session.rs-269-            session.transaction_state = PgSessionState::Closed;
+src/pgwire/session.rs-270-            return Ok(());
+src/pgwire/session.rs-271-        }
+src/pgwire/session.rs:272:        let (mut client_reader, mut client_writer) = tokio::io::split(client_stream);
+src/pgwire/session.rs-273-
+src/pgwire/session.rs-274-        loop {
+src/pgwire/session.rs-275-            if session.search_path_unsafe() {
+--
+src/pgwire/session.rs-376-                self.handle_simple_query(client, backend, query).await
+src/pgwire/session.rs-377-            }
+src/pgwire/session.rs-378-            FrontendMessageKind::Terminate => {
+src/pgwire/session.rs:379:                let _ = backend.write_all(&frame.raw).await;
+src/pgwire/session.rs-380-                Ok(SessionControl::Close)
+src/pgwire/session.rs-381-            }
+src/pgwire/session.rs-382-            FrontendMessageKind::Unsupported(UnsupportedFrontendMessage::ExtendedQuery {
+--
+src/pgwire/session.rs-912-        W: AsyncWrite + Unpin + Send,
+src/pgwire/session.rs-913-        B: BackendTransport,
+src/pgwire/session.rs-914-    {
+src/pgwire/session.rs:915:        if let Err(error) = backend.write_all(&query.original_frame).await {
+src/pgwire/session.rs-916-            self.transaction_state = PgSessionState::ExecutionUnknown;
+src/pgwire/session.rs-917-            let request_id = Uuid::new_v4().to_string();
+src/pgwire/session.rs-918-            let err = pg_error(
+--
+src/pgwire/session.rs-934-            };
+src/pgwire/session.rs-935-            self.observe_backend_parameter_status(&frame);
+src/pgwire/session.rs-936-            if self.search_path_unsafe() {
+src/pgwire/session.rs:937:                client.write_all(&frame.raw).await.ok();
+src/pgwire/session.rs:938:                client.flush().await.ok();
+src/pgwire/session.rs-939-                self.close_unsafe_search_path(client).await?;
+src/pgwire/session.rs-940-                return Ok(SessionControl::Close);
+src/pgwire/session.rs-941-            }
+src/pgwire/session.rs-942-            let ready_status = ready_for_query_status(&frame);
+src/pgwire/session.rs:943:            client.write_all(&frame.raw).await?;
+src/pgwire/session.rs:944:            client.flush().await.ok();
+src/pgwire/session.rs-945-            if let Some(status) = ready_status {
+src/pgwire/session.rs-946-                self.observe_ready_for_query_status(status);
+src/pgwire/session.rs-947-                return Ok(SessionControl::Continue);
+--
+src/pgwire/session.rs-1652-            b'D' => self.handle_extended_describe(client, backend, frame).await,
+src/pgwire/session.rs-1653-            b'E' => self.handle_extended_execute(client, backend, frame).await,
+src/pgwire/session.rs-1654-            b'S' => self.handle_extended_sync(client, backend, &frame).await,
+src/pgwire/session.rs:1655:            b'H' => self.handle_extended_flush(client, backend, &frame).await,
+src/pgwire/session.rs-1656-            b'C' => self.handle_extended_close(client, backend, frame).await,
+src/pgwire/session.rs-1657-            _ => {
+src/pgwire/session.rs-1658-                self.handle_unsupported_frontend(
+--
+src/pgwire/session.rs-1712-            .queue_forward_until(BackendResponseBoundary::Parse {
+src/pgwire/session.rs-1713-                statement_name: parse.statement_name,
+src/pgwire/session.rs-1714-            });
+src/pgwire/session.rs:1715:        backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs-1716-        Ok(SessionControl::Continue)
+src/pgwire/session.rs-1717-    }
+src/pgwire/session.rs-1718-
+--
+src/pgwire/session.rs-2004-            .queue_forward_until(BackendResponseBoundary::Bind {
+src/pgwire/session.rs-2005-                portal_name: bind.portal_name,
+src/pgwire/session.rs-2006-            });
+src/pgwire/session.rs:2007:        backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs-2008-        Ok(SessionControl::Continue)
+src/pgwire/session.rs-2009-    }
+src/pgwire/session.rs-2010-
+--
+src/pgwire/session.rs-2291-            .queue_forward_until(BackendResponseBoundary::Bind {
+src/pgwire/session.rs-2292-                portal_name: bind.portal_name.clone(),
+src/pgwire/session.rs-2293-            });
+src/pgwire/session.rs:2294:        backend.write_all(frame_raw).await?;
+src/pgwire/session.rs-2295-        Ok(SessionControl::Continue)
+src/pgwire/session.rs-2296-    }
+src/pgwire/session.rs-2297-
+--
+src/pgwire/session.rs-2411-            .queue_forward_until(BackendResponseBoundary::Bind {
+src/pgwire/session.rs-2412-                portal_name: bind.portal_name.clone(),
+src/pgwire/session.rs-2413-            });
+src/pgwire/session.rs:2414:        backend.write_all(frame_raw).await?;
+src/pgwire/session.rs-2415-        Ok(SessionControl::Continue)
+src/pgwire/session.rs-2416-    }
+src/pgwire/session.rs-2417-
+--
+src/pgwire/session.rs-2459-                .await;
+src/pgwire/session.rs-2460-        }
+src/pgwire/session.rs-2461-
+src/pgwire/session.rs:2462:        backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs-2463-        self.extended.mark_execute();
+src/pgwire/session.rs-2464-        let (transaction_action, sql_prepared_action) =
+src/pgwire/session.rs-2465-            self.extended.execution_actions(&execute.portal_name);
+--
+src/pgwire/session.rs-2512-                .await;
+src/pgwire/session.rs-2513-        }
+src/pgwire/session.rs-2514-
+src/pgwire/session.rs:2515:        backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs-2516-        self.extended
+src/pgwire/session.rs-2517-            .queue_forward_until(BackendResponseBoundary::Describe);
+src/pgwire/session.rs-2518-        Ok(SessionControl::Continue)
+--
+src/pgwire/session.rs-2552-            CloseTarget::Portal(name) => self.extended.remove_portal(name),
+src/pgwire/session.rs-2553-        }
+src/pgwire/session.rs-2554-
+src/pgwire/session.rs:2555:        backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs-2556-        self.extended
+src/pgwire/session.rs-2557-            .queue_forward_until(BackendResponseBoundary::Close);
+src/pgwire/session.rs-2558-        Ok(SessionControl::Continue)
+src/pgwire/session.rs-2559-    }
+src/pgwire/session.rs-2560-
+src/pgwire/session.rs:2561:    async fn handle_extended_flush<W, B>(
+src/pgwire/session.rs-2562-        &mut self,
+src/pgwire/session.rs-2563-        client: &mut W,
+src/pgwire/session.rs-2564-        backend: &mut B,
+--
+src/pgwire/session.rs-2568-        W: AsyncWrite + Unpin + Send,
+src/pgwire/session.rs-2569-        B: BackendTransport,
+src/pgwire/session.rs-2570-    {
+src/pgwire/session.rs:2571:        backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs-2572-        if self.extended.has_pending_frontend_responses() {
+src/pgwire/session.rs-2573-            self.drain_extended_backend_until(
+src/pgwire/session.rs-2574-                client,
+--
+src/pgwire/session.rs-2590-        W: AsyncWrite + Unpin + Send,
+src/pgwire/session.rs-2591-        B: BackendTransport,
+src/pgwire/session.rs-2592-    {
+src/pgwire/session.rs:2593:        backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs-2594-        self.drain_extended_backend_until(client, backend, ExtendedDrainTarget::ReadyForQuery)
+src/pgwire/session.rs-2595-            .await?;
+src/pgwire/session.rs-2596-        self.extended.reset_after_sync();
+--
+src/pgwire/session.rs-2638-            });
+src/pgwire/session.rs-2639-
+src/pgwire/session.rs-2640-        let abort = build_execute_frame(&fake_portal_name, 0);
+src/pgwire/session.rs:2641:        backend.write_all(&abort).await?;
+src/pgwire/session.rs-2642-        Ok(SessionControl::Continue)
+src/pgwire/session.rs-2643-    }
+src/pgwire/session.rs-2644-
+--
+src/pgwire/session.rs-2716-                }) = self.extended.response_queue.pop_front()
+src/pgwire/session.rs-2717-                {
+src/pgwire/session.rs-2718-                    let _ = (sqlstate, message, audit_id);
+src/pgwire/session.rs:2719:                    client.write_all(&error.to_bytes()).await?;
+src/pgwire/session.rs:2720:                    client.flush().await?;
+src/pgwire/session.rs-2721-                    return Ok(BackendFrameAction::SyntheticErrorReplaced);
+src/pgwire/session.rs-2722-                }
+src/pgwire/session.rs-2723-                return Ok(BackendFrameAction::SyntheticErrorReplaced);
+--
+src/pgwire/session.rs-2725-
+src/pgwire/session.rs-2726-            let sqlstate = backend_error_sqlstate(&frame.payload);
+src/pgwire/session.rs-2727-            let redacted = redacted_backend_error(sqlstate);
+src/pgwire/session.rs:2728:            client.write_all(&redacted.to_bytes()).await?;
+src/pgwire/session.rs:2729:            client.flush().await?;
+src/pgwire/session.rs-2730-            self.extended.frontend_discard_until_sync = true;
+src/pgwire/session.rs-2731-            self.extended.rollback_pending_frontend_state();
+src/pgwire/session.rs-2732-            return Ok(BackendFrameAction::Forwarded);
+src/pgwire/session.rs-2733-        }
+src/pgwire/session.rs-2734-
+src/pgwire/session.rs:2735:        client.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2736:        client.flush().await?;
+src/pgwire/session.rs-2737-        if let Some(BackendResponseBoundary::Execute {
+src/pgwire/session.rs-2738-            transaction_action,
+src/pgwire/session.rs-2739-            sql_prepared_action,
+--
+src/pgwire/session.rs-2780-                            "SSLRequest received but AXIS client-certificate TLS is not configured"
+src/pgwire/session.rs-2781-                        )
+src/pgwire/session.rs-2782-                    })?;
+src/pgwire/session.rs:2783:                    client.write_all(b"S").await?;
+src/pgwire/session.rs:2784:                    client.flush().await?;
+src/pgwire/session.rs-2785-                    client.accept_tls(acceptor).await?;
+src/pgwire/session.rs-2786-                    self.log_connection_event(
+src/pgwire/session.rs-2787-                        AuditEventType::PgwireConnectionAccepted,
+--
+src/pgwire/session.rs-2794-                    )?;
+src/pgwire/session.rs-2795-                }
+src/pgwire/session.rs-2796-                StartupKind::SslRequest if config.lab_mode => {
+src/pgwire/session.rs:2797:                    client.write_all(b"N").await?;
+src/pgwire/session.rs-2798-                    self.log_connection_event(
+src/pgwire/session.rs-2799-                        AuditEventType::PgwireUnsupportedProtocol,
+src/pgwire/session.rs-2800-                        json!({
+--
+src/pgwire/session.rs-2919-                    self.observe_backend_parameter_status(&frame);
+src/pgwire/session.rs-2920-                    if let Some(backend_key) = parse_backend_key_data(&frame)? {
+src/pgwire/session.rs-2921-                        let proxy_frame = self.intercept_backend_key_data(backend_key, config)?;
+src/pgwire/session.rs:2922:                        client.write_all(&proxy_frame).await?;
+src/pgwire/session.rs:2923:                        client.flush().await?;
+src/pgwire/session.rs-2924-                        continue;
+src/pgwire/session.rs-2925-                    }
+src/pgwire/session.rs-2926-                    if let Some(status) = ready_for_query_status(&frame) {
+--
+src/pgwire/session.rs-2936-                                .await?;
+src/pgwire/session.rs-2937-                            return Err(error);
+src/pgwire/session.rs-2938-                        }
+src/pgwire/session.rs:2939:                        client.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2940:                        client.flush().await?;
+src/pgwire/session.rs-2941-                        break;
+src/pgwire/session.rs-2942-                    }
+src/pgwire/session.rs:2943:                    client.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2944:                    client.flush().await?;
+src/pgwire/session.rs-2945-                }
+src/pgwire/session.rs-2946-                client_frame = read_frontend_frame(client, self.max_frontend_frame_len()) => {
+src/pgwire/session.rs-2947-                    let Some(frame) = client_frame? else {
+--
+src/pgwire/session.rs-2961-                                .await?;
+src/pgwire/session.rs-2962-                            return Err(error);
+src/pgwire/session.rs-2963-                        }
+src/pgwire/session.rs:2964:                        backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs-2965-                    } else if frame.tag == b'X' {
+src/pgwire/session.rs:2966:                        backend.write_all(&frame.raw).await.ok();
+src/pgwire/session.rs-2967-                        bail!("client terminated during startup/auth pass-through");
+src/pgwire/session.rs-2968-                    } else {
+src/pgwire/session.rs-2969-                        bail!("unsupported frontend message during startup/auth pass-through");
+--
+src/pgwire/session.rs-3235-            return self.emit_audit_fail_closed(client, context, &error).await;
+src/pgwire/session.rs-3236-        }
+src/pgwire/session.rs-3237-
+src/pgwire/session.rs:3238:        if let Err(error) = backend.write_all(original_frame).await {
+src/pgwire/session.rs-3239-            self.transaction_state = PgSessionState::ExecutionUnknown;
+src/pgwire/session.rs-3240-            self.try_log(pgwire_event(
+src/pgwire/session.rs-3241-                context,
+--
+src/pgwire/session.rs-3324-
+src/pgwire/session.rs-3325-            self.observe_backend_parameter_status(&frame);
+src/pgwire/session.rs-3326-            if self.search_path_unsafe() {
+src/pgwire/session.rs:3327:                client.write_all(&frame.raw).await.ok();
+src/pgwire/session.rs:3328:                client.flush().await.ok();
+src/pgwire/session.rs-3329-                self.close_unsafe_search_path(client).await?;
+src/pgwire/session.rs-3330-                return Ok(SessionControl::Close);
+src/pgwire/session.rs-3331-            }
+--
+src/pgwire/session.rs-3335-            }
+src/pgwire/session.rs-3336-
+src/pgwire/session.rs-3337-            let ready_status = ready_for_query_status(&frame);
+src/pgwire/session.rs:3338:            if client.write_all(&frame.raw).await.is_err() {
+src/pgwire/session.rs-3339-                self.transaction_state = PgSessionState::ExecutionUnknown;
+src/pgwire/session.rs-3340-                return Ok(SessionControl::Close);
+src/pgwire/session.rs-3341-            }
+src/pgwire/session.rs:3342:            client.flush().await.ok();
+src/pgwire/session.rs-3343-
+src/pgwire/session.rs-3344-            if let Some(status) = ready_status {
+src/pgwire/session.rs-3345-                self.observe_ready_for_query_status(status);
+--
+src/pgwire/session.rs-3675-            None,
+src/pgwire/session.rs-3676-        );
+src/pgwire/session.rs-3677-        write_error(client, &err).await?;
+src/pgwire/session.rs:3678:        client.flush().await?;
+src/pgwire/session.rs-3679-        Ok(())
+src/pgwire/session.rs-3680-    }
+src/pgwire/session.rs-3681-
+--
+src/pgwire/session.rs-3716-        ))?;
+src/pgwire/session.rs-3717-
+src/pgwire/session.rs-3718-        let rollback = build_simple_query_frame("ROLLBACK");
+src/pgwire/session.rs:3719:        if let Err(error) = backend.write_all(&rollback).await {
+src/pgwire/session.rs-3720-            self.transaction_state = PgSessionState::ExecutionUnknown;
+src/pgwire/session.rs-3721-            self.try_log(create_audit_event(
+src/pgwire/session.rs-3722-                context,
+--
+src/pgwire/session.rs-4429-            None,
+src/pgwire/session.rs-4430-        );
+src/pgwire/session.rs-4431-        write_error(client, &err).await?;
+src/pgwire/session.rs:4432:        client.flush().await?;
+src/pgwire/session.rs-4433-        self.log_connection_event(
+src/pgwire/session.rs-4434-            AuditEventType::PgwireConnectionClosed,
+src/pgwire/session.rs-4435-            json!({
+--
+src/pgwire/session.rs-4637-// bodies, ALTER ROLE defaults, ...) fails the session closed.
+src/pgwire/session.rs-4638-fn search_path_matches_public_assumption(value: &str) -> bool {
+src/pgwire/session.rs-4639-    let normalized = value
+src/pgwire/session.rs:4640:        .split(',')
+src/pgwire/session.rs-4641-        .map(str::trim)
+src/pgwire/session.rs-4642-        .collect::<Vec<_>>()
+src/pgwire/session.rs-4643-        .join(",");
+--
+src/pgwire/responder.rs-37-where
+src/pgwire/responder.rs-38-    W: AsyncWrite + Unpin,
+src/pgwire/responder.rs-39-{
+src/pgwire/responder.rs:40:    writer.write_all(&error.to_bytes()).await
+src/pgwire/responder.rs-41-}
+src/pgwire/responder.rs-42-
+src/pgwire/responder.rs-43-pub async fn write_error_and_ready<W>(
+--
+src/pgwire/responder.rs-50-{
+src/pgwire/responder.rs-51-    write_error(writer, error).await?;
+src/pgwire/responder.rs-52-    if let Some(status) = state.ready_for_query_byte() {
+src/pgwire/responder.rs:53:        writer.write_all(&ready_for_query(status)).await?;
+src/pgwire/responder.rs-54-    }
+src/pgwire/responder.rs:55:    writer.flush().await
+src/pgwire/responder.rs-56-}
+src/pgwire/responder.rs-57-
+src/pgwire/responder.rs-58-pub fn ready_for_query(status: u8) -> Vec<u8> {
+--
+src/pgwire/interceptor.rs-206-        }),
+src/pgwire/interceptor.rs-207-        b'H' => FrontendMessageKind::Unsupported(UnsupportedFrontendMessage::ExtendedQuery {
+src/pgwire/interceptor.rs-208-            tag: frame.tag,
+src/pgwire/interceptor.rs:209:            name: "flush",
+src/pgwire/interceptor.rs-210-        }),
+src/pgwire/interceptor.rs-211-        b'C' => FrontendMessageKind::Unsupported(UnsupportedFrontendMessage::ExtendedQuery {
+src/pgwire/interceptor.rs-212-            tag: frame.tag,
+--
+src/pgwire/interceptor.rs-276-
+src/pgwire/interceptor.rs-277-fn parse_startup_params(payload: &[u8]) -> StartupParams {
+src/pgwire/interceptor.rs-278-    let mut params = StartupParams::default();
+src/pgwire/interceptor.rs:279:    let mut parts = payload.split(|byte| *byte == 0);
+src/pgwire/interceptor.rs-280-    while let Some(key) = parts.next() {
+src/pgwire/interceptor.rs-281-        if key.is_empty() {
+src/pgwire/interceptor.rs-282-            break;
+--
+src/pgwire/forwarder.rs-17-}
+src/pgwire/forwarder.rs-18-
+src/pgwire/forwarder.rs-19-pub trait BackendTransport: Send {
+src/pgwire/forwarder.rs:20:    fn write_all<'a>(&'a mut self, bytes: &'a [u8]) -> BackendIoFuture<'a, ()>;
+src/pgwire/forwarder.rs-21-    fn read_frame<'a>(&'a mut self) -> BackendIoFuture<'a, Option<BackendFrame>>;
+src/pgwire/forwarder.rs-22-    fn bytes_written(&self) -> usize;
+src/pgwire/forwarder.rs-23-    /// Graceful upstream teardown. Half-closes the write side (so the backend
+--
+src/pgwire/forwarder.rs-43-    }
+src/pgwire/forwarder.rs-44-
+src/pgwire/forwarder.rs-45-    pub async fn write_startup_packet(&mut self, bytes: &[u8]) -> io::Result<()> {
+src/pgwire/forwarder.rs:46:        self.stream.write_all(bytes).await?;
+src/pgwire/forwarder.rs-47-        self.bytes_written += bytes.len();
+src/pgwire/forwarder.rs-48-        Ok(())
+src/pgwire/forwarder.rs-49-    }
+src/pgwire/forwarder.rs-50-}
+src/pgwire/forwarder.rs-51-
+src/pgwire/forwarder.rs-52-impl BackendTransport for BackendForwarder {
+src/pgwire/forwarder.rs:53:    fn write_all<'a>(&'a mut self, bytes: &'a [u8]) -> BackendIoFuture<'a, ()> {
+src/pgwire/forwarder.rs-54-        Box::pin(async move {
+src/pgwire/forwarder.rs:55:            self.stream.write_all(bytes).await?;
+src/pgwire/forwarder.rs-56-            self.bytes_written += bytes.len();
+src/pgwire/forwarder.rs-57-            Ok(())
+src/pgwire/forwarder.rs-58-        })
+--
+src/pgwire/extended/messages.rs-312-}
+src/pgwire/extended/messages.rs-313-
+src/pgwire/extended/messages.rs-314-#[cfg(test)]
+src/pgwire/extended/messages.rs:315:pub fn build_flush_frame() -> Vec<u8> {
+src/pgwire/extended/messages.rs-316-    build_frontend_frame(b'H', &[])
+src/pgwire/extended/messages.rs-317-}
+src/pgwire/extended/messages.rs-318-
+--
+src/pgwire/cancel.rs-152-        self.purge_expired();
+src/pgwire/cancel.rs-153-        let mut entries = self
+src/pgwire/cancel.rs-154-            .entries
+src/pgwire/cancel.rs:155:            .write()
+src/pgwire/cancel.rs:156:            .unwrap_or_else(|poisoned| poisoned.into_inner());
+src/pgwire/cancel.rs-157-
+src/pgwire/cancel.rs-158-        for _ in 0..16 {
+src/pgwire/cancel.rs-159-            let proxy_key = random_proxy_key()?;
+--
+src/pgwire/cancel.rs-199-        let entry = self
+src/pgwire/cancel.rs-200-            .entries
+src/pgwire/cancel.rs-201-            .read()
+src/pgwire/cancel.rs:202:            .unwrap_or_else(|poisoned| poisoned.into_inner())
+src/pgwire/cancel.rs-203-            .get(&proxy_key)
+src/pgwire/cancel.rs-204-            .cloned();
+src/pgwire/cancel.rs-205-        let Some(entry) = entry else {
+--
+src/pgwire/cancel.rs-210-        let mut state = entry
+src/pgwire/cancel.rs-211-            .state
+src/pgwire/cancel.rs-212-            .lock()
+src/pgwire/cancel.rs:213:            .unwrap_or_else(|poisoned| poisoned.into_inner());
+src/pgwire/cancel.rs-214-        if !state.active {
+src/pgwire/cancel.rs-215-            return CancelResolution::Rejected(CancelRejectReason::SessionClosed);
+src/pgwire/cancel.rs-216-        }
+--
+src/pgwire/cancel.rs-234-        let entry = self
+src/pgwire/cancel.rs-235-            .entries
+src/pgwire/cancel.rs-236-            .read()
+src/pgwire/cancel.rs:237:            .unwrap_or_else(|poisoned| poisoned.into_inner())
+src/pgwire/cancel.rs-238-            .get(&proxy_key)
+src/pgwire/cancel.rs-239-            .cloned();
+src/pgwire/cancel.rs-240-        entry.is_some_and(|entry| {
+src/pgwire/cancel.rs-241-            let state = entry
+src/pgwire/cancel.rs-242-                .state
+src/pgwire/cancel.rs-243-                .lock()
+src/pgwire/cancel.rs:244:                .unwrap_or_else(|poisoned| poisoned.into_inner());
+src/pgwire/cancel.rs-245-            state.active && entry.expires_at > Instant::now()
+src/pgwire/cancel.rs-246-        })
+src/pgwire/cancel.rs-247-    }
+--
+src/pgwire/cancel.rs-254-        let now = Instant::now();
+src/pgwire/cancel.rs-255-        let mut entries = self
+src/pgwire/cancel.rs-256-            .entries
+src/pgwire/cancel.rs:257:            .write()
+src/pgwire/cancel.rs:258:            .unwrap_or_else(|poisoned| poisoned.into_inner());
+src/pgwire/cancel.rs-259-        entries.retain(|_, entry| {
+src/pgwire/cancel.rs-260-            if entry.expires_at > now {
+src/pgwire/cancel.rs-261-                return true;
+--
+src/pgwire/cancel.rs-263-            entry
+src/pgwire/cancel.rs-264-                .state
+src/pgwire/cancel.rs-265-                .lock()
+src/pgwire/cancel.rs:266:                .unwrap_or_else(|poisoned| poisoned.into_inner())
+src/pgwire/cancel.rs-267-                .active = false;
+src/pgwire/cancel.rs-268-            false
+src/pgwire/cancel.rs-269-        });
+--
+src/pgwire/cancel.rs-273-    pub fn len(&self) -> usize {
+src/pgwire/cancel.rs-274-        self.entries
+src/pgwire/cancel.rs-275-            .read()
+src/pgwire/cancel.rs:276:            .unwrap_or_else(|poisoned| poisoned.into_inner())
+src/pgwire/cancel.rs-277-            .len()
+src/pgwire/cancel.rs-278-    }
+src/pgwire/cancel.rs-279-
+--
+src/pgwire/cancel.rs-285-    fn remove_entry(&self, proxy_key: CancelKey) {
+src/pgwire/cancel.rs-286-        let entry = self
+src/pgwire/cancel.rs-287-            .entries
+src/pgwire/cancel.rs:288:            .write()
+src/pgwire/cancel.rs:289:            .unwrap_or_else(|poisoned| poisoned.into_inner())
+src/pgwire/cancel.rs-290-            .remove(&proxy_key);
+src/pgwire/cancel.rs-291-        if let Some(entry) = entry {
+src/pgwire/cancel.rs-292-            entry
+src/pgwire/cancel.rs-293-                .state
+src/pgwire/cancel.rs-294-                .lock()
+src/pgwire/cancel.rs:295:                .unwrap_or_else(|poisoned| poisoned.into_inner())
+src/pgwire/cancel.rs-296-                .active = false;
+src/pgwire/cancel.rs-297-        }
+src/pgwire/cancel.rs-298-    }
+--
+src/pgwire/cancel.rs-302-        let mut windows = self
+src/pgwire/cancel.rs-303-            .rate_windows
+src/pgwire/cancel.rs-304-            .lock()
+src/pgwire/cancel.rs:305:            .unwrap_or_else(|poisoned| poisoned.into_inner());
+src/pgwire/cancel.rs-306-        windows.retain(|_, window| {
+src/pgwire/cancel.rs-307-            now.duration_since(window.started_at) < self.rate_limit_window.saturating_mul(2)
+src/pgwire/cancel.rs-308-        });
+--
+src/pgwire/cancel.rs-376-    timeout(CANCEL_BACKEND_TIMEOUT, async {
+src/pgwire/cancel.rs-377-        let mut stream = connector.connect().await?;
+src/pgwire/cancel.rs-378-        stream
+src/pgwire/cancel.rs:379:            .write_all(&build_cancel_request(target.backend_key))
+src/pgwire/cancel.rs-380-            .await?;
+src/pgwire/cancel.rs-381-        // Drain inbound data FIRST: PostgreSQL's cancel handler will
+src/pgwire/cancel.rs-382-        // acknowledge the CancelRequest and close. Consume all remaining
+--
+crates/protocol-mysql/tests/phase5a_effects.rs-303-    greeting.extend_from_slice(&((flags >> 16) as u16).to_le_bytes());
+crates/protocol-mysql/tests/phase5a_effects.rs-304-    greeting.extend_from_slice(&[0; 11]);
+crates/protocol-mysql/tests/phase5a_effects.rs-305-    server
+crates/protocol-mysql/tests/phase5a_effects.rs:306:        .write_all(&encode_packet(&greeting, 0))
+crates/protocol-mysql/tests/phase5a_effects.rs-307-        .await
+crates/protocol-mysql/tests/phase5a_effects.rs-308-        .unwrap();
+crates/protocol-mysql/tests/phase5a_effects.rs-309-    assert_eq!(read_packet(&mut client).await[4], 0x0a);
+--
+crates/protocol-mysql/tests/phase5a_effects.rs-311-    login[..4].copy_from_slice(&flags.to_le_bytes());
+crates/protocol-mysql/tests/phase5a_effects.rs-312-    login[8] = 45;
+crates/protocol-mysql/tests/phase5a_effects.rs-313-    login.extend_from_slice(b"case\0\0testdb\0");
+crates/protocol-mysql/tests/phase5a_effects.rs:314:    client.write_all(&encode_packet(&login, 1)).await.unwrap();
+crates/protocol-mysql/tests/phase5a_effects.rs-315-    assert_eq!(read_packet(&mut server).await[4..], login);
+crates/protocol-mysql/tests/phase5a_effects.rs:316:    server.write_all(&encode_packet(OK, 2)).await.unwrap();
+crates/protocol-mysql/tests/phase5a_effects.rs-317-    assert_eq!(read_packet(&mut client).await[4..], *OK);
+crates/protocol-mysql/tests/phase5a_effects.rs-318-    (client, server, relay)
+crates/protocol-mysql/tests/phase5a_effects.rs-319-}
+--
+crates/protocol-mysql/tests/phase5a_effects.rs-341-    let (mut client, server, relay) = mock_relay(config).await;
+crates/protocol-mysql/tests/phase5a_effects.rs-342-    for sql in [SQL.to_owned(), format!("SELECT 1; {SQL}; SELECT 1 AS ok")] {
+crates/protocol-mysql/tests/phase5a_effects.rs-343-        let query = encode_packet(&payload(&sql), 0);
+crates/protocol-mysql/tests/phase5a_effects.rs:344:        client.write_all(&query).await.unwrap();
+crates/protocol-mysql/tests/phase5a_effects.rs-345-        let error = read_packet(&mut client).await;
+crates/protocol-mysql/tests/phase5a_effects.rs-346-        assert_eq!(error[4], 0xff);
+crates/protocol-mysql/tests/phase5a_effects.rs-347-        let message = String::from_utf8_lossy(&error[13..]);
+--
+crates/protocol-mysql/tests/phase5a_effects.rs-370-    assert!(!config.engine_safety.enabled);
+crates/protocol-mysql/tests/phase5a_effects.rs-371-    let (mut client, mut server, relay) = mock_relay(config).await;
+crates/protocol-mysql/tests/phase5a_effects.rs-372-    let raw_packet = encode_packet(&payload(SQL), 0);
+crates/protocol-mysql/tests/phase5a_effects.rs:373:    client.write_all(&raw_packet).await.unwrap();
+crates/protocol-mysql/tests/phase5a_effects.rs-374-    let review = timeout(STEP, rx.recv()).await.unwrap().unwrap();
+crates/protocol-mysql/tests/phase5a_effects.rs-375-    assert_eq!(
+crates/protocol-mysql/tests/phase5a_effects.rs-376-        review.payload.wire_hash,
+--
+crates/protocol-mysql/tests/phase5a_effects.rs-435-            .await
+crates/protocol-mysql/tests/phase5a_effects.rs-436-    );
+crates/protocol-mysql/tests/phase5a_effects.rs-437-    assert_eq!(read_packet(&mut server).await, raw_packet);
+crates/protocol-mysql/tests/phase5a_effects.rs:438:    server.write_all(&encode_packet(OK, 1)).await.unwrap();
+crates/protocol-mysql/tests/phase5a_effects.rs-439-    assert_eq!(read_packet(&mut client).await[4..], *OK);
+crates/protocol-mysql/tests/phase5a_effects.rs-440-    println!(
+crates/protocol-mysql/tests/phase5a_effects.rs-441-        "engine_safety.enabled=false upstream_bytes_before_approval=0 forwarded_original_bytes={}",
+--
+crates/protocol-mysql/tests/phase5a2_catalog.rs-254-    log: WireLog,
+crates/protocol-mysql/tests/phase5a2_catalog.rs-255-    reviews: Arc<AtomicUsize>,
+crates/protocol-mysql/tests/phase5a2_catalog.rs-256-) {
+crates/protocol-mysql/tests/phase5a2_catalog.rs:257:    let (mut client_read, mut client_write) = client.into_split();
+crates/protocol-mysql/tests/phase5a2_catalog.rs:258:    let (mut server_read, mut server_write) = server.into_split();
+crates/protocol-mysql/tests/phase5a2_catalog.rs-259-    // (authenticated, index of the command awaiting its first reply)
+crates/protocol-mysql/tests/phase5a2_catalog.rs-260-    let state = Arc::new(Mutex::new((false, None::<usize>)));
+crates/protocol-mysql/tests/phase5a2_catalog.rs-261-    let up = {
+--
+crates/protocol-mysql/tests/phase5a2_catalog.rs-285-                        state.1 = (!matches!(command, 0x01 | 0x18 | 0x19)).then_some(log.len() - 1);
+crates/protocol-mysql/tests/phase5a2_catalog.rs-286-                    }
+crates/protocol-mysql/tests/phase5a2_catalog.rs-287-                }
+crates/protocol-mysql/tests/phase5a2_catalog.rs:288:                if server_write.write_all(&packet).await.is_err() {
+crates/protocol-mysql/tests/phase5a2_catalog.rs-289-                    break;
+crates/protocol-mysql/tests/phase5a2_catalog.rs-290-                }
+crates/protocol-mysql/tests/phase5a2_catalog.rs-291-            }
+--
+crates/protocol-mysql/tests/phase5a2_catalog.rs-304-                    log[index].reviews_after = Some(reviews.load(Ordering::SeqCst));
+crates/protocol-mysql/tests/phase5a2_catalog.rs-305-                }
+crates/protocol-mysql/tests/phase5a2_catalog.rs-306-            }
+crates/protocol-mysql/tests/phase5a2_catalog.rs:307:            if client_write.write_all(&packet).await.is_err() {
+crates/protocol-mysql/tests/phase5a2_catalog.rs-308-                break;
+crates/protocol-mysql/tests/phase5a2_catalog.rs-309-            }
+crates/protocol-mysql/tests/phase5a2_catalog.rs-310-        }
+--
+src/gate/listener.rs-2522-}
+src/gate/listener.rs-2523-
+src/gate/listener.rs-2524-fn swap_active_policy(state: &AppState, policy: ActivePolicy) -> Result<(), String> {
+src/gate/listener.rs:2525:    let mut guard = match state.policy.write() {
+src/gate/listener.rs-2526-        Ok(guard) => guard,
+src/gate/listener.rs-2527-        Err(error) => {
+src/gate/listener.rs-2528-            tracing::error!(error = %error, "active policy lock is poisoned; replacing inner policy fail-safe");
+src/gate/listener.rs:2529:            error.into_inner()
+src/gate/listener.rs-2530-        }
+src/gate/listener.rs-2531-    };
+src/gate/listener.rs-2532-    *guard = Arc::new(policy);
+--
+crates/protocol-mysql/tests/framing_vectors.rs-356-        // Send back an OK response seq 0
+crates/protocol-mysql/tests/framing_vectors.rs-357-        let ok_payload = vec![0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00];
+crates/protocol-mysql/tests/framing_vectors.rs-358-        let ok = encode_packet(&ok_payload, 0);
+crates/protocol-mysql/tests/framing_vectors.rs:359:        s.write_all(&ok).await.unwrap();
+crates/protocol-mysql/tests/framing_vectors.rs:360:        s.flush().await.unwrap();
+crates/protocol-mysql/tests/framing_vectors.rs-361-    });
+crates/protocol-mysql/tests/framing_vectors.rs-362-
+crates/protocol-mysql/tests/framing_vectors.rs-363-    let tap_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+--
+crates/protocol-mysql/tests/framing_vectors.rs-378-    let payload = vec![0x03, b'S', b'E', b'L', b'E', b'C', b'T', b' ', b'1'];
+crates/protocol-mysql/tests/framing_vectors.rs-379-    let pkt = encode_packet(&payload, 0);
+crates/protocol-mysql/tests/framing_vectors.rs-380-    let pkt_clone = pkt.clone();
+crates/protocol-mysql/tests/framing_vectors.rs:381:    client.write_all(&pkt).await.unwrap();
+crates/protocol-mysql/tests/framing_vectors.rs:382:    client.flush().await.unwrap();
+crates/protocol-mysql/tests/framing_vectors.rs-383-
+crates/protocol-mysql/tests/framing_vectors.rs-384-    let mut resp = vec![0u8; 1024];
+crates/protocol-mysql/tests/framing_vectors.rs-385-    let n = tokio::time::timeout(std::time::Duration::from_secs(2), client.read(&mut resp))
+--
+crates/protocol-mysql/src/tls_stream.rs-38-                cx: &mut Context<'_>,
+crates/protocol-mysql/src/tls_stream.rs-39-                buf: &mut tokio::io::ReadBuf<'_>,
+crates/protocol-mysql/src/tls_stream.rs-40-            ) -> Poll<io::Result<()>> {
+crates/protocol-mysql/src/tls_stream.rs:41:                match self.get_mut() {
+crates/protocol-mysql/src/tls_stream.rs-42-                    Self::Plain(s) => Pin::new(s).poll_read(cx, buf),
+crates/protocol-mysql/src/tls_stream.rs-43-                    Self::Tls(s) => Pin::new(s).poll_read(cx, buf),
+crates/protocol-mysql/src/tls_stream.rs-44-                }
+--
+crates/protocol-mysql/src/tls_stream.rs-46-        }
+crates/protocol-mysql/src/tls_stream.rs-47-
+crates/protocol-mysql/src/tls_stream.rs-48-        impl AsyncWrite for $enum_name {
+crates/protocol-mysql/src/tls_stream.rs:49:            fn poll_write(
+crates/protocol-mysql/src/tls_stream.rs-50-                self: Pin<&mut Self>,
+crates/protocol-mysql/src/tls_stream.rs-51-                cx: &mut Context<'_>,
+crates/protocol-mysql/src/tls_stream.rs-52-                buf: &[u8],
+crates/protocol-mysql/src/tls_stream.rs-53-            ) -> Poll<io::Result<usize>> {
+crates/protocol-mysql/src/tls_stream.rs:54:                match self.get_mut() {
+crates/protocol-mysql/src/tls_stream.rs:55:                    Self::Plain(s) => Pin::new(s).poll_write(cx, buf),
+crates/protocol-mysql/src/tls_stream.rs:56:                    Self::Tls(s) => Pin::new(s).poll_write(cx, buf),
+crates/protocol-mysql/src/tls_stream.rs-57-                }
+crates/protocol-mysql/src/tls_stream.rs-58-            }
+crates/protocol-mysql/src/tls_stream.rs-59-
+crates/protocol-mysql/src/tls_stream.rs:60:            fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+crates/protocol-mysql/src/tls_stream.rs:61:                match self.get_mut() {
+crates/protocol-mysql/src/tls_stream.rs:62:                    Self::Plain(s) => Pin::new(s).poll_flush(cx),
+crates/protocol-mysql/src/tls_stream.rs:63:                    Self::Tls(s) => Pin::new(s).poll_flush(cx),
+crates/protocol-mysql/src/tls_stream.rs-64-                }
+crates/protocol-mysql/src/tls_stream.rs-65-            }
+crates/protocol-mysql/src/tls_stream.rs-66-
+crates/protocol-mysql/src/tls_stream.rs-67-            fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+crates/protocol-mysql/src/tls_stream.rs:68:                match self.get_mut() {
+crates/protocol-mysql/src/tls_stream.rs-69-                    Self::Plain(s) => Pin::new(s).poll_shutdown(cx),
+crates/protocol-mysql/src/tls_stream.rs-70-                    Self::Tls(s) => Pin::new(s).poll_shutdown(cx),
+crates/protocol-mysql/src/tls_stream.rs-71-                }
+--
+src/audit/checkpoint.rs-155-        if let Some(token) = self.bearer_token.as_deref() {
+src/audit/checkpoint.rs-156-            request = request.bearer_auth(token);
+src/audit/checkpoint.rs-157-        }
+src/audit/checkpoint.rs:158:        let response = request.send().map_err(|error| AnchorError {
+src/audit/checkpoint.rs-159-            category: "webhook_unavailable".to_string(),
+src/audit/checkpoint.rs-160-            message: error.to_string(),
+src/audit/checkpoint.rs-161-        })?;
+--
+src/audit/checkpoint.rs-347-            checkpoint
+src/audit/checkpoint.rs-348-        };
+src/audit/checkpoint.rs-349-        self.sender
+src/audit/checkpoint.rs:350:            .send(CheckpointCommand::Anchor(checkpoint))
+src/audit/checkpoint.rs-351-            .map_err(|_| anyhow!("checkpoint_worker_unavailable: queue closed"))?;
+src/audit/checkpoint.rs-352-        Ok(true)
+src/audit/checkpoint.rs-353-    }
+--
+src/audit/checkpoint.rs-355-
+src/audit/checkpoint.rs-356-impl Drop for CheckpointRuntime {
+src/audit/checkpoint.rs-357-    fn drop(&mut self) {
+src/audit/checkpoint.rs:358:        let _ = self.sender.send(CheckpointCommand::Shutdown);
+src/audit/checkpoint.rs-359-        if let Some(worker) = self.worker.take() {
+src/audit/checkpoint.rs-360-            let _ = worker.join();
+src/audit/checkpoint.rs-361-        }
+--
+src/audit/checkpoint.rs-410-        .with_context(|| format!("failed to open checkpoint replica {}", path.display()))?;
+src/audit/checkpoint.rs-411-    writeln!(file, "{}", serde_json::to_string(&record)?)
+src/audit/checkpoint.rs-412-        .context("failed to append checkpoint replica record")?;
+src/audit/checkpoint.rs:413:    file.flush()
+src/audit/checkpoint.rs:414:        .context("failed to flush checkpoint replica record")?;
+src/audit/checkpoint.rs-415-    file.sync_all()
+src/audit/checkpoint.rs-416-        .context("failed to fsync checkpoint replica record")?;
+src/audit/checkpoint.rs-417-    #[cfg(feature = "crash-test-hooks")]
+--
+src/audit/crash_test_hooks.rs-67-    let mut marker = OpenOptions::new()
+src/audit/crash_test_hooks.rs-68-        .create(true)
+src/audit/crash_test_hooks.rs-69-        .truncate(true)
+src/audit/crash_test_hooks.rs:70:        .write(true)
+src/audit/crash_test_hooks.rs-71-        .open(&reached)
+src/audit/crash_test_hooks.rs-72-        .with_context(|| format!("failed to create hook marker {}", reached.display()))?;
+src/audit/crash_test_hooks.rs-73-    writeln!(
+--
+src/audit/crash_test_hooks.rs-127-        let worker_directory = directory.clone();
+src/audit/crash_test_hooks.rs-128-        let worker = thread::spawn(move || {
+src/audit/crash_test_hooks.rs-129-            let result = pause_in_directory(CrashBoundary::C03, &worker_directory);
+src/audit/crash_test_hooks.rs:130:            done_tx.send(result).unwrap();
+src/audit/crash_test_hooks.rs-131-        });
+src/audit/crash_test_hooks.rs-132-
+src/audit/crash_test_hooks.rs-133-        let deadline = Instant::now() + Duration::from_secs(5);
+--
+crates/axis-policy/src/validator.rs-413-fn warn_on_dangerous_defaults(policy: &Policy, warnings: &mut Vec<PolicyValidationIssue>) {
+crates/axis-policy/src/validator.rs-414-    if policy.defaults.write == Decision::Allow {
+crates/axis-policy/src/validator.rs-415-        warnings.push(warning(
+crates/axis-policy/src/validator.rs:416:            "default_write_allow",
+crates/axis-policy/src/validator.rs-417-            "Default write behavior is ALLOW; unknown write shapes should fail safe in production.",
+crates/axis-policy/src/validator.rs-418-            "defaults.write",
+crates/axis-policy/src/validator.rs-419-        ));
+--
+src/audit/evidence_bundle.rs-333-
+src/audit/evidence_bundle.rs-334-pub fn canonical_unsigned_bundle_bytes(value: &Value) -> Result<Vec<u8>, serde_json::Error> {
+src/audit/evidence_bundle.rs-335-    let mut unsigned = value.clone();
+src/audit/evidence_bundle.rs:336:    if let Some(integrity) = unsigned.get_mut("integrity").and_then(Value::as_object_mut) {
+src/audit/evidence_bundle.rs-337-        // axis.canonical_json.v1 signs and hashes the stable unsigned payload:
+src/audit/evidence_bundle.rs-338-        // the self-referential payload_sha256 and the signature bytes are not
+src/audit/evidence_bundle.rs-339-        // part of the canonical payload. All other fields, including signed_at,
+--
+crates/protocol-mysql/src/engine_safety.rs-398-    let mut st = St::Normal;
+crates/protocol-mysql/src/engine_safety.rs-399-    let bytes = sql.as_bytes();
+crates/protocol-mysql/src/engine_safety.rs-400-    let mut i = 0;
+crates/protocol-mysql/src/engine_safety.rs:401:    macro_rules! flush {
+crates/protocol-mysql/src/engine_safety.rs-402-        () => {
+crates/protocol-mysql/src/engine_safety.rs-403-            if !cur.is_empty() {
+crates/protocol-mysql/src/engine_safety.rs-404-                tokens.push(SqlToken {
+--
+crates/protocol-mysql/src/engine_safety.rs-413-        match st {
+crates/protocol-mysql/src/engine_safety.rs-414-            St::Normal => match c {
+crates/protocol-mysql/src/engine_safety.rs-415-                '\'' => {
+crates/protocol-mysql/src/engine_safety.rs:416:                    flush!();
+crates/protocol-mysql/src/engine_safety.rs-417-                    st = St::Single;
+crates/protocol-mysql/src/engine_safety.rs-418-                    i += 1;
+crates/protocol-mysql/src/engine_safety.rs-419-                }
+crates/protocol-mysql/src/engine_safety.rs-420-                '"' => {
+crates/protocol-mysql/src/engine_safety.rs:421:                    flush!();
+crates/protocol-mysql/src/engine_safety.rs-422-                    st = St::Double;
+crates/protocol-mysql/src/engine_safety.rs-423-                    i += 1;
+crates/protocol-mysql/src/engine_safety.rs-424-                }
+crates/protocol-mysql/src/engine_safety.rs-425-                '`' => {
+crates/protocol-mysql/src/engine_safety.rs:426:                    flush!();
+crates/protocol-mysql/src/engine_safety.rs-427-                    cur_backtick = true;
+crates/protocol-mysql/src/engine_safety.rs-428-                    st = St::Backtick;
+crates/protocol-mysql/src/engine_safety.rs-429-                    i += 1;
+--
+crates/protocol-mysql/src/engine_safety.rs-432-                    && bytes[i + 1] == b'-'
+crates/protocol-mysql/src/engine_safety.rs-433-                    && (i + 2 >= bytes.len() || (bytes[i + 2] as char).is_whitespace()) =>
+crates/protocol-mysql/src/engine_safety.rs-434-                {
+crates/protocol-mysql/src/engine_safety.rs:435:                    flush!();
+crates/protocol-mysql/src/engine_safety.rs-436-                    st = St::LineDash;
+crates/protocol-mysql/src/engine_safety.rs-437-                    i += 2;
+crates/protocol-mysql/src/engine_safety.rs-438-                }
+crates/protocol-mysql/src/engine_safety.rs-439-                '#' => {
+crates/protocol-mysql/src/engine_safety.rs:440:                    flush!();
+crates/protocol-mysql/src/engine_safety.rs-441-                    st = St::LineHash;
+crates/protocol-mysql/src/engine_safety.rs-442-                    i += 1;
+crates/protocol-mysql/src/engine_safety.rs-443-                }
+crates/protocol-mysql/src/engine_safety.rs-444-                '/' if i + 1 < bytes.len() && bytes[i + 1] == b'*' => {
+crates/protocol-mysql/src/engine_safety.rs:445:                    flush!();
+crates/protocol-mysql/src/engine_safety.rs-446-                    st = St::Block;
+crates/protocol-mysql/src/engine_safety.rs-447-                    i += 2;
+crates/protocol-mysql/src/engine_safety.rs-448-                }
+--
+crates/protocol-mysql/src/engine_safety.rs-451-                    i += 1;
+crates/protocol-mysql/src/engine_safety.rs-452-                }
+crates/protocol-mysql/src/engine_safety.rs-453-                other => {
+crates/protocol-mysql/src/engine_safety.rs:454:                    flush!();
+crates/protocol-mysql/src/engine_safety.rs-455-                    tokens.push(SqlToken {
+crates/protocol-mysql/src/engine_safety.rs-456-                        text: other.to_string(),
+crates/protocol-mysql/src/engine_safety.rs-457-                        backtick: false,
+--
+crates/protocol-mysql/src/engine_safety.rs-493-                        cur.push('`');
+crates/protocol-mysql/src/engine_safety.rs-494-                        i += 2;
+crates/protocol-mysql/src/engine_safety.rs-495-                    } else {
+crates/protocol-mysql/src/engine_safety.rs:496:                        flush!();
+crates/protocol-mysql/src/engine_safety.rs-497-                        st = St::Normal;
+crates/protocol-mysql/src/engine_safety.rs-498-                        i += 1;
+crates/protocol-mysql/src/engine_safety.rs-499-                    }
+--
+crates/protocol-mysql/src/engine_safety.rs-518-            }
+crates/protocol-mysql/src/engine_safety.rs-519-        }
+crates/protocol-mysql/src/engine_safety.rs-520-    }
+crates/protocol-mysql/src/engine_safety.rs:521:    flush!();
+crates/protocol-mysql/src/engine_safety.rs-522-    tokens
+crates/protocol-mysql/src/engine_safety.rs-523-}
+crates/protocol-mysql/src/engine_safety.rs-524-
+--
+crates/axis-policy/src/evaluator.rs-307-
+crates/axis-policy/src/evaluator.rs-308-fn default_reason(decision: Decision, kind: &str) -> String {
+crates/axis-policy/src/evaluator.rs-309-    match (decision, kind) {
+crates/axis-policy/src/evaluator.rs:310:        (Decision::Allow, "write") => "write_allowed".to_string(),
+crates/axis-policy/src/evaluator.rs-311-        (Decision::Allow, "ddl") => "ddl_allowed".to_string(),
+crates/axis-policy/src/evaluator.rs-312-        (Decision::Allow, _) => "read_allowed".to_string(),
+crates/axis-policy/src/evaluator.rs-313-        (Decision::Block, _) => "policy_default_deny".to_string(),
+--
+crates/axis-policy/src/evaluator.rs-435-        "read_allowed" | "policy_allow" if context.query_type == QueryType::Read => {
+crates/axis-policy/src/evaluator.rs-436-            "Read-only query is allowed.".to_string()
+crates/axis-policy/src/evaluator.rs-437-        }
+crates/axis-policy/src/evaluator.rs:438:        "write_allowed" | "policy_allow" if context.operation.is_write_path() => {
+crates/axis-policy/src/evaluator.rs-439-            "Write matched an explicit allow rule.".to_string()
+crates/axis-policy/src/evaluator.rs-440-        }
+crates/axis-policy/src/evaluator.rs-441-        "bulk_delete_without_where" | "delete_without_where_blocked" => {
+--
+src/audit/signing.rs-338-        })?;
+src/audit/signing.rs-339-    writeln!(file, "{}", serde_json::to_string(&record)?)
+src/audit/signing.rs-340-        .context("audit_epoch_log_unavailable: failed to append epoch")?;
+src/audit/signing.rs:341:    file.flush()
+src/audit/signing.rs:342:        .context("audit_epoch_log_unavailable: failed to flush epoch")?;
+src/audit/signing.rs-343-    #[cfg(feature = "crash-test-hooks")]
+src/audit/signing.rs-344-    super::crash_test_hooks::pause_if_armed(super::crash_test_hooks::CrashBoundary::C01)
+src/audit/signing.rs-345-        .context("crash_test_hook_c01_failed")?;
+--
+crates/protocol-mysql/src/com_query.rs-320-    }
+crates/protocol-mysql/src/com_query.rs-321-
+crates/protocol-mysql/src/com_query.rs-322-    #[test]
+crates/protocol-mysql/src/com_query.rs:323:    fn multi_disabled_does_not_split() {
+crates/protocol-mysql/src/com_query.rs-324-        let sess = session_with(false, 45);
+crates/protocol-mysql/src/com_query.rs-325-        let sql = "UPDATE a SET x=1; SELECT * FROM a; DELETE FROM b;";
+crates/protocol-mysql/src/com_query.rs-326-        let mut payload = vec![0x03];
+--
+src/audit/evidence_summary_pdf.rs-82-    let path = package_root.join(SUMMARY_PDF_FILE);
+src/audit/evidence_summary_pdf.rs-83-    let mut file = fs::File::create(&path)
+src/audit/evidence_summary_pdf.rs-84-        .with_context(|| format!("summary_pdf_write_failed: {}", path.display()))?;
+src/audit/evidence_summary_pdf.rs:85:    file.write_all(&bytes)
+src/audit/evidence_summary_pdf.rs-86-        .with_context(|| format!("summary_pdf_write_failed: {}", path.display()))?;
+src/audit/evidence_summary_pdf.rs:87:    file.flush()
+src/audit/evidence_summary_pdf.rs-88-        .with_context(|| format!("summary_pdf_write_failed: {}", path.display()))?;
+src/audit/evidence_summary_pdf.rs-89-    Ok(())
+src/audit/evidence_summary_pdf.rs-90-}
+--
+src/audit/evidence_summary_pdf.rs-1383-    if trimmed.contains(' ') || !trimmed.contains('@') {
+src/audit/evidence_summary_pdf.rs-1384-        return false;
+src/audit/evidence_summary_pdf.rs-1385-    }
+src/audit/evidence_summary_pdf.rs:1386:    let mut parts = trimmed.split('@');
+src/audit/evidence_summary_pdf.rs-1387-    let local = parts.next().unwrap_or_default();
+src/audit/evidence_summary_pdf.rs-1388-    let domain = parts.next().unwrap_or_default();
+src/audit/evidence_summary_pdf.rs-1389-    parts.next().is_none()
+--
+src/audit/mysql_transport.rs-45-        let mut pending = self
+src/audit/mysql_transport.rs-46-            .pending
+src/audit/mysql_transport.rs-47-            .lock()
+src/audit/mysql_transport.rs:48:            .unwrap_or_else(|error| error.into_inner());
+src/audit/mysql_transport.rs-49-        match &mut *pending {
+src/audit/mysql_transport.rs-50-            Some(gap) => {
+src/audit/mysql_transport.rs-51-                gap.count = gap.count.and_then(|n| n.checked_add(1));
+--
+src/audit/mysql_transport.rs-72-        let mut pending = self
+src/audit/mysql_transport.rs-73-            .pending
+src/audit/mysql_transport.rs-74-            .lock()
+src/audit/mysql_transport.rs:75:            .unwrap_or_else(|error| error.into_inner());
+src/audit/mysql_transport.rs-76-        match &mut *pending {
+src/audit/mysql_transport.rs-77-            Some(gap) => {
+src/audit/mysql_transport.rs-78-                gap.count = None;
+--
+src/audit/mysql_transport.rs-94-        let mut pending = self
+src/audit/mysql_transport.rs-95-            .pending
+src/audit/mysql_transport.rs-96-            .lock()
+src/audit/mysql_transport.rs:97:            .unwrap_or_else(|error| error.into_inner());
+src/audit/mysql_transport.rs-98-        if let Some(newer) = pending.take() {
+src/audit/mysql_transport.rs-99-            gap.count = gap
+src/audit/mysql_transport.rs-100-                .count
+--
+src/audit/mysql_transport.rs-153-            match rx.recv_timeout(Duration::from_millis(100)) {
+src/audit/mysql_transport.rs-154-                Ok(Message::Event(event, confirmation)) => {
+src/audit/mysql_transport.rs-155-                    let result =
+src/audit/mysql_transport.rs:156:                        flush_gap(&logger, &worker_state, &worker_context).and_then(|()| {
+src/audit/mysql_transport.rs-157-                            logger
+src/audit/mysql_transport.rs-158-                                .log(*event)
+src/audit/mysql_transport.rs-159-                                .map(|_| ())
+--
+src/audit/mysql_transport.rs-169-                        }
+src/audit/mysql_transport.rs-170-                    }
+src/audit/mysql_transport.rs-171-                    if let Some(tx) = confirmation {
+src/audit/mysql_transport.rs:172:                        let _ = tx.send(result);
+src/audit/mysql_transport.rs-173-                    }
+src/audit/mysql_transport.rs-174-                }
+src/audit/mysql_transport.rs-175-                Ok(Message::Flush(confirmation)) => {
+src/audit/mysql_transport.rs:176:                    let _ = confirmation.send(flush_gap(&logger, &worker_state, &worker_context));
+src/audit/mysql_transport.rs-177-                }
+src/audit/mysql_transport.rs-178-                Err(mpsc::RecvTimeoutError::Timeout) => {
+src/audit/mysql_transport.rs:179:                    if let Err(error) = flush_gap(&logger, &worker_state, &worker_context) {
+src/audit/mysql_transport.rs-180-                        tracing::error!(target: "axis_mysql_audit_transport", %error, "mysql audit gap still unwritable");
+src/audit/mysql_transport.rs-181-                    }
+src/audit/mysql_transport.rs-182-                }
+src/audit/mysql_transport.rs-183-                Err(mpsc::RecvTimeoutError::Disconnected) => {
+src/audit/mysql_transport.rs:184:                    if let Err(error) = flush_gap(&logger, &worker_state, &worker_context) {
+src/audit/mysql_transport.rs-185-                        tracing::error!(target: "axis_mysql_audit_transport", %error, "mysql audit transport stopped with unwritten gap");
+src/audit/mysql_transport.rs-186-                    }
+src/audit/mysql_transport.rs-187-                    break;
+--
+src/audit/mysql_transport.rs-238-        )
+src/audit/mysql_transport.rs-239-    }
+src/audit/mysql_transport.rs-240-
+src/audit/mysql_transport.rs:241:    pub async fn flush(&self) -> Result<(), String> {
+src/audit/mysql_transport.rs-242-        let (tx, rx) = oneshot::channel();
+src/audit/mysql_transport.rs-243-        self.tx
+src/audit/mysql_transport.rs-244-            .try_send(Message::Flush(tx))
+--
+src/audit/mysql_transport.rs-306-    }
+src/audit/mysql_transport.rs-307-}
+src/audit/mysql_transport.rs-308-
+src/audit/mysql_transport.rs:309:fn flush_gap(logger: &AuditLogger, state: &State, context: &RequestContext) -> Result<(), String> {
+src/audit/mysql_transport.rs-310-    let Some(gap) = state
+src/audit/mysql_transport.rs-311-        .pending
+src/audit/mysql_transport.rs-312-        .lock()
+src/audit/mysql_transport.rs:313:        .unwrap_or_else(|error| error.into_inner())
+src/audit/mysql_transport.rs-314-        .take()
+src/audit/mysql_transport.rs-315-    else {
+src/audit/mysql_transport.rs-316-        return Ok(());
+--
+src/audit/logger.rs-582-                AUDIT_STORAGE_UNAVAILABLE
+src/audit/logger.rs-583-            )
+src/audit/logger.rs-584-        })?;
+src/audit/logger.rs:585:        state.file.flush().with_context(|| {
+src/audit/logger.rs-586-            format!(
+src/audit/logger.rs:587:                "{}: failed to flush audit WAL event",
+src/audit/logger.rs-588-                AUDIT_STORAGE_UNAVAILABLE
+src/audit/logger.rs-589-            )
+src/audit/logger.rs-590-        })?;
+--
+src/audit/logger.rs-1066-        .with_context(|| format!("failed to open audit JSONL projection {}", path.display()))?;
+src/audit/logger.rs-1067-    writeln!(file, "{}", json)
+src/audit/logger.rs-1068-        .with_context(|| format!("failed to write audit JSONL projection {}", path.display()))?;
+src/audit/logger.rs:1069:    file.flush()
+src/audit/logger.rs:1070:        .with_context(|| format!("failed to flush audit JSONL projection {}", path.display()))?;
+src/audit/logger.rs-1071-    Ok(())
+src/audit/logger.rs-1072-}
+src/audit/logger.rs-1073-
+--
+src/audit/logger.rs-2112-            "created_at": "2026-07-12T00:00:00Z",
+src/audit/logger.rs-2113-        });
+src/audit/logger.rs-2114-        let mut options = fs::OpenOptions::new();
+src/audit/logger.rs:2115:        options.write(true).create_new(true);
+src/audit/logger.rs-2116-        #[cfg(unix)]
+src/audit/logger.rs-2117-        options.mode(0o600);
+src/audit/logger.rs-2118-        let file = options.open(path).expect("create private key fixture");
+--
+crates/protocol-mysql/examples/tap_tls_harness.rs-135-        // the CRUD evidence can run through a permissive allow-rule policy.
+crates/protocol-mysql/examples/tap_tls_harness.rs-136-        test_allow_write_tables: std::env::var("TAP_ALLOW_WRITE_TABLES")
+crates/protocol-mysql/examples/tap_tls_harness.rs-137-            .map(|s| {
+crates/protocol-mysql/examples/tap_tls_harness.rs:138:                s.split(',')
+crates/protocol-mysql/examples/tap_tls_harness.rs-139-                    .map(|x| x.trim().to_string())
+crates/protocol-mysql/examples/tap_tls_harness.rs-140-                    .filter(|x| !x.is_empty())
+crates/protocol-mysql/examples/tap_tls_harness.rs-141-                    .collect()
+--
+crates/protocol-mysql/src/classifier.rs-384-            | "load"
+crates/protocol-mysql/src/classifier.rs-385-            | "change"
+crates/protocol-mysql/src/classifier.rs-386-            | "reset"
+crates/protocol-mysql/src/classifier.rs:387:            | "flush"
+crates/protocol-mysql/src/classifier.rs-388-            | "analyze"
+crates/protocol-mysql/src/classifier.rs-389-            | "cache"
+crates/protocol-mysql/src/classifier.rs-390-            | "check"
+--
+crates/protocol-mysql/src/approval.rs-61-impl ApprovalResolution {
+crates/protocol-mysql/src/approval.rs-62-    pub(crate) fn confirm(&mut self, committed: bool) {
+crates/protocol-mysql/src/approval.rs-63-        if let Some(confirmation) = self.confirmation.take() {
+crates/protocol-mysql/src/approval.rs:64:            let _ = confirmation.send(committed);
+crates/protocol-mysql/src/approval.rs-65-        }
+crates/protocol-mysql/src/approval.rs-66-    }
+crates/protocol-mysql/src/approval.rs-67-}
+--
+crates/protocol-mysql/src/approval.rs-371-        }
+crates/protocol-mysql/src/approval.rs-372-        pending
+crates/protocol-mysql/src/approval.rs-373-            .remove(&id)
+crates/protocol-mysql/src/approval.rs:374:            .is_some_and(|entry| entry.tx.send(resolution).is_ok())
+crates/protocol-mysql/src/approval.rs-375-    }
+crates/protocol-mysql/src/approval.rs-376-
+crates/protocol-mysql/src/approval.rs-377-    /// Wait for resolution of a held statement with the configured timeout.
+--
+crates/protocol-mysql/src/prepared_registry.rs-193-        self.entries.get(&id)
+crates/protocol-mysql/src/prepared_registry.rs-194-    }
+crates/protocol-mysql/src/prepared_registry.rs-195-
+crates/protocol-mysql/src/prepared_registry.rs:196:    pub fn get_mut(&mut self, id: u32) -> Option<&mut PreparedStatementEntry> {
+crates/protocol-mysql/src/prepared_registry.rs:197:        self.entries.get_mut(&id)
+crates/protocol-mysql/src/prepared_registry.rs-198-    }
+crates/protocol-mysql/src/prepared_registry.rs-199-
+crates/protocol-mysql/src/prepared_registry.rs-200-    pub fn remove(&mut self, id: u32) -> Option<PreparedStatementEntry> {
+--
+crates/protocol-mysql/src/implicit_commit.rs-240-                if let Some(after) = rest.strip_prefix("autocommit") {
+crates/protocol-mysql/src/implicit_commit.rs-241-                    let after = after.trim_start().trim_start_matches('=').trim_start();
+crates/protocol-mysql/src/implicit_commit.rs-242-                    let value = after
+crates/protocol-mysql/src/implicit_commit.rs:243:                        .split(|c: char| c.is_whitespace() || c == ';')
+crates/protocol-mysql/src/implicit_commit.rs-244-                        .next()
+crates/protocol-mysql/src/implicit_commit.rs-245-                        .unwrap_or("");
+crates/protocol-mysql/src/implicit_commit.rs-246-                    if matches!(value, "1" | "on" | "true") {
+--
+crates/protocol-mysql/src/implicit_commit.rs-262-            "index" => Some(ImplicitCommitKind::Administrative),
+crates/protocol-mysql/src/implicit_commit.rs-263-            _ => None,
+crates/protocol-mysql/src/implicit_commit.rs-264-        },
+crates/protocol-mysql/src/implicit_commit.rs:265:        "analyze" | "cache" | "check" | "flush" | "optimize" | "repair" => {
+crates/protocol-mysql/src/implicit_commit.rs-266-            Some(ImplicitCommitKind::Administrative)
+crates/protocol-mysql/src/implicit_commit.rs-267-        }
+crates/protocol-mysql/src/implicit_commit.rs-268-        "reset" => {
+--
+crates/protocol-mysql/src/effects.rs-805-        .strip_suffix(&[&Token::SemiColon])
+crates/protocol-mysql/src/effects.rs-806-        .unwrap_or(principals);
+crates/protocol-mysql/src/effects.rs-807-    let mut roles = Vec::new();
+crates/protocol-mysql/src/effects.rs:808:    for part in principals.split(|token| **token == Token::Comma) {
+crates/protocol-mysql/src/effects.rs-809-        let role = match part {
+crates/protocol-mysql/src/effects.rs-810-            [user, Token::AtSign, host] => {
+crates/protocol-mysql/src/effects.rs-811-                format!(
+--
+src/audit/index.rs-589-    {
+src/audit/index.rs-590-        let mut file = File::create(&tmp_path).map_err(AuditIndexError::Io)?;
+src/audit/index.rs-591-        let bytes = serde_json::to_vec_pretty(index)?;
+src/audit/index.rs:592:        file.write_all(&bytes).map_err(AuditIndexError::Io)?;
+src/audit/index.rs:593:        file.write_all(b"\n").map_err(AuditIndexError::Io)?;
+src/audit/index.rs:594:        file.flush().map_err(AuditIndexError::Io)?;
+src/audit/index.rs-595-        file.sync_all().map_err(AuditIndexError::Io)?;
+src/audit/index.rs-596-    }
+src/audit/index.rs-597-
+--
+crates/protocol-mysql/src/session.rs-277-    }
+crates/protocol-mysql/src/session.rs-278-    // Try stripping collation suffix: e.g., "utf8mb4_0900_ai_ci" already mapped, but "latin1_swedish_ci" not mapped as stripped
+crates/protocol-mysql/src/session.rs-279-    // Already handled via direct. Fallback: extract prefix before '_'
+crates/protocol-mysql/src/session.rs:280:    let prefix = name_lower.split('_').next().unwrap_or(&name_lower);
+crates/protocol-mysql/src/session.rs-281-    if let Some(id) = charset_name_to_id(prefix) {
+crates/protocol-mysql/src/session.rs-282-        return Some((id, prefix.to_string()));
+crates/protocol-mysql/src/session.rs-283-    }
+--
+crates/protocol-mysql/src/session.rs-295-        if let Some(id) = charset_name_to_id(&name_lower) {
+crates/protocol-mysql/src/session.rs-296-            return Some((id, name_lower));
+crates/protocol-mysql/src/session.rs-297-        }
+crates/protocol-mysql/src/session.rs:298:        let prefix = name_lower.split('_').next().unwrap_or(&name_lower);
+crates/protocol-mysql/src/session.rs-299-        if let Some(id) = charset_name_to_id(prefix) {
+crates/protocol-mysql/src/session.rs-300-            return Some((id, prefix.to_string()));
+crates/protocol-mysql/src/session.rs-301-        }
+--
+crates/protocol-mysql/src/session.rs-308-        if let Some(id) = charset_name_to_id(&name_lower) {
+crates/protocol-mysql/src/session.rs-309-            return Some((id, name_lower));
+crates/protocol-mysql/src/session.rs-310-        }
+crates/protocol-mysql/src/session.rs:311:        let prefix = name_lower.split('_').next().unwrap_or(&name_lower);
+crates/protocol-mysql/src/session.rs-312-        if let Some(id) = charset_name_to_id(prefix) {
+crates/protocol-mysql/src/session.rs-313-            return Some((id, prefix.to_string()));
+crates/protocol-mysql/src/session.rs-314-        }
+--
+crates/protocol-mysql/src/engine_metadata.rs-570-            Err(_) => false,
+crates/protocol-mysql/src/engine_metadata.rs-571-        };
+crates/protocol-mysql/src/engine_metadata.rs-572-        let (action, transitions) = {
+crates/protocol-mysql/src/engine_metadata.rs:573:            let mut b = self.breaker.lock().unwrap_or_else(|e| e.into_inner());
+crates/protocol-mysql/src/engine_metadata.rs-574-            let mut transitions: Vec<(BreakerState, BreakerState, u32, &'static str)> = Vec::new();
+crates/protocol-mysql/src/engine_metadata.rs-575-            let action = if b.state == BreakerState::Open {
+crates/protocol-mysql/src/engine_metadata.rs-576-                let cooldown_elapsed = b
+--
+crates/protocol-mysql/src/engine_metadata.rs-636-            Action::HealthProbe => {
+crates/protocol-mysql/src/engine_metadata.rs-637-                let healthy = self.health_probe().await;
+crates/protocol-mysql/src/engine_metadata.rs-638-                if healthy {
+crates/protocol-mysql/src/engine_metadata.rs:639:                    let mut b = self.breaker.lock().unwrap_or_else(|e| e.into_inner());
+crates/protocol-mysql/src/engine_metadata.rs-640-                    let was_halfopen = b.state == BreakerState::HalfOpen;
+crates/protocol-mysql/src/engine_metadata.rs-641-                    b.consecutive_failures = 0;
+crates/protocol-mysql/src/engine_metadata.rs-642-                    if was_halfopen {
+--
+crates/protocol-mysql/src/engine_metadata.rs-656-                        }
+crates/protocol-mysql/src/engine_metadata.rs-657-                    }
+crates/protocol-mysql/src/engine_metadata.rs-658-                } else {
+crates/protocol-mysql/src/engine_metadata.rs:659:                    let mut b = self.breaker.lock().unwrap_or_else(|e| e.into_inner());
+crates/protocol-mysql/src/engine_metadata.rs-660-                    b.consecutive_failures = b.consecutive_failures.saturating_add(1);
+crates/protocol-mysql/src/engine_metadata.rs-661-                    let previous = b.state;
+crates/protocol-mysql/src/engine_metadata.rs-662-                    b.state = BreakerState::Open;
+--
+crates/protocol-mysql/src/engine_metadata.rs-697-                if source == ResolutionSource::Error {
+crates/protocol-mysql/src/engine_metadata.rs-698-                    // ConnectionFailure: counts towards breaker
+crates/protocol-mysql/src/engine_metadata.rs-699-                    self.stats.resolve_errors.fetch_add(1, Ordering::Relaxed);
+crates/protocol-mysql/src/engine_metadata.rs:700:                    let mut b = self.breaker.lock().unwrap_or_else(|e| e.into_inner());
+crates/protocol-mysql/src/engine_metadata.rs-701-                    b.consecutive_failures = b.consecutive_failures.saturating_add(1);
+crates/protocol-mysql/src/engine_metadata.rs-702-                    if b.consecutive_failures >= self.breaker_failure_threshold {
+crates/protocol-mysql/src/engine_metadata.rs-703-                        let previous = b.state;
+--
+crates/protocol-mysql/src/engine_metadata.rs-740-                    // failure streak and resets the counter. TableNotVisible stays
+crates/protocol-mysql/src/engine_metadata.rs-741-                    // Unknown (fail-closed) but caches as a SUCCESS entry
+crates/protocol-mysql/src/engine_metadata.rs-742-                    // (`Cache`, never `ErrorCached`).
+crates/protocol-mysql/src/engine_metadata.rs:743:                    let mut b = self.breaker.lock().unwrap_or_else(|e| e.into_inner());
+crates/protocol-mysql/src/engine_metadata.rs-744-                    b.consecutive_failures = 0;
+crates/protocol-mysql/src/engine_metadata.rs-745-                    drop(b);
+crates/protocol-mysql/src/engine_metadata.rs-746-                    if let Ok(mut cache) = self.cache.lock() {
+--
+crates/protocol-mysql/src/security.rs-164-    let mut st = St::Normal;
+crates/protocol-mysql/src/security.rs-165-    let bytes = sql.as_bytes();
+crates/protocol-mysql/src/security.rs-166-    let mut i = 0;
+crates/protocol-mysql/src/security.rs:167:    macro_rules! flush {
+crates/protocol-mysql/src/security.rs-168-        () => {
+crates/protocol-mysql/src/security.rs-169-            if !cur.is_empty() {
+crates/protocol-mysql/src/security.rs-170-                words.push(std::mem::take(&mut cur));
+--
+crates/protocol-mysql/src/security.rs-176-        match st {
+crates/protocol-mysql/src/security.rs-177-            St::Normal => match c {
+crates/protocol-mysql/src/security.rs-178-                '\'' => {
+crates/protocol-mysql/src/security.rs:179:                    flush!();
+crates/protocol-mysql/src/security.rs-180-                    st = St::Single;
+crates/protocol-mysql/src/security.rs-181-                    i += 1;
+crates/protocol-mysql/src/security.rs-182-                }
+crates/protocol-mysql/src/security.rs-183-                '"' => {
+crates/protocol-mysql/src/security.rs:184:                    flush!();
+crates/protocol-mysql/src/security.rs-185-                    st = St::Double;
+crates/protocol-mysql/src/security.rs-186-                    i += 1;
+crates/protocol-mysql/src/security.rs-187-                }
+crates/protocol-mysql/src/security.rs-188-                '`' => {
+crates/protocol-mysql/src/security.rs:189:                    flush!();
+crates/protocol-mysql/src/security.rs-190-                    st = St::Backtick;
+crates/protocol-mysql/src/security.rs-191-                    i += 1;
+crates/protocol-mysql/src/security.rs-192-                }
+--
+crates/protocol-mysql/src/security.rs-194-                    && bytes[i + 1] == b'-'
+crates/protocol-mysql/src/security.rs-195-                    && (i + 2 >= bytes.len() || (bytes[i + 2] as char).is_whitespace()) =>
+crates/protocol-mysql/src/security.rs-196-                {
+crates/protocol-mysql/src/security.rs:197:                    flush!();
+crates/protocol-mysql/src/security.rs-198-                    st = St::LineDash;
+crates/protocol-mysql/src/security.rs-199-                    i += 2;
+crates/protocol-mysql/src/security.rs-200-                }
+crates/protocol-mysql/src/security.rs-201-                '#' => {
+crates/protocol-mysql/src/security.rs:202:                    flush!();
+crates/protocol-mysql/src/security.rs-203-                    st = St::LineHash;
+crates/protocol-mysql/src/security.rs-204-                    i += 1;
+crates/protocol-mysql/src/security.rs-205-                }
+crates/protocol-mysql/src/security.rs-206-                '/' if i + 1 < bytes.len() && bytes[i + 1] == b'*' => {
+crates/protocol-mysql/src/security.rs:207:                    flush!();
+crates/protocol-mysql/src/security.rs-208-                    st = St::Block;
+crates/protocol-mysql/src/security.rs-209-                    i += 2;
+crates/protocol-mysql/src/security.rs-210-                }
+--
+crates/protocol-mysql/src/security.rs-213-                    i += 1;
+crates/protocol-mysql/src/security.rs-214-                }
+crates/protocol-mysql/src/security.rs-215-                _ => {
+crates/protocol-mysql/src/security.rs:216:                    flush!();
+crates/protocol-mysql/src/security.rs-217-                    i += 1;
+crates/protocol-mysql/src/security.rs-218-                }
+crates/protocol-mysql/src/security.rs-219-            },
+--
+crates/protocol-mysql/src/security.rs-273-            }
+crates/protocol-mysql/src/security.rs-274-        }
+crates/protocol-mysql/src/security.rs-275-    }
+crates/protocol-mysql/src/security.rs:276:    flush!();
+crates/protocol-mysql/src/security.rs-277-    words
+crates/protocol-mysql/src/security.rs-278-}
+crates/protocol-mysql/src/security.rs-279-
+--
+src/audit/evidence_package.rs-1233-        .with_context(|| format!("artifact_write_failed: {}", path.display()))?;
+src/audit/evidence_package.rs-1234-    for value in values {
+src/audit/evidence_package.rs-1235-        serde_json::to_writer(&mut file, &value)?;
+src/audit/evidence_package.rs:1236:        file.write_all(b"\n")?;
+src/audit/evidence_package.rs-1237-    }
+src/audit/evidence_package.rs:1238:    file.flush()?;
+src/audit/evidence_package.rs-1239-    Ok(())
+src/audit/evidence_package.rs-1240-}
+src/audit/evidence_package.rs-1241-
+--
+src/audit/evidence_package.rs-1259-        let name = relative.replace('\\', "/");
+src/audit/evidence_package.rs-1260-        zip.start_file(name, options)?;
+src/audit/evidence_package.rs-1261-        let mut input = File::open(&absolute)?;
+src/audit/evidence_package.rs:1262:        std::io::copy(&mut input, &mut zip)?;
+src/audit/evidence_package.rs-1263-    }
+src/audit/evidence_package.rs-1264-    zip.finish()?;
+src/audit/evidence_package.rs-1265-    Ok(())
+--
+src/audit/evidence_package.rs-2440-                        "target": {"db": ["prod_main"], "schema": ["public"], "table": ["orders"]}
+src/audit/evidence_package.rs-2441-                    },
+src/audit/evidence_package.rs-2442-                    "decision": "ALLOW",
+src/audit/evidence_package.rs:2443:                    "reason_code": "write_allowed"
+src/audit/evidence_package.rs-2444-                }
+src/audit/evidence_package.rs-2445-            ],
+src/audit/evidence_package.rs-2446-            "risk_tags": []
+--
+crates/protocol-mysql/src/tap.rs-463-                "BLOCKED by AXIS: upstream TLS upgrade failed - connection denied (no plaintext fallback)",
+crates/protocol-mysql/src/tap.rs-464-                2,
+crates/protocol-mysql/src/tap.rs-465-            );
+crates/protocol-mysql/src/tap.rs:466:            let _ = cs.write_all(&err).await;
+crates/protocol-mysql/src/tap.rs:467:            let _ = cs.flush().await;
+crates/protocol-mysql/src/tap.rs-468-            (Some(cs), None, false)
+crates/protocol-mysql/src/tap.rs-469-        }
+crates/protocol-mysql/src/tap.rs-470-    }
+--
+crates/protocol-mysql/src/tap.rs-753-        let cur_upstream = upstream_stream
+crates/protocol-mysql/src/tap.rs-754-            .take()
+crates/protocol-mysql/src/tap.rs-755-            .expect("loop invariant: upstream stream present");
+crates/protocol-mysql/src/tap.rs:756:        let (mut client_read, mut client_write) = tokio::io::split(cur_client);
+crates/protocol-mysql/src/tap.rs:757:        let (mut upstream_read, mut upstream_write) = tokio::io::split(cur_upstream);
+crates/protocol-mysql/src/tap.rs-758-
+crates/protocol-mysql/src/tap.rs-759-        let outcome = 'relay: loop {
+crates/protocol-mysql/src/tap.rs-760-            tokio::select! {
+--
+crates/protocol-mysql/src/tap.rs-833-
+crates/protocol-mysql/src/tap.rs-834-        match outcome {
+crates/protocol-mysql/src/tap.rs-835-            RelayOutcome::Closed => {
+crates/protocol-mysql/src/tap.rs:836:                client_stream = Some(client_read.unsplit(client_write));
+crates/protocol-mysql/src/tap.rs:837:                upstream_stream = Some(upstream_read.unsplit(upstream_write));
+crates/protocol-mysql/src/tap.rs-838-                break 'conn;
+crates/protocol-mysql/src/tap.rs-839-            }
+crates/protocol-mysql/src/tap.rs-840-            RelayOutcome::UpgradeClient => {
+--
+crates/protocol-mysql/src/tap.rs-842-                // iteration would re-trigger the upgrade immediately (the
+crates/protocol-mysql/src/tap.rs-843-                // flag is checked after every client read).
+crates/protocol-mysql/src/tap.rs-844-                tls_upgrade_requested = false;
+crates/protocol-mysql/src/tap.rs:845:                client_stream = Some(client_read.unsplit(client_write));
+crates/protocol-mysql/src/tap.rs:846:                upstream_stream = Some(upstream_read.unsplit(upstream_write));
+crates/protocol-mysql/src/tap.rs-847-                let tls_cfg = match &config.tls {
+crates/protocol-mysql/src/tap.rs-848-                    Some(t) => Arc::clone(t),
+crates/protocol-mysql/src/tap.rs-849-                    None => {
+--
+crates/protocol-mysql/src/tap.rs-888-                return Ok(());
+crates/protocol-mysql/src/tap.rs-889-            }
+crates/protocol-mysql/src/tap.rs-890-        };
+crates/protocol-mysql/src/tap.rs:891:        let (_client_read, mut client_write) = tokio::io::split(cur_client);
+crates/protocol-mysql/src/tap.rs:892:        let (_upstream_read, mut upstream_write) = tokio::io::split(cur_upstream);
+crates/protocol-mysql/src/tap.rs-893-        tls_upgrade_requested = false;
+crates/protocol-mysql/src/tap.rs-894-        let _ = drain_client_buffer_active(DrainClientCtx {
+crates/protocol-mysql/src/tap.rs-895-            buf: &mut client_buf,
+--
+crates/protocol-mysql/src/tap.rs-2143-                                    packet.payload[3],
+crates/protocol-mysql/src/tap.rs-2144-                                    packet.payload[4],
+crates/protocol-mysql/src/tap.rs-2145-                                ]);
+crates/protocol-mysql/src/tap.rs:2146:                                if let Some(entry) = registry.get_mut(sid) {
+crates/protocol-mysql/src/tap.rs-2147-                                    entry.long_data.clear();
+crates/protocol-mysql/src/tap.rs-2148-                                }
+crates/protocol-mysql/src/tap.rs-2149-                            }
+--
+crates/protocol-mysql/src/tap.rs-2168-                                let param_id =
+crates/protocol-mysql/src/tap.rs-2169-                                    u16::from_le_bytes([packet.payload[5], packet.payload[6]]);
+crates/protocol-mysql/src/tap.rs-2170-                                let data = &packet.payload[7..];
+crates/protocol-mysql/src/tap.rs:2171:                                let entry = registry.get_mut(sid);
+crates/protocol-mysql/src/tap.rs-2172-                                if let Some(ent) = entry {
+crates/protocol-mysql/src/tap.rs-2173-                                    let existing_len: usize =
+crates/protocol-mysql/src/tap.rs-2174-                                        ent.long_data.values().map(|v| v.len()).sum();
+--
+crates/protocol-mysql/src/tap.rs-2348-                            lks.upstream_forward_bytes
+crates/protocol-mysql/src/tap.rs-2349-                                .fetch_add(rewritten.len() as u64, Ordering::Relaxed);
+crates/protocol-mysql/src/tap.rs-2350-                        }
+crates/protocol-mysql/src/tap.rs:2351:                        if let Err(e) = upstream_writer.write_all(&rewritten).await {
+crates/protocol-mysql/src/tap.rs-2352-                            warn!(error=%e, "upstream write failed in drain (rewritten)");
+crates/protocol-mysql/src/tap.rs-2353-                            buf.drain(..consumed);
+crates/protocol-mysql/src/tap.rs-2354-                            break;
+crates/protocol-mysql/src/tap.rs-2355-                        }
+crates/protocol-mysql/src/tap.rs:2356:                        if let Err(e) = upstream_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:2357:                            warn!(error=%e, "upstream flush failed");
+crates/protocol-mysql/src/tap.rs-2358-                        }
+crates/protocol-mysql/src/tap.rs-2359-                    } else {
+crates/protocol-mysql/src/tap.rs-2360-                        let raw_packet = &buf[..consumed];
+--
+crates/protocol-mysql/src/tap.rs-2363-                            lks.upstream_forward_bytes
+crates/protocol-mysql/src/tap.rs-2364-                                .fetch_add(raw_packet.len() as u64, Ordering::Relaxed);
+crates/protocol-mysql/src/tap.rs-2365-                        }
+crates/protocol-mysql/src/tap.rs:2366:                        if let Err(e) = upstream_writer.write_all(raw_packet).await {
+crates/protocol-mysql/src/tap.rs-2367-                            warn!(error=%e, "upstream write failed in drain");
+crates/protocol-mysql/src/tap.rs-2368-                            buf.drain(..consumed);
+crates/protocol-mysql/src/tap.rs-2369-                            break;
+crates/protocol-mysql/src/tap.rs-2370-                        }
+crates/protocol-mysql/src/tap.rs:2371:                        if let Err(e) = upstream_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:2372:                            warn!(error=%e, "upstream flush failed");
+crates/protocol-mysql/src/tap.rs-2373-                        }
+crates/protocol-mysql/src/tap.rs-2374-                    }
+crates/protocol-mysql/src/tap.rs-2375-                } else if let Some(err_pkt) = synthesized_err {
+crates/protocol-mysql/src/tap.rs-2376-                    let err_seq = err_pkt[3];
+crates/protocol-mysql/src/tap.rs-2377-                    *global_next = err_seq.wrapping_add(1);
+crates/protocol-mysql/src/tap.rs:2378:                    if let Err(e) = client_writer.write_all(&err_pkt).await {
+crates/protocol-mysql/src/tap.rs-2379-                        warn!(error=%e, "client write ERR failed");
+crates/protocol-mysql/src/tap.rs-2380-                    }
+crates/protocol-mysql/src/tap.rs:2381:                    if let Err(e) = client_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:2382:                        warn!(error=%e, "client flush ERR failed");
+crates/protocol-mysql/src/tap.rs-2383-                    }
+crates/protocol-mysql/src/tap.rs-2384-                    info!(decision="BLOCK", raw_byte=?recognized.map(|c| c as u8), "blocked command synthesized ERR");
+crates/protocol-mysql/src/tap.rs-2385-                }
+--
+crates/protocol-mysql/src/tap.rs-2434-                    let total = len.checked_add(4).unwrap_or(4);
+crates/protocol-mysql/src/tap.rs-2435-                    if buf.len() >= total && total <= buf.len() && len <= 0xFFFFFF {
+crates/protocol-mysql/src/tap.rs-2436-                        let raw = buf[..total.min(buf.len())].to_vec();
+crates/protocol-mysql/src/tap.rs:2437:                        let _ = upstream_writer.write_all(&raw).await;
+crates/protocol-mysql/src/tap.rs:2438:                        let _ = upstream_writer.flush().await;
+crates/protocol-mysql/src/tap.rs-2439-                        buf.drain(..total.min(buf.len()));
+crates/protocol-mysql/src/tap.rs-2440-                    } else {
+crates/protocol-mysql/src/tap.rs-2441-                        buf.drain(..4.min(buf.len()));
+--
+crates/protocol-mysql/src/tap.rs-2561-                    if let Err(error) = tx.try_send(observed) {
+crates/protocol-mysql/src/tap.rs-2562-                        debug!(%error, "mysql packet observer unavailable; signed transport is independent");
+crates/protocol-mysql/src/tap.rs-2563-                    }
+crates/protocol-mysql/src/tap.rs:2564:                    if let Err(e) = client_writer.write_all(&err_pkt).await {
+crates/protocol-mysql/src/tap.rs-2565-                        warn!(error=%e, "client write failed for blocked 0xFB");
+crates/protocol-mysql/src/tap.rs-2566-                        buf.drain(..consumed);
+crates/protocol-mysql/src/tap.rs-2567-                        break;
+crates/protocol-mysql/src/tap.rs-2568-                    }
+crates/protocol-mysql/src/tap.rs:2569:                    if let Err(e) = client_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:2570:                        warn!(error=%e, "client flush failed for blocked 0xFB");
+crates/protocol-mysql/src/tap.rs-2571-                    }
+crates/protocol-mysql/src/tap.rs-2572-                    buf.drain(..consumed);
+crates/protocol-mysql/src/tap.rs-2573-                    continue;
+--
+crates/protocol-mysql/src/tap.rs-2922-                }
+crates/protocol-mysql/src/tap.rs-2923-
+crates/protocol-mysql/src/tap.rs-2924-                if let Some(rewritten) = rewritten_server_forward {
+crates/protocol-mysql/src/tap.rs:2925:                    if let Err(e) = client_writer.write_all(&rewritten).await {
+crates/protocol-mysql/src/tap.rs-2926-                        warn!(error=%e, "client write failed for rewritten server packet");
+crates/protocol-mysql/src/tap.rs-2927-                        buf.drain(..consumed);
+crates/protocol-mysql/src/tap.rs-2928-                        break;
+crates/protocol-mysql/src/tap.rs-2929-                    }
+crates/protocol-mysql/src/tap.rs:2930:                    if let Err(e) = client_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:2931:                        warn!(error=%e, "client flush failed");
+crates/protocol-mysql/src/tap.rs-2932-                    }
+crates/protocol-mysql/src/tap.rs-2933-                } else {
+crates/protocol-mysql/src/tap.rs-2934-                    let raw_packet = &buf[..consumed];
+crates/protocol-mysql/src/tap.rs:2935:                    if let Err(e) = client_writer.write_all(raw_packet).await {
+crates/protocol-mysql/src/tap.rs-2936-                        warn!(error=%e, "client write failed for server packet");
+crates/protocol-mysql/src/tap.rs-2937-                        buf.drain(..consumed);
+crates/protocol-mysql/src/tap.rs-2938-                        break;
+crates/protocol-mysql/src/tap.rs-2939-                    }
+crates/protocol-mysql/src/tap.rs:2940:                    if let Err(e) = client_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:2941:                        warn!(error=%e, "client flush failed");
+crates/protocol-mysql/src/tap.rs-2942-                    }
+crates/protocol-mysql/src/tap.rs-2943-                }
+crates/protocol-mysql/src/tap.rs-2944-                buf.drain(..consumed);
+--
+crates/protocol-mysql/src/tap.rs-2981-                    let total = len.checked_add(4).unwrap_or(4);
+crates/protocol-mysql/src/tap.rs-2982-                    if buf.len() >= total && total <= buf.len() && len <= 0xFFFFFF {
+crates/protocol-mysql/src/tap.rs-2983-                        let raw = buf[..total.min(buf.len())].to_vec();
+crates/protocol-mysql/src/tap.rs:2984:                        let _ = client_writer.write_all(&raw).await;
+crates/protocol-mysql/src/tap.rs:2985:                        let _ = client_writer.flush().await;
+crates/protocol-mysql/src/tap.rs-2986-                        buf.drain(..total.min(buf.len()));
+crates/protocol-mysql/src/tap.rs-2987-                    } else {
+crates/protocol-mysql/src/tap.rs-2988-                        buf.drain(..4.min(buf.len()));
+--
+crates/protocol-mysql/src/tap.rs-3068-            let _ = s.read(&mut buf).await.unwrap();
+crates/protocol-mysql/src/tap.rs-3069-            let ok_payload = vec![0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00];
+crates/protocol-mysql/src/tap.rs-3070-            let ok_packet = encode_packet(&ok_payload, 1);
+crates/protocol-mysql/src/tap.rs:3071:            s.write_all(&ok_packet).await.unwrap();
+crates/protocol-mysql/src/tap.rs:3072:            s.flush().await.unwrap();
+crates/protocol-mysql/src/tap.rs-3073-            let _ = s.read(&mut buf).await;
+crates/protocol-mysql/src/tap.rs-3074-        });
+crates/protocol-mysql/src/tap.rs-3075-        let tap_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+--
+crates/protocol-mysql/src/tap.rs-3084-        let mut client = TcpStream::connect(tap_addr).await.unwrap();
+crates/protocol-mysql/src/tap.rs-3085-        let payload = vec![0x03, b'S', b'E', b'L', b'E', b'C', b'T', b' ', b'1'];
+crates/protocol-mysql/src/tap.rs-3086-        let pkt = encode_packet(&payload, 0);
+crates/protocol-mysql/src/tap.rs:3087:        client.write_all(&pkt).await.unwrap();
+crates/protocol-mysql/src/tap.rs:3088:        client.flush().await.unwrap();
+crates/protocol-mysql/src/tap.rs-3089-        let mut resp = vec![0u8; 1024];
+crates/protocol-mysql/src/tap.rs-3090-        let n = tokio::time::timeout(std::time::Duration::from_secs(2), client.read(&mut resp))
+crates/protocol-mysql/src/tap.rs-3091-            .await
+
+[stderr]
+
+[exit_code] 0

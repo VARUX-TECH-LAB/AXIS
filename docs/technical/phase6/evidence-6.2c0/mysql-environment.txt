@@ -1,0 +1,6 @@
+mysql: [Warning] Using a password on the command line interface can be insecure.
+8.4.11	3307
+mysql: [Warning] Using a password on the command line interface can be insecure.
+8.4.11	3311
+mysql: [Warning] Using a password on the command line interface can be insecure.
+8.4.11	3312

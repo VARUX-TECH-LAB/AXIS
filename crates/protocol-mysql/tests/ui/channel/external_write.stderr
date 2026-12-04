@@ -1,0 +1,14 @@
+error[E0599]: the method `write_all` exists for struct `UpstreamChannel<protocol_mysql::upstream_channel::Command>`, but its trait bounds were not satisfied
+ --> tests/ui/channel/external_write.rs:3:69
+  |
+3 | async fn forbidden(mut channel: UpstreamChannel<Command>) { channel.write_all(b"bypass").await.unwrap(); }
+  |                                                                     ^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
+  |
+ ::: src/upstream_channel.rs
+  |
+  | pub struct UpstreamChannel<State> {
+  | --------------------------------- doesn't satisfy `_: AsyncWriteExt` or `_: AsyncWrite`
+  |
+  = note: the following trait bounds were not satisfied:
+          `UpstreamChannel<protocol_mysql::upstream_channel::Command>: AsyncWrite`
+          which is required by `UpstreamChannel<protocol_mysql::upstream_channel::Command>: AsyncWriteExt`

@@ -16,6 +16,4 @@ pub type AuditCommit<'a> = Pin<Box<dyn Future<Output = Result<(), String>> + Sen
 pub trait MysqlAuditSink: std::fmt::Debug + Send + Sync {
     /// Bounded, nonblocking observation submission. Errors must be signalled/counted.
     fn observe(&self, event: MysqlAuditRecord) -> Result<(), String>;
-    /// Approval completion requires acknowledgement of the durable WAL commit.
-    fn commit(&self, event: AuditEvent) -> AuditCommit<'_>;
 }

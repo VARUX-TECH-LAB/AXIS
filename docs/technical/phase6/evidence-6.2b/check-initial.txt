@@ -1,0 +1,13 @@
+    Checking axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+    Checking axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
+    Checking axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+error[E0599]: no method named `get_ref` found for struct `tokio::io::ReadHalf<T>` in the current scope
+   --> crates/protocol-mysql/src/upstream_channel.rs:229:16
+    |
+229 |         self.0.get_ref().tls_info()
+    |                ^^^^^^^ method not found in `tokio::io::ReadHalf<UpstreamStream>`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `protocol-mysql` (lib) due to 1 previous error
+exit=101

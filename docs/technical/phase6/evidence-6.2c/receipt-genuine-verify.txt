@@ -1,0 +1,1 @@
+PASS wal=docs/technical/phase6/evidence-6.2c/receipt-genuine.wal verified_events=1 last_event_hash=51fa89f6334c474a2468a58fb7dbc68c4f15b49eebf88f55150d51dfbfd6d292

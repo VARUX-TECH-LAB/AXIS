@@ -12,10 +12,9 @@ use chrono::{DateTime, Utc};
 use reqwest::blocking::Client;
 use reqwest::redirect::Policy;
 use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 
 use super::logger::{checkpoint_anchor_failed_event, AuditLogger};
-use super::signing::{timestamp_unix_nanos, verify_checkpoint_signature, AuditSigner, KeyEpoch};
+use super::signing::{verify_checkpoint_signature, KeyEpoch};
 
 pub const CHECKPOINT_SCHEMA: &str = "axis.audit.checkpoint.v1";
 pub const CHECKPOINT_RECEIPT_SCHEMA: &str = "axis.audit.anchor_receipt.v1";
@@ -42,15 +41,7 @@ impl CheckpointConfig {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SignedCheckpoint {
-    pub schema: String,
-    pub sequence_number: u64,
-    pub event_hash: String,
-    pub key_id: Uuid,
-    pub timestamp: DateTime<Utc>,
-    pub signature: String,
-}
+pub use axis_audit::checkpoint::SignedCheckpoint;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AnchorReceipt {
@@ -315,7 +306,7 @@ impl CheckpointRuntime {
         &self,
         sequence_number: u64,
         event_hash: &str,
-        signer: &AuditSigner,
+        logger: &axis_audit::AuditLogger,
         eligible: bool,
         now: DateTime<Utc>,
     ) -> anyhow::Result<bool> {
@@ -340,7 +331,7 @@ impl CheckpointRuntime {
             if !events_due && !time_due {
                 return Ok(false);
             }
-            let checkpoint = sign_checkpoint(signer, sequence_number, event_hash, now)?;
+            let checkpoint = logger.signed_checkpoint(sequence_number, event_hash, now)?;
             state.last_checkpointed = Some((sequence_number, event_hash.to_string()));
             state.events_since_checkpoint = 0;
             state.last_checkpoint_at = now;
@@ -362,23 +353,7 @@ impl Drop for CheckpointRuntime {
     }
 }
 
-pub fn sign_checkpoint(
-    signer: &AuditSigner,
-    sequence_number: u64,
-    event_hash: &str,
-    timestamp: DateTime<Utc>,
-) -> anyhow::Result<SignedCheckpoint> {
-    let timestamp_string = timestamp.to_rfc3339();
-    let timestamp_unix_nanos = timestamp_unix_nanos(&timestamp_string)?;
-    Ok(SignedCheckpoint {
-        schema: CHECKPOINT_SCHEMA.to_string(),
-        sequence_number,
-        event_hash: event_hash.to_string(),
-        key_id: signer.key_id(),
-        timestamp,
-        signature: signer.sign_checkpoint(sequence_number, event_hash, timestamp_unix_nanos)?,
-    })
-}
+pub use axis_audit::checkpoint::sign_checkpoint;
 
 pub fn append_checkpoint_record(
     path: &Path,
@@ -532,6 +507,7 @@ fn validate_receipt(
 mod tests {
     use super::super::signing::AuditSigner;
     use super::*;
+    use uuid::Uuid;
 
     #[test]
     fn checkpoint_signature_round_trips() {

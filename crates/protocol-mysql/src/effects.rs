@@ -467,8 +467,7 @@ impl Extraction<'_> {
                     Effect::SessionState,
                 );
             }
-            Statement::ShowVariable { .. }
-            | Statement::ShowVariables { .. }
+            Statement::ShowVariables { .. }
             | Statement::ShowStatus { .. }
             | Statement::ShowDatabases { .. }
             | Statement::ShowTables { .. }

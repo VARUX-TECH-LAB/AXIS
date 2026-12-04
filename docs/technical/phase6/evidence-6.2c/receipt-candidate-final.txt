@@ -1,0 +1,35 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/phase62c_receipt_probe.rs (target/debug/build/protocol-mysql/e7afab25f0433a75/out/phase62c_receipt_probe-e7afab25f0433a75)
+
+running 4 tests
+FORGED_ACK commit_calls=1 wal_writes=0 receipt_issued=true
+
+thread 'forged_ack_must_not_produce_receipt' (87080) panicked at crates/protocol-mysql/tests/phase62c_receipt_probe.rs:67:5:
+UNFORGEABLE_RECEIPT_REQUIRED: adapter-selected Ok(()) minted a receipt without any WAL write
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test failed_ack_never_produces_receipt ... ok
+test forged_ack_must_not_produce_receipt ... FAILED
+GENUINE_ACK verified_events=1 last_event_hash=Some("3297a9d525ffe9e193381f5631a6fa423cf7d0837f5d2ccd909add2a4b51ffb4")
+test genuine_wal_ack_produces_bound_receipt ... ok
+    Checking protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+
+
+test tests/ui/phase62c_candidate/clone.rs ... ok
+test tests/ui/phase62c_candidate/private_fields.rs ... ok
+
+
+test sealed_fields_do_not_solve_ack_provenance ... ok
+
+failures:
+
+failures:
+    forged_ack_must_not_produce_receipt
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+error: test failed, to rerun pass `-p protocol-mysql --test phase62c_receipt_probe`

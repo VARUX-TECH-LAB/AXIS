@@ -1,0 +1,68 @@
+crates/protocol-mysql/src/upstream_channel.rs:143:            UpstreamStream::Tls(_) => unreachable!("upstream already TLS"),
+crates/protocol-mysql/src/upstream_channel.rs:255:            Self::Command(_) => unreachable!("TLS upgrade in command phase"),
+crates/protocol-mysql/src/upstream_channel.rs:318:        .unwrap();
+crates/protocol-mysql/src/upstream_channel.rs:328:        mint(decision, bytes.to_vec(), session).unwrap()
+crates/protocol-mysql/src/upstream_channel.rs:340:        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+crates/protocol-mysql/src/upstream_channel.rs:341:        let stream = TcpStream::connect(listener.local_addr().unwrap())
+crates/protocol-mysql/src/upstream_channel.rs:343:            .unwrap();
+crates/protocol-mysql/src/upstream_channel.rs:344:        let (peer, _) = listener.accept().await.unwrap();
+crates/protocol-mysql/src/upstream_channel.rs:363:            .unwrap();
+crates/protocol-mysql/src/upstream_channel.rs:365:        peer.read_exact(&mut received).await.unwrap();
+crates/protocol-mysql/src/upstream_channel.rs:367:        peer.write_all(b"reply").await.unwrap();
+crates/protocol-mysql/src/upstream_channel.rs:368:        reader.read_exact(&mut received).await.unwrap();
+crates/protocol-mysql/src/upstream_channel.rs:373:            .unwrap();
+crates/protocol-mysql/src/upstream_channel.rs:394:        channel.send_permitted(second).await.unwrap();
+crates/protocol-mysql/src/upstream_channel.rs:396:        peer.read_exact(&mut received).await.unwrap();
+crates/protocol-mysql/src/upstream_channel.rs:412:            .unwrap();
+crates/protocol-mysql/src/upstream_channel.rs:414:        peer.read_exact(&mut next).await.unwrap();
+crates/protocol-mysql/src/upstream_channel.rs:424:            .unwrap();
+crates/protocol-mysql/src/upstream_channel.rs:431:            .unwrap();
+crates/protocol-mysql/src/upstream_channel.rs:437:            .unwrap();
+crates/protocol-mysql/src/upstream_channel.rs:439:        peer.read_exact(&mut received).await.unwrap();
+crates/protocol-mysql/src/tap.rs:338:            unreachable!("perform_tls_upgrade called with downstream already TLS")
+crates/protocol-mysql/src/tap.rs:528:                        .expect("new approval"),
+crates/protocol-mysql/src/tap.rs:803:            .expect("loop invariant: client stream present");
+crates/protocol-mysql/src/tap.rs:806:            .expect("loop invariant: upstream stream present");
+crates/protocol-mysql/src/tap.rs:907:                    client_stream.take().expect("just restored client stream"),
+crates/protocol-mysql/src/tap.rs:923:                client_stream = Some(new_client.expect("ok=true implies client stream"));
+crates/protocol-mysql/src/tap.rs:924:                upstream_stream = Some(new_upstream.expect("ok=true implies upstream stream"));
+crates/protocol-mysql/src/tap.rs:1292:                                .expect("constant valid health query");
+crates/protocol-mysql/src/tap.rs:1354:                                                .expect("constant valid session query");
+crates/protocol-mysql/src/tap.rs:1457:                                        statement_decisions = %serde_json::to_string(&decision.statement_decisions).expect("serialize statement decisions"),
+crates/protocol-mysql/src/tap.rs:1918:                                            let lks = links.expect("matched session links");
+crates/protocol-mysql/src/tap.rs:1925:                                                    .expect("approval requires loaded policy"),
+crates/protocol-mysql/src/tap.rs:2135:                                                        .expect("approval requires loaded policy"),
+crates/protocol-mysql/src/tap.rs:2360:                                            .expect("constant valid metadata query");
+crates/protocol-mysql/src/tap.rs:2859:                        let popped = pending_queue.pop_front().unwrap();
+crates/protocol-mysql/src/tap.rs:2948:                                        PendingKind::Prepare(_) => unreachable!(),
+crates/protocol-mysql/src/tap.rs:3254:        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+crates/protocol-mysql/src/tap.rs:3255:        let client = TcpStream::connect(listener.local_addr().unwrap())
+crates/protocol-mysql/src/tap.rs:3257:            .unwrap();
+crates/protocol-mysql/src/tap.rs:3258:        let (server, _) = listener.accept().await.unwrap();
+crates/protocol-mysql/src/tap.rs:3329:        .unwrap();
+crates/protocol-mysql/src/tap.rs:3344:            upstream.read_exact(&mut actual).await.unwrap();
+crates/protocol-mysql/src/tap.rs:3348:            let n = client.read(&mut response).await.unwrap();
+crates/protocol-mysql/src/tap.rs:3358:        let event = audit_rx.try_recv().expect("control command audit required");
+crates/protocol-mysql/src/tap.rs:3380:            other => panic!("unexpected audit {other:?}"),
+crates/protocol-mysql/src/tap.rs:3392:        .unwrap();
+crates/protocol-mysql/src/tap.rs:3402:        .unwrap();
+crates/protocol-mysql/src/tap.rs:3415:        ).unwrap())
+crates/protocol-mysql/src/tap.rs:3476:        let effects = field_list_effects(b"\x04accounts\0%", &session).unwrap();
+crates/protocol-mysql/src/tap.rs:3477:        let pair = effects.effects().iter().next().unwrap();
+crates/protocol-mysql/src/tap.rs:3490:        ).unwrap();
+crates/protocol-mysql/src/tap.rs:3524:            .unwrap();
+crates/protocol-mysql/src/tap.rs:3550:        let upstream_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+crates/protocol-mysql/src/tap.rs:3551:        let upstream_addr = upstream_listener.local_addr().unwrap();
+crates/protocol-mysql/src/tap.rs:3553:            let (mut s, _) = upstream_listener.accept().await.unwrap();
+crates/protocol-mysql/src/tap.rs:3555:            let _ = s.read(&mut buf).await.unwrap();
+crates/protocol-mysql/src/tap.rs:3558:            s.write_all(&ok_packet).await.unwrap();
+crates/protocol-mysql/src/tap.rs:3559:            s.flush().await.unwrap();
+crates/protocol-mysql/src/tap.rs:3562:        let tap_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+crates/protocol-mysql/src/tap.rs:3563:        let tap_addr = tap_listener.local_addr().unwrap();
+crates/protocol-mysql/src/tap.rs:3567:            let (client, _) = tap_listener.accept().await.unwrap();
+crates/protocol-mysql/src/tap.rs:3568:            let upstream = TcpStream::connect(upstream_addr).await.unwrap();
+crates/protocol-mysql/src/tap.rs:3571:        let mut client = TcpStream::connect(tap_addr).await.unwrap();
+crates/protocol-mysql/src/tap.rs:3574:        client.write_all(&pkt).await.unwrap();
+crates/protocol-mysql/src/tap.rs:3575:        client.flush().await.unwrap();
+crates/protocol-mysql/src/tap.rs:3579:            .unwrap()
+crates/protocol-mysql/src/tap.rs:3580:            .unwrap();

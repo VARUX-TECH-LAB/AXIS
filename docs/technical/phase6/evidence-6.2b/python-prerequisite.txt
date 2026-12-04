@@ -1,0 +1,8 @@
+Collecting PyMySQL==1.1.2
+  Using cached pymysql-1.1.2-py3-none-any.whl.metadata (4.3 kB)
+Using cached pymysql-1.1.2-py3-none-any.whl (45 kB)
+Installing collected packages: PyMySQL
+Successfully installed PyMySQL-1.1.2
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /tmp/axis-phase6-2b-python/bin/python -m pip install --upgrade pip

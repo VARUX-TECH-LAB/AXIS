@@ -341,75 +341,34 @@ fn vector_unknown_command_phase_violation_if_in_wrong_phase() {
 // ---------- Additional: relay transparent test (integration) ----------
 #[tokio::test]
 async fn vector_relay_transparent_integration() {
-    // Ensure relay forwards bytes unchanged and emits observed events
+    // C1: a command before the greeting is no longer transparent.
+    // It closes both legs without forwarding a byte.
     let upstream_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let upstream_addr = upstream_listener.local_addr().unwrap();
-
-    tokio::spawn(async move {
-        let (mut s, _) = upstream_listener.accept().await.unwrap();
-        let mut buf = vec![0u8; 8192];
-        let n = s.read(&mut buf).await.unwrap();
-        // Validate we got exactly the packet we sent via relay
-        assert!(n >= 4);
-        let len = (buf[0] as usize) | ((buf[1] as usize) << 8) | ((buf[2] as usize) << 16);
-        assert_eq!(n, 4 + len);
-        // Send back an OK response seq 0
-        let ok_payload = vec![0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00];
-        let ok = encode_packet(&ok_payload, 0);
-        s.write_all(&ok).await.unwrap();
-        s.flush().await.unwrap();
+    let upstream = tokio::spawn(async move {
+        let (mut stream, _) = upstream_listener.accept().await.unwrap();
+        let mut bytes = Vec::new();
+        stream.read_to_end(&mut bytes).await.unwrap();
+        bytes
     });
-
     let tap_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let tap_addr = tap_listener.local_addr().unwrap();
-    let (tx, mut rx) = mpsc::channel(100);
-    let cfg = TapConfig {
-        log_events: false,
-        ..Default::default()
-    };
-
-    tokio::spawn(async move {
+    let (tx, _rx) = mpsc::channel(100);
+    let relay = tokio::spawn(async move {
         let (client, _) = tap_listener.accept().await.unwrap();
         let upstream = TcpStream::connect(upstream_addr).await.unwrap();
-        let _ = relay_session(client, upstream, cfg, tx).await;
+        relay_session(client, upstream, TapConfig::default(), tx).await
     });
-
     let mut client = TcpStream::connect(tap_addr).await.unwrap();
-    let payload = vec![0x03, b'S', b'E', b'L', b'E', b'C', b'T', b' ', b'1'];
-    let pkt = encode_packet(&payload, 0);
-    let pkt_clone = pkt.clone();
-    client.write_all(&pkt).await.unwrap();
-    client.flush().await.unwrap();
-
-    let mut resp = vec![0u8; 1024];
-    let n = tokio::time::timeout(std::time::Duration::from_secs(2), client.read(&mut resp))
+    client
+        .write_all(&encode_packet(b"\x03SELECT 1", 0))
+        .await
+        .unwrap();
+    let n = tokio::time::timeout(std::time::Duration::from_secs(2), client.read(&mut [0; 4]))
         .await
         .unwrap()
         .unwrap();
-    assert!(n >= 4);
-    // Verify upstream response passed transparently: seq 0, payload 0x00 ...
-    assert_eq!(resp[3], 0);
-    assert_eq!(resp[4], 0x00);
-
-    // Collect events
-    let mut events = Vec::new();
-    for _ in 0..3 {
-        if let Ok(ev) = tokio::time::timeout(std::time::Duration::from_millis(300), rx.recv()).await
-        {
-            if let Some(e) = ev {
-                events.push(e);
-            } else {
-                break;
-            }
-        } else {
-            break;
-        }
-    }
-    assert!(!events.is_empty());
-    // Show raw logs for §5.2 evidence style (these prints appear in cargo test --nocapture)
-    for e in &events {
-        println!("{}", e.to_json());
-    }
-    // At least client_to_server observed
-    assert!(events.iter().any(|e| e.direction == "client_to_server"));
+    assert_eq!(n, 0);
+    relay.await.unwrap().unwrap();
+    assert!(upstream.await.unwrap().is_empty());
 }

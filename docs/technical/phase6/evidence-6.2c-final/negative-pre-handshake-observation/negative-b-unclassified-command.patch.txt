@@ -1,0 +1,11 @@
+--- crates/protocol-mysql/src/execution_gate.rs
++++ crates/protocol-mysql/src/execution_gate.rs
+@@ -30,7 +30,7 @@
+     use CommandCode::*;
+     match command {
+         Some(
+-            Query | StmtPrepare | StmtExecute | InitDb | FieldList | Ping | Statistics | SetOption,
++            Query | StmtPrepare | StmtExecute | InitDb | FieldList | Statistics | SetOption,
+         ) => CommandClass::Execution,
+         Some(Quit) => CommandClass::Lifecycle(axis_policy::gate::LifecycleKind::Quit),
+         Some(StmtClose) => {

@@ -1,0 +1,51 @@
+$ cargo +1.95.0 test -p protocol-mysql --test gate_ui --test approval_receipt_boundary
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.92s
+     Running tests/approval_receipt_boundary.rs (target/debug/deps/approval_receipt_boundary-7fc4cea4354e47ea)
+
+running 1 test
+    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Checking axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+    Checking varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Checking protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.39s
+
+
+test tests/ui/approval_receipt/forged_sink.rs ... ok
+
+
+test forged_ack_must_not_produce_receipt ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.87s
+
+     Running tests/gate_ui.rs (target/debug/deps/gate_ui-e343e920d6a94228)
+
+running 1 test
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.58s
+
+
+test tests/ui/channel/command_tls.rs [should fail to compile] ... ok
+test tests/ui/channel/deref.rs [should fail to compile] ... ok
+test tests/ui/channel/external_write.rs [should fail to compile] ... ok
+test tests/ui/channel/get_mut.rs [should fail to compile] ... ok
+test tests/ui/channel/handshake_permit.rs [should fail to compile] ... ok
+test tests/ui/channel/into_inner.rs [should fail to compile] ... ok
+test tests/ui/channel/private_stream.rs [should fail to compile] ... ok
+test tests/ui/channel/private_writer.rs [should fail to compile] ... ok
+test tests/ui/channel/reader_unsplit.rs [should fail to compile] ... ok
+test tests/ui/channel_pass/transitions.rs [should pass] ... ok
+
+
+test upstream_transport_and_typestate_are_sealed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.55s
+

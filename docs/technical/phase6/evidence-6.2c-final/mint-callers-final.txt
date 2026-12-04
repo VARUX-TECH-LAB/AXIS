@@ -1,0 +1,31 @@
+crates/axis-audit/tests/ui/literal.rs:3:    let _ = ApprovalReceipt { event_hash: "event".into(), wire_hash: "wire".into(), session_id: "session".into() };
+crates/axis-audit/tests/ui/fields.rs:3:    let receipt = ApprovalReceipt { event_hash: String::new(), wire_hash: String::new(), session_id: String::new() };
+crates/axis-audit/src/logger.rs:1076:pub struct ApprovalReceipt {
+crates/axis-audit/src/logger.rs:1081:impl ApprovalReceipt {
+crates/axis-audit/src/logger.rs:1121:        Ok(ApprovalReceipt {
+crates/axis-policy/tests/ui/gate/fake_approval_receipt.rs:4:    let _ = mint_approved(decision, FakeReceipt, vec![3, 1], session);
+crates/axis-policy/tests/gate.rs:197:fn receipt(bytes: &[u8], session: &str) -> axis_audit::ApprovalReceipt {
+crates/axis-policy/tests/gate.rs:222:        mint_approved(
+crates/axis-policy/tests/gate.rs:231:        mint_approved(
+crates/axis-policy/tests/gate.rs:241:            matches!(mint_approved(evaluate(decision),receipt(&bytes,"session-a"),bytes.clone(),&mut session),Err(MintError::NotApproval(actual)) if actual == decision)
+crates/axis-policy/tests/gate.rs:252:        mint_approved(
+crates/axis-policy/tests/gate.rs:264:        mint_approved(decision, receipt(&bytes, "session-a"), bytes, &mut session).unwrap();
+crates/axis-policy/src/gate.rs:272:pub fn mint_approved(
+crates/protocol-mysql/src/tap.rs:2876:                    let permit = state.mint_handshake(
+crates/protocol-mysql/src/tap.rs:3085:                                    let minted = mint_approved(
+crates/protocol-mysql/src/tap.rs:3116:                                    .mint_long_data(bytes, upstream_writer.permits()?)
+crates/protocol-mysql/src/connection_state.rs:105:    pub(crate) fn mint_handshake(
+crates/protocol-mysql/src/connection_state.rs:563:            .mint_handshake(raw.clone(), 1, &mut permits, 1024)
+crates/protocol-mysql/src/connection_state.rs:567:            .mint_handshake(raw.clone(), 2, &mut permits, 1024)
+crates/protocol-mysql/src/connection_state.rs:570:            .mint_handshake(raw.clone(), 1, &mut permits, 1)
+crates/protocol-mysql/src/connection_state.rs:573:            .mint_handshake(
+crates/protocol-mysql/src/connection_state.rs:581:            .mint_handshake(raw.clone(), 1, &mut permits, 1024)
+crates/protocol-mysql/src/connection_state.rs:588:            .mint_handshake(reply.clone(), 3, &mut permits, 1024)
+crates/protocol-mysql/src/connection_state.rs:593:            .mint_handshake(reply.clone(), 3, &mut permits, 1024)
+crates/protocol-mysql/src/connection_state.rs:597:            full.mint_handshake(reply, 3, &mut permits, 1024)
+crates/protocol-mysql/src/prepared_registry.rs:194:    pub(crate) fn mint_long_data(
+crates/protocol-mysql/src/prepared_registry.rs:319:        assert!(registry.mint_long_data(raw.clone(), &mut permits).is_err());
+crates/protocol-mysql/src/prepared_registry.rs:321:        assert!(registry.mint_long_data(raw.clone(), &mut permits).is_err());
+crates/protocol-mysql/src/prepared_registry.rs:324:            .mint_long_data(
+crates/protocol-mysql/src/prepared_registry.rs:329:        let permit = registry.mint_long_data(raw.clone(), &mut permits).unwrap();
+crates/protocol-mysql/src/prepared_registry.rs:334:            .mint_long_data(

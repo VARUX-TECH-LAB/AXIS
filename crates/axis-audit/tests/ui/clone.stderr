@@ -1,0 +1,5 @@
+error[E0599]: no method named `clone` found for struct `ApprovalReceipt` in the current scope
+ --> tests/ui/clone.rs:2:62
+  |
+2 | fn clone_receipt(receipt: ApprovalReceipt) { let _ = receipt.clone(); }
+  |                                                              ^^^^^ method not found in `ApprovalReceipt`

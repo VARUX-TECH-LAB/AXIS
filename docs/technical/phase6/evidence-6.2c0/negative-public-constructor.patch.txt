@@ -1,0 +1,5 @@
+impl ApprovalReceipt {
+    pub fn new(event_hash: String, wire_hash: String, session_id: String) -> Self {
+        Self { event_hash, wire_hash, session_id }
+    }
+}

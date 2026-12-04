@@ -1,0 +1,5 @@
+error[E0599]: no method named `into_inner` found for struct `UpstreamChannel<State>` in the current scope
+ --> tests/ui/channel/into_inner.rs:2:67
+  |
+2 | fn forbidden(channel: UpstreamChannel<Command>) { let _ = channel.into_inner(); }
+  |                                                                   ^^^^^^^^^^ method not found in `UpstreamChannel<protocol_mysql::upstream_channel::Command>`

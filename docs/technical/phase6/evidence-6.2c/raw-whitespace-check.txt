@@ -1,0 +1,68 @@
+docs/technical/phase6/evidence-6.2c/byte-baseline.txt:27: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c/m02-context-before.txt:5: trailing whitespace.
++1249: 
+docs/technical/phase6/evidence-6.2c/m02-context-before.txt:723: trailing whitespace.
++2423: 
+docs/technical/phase6/evidence-6.2c/m02-context-before.txt:733: trailing whitespace.
++2499: 
+docs/technical/phase6/evidence-6.2c/m02-context-before.txt:736: trailing whitespace.
++2502: 
+docs/technical/phase6/evidence-6.2c/m02-context-before.txt:744: trailing whitespace.
++2510: 
+docs/technical/phase6/evidence-6.2c/m02-context-before.txt:802: trailing whitespace.
++2568: 
+docs/technical/phase6/evidence-6.2c/m02-context-before.txt:867: trailing whitespace.
++2633: 
+docs/technical/phase6/evidence-6.2c/mysql-baseline.txt:813: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c/python-environment.txt:5: trailing whitespace.
++Home-page: 
+docs/technical/phase6/evidence-6.2c/python-environment.txt:6: trailing whitespace.
++Author: 
+docs/technical/phase6/evidence-6.2c/python-environment.txt:10: trailing whitespace.
++Requires: 
+docs/technical/phase6/evidence-6.2c/python-environment.txt:11: trailing whitespace.
++Required-by: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:6: trailing whitespace.
++4: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:9: trailing whitespace.
++7: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:15: trailing whitespace.
++13: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:17: trailing whitespace.
++15: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:29: trailing whitespace.
++125: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:36: trailing whitespace.
++132: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:44: trailing whitespace.
++140: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:102: trailing whitespace.
++198: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:140: trailing whitespace.
++308: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:178: trailing whitespace.
++573: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:217: trailing whitespace.
++612: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:234: trailing whitespace.
++199: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:251: trailing whitespace.
++216: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:268: trailing whitespace.
++233: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:325: trailing whitespace.
++26: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:331: trailing whitespace.
++32: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:335: trailing whitespace.
++36: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:339: trailing whitespace.
++40: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:349: trailing whitespace.
++157: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:378: trailing whitespace.
++186: 
+docs/technical/phase6/evidence-6.2c/receipt-boundary-source.txt:387: trailing whitespace.
++195: 
+docs/technical/phase6/evidence-6.2c/workspace-baseline.txt:1542: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c/workspace-final.txt:1539: new blank line at EOF.

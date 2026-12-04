@@ -1,0 +1,54 @@
+883:            upstream_write = upstream_write.sync_phase(conn_state.phase());
+1098:                let should_forward: bool;
+1261:                    should_forward = false;
+1271:                            should_forward = false;
+1301:                            should_forward =
+1303:                            if !should_forward {
+1325:                                        should_forward = false;
+1363:                                        should_forward = result.decision == Decision::Allow;
+1364:                                        if should_forward {
+1378:                                    should_forward = false;
+1778:                                            should_forward = synthesized_err.is_none();
+1779:                                            if should_forward
+1787:                                            if !should_forward {
+1792:                                            should_forward = false;
+1846:                                    should_forward = false;
+1913:                                            should_forward = true;
+1941:                                            should_forward = hold.forward;
+1944:                                            if should_forward {
+1950:                                            should_forward = false;
+2010:                                    should_forward = false;
+2080:                                            should_forward = true;
+2083:                                            should_forward = false;
+2154:                                                    should_forward = true;
+2156:                                                    should_forward = false;
+2161:                                                should_forward = false;
+2176:                                    if should_forward && may_shadow_relations(&dec.effects) {
+2181:                                    should_forward = false;
+2208:                            should_forward = true;
+2222:                            should_forward = true;
+2226:                                should_forward = false;
+2248:                                        should_forward = false;
+2260:                                        should_forward = true;
+2263:                                    should_forward = true;
+2268:                            should_forward = false;
+2281:                            should_forward = true;
+2295:                            should_forward = false;
+2323:                            should_forward = false;
+2335:                            should_forward = false;
+2346:                            should_forward = matches!(packet.payload.as_slice(), [0x1b, 0 | 1, 0]);
+2348:                            if !should_forward {
+2370:                            should_forward =
+2376:                            if !should_forward {
+2385:                            should_forward = packet.payload.len() == 1;
+2387:                            if !should_forward {
+2395:                            should_forward = packet.payload.len() == 1;
+2397:                            if !should_forward {
+2411:                            should_forward = false;
+2427:                    should_forward = false;
+2430:                    should_forward = true;
+2438:                        decision: if should_forward { "ALLOW" } else { "BLOCK" }.to_owned(),
+2521:                if should_forward {
+2528:                            .send_legacy(
+2552:                            .send_legacy(LegacyForward::new(LegacySite::M02Forward), raw_packet)
+2629:                            .send_legacy(LegacyForward::new(LegacySite::M03DecodeErrRelay), &raw)

@@ -1,0 +1,9 @@
+{
+  "cargo test --workspace --locked": 0,
+  "cargo clippy --workspace --locked -- -D warnings": 0,
+  "cargo clippy --locked -p axis-policy --all-targets -- -D warnings": 0,
+  "cargo fmt --all -- --check": 0,
+  "cargo deny check": 0,
+  "cargo +1.95.0 test --locked -p axis-policy --test gate_ui": 0,
+  "cargo run --locked --quiet --bin axis-generate-golden-pg (before and after)": 0
+}

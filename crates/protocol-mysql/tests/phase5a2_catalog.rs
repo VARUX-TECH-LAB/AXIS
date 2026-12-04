@@ -327,9 +327,11 @@ async fn start_harness_with_safety(policy: MysqlPolicyRuntime, enabled: bool) ->
     let address = recorder_listener.local_addr().unwrap();
     let (review_tx, mut review_rx) = mpsc::channel(16);
     let (events, mut received) = mpsc::channel(1024);
+    let signed_audit = audit_fixture::sink();
     let config = TapConfig {
         approval_review_tx: Some(review_tx),
-        audit_sink: Some(audit_fixture::sink()),
+        audit_sink: Some(signed_audit.clone()),
+        approval_writer: Some(signed_audit),
         engine_safety: EngineSafetyConfig {
             enabled,
             ..meta_config()

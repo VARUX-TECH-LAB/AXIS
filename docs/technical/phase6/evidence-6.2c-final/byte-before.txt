@@ -1,0 +1,27 @@
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.12s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/phase62c_byte_probe.rs (target/debug/build/protocol-mysql/a2641536f8374c99/out/phase62c_byte_probe-a2641536f8374c99)
+
+running 1 test
+BASELINE multi=false sql="SELECT 1" decision=ALLOW reason=read_allowed statements=["SELECT 1"]
+BASELINE multi=false sql="SELECT 1 trailing garbage" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1 trailing garbage"]
+BASELINE multi=false sql="SELECT 1 /*" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1 /*"]
+BASELINE multi=false sql="SELECT 1\0" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1\0"]
+BASELINE multi=false sql="SELECT 1; SELECT 2" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1; SELECT 2"]
+BASELINE multi=false sql="SHOW INDEX FROM t trailing garbage" decision=ALLOW reason=read_allowed statements=["SHOW INDEX FROM t trailing garbage"]
+BASELINE multi=false sql="SET TRANSACTION ISOLATION LEVEL READ COMMITTED trailing garbage" decision=BLOCK reason=mysql_effects_unknown statements=["SET TRANSACTION ISOLATION LEVEL READ COMMITTED trailing garbage"]
+BASELINE multi=true sql="SELECT 1" decision=ALLOW reason=read_allowed statements=["SELECT 1"]
+BASELINE multi=true sql="SELECT 1 trailing garbage" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1 trailing garbage"]
+BASELINE multi=true sql="SELECT 1 /*" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1 /*"]
+BASELINE multi=true sql="SELECT 1\0" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1\0"]
+BASELINE multi=true sql="SELECT 1; SELECT 2" decision=ALLOW reason=read_allowed statements=["SELECT 1", "SELECT 2"]
+BASELINE multi=true sql="SHOW INDEX FROM t trailing garbage" decision=ALLOW reason=read_allowed statements=["SHOW INDEX FROM t trailing garbage"]
+BASELINE multi=true sql="SET TRANSACTION ISOLATION LEVEL READ COMMITTED trailing garbage" decision=BLOCK reason=mysql_effects_unknown statements=["SET TRANSACTION ISOLATION LEVEL READ COMMITTED trailing garbage"]
+BASELINE_ONLY: SHOW INDEX suffix remains allowed; C1 is NOT implemented
+test seven_row_byte_conservation_baseline ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

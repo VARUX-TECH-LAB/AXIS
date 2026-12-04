@@ -1,0 +1,50 @@
+$ cargo test --locked --offline -p protocol-mysql --lib tap::tests::relay_transparent_bytes_unchanged -- --exact --nocapture
+[stdout]
+
+running 1 test
+test tap::tests::relay_transparent_bytes_unchanged ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 147 filtered out; finished in 0.20s
+
+
+[stderr]
+   Compiling time v0.3.55
+   Compiling regex-automata v0.4.19
+   Compiling pem v4.0.0
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling simple_asn1 v0.6.4
+   Compiling yasna v0.6.0
+   Compiling jsonwebtoken v9.3.1
+   Compiling rcgen v0.14.10
+   Compiling regex v1.13.2
+   Compiling matchers v0.2.0
+   Compiling tracing-subscriber v0.3.23
+   Compiling axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
+   Compiling mysql_common v0.32.4
+   Compiling mysql_async v0.34.2
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+warning: fields `client_cert`, `client_key`, `client_untrusted_cert`, and `client_untrusted_key` are never read
+  --> crates/protocol-mysql/src/test_pki.rs:24:9
+   |
+17 | pub struct TestPki {
+   |            ------- fields in this struct
+...
+24 |     pub client_cert: PathBuf,
+   |         ^^^^^^^^^^^
+25 |     pub client_key: PathBuf,
+   |         ^^^^^^^^^^
+26 |     /// Client leaf signed by a DIFFERENT (untrusted) CA - mTLS reject case.
+27 |     pub client_untrusted_cert: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+28 |     pub client_untrusted_key: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `protocol-mysql` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 28.10s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/protocol-mysql/3f8ed2f6f8953713/out/protocol_mysql-3f8ed2f6f8953713)
+
+[exit_code] 0

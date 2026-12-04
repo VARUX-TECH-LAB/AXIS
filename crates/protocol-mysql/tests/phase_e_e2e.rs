@@ -176,12 +176,14 @@ async fn start_tap_with_resolver(
     let counter = Arc::new(std::sync::atomic::AtomicU64::new(0));
     let (audit_tx, audit_rx) = mpsc::channel::<AuditEvent>(8192);
     let store: Arc<Mutex<Vec<AuditEvent>>> = Arc::new(Mutex::new(Vec::new()));
+    let signed_audit = audit_fixture::sink();
     let links = TapSessionLinks {
         resolver,
         gate: Arc::clone(&gate),
         upstream_forward_bytes: Arc::clone(&counter),
         audit_tx: Some(audit_tx),
-        audit_sink: Some(audit_fixture::sink()),
+        audit_sink: Some(signed_audit.clone()),
+        approval_writer: Some(signed_audit),
         config: cfg.engine_safety.clone(),
     };
 

@@ -1,0 +1,868 @@
+
+$ source crates/protocol-mysql/src/tap.rs:1247-1385 (HEAD 35e0403; unchanged)
+1247:                 // denied unconditionally above, so an SSL request can never
+1248:                 // reach upstream and there is nothing left to rewrite.
+1249: 
+1250:                 // Phase B/C/D: intercept commands in command phase
+1251:                 if is_command_phase && (packet.is_continuation || !pending_queue.is_empty()) {
+1252:                     should_forward = false;
+1253:                     *close_requested = true;
+1254:                     synthesized_err = Some(synthesize_policy_block(
+1255:                         packet.sequence_id.wrapping_add(1),
+1256:                         "BLOCKED by AXIS: incomplete command or command pending upstream response",
+1257:                     ));
+1258:                 } else if is_command_phase {
+1259:                     match recognized {
+1260:                         Some(CommandCode::ChangeUser) => {
+1261:                             // Part 04 §12: DENY
+1262:                             should_forward = false;
+1263:                             let err_seq = packet.sequence_id.wrapping_add(1);
+1264:                             let msg = "BLOCKED by AXIS: COM_CHANGE_USER denied in v1 - require new connection";
+1265:                             let err_pkt =
+1266:                                 crate::error::encode_err_packet(1047, "HY000", msg, err_seq);
+1267:                             synthesized_err = Some(err_pkt);
+1268:                             // Override event to avoid AuthInProgress transition
+1269:                             event_override =
+1270:                                 Some(crate::connection_state::ConnectionEvent::ClientCommand {
+1271:                                     raw_byte: Some(0x11),
+1272:                                 });
+1273:                             info!(
+1274:                                 decision = "BLOCK",
+1275:                                 command = "COM_CHANGE_USER",
+1276:                                 "denied COM_CHANGE_USER"
+1277:                             );
+1278:                         }
+1279:                         Some(CommandCode::Ping) => {
+1280:                             let sql = "COM_PING".to_owned();
+1281:                             let effects = crate::effects::ping_effects();
+1282:                             let mut cls = crate::classifier::classify_mysql_sql("SELECT 1", "")
+1283:                                 .expect("constant valid health query");
+1284:                             cls.sql_normalized.clone_from(&sql);
+1285:                             let result = config.mysql_policy.evaluate_effects(
+1286:                                 &cls,
+1287:                                 &sql,
+1288:                                 MysqlDecisionPhase::ComQuery,
+1289:                                 &MysqlPolicyOptions::default(),
+1290:                                 effects,
+1291:                             );
+1292:                             should_forward =
+1293:                                 packet.payload.len() == 1 && result.decision == Decision::Allow;
+1294:                             if !should_forward {
+1295:                                 synthesized_err = Some(synthesize_policy_block(
+1296:                                     packet.sequence_id.wrapping_add(1),
+1297:                                     "BLOCKED by AXIS: COM_PING denied or malformed",
+1298:                                 ));
+1299:                             }
+1300:                         }
+1301:                         Some(CommandCode::InitDb) => {
+1302:                             // COM_INIT_DB payload: 0x02 + db name bytes
+1303:                             let db_bytes = if packet.payload.len() > 1 {
+1304:                                 &packet.payload[1..]
+1305:                             } else {
+1306:                                 &[][..]
+1307:                             };
+1308:                             let decoded = decode_sql_bytes(db_bytes, session.charset_client);
+1309:                             match decoded {
+1310:                                 Ok(db_name) => {
+1311:                                     if let Some(deny) =
+1312:                                         crate::policy_bridge::mysql_database_security_hard_deny(
+1313:                                             &db_name,
+1314:                                         )
+1315:                                     {
+1316:                                         should_forward = false;
+1317:                                         let err_seq = packet.sequence_id.wrapping_add(1);
+1318:                                         let msg = format!(
+1319:                                             "BLOCKED by AXIS invariant: database '{}' not allowed ({})",
+1320:                                             db_name, deny.reason_code
+1321:                                         );
+1322:                                         let err_pkt = crate::error::encode_err_packet(
+1323:                                             1044, "42000", &msg, err_seq,
+1324:                                         );
+1325:                                         synthesized_err = Some(err_pkt);
+1326:                                         info!(
+1327:                                             decision = "BLOCK",
+1328:                                             reason_code = deny.reason_code,
+1329:                                             matched_rule = deny.matched_rule,
+1330:                                             db = %db_name,
+1331:                                             "COM_INIT_DB database invariant denied"
+1332:                                         );
+1333:                                     } else {
+1334:                                         let mut target = axis_contract::Target::new(
+1335:                                             axis_contract::TargetKind::Schema,
+1336:                                             &db_name,
+1337:                                         );
+1338:                                         target.db = Some(db_name.clone());
+1339:                                         let effects = crate::effects::wire_effect(
+1340:                                             target,
+1341:                                             axis_contract::Effect::SessionState,
+1342:                                         );
+1343:                                         let mut cls =
+1344:                                             crate::classifier::classify_mysql_sql("USE db", "")
+1345:                                                 .expect("constant valid session query");
+1346:                                         cls.sql_normalized = "COM_INIT_DB".to_owned();
+1347:                                         let result = config.mysql_policy.evaluate_effects(
+1348:                                             &cls,
+1349:                                             "COM_INIT_DB",
+1350:                                             MysqlDecisionPhase::ComQuery,
+1351:                                             &MysqlPolicyOptions::default(),
+1352:                                             effects,
+1353:                                         );
+1354:                                         should_forward = result.decision == Decision::Allow;
+1355:                                         if should_forward {
+1356:                                             pending_queue.push_back(PendingKind::InitDb(db_name));
+1357:                                         } else {
+1358:                                             synthesized_err = Some(synthesize_policy_block(
+1359:                                                 packet.sequence_id.wrapping_add(1),
+1360:                                                 &format!(
+1361:                                                     "BLOCKED by AXIS: COM_INIT_DB {}",
+1362:                                                     result.reason_code
+1363:                                                 ),
+1364:                                             ));
+1365:                                         }
+1366:                                     }
+1367:                                 }
+1368:                                 Err(e) => {
+1369:                                     should_forward = false;
+1370:                                     let err_seq = packet.sequence_id.wrapping_add(1);
+1371:                                     let err_pkt = crate::error::encode_err_packet(
+1372:                                         1044,
+1373:                                         "42000",
+1374:                                         &format!("BLOCKED by AXIS: charset decode failed: {}", e),
+1375:                                         err_seq,
+1376:                                     );
+1377:                                     synthesized_err = Some(err_pkt);
+1378:                                 }
+1379:                             }
+1380:                         }
+1381:                         Some(CommandCode::Query) => {
+1382:                             let payload_with_cmd = &packet.payload;
+1383:                             let policy_options = mysql_policy_options(config);
+1384:                             match decide_com_query_with_catalog(
+1385:                                 payload_with_cmd,
+
+$ source crates/protocol-mysql/src/tap.rs:1740-1790 (HEAD 35e0403; unchanged)
+1740:                                                                     item.statement_index,
+1741:                                                                     item.effects.clone(),
+1742:                                                                 )
+1743:                                                             },
+1744:                                                         ),
+1745:                                                         policy_id,
+1746:                                                         ApprovalScope::QueryPacket,
+1747:                                                         lks.config.approval_timeout,
+1748:                                                     );
+1749:                                                     let hold = run_approval_hold(
+1750:                                                         lks,
+1751:                                                         config.approval_review_tx.as_ref(),
+1752:                                                         HeldCommand {
+1753:                                                             payload: approval,
+1754:                                                             sql_evidence: &decision.statements,
+1755:                                                             reason_code: &reason,
+1756:                                                             err_seq,
+1757:                                                         },
+1758:                                                         session,
+1759:                                                     )
+1760:                                                     .await;
+1761:                                                     synthesized_err = hold.err;
+1762:                                                     *close_requested = hold.close;
+1763:                                                 } else {
+1764:                                                     synthesized_err = Some(synthesize_approval_required(
+1765:                                                         err_seq, &format!("REQUIRE_APPROVAL by AXIS policy: {reason}"),
+1766:                                                     ));
+1767:                                                 }
+1768:                                             }
+1769:                                             should_forward = synthesized_err.is_none();
+1770:                                             if should_forward
+1771:                                                 && decision
+1772:                                                     .statement_decisions
+1773:                                                     .iter()
+1774:                                                     .any(|item| may_shadow_relations(&item.effects))
+1775:                                             {
+1776:                                                 *catalog_scope_tainted = true;
+1777:                                             }
+1778:                                             if !should_forward {
+1779:                                                 pending_queue.truncate(pending_count);
+1780:                                             }
+1781:                                         }
+1782:                                         Decision::Block => {
+1783:                                             should_forward = false;
+1784:                                             let err_seq = packet.sequence_id.wrapping_add(1);
+1785:                                             let prefix = if decision.matched_rule
+1786:                                                 == "engine_safety.hard_deny"
+1787:                                             {
+1788:                                                 "BLOCKED by AXIS engine safety"
+1789:                                             } else {
+1790:                                                 "BLOCKED by AXIS policy"
+
+$ source crates/protocol-mysql/src/tap.rs:1843-1952 (HEAD 35e0403; unchanged)
+1843:                             }
+1844:                         }
+1845:                         Some(CommandCode::StmtPrepare) => {
+1846:                             let policy_options = mysql_policy_options(config);
+1847:                             match decide_prepare_with_policy(
+1848:                                 &packet.payload,
+1849:                                 session,
+1850:                                 "",
+1851:                                 &config.mysql_policy,
+1852:                                 &policy_options,
+1853:                             ) {
+1854:                                 Ok(mut dec) => {
+1855:                                     if let Some(lks) = links.filter(|_| {
+1856:                                         !*catalog_scope_tainted
+1857:                                             && catalog_charset_known(session, &dec.sql)
+1858:                                     }) {
+1859:                                         if let Some(result) = evaluate_prepared_catalog(
+1860:                                             &lks.resolver,
+1861:                                             &config.mysql_policy,
+1862:                                             &policy_options,
+1863:                                             MysqlDecisionPhase::Prepare,
+1864:                                             &dec.sql,
+1865:                                             &dec.effects,
+1866:                                         )
+1867:                                         .await
+1868:                                         {
+1869:                                             dec.decision = result.decision;
+1870:                                             dec.reason_code = result.reason_code;
+1871:                                             dec.matched_rule = result.matched_rule;
+1872:                                             dec.effective_policy_id = result.effective_policy_id;
+1873:                                             dec.effects = result.effects;
+1874:                                         }
+1875:                                     }
+1876:                                     // Faz E.1: Engine Safety Contract for prepared
+1877:                                     // statements (Unsupported is crate-owned deny).
+1878:                                     if let Some(deny_reason) =
+1879:                                         crate::engine_safety::engine_safety_hard_deny(
+1880:                                             config.engine_safety.enabled,
+1881:                                             1,
+1882:                                             dec.category,
+1883:                                         )
+1884:                                     {
+1885:                                         info!(reason = %deny_reason, "PHASE E.1: engine safety hard-deny at PREPARE");
+1886:                                         if let Some(lks) = links {
+1887:                                             emit_audit(
+1888:                                                 lks,
+1889:                                                 AuditEvent::EngineSafetyHardDeny {
+1890:                                                     kind: "unsupported_statement".to_string(),
+1891:                                                     statement_count: Some(1),
+1892:                                                     statement_digest: fingerprint_sql(&dec.sql),
+1893:                                                     active_database: session
+1894:                                                         .active_database
+1895:                                                         .clone(),
+1896:                                                 },
+1897:                                             );
+1898:                                         }
+1899:                                         dec.decision = Decision::Block;
+1900:                                         dec.reason_code = deny_reason.to_string();
+1901:                                     }
+1902:                                     match dec.decision {
+1903:                                         Decision::Allow => {
+1904:                                             should_forward = true;
+1905:                                             pending_queue
+1906:                                                 .push_back(PendingKind::Prepare(dec.sql.clone()));
+1907:                                         }
+1908:                                         Decision::RequireApproval if links.is_some() => {
+1909:                                             let lks = links.expect("matched session links");
+1910:                                             let approval = ApprovalPayload::new(
+1911:                                                 &buf[..consumed],
+1912:                                                 std::slice::from_ref(&dec.sql),
+1913:                                                 [(0, dec.effects.clone())],
+1914:                                                 dec.effective_policy_id
+1915:                                                     .clone()
+1916:                                                     .expect("approval requires loaded policy"),
+1917:                                                 ApprovalScope::Prepare,
+1918:                                                 lks.config.approval_timeout,
+1919:                                             );
+1920:                                             let hold = run_approval_hold(
+1921:                                                 lks,
+1922:                                                 config.approval_review_tx.as_ref(),
+1923:                                                 HeldCommand {
+1924:                                                     payload: approval,
+1925:                                                     sql_evidence: std::slice::from_ref(&dec.sql),
+1926:                                                     reason_code: &dec.reason_code,
+1927:                                                     err_seq: packet.sequence_id.wrapping_add(1),
+1928:                                                 },
+1929:                                                 session,
+1930:                                             )
+1931:                                             .await;
+1932:                                             should_forward = hold.forward;
+1933:                                             synthesized_err = hold.err;
+1934:                                             *close_requested = hold.close;
+1935:                                             if should_forward {
+1936:                                                 pending_queue
+1937:                                                     .push_back(PendingKind::Prepare(dec.sql));
+1938:                                             }
+1939:                                         }
+1940:                                         Decision::Block | Decision::RequireApproval => {
+1941:                                             should_forward = false;
+1942:                                             let err_seq = packet.sequence_id.wrapping_add(1);
+1943:                                             let msg = if dec.decision == Decision::Block {
+1944:                                                 format!(
+1945:                                                     "BLOCKED by AXIS policy: {} ({})",
+1946:                                                     dec.reason_code,
+1947:                                                     dec.category.as_str()
+1948:                                                 )
+1949:                                             } else {
+1950:                                                 format!(
+1951:                                                     "AXIS approval required: {} ({})",
+1952:                                                     dec.reason_code,
+
+$ source crates/protocol-mysql/src/tap.rs:2006-2178 (HEAD 35e0403; unchanged)
+2006:                                     );
+2007:                                     synthesized_err = Some(err_pkt);
+2008:                                 }
+2009:                             }
+2010:                         }
+2011:                         Some(CommandCode::StmtExecute) => {
+2012:                             let policy_options = mysql_policy_options(config);
+2013:                             match decide_execute_with_policy(
+2014:                                 &packet.payload,
+2015:                                 registry,
+2016:                                 session,
+2017:                                 "",
+2018:                                 &config.mysql_policy,
+2019:                                 &policy_options,
+2020:                             ) {
+2021:                                 Ok(mut dec) => {
+2022:                                     if let Some(lks) = links.filter(|_| {
+2023:                                         !*catalog_scope_tainted
+2024:                                             && catalog_charset_known(session, &dec.sql)
+2025:                                     }) {
+2026:                                         if let Some(result) = evaluate_prepared_catalog(
+2027:                                             &lks.resolver,
+2028:                                             &config.mysql_policy,
+2029:                                             &policy_options,
+2030:                                             MysqlDecisionPhase::Execute,
+2031:                                             &dec.sql,
+2032:                                             &dec.effects,
+2033:                                         )
+2034:                                         .await
+2035:                                         {
+2036:                                             dec.decision = result.decision;
+2037:                                             dec.reason_code = result.reason_code;
+2038:                                             dec.matched_rule = result.matched_rule;
+2039:                                             dec.effective_policy_id = result.effective_policy_id;
+2040:                                             dec.effects = result.effects;
+2041:                                         }
+2042:                                     }
+2043:                                     // Faz E.1: Engine Safety Contract at EXECUTE
+2044:                                     // (canonical_sql is re-classified here).
+2045:                                     if let Some(deny_reason) =
+2046:                                         crate::engine_safety::engine_safety_hard_deny(
+2047:                                             config.engine_safety.enabled,
+2048:                                             1,
+2049:                                             dec.category,
+2050:                                         )
+2051:                                     {
+2052:                                         info!(reason = %deny_reason, "PHASE E.1: engine safety hard-deny at EXECUTE");
+2053:                                         if let Some(lks) = links {
+2054:                                             emit_audit(
+2055:                                                 lks,
+2056:                                                 AuditEvent::EngineSafetyHardDeny {
+2057:                                                     kind: "unsupported_statement".to_string(),
+2058:                                                     statement_count: Some(1),
+2059:                                                     statement_digest: fingerprint_sql(&dec.sql),
+2060:                                                     active_database: session
+2061:                                                         .active_database
+2062:                                                         .clone(),
+2063:                                                 },
+2064:                                             );
+2065:                                         }
+2066:                                         dec.decision = Decision::Block;
+2067:                                         dec.reason_code = deny_reason.to_string();
+2068:                                     }
+2069:                                     match dec.decision {
+2070:                                         Decision::Allow => {
+2071:                                             should_forward = true;
+2072:                                         }
+2073:                                         Decision::Block => {
+2074:                                             should_forward = false;
+2075:                                             let err_seq = packet.sequence_id.wrapping_add(1);
+2076:                                             let err_pkt = crate::error::encode_err_packet(
+2077:                                                 1142,
+2078:                                                 "42000",
+2079:                                                 &format!(
+2080:                                                     "BLOCKED by AXIS policy: {} (drift={})",
+2081:                                                     dec.reason_code, dec.drift_detected
+2082:                                                 ),
+2083:                                                 err_seq,
+2084:                                             );
+2085:                                             synthesized_err = Some(err_pkt);
+2086:                                             if dec.category
+2087:                                                 == crate::classifier::MysqlCategory::FileIo
+2088:                                             {
+2089:                                                 if let Some(lks) = links {
+2090:                                                     emit_audit(
+2091:                                                         lks,
+2092:                                                         AuditEvent::SecurityBlocked {
+2093:                                                             kind: "local_infile_upstream"
+2094:                                                                 .to_string(),
+2095:                                                             detail: format!(
+2096:                                                                 "execute denied: {}",
+2097:                                                                 dec.reason_code
+2098:                                                             ),
+2099:                                                             statement_digest: Some(
+2100:                                                                 fingerprint_sql(&dec.sql),
+2101:                                                             ),
+2102:                                                             active_database: session
+2103:                                                                 .active_database
+2104:                                                                 .clone(),
+2105:                                                         },
+2106:                                                     );
+2107:                                                 }
+2108:                                                 info!(
+2109:                                                     decision = "BLOCK",
+2110:                                                     category = "FILE_IO",
+2111:                                                     sql = %dec.sql,
+2112:                                                     "FAZ F: blocked FileIo at EXECUTE"
+2113:                                                 );
+2114:                                             }
+2115:                                         }
+2116:                                         Decision::RequireApproval => {
+2117:                                             if let Some(lks) = links {
+2118:                                                 // Phase E4: pre-execution hold for
+2119:                                                 // prepared statements too.
+2120:                                                 let approval = ApprovalPayload::new(
+2121:                                                     &buf[..consumed],
+2122:                                                     std::slice::from_ref(&dec.sql),
+2123:                                                     [(0, dec.effects.clone())],
+2124:                                                     dec.effective_policy_id
+2125:                                                         .clone()
+2126:                                                         .expect("approval requires loaded policy"),
+2127:                                                     ApprovalScope::Execute,
+2128:                                                     lks.config.approval_timeout,
+2129:                                                 );
+2130:                                                 let hold = run_approval_hold(
+2131:                                                     lks,
+2132:                                                     config.approval_review_tx.as_ref(),
+2133:                                                     HeldCommand {
+2134:                                                         payload: approval,
+2135:                                                         sql_evidence: std::slice::from_ref(
+2136:                                                             &dec.sql,
+2137:                                                         ),
+2138:                                                         reason_code: &dec.reason_code,
+2139:                                                         err_seq: packet.sequence_id.wrapping_add(1),
+2140:                                                     },
+2141:                                                     session,
+2142:                                                 )
+2143:                                                 .await;
+2144:                                                 if hold.forward {
+2145:                                                     should_forward = true;
+2146:                                                 } else {
+2147:                                                     should_forward = false;
+2148:                                                     synthesized_err = hold.err;
+2149:                                                     *close_requested = hold.close;
+2150:                                                 }
+2151:                                             } else {
+2152:                                                 should_forward = false;
+2153:                                                 let err_seq = packet.sequence_id.wrapping_add(1);
+2154:                                                 let err_pkt = crate::error::encode_err_packet(
+2155:                                                     1142,
+2156:                                                     "HY000",
+2157:                                                     &format!(
+2158:                                                         "AXIS approval required: {}",
+2159:                                                         dec.reason_code
+2160:                                                     ),
+2161:                                                     err_seq,
+2162:                                                 );
+2163:                                                 synthesized_err = Some(err_pkt);
+2164:                                             }
+2165:                                         }
+2166:                                     }
+2167:                                     if should_forward && may_shadow_relations(&dec.effects) {
+2168:                                         *catalog_scope_tainted = true;
+2169:                                     }
+2170:                                 }
+2171:                                 Err(e) => {
+2172:                                     should_forward = false;
+2173:                                     let err_seq = packet.sequence_id.wrapping_add(1);
+2174:                                     let (code, state_code) = if e.contains("unknown_statement") {
+2175:                                         (1243, "HY000")
+2176:                                     } else {
+2177:                                         (1142, "42000")
+2178:                                     };
+
+$ source crates/protocol-mysql/src/tap.rs:2184-2430 (HEAD 35e0403; unchanged)
+2184:                                     );
+2185:                                     synthesized_err = Some(err_pkt);
+2186:                                 }
+2187:                             }
+2188:                         }
+2189:                         Some(CommandCode::StmtClose) => {
+2190:                             if packet.payload.len() >= 5 {
+2191:                                 let sid = u32::from_le_bytes([
+2192:                                     packet.payload[1],
+2193:                                     packet.payload[2],
+2194:                                     packet.payload[3],
+2195:                                     packet.payload[4],
+2196:                                 ]);
+2197:                                 registry.remove(sid);
+2198:                             }
+2199:                             should_forward = true;
+2200:                         }
+2201:                         Some(CommandCode::StmtReset) => {
+2202:                             if packet.payload.len() >= 5 {
+2203:                                 let sid = u32::from_le_bytes([
+2204:                                     packet.payload[1],
+2205:                                     packet.payload[2],
+2206:                                     packet.payload[3],
+2207:                                     packet.payload[4],
+2208:                                 ]);
+2209:                                 if let Some(entry) = registry.get_mut(sid) {
+2210:                                     entry.long_data.clear();
+2211:                                 }
+2212:                             }
+2213:                             should_forward = true;
+2214:                         }
+2215:                         Some(CommandCode::StmtSendLongData) => {
+2216:                             if packet.payload.len() < 7 {
+2217:                                 should_forward = false;
+2218:                                 let err_seq = packet.sequence_id.wrapping_add(1);
+2219:                                 let err_pkt = synthesize_policy_block(
+2220:                                     err_seq,
+2221:                                     "BLOCKED: malformed COM_STMT_SEND_LONG_DATA",
+2222:                                 );
+2223:                                 synthesized_err = Some(err_pkt);
+2224:                             } else {
+2225:                                 let sid = u32::from_le_bytes([
+2226:                                     packet.payload[1],
+2227:                                     packet.payload[2],
+2228:                                     packet.payload[3],
+2229:                                     packet.payload[4],
+2230:                                 ]);
+2231:                                 let param_id =
+2232:                                     u16::from_le_bytes([packet.payload[5], packet.payload[6]]);
+2233:                                 let data = &packet.payload[7..];
+2234:                                 let entry = registry.get_mut(sid);
+2235:                                 if let Some(ent) = entry {
+2236:                                     let existing_len: usize =
+2237:                                         ent.long_data.values().map(|v| v.len()).sum();
+2238:                                     if existing_len + data.len() > long_data_max {
+2239:                                         should_forward = false;
+2240:                                         let err_seq = packet.sequence_id.wrapping_add(1);
+2241:                                         let err_pkt = synthesize_policy_block(
+2242:                                             err_seq,
+2243:                                             "BLOCKED: long data exceeds limit",
+2244:                                         );
+2245:                                         synthesized_err = Some(err_pkt);
+2246:                                     } else {
+2247:                                         ent.long_data
+2248:                                             .entry(param_id)
+2249:                                             .or_default()
+2250:                                             .extend_from_slice(data);
+2251:                                         should_forward = true;
+2252:                                     }
+2253:                                 } else {
+2254:                                     should_forward = true;
+2255:                                 }
+2256:                             }
+2257:                         }
+2258:                         Some(CommandCode::StmtFetch) => {
+2259:                             should_forward = false;
+2260:                             let err_seq = packet.sequence_id.wrapping_add(1);
+2261:                             let err_pkt = crate::error::encode_err_packet(
+2262:                                 1295,
+2263:                                 "HY000",
+2264:                                 "BLOCKED by AXIS: COM_STMT_FETCH denied in v1",
+2265:                                 err_seq,
+2266:                             );
+2267:                             synthesized_err = Some(err_pkt);
+2268:                         }
+2269:                         Some(CommandCode::ResetConnection) => {
+2270:                             // Queue for after upstream OK (Part 04 §22)
+2271:                             pending_queue.push_back(PendingKind::ResetConnection);
+2272:                             should_forward = true;
+2273:                             info!("COM_RESET_CONNECTION queued pending reset");
+2274:                         }
+2275:                         Some(
+2276:                             code @ (CommandCode::BinlogDump
+2277:                             | CommandCode::TableDump
+2278:                             | CommandCode::ConnectOut
+2279:                             | CommandCode::RegisterSlave
+2280:                             | CommandCode::BinlogDumpGtid),
+2281:                         ) => {
+2282:                             // FAZ F (F3): replication data-plane denied in v1
+2283:                             // (Part 06 §24, Part 03 §8). Reject-path: deny ERR,
+2284:                             // 0 bytes upstream, connection stays alive, no
+2285:                             // pending slot consumed.
+2286:                             should_forward = false;
+2287:                             let err_seq = packet.sequence_id.wrapping_add(1);
+2288:                             let msg = format!(
+2289:                                 "BLOCKED by AXIS: replication command {} denied in v1 (unsupported_protocol_mode=replication)",
+2290:                                 code.as_str()
+2291:                             );
+2292:                             let err_pkt =
+2293:                                 crate::error::encode_err_packet(1142, "42000", &msg, err_seq);
+2294:                             synthesized_err = Some(err_pkt);
+2295:                             if let Some(lks) = links {
+2296:                                 emit_audit(
+2297:                                     lks,
+2298:                                     AuditEvent::SecurityBlocked {
+2299:                                         kind: "replication".to_string(),
+2300:                                         detail: code.as_str().to_string(),
+2301:                                         statement_digest: None,
+2302:                                         active_database: session.active_database.clone(),
+2303:                                     },
+2304:                                 );
+2305:                             }
+2306:                             info!(
+2307:                                 decision = "BLOCK",
+2308:                                 command = %code.as_str(),
+2309:                                 "FAZ F: denied replication command"
+2310:                             );
+2311:                         }
+2312:                         Some(CommandCode::ProcessKill) => {
+2313:                             // Same ERR/reason as baseline SQL KILL; no policy input.
+2314:                             should_forward = false;
+2315:                             control_reason =
+2316:                                 crate::policy_bridge::mysql_command_security_hard_deny(
+2317:                                     CommandCode::ProcessKill,
+2318:                                 )
+2319:                                 .map(str::to_owned);
+2320:                             synthesized_err = Some(synthesize_policy_block(
+2321:                                 packet.sequence_id.wrapping_add(1),
+2322:                                 "BLOCKED by AXIS policy: admin_blocked (default.block_admin)",
+2323:                             ));
+2324:                         }
+2325:                         Some(CommandCode::Debug) => {
+2326:                             should_forward = false;
+2327:                             control_reason = Some("mysql.debug_hard_deny".to_owned());
+2328:                             synthesized_err = Some(synthesize_policy_block(
+2329:                                 packet.sequence_id.wrapping_add(1),
+2330:                                 "BLOCKED by AXIS invariant: mysql.debug_hard_deny",
+2331:                             ));
+2332:                         }
+2333:                         Some(CommandCode::SetOption) => {
+2334:                             // With MULTI_STATEMENTS absent, the effect parser's
+2335:                             // MultiStatementAmbiguity/Block floor still rejects a
+2336:                             // batch, independently of policy or server option state.
+2337:                             should_forward = matches!(packet.payload.as_slice(), [0x1b, 0 | 1, 0]);
+2338:                             control_reason = Some("mysql.set_option".to_owned());
+2339:                             if !should_forward {
+2340:                                 synthesized_err = Some(synthesize_policy_block(
+2341:                                     packet.sequence_id.wrapping_add(1),
+2342:                                     "BLOCKED by AXIS: malformed COM_SET_OPTION",
+2343:                                 ));
+2344:                             }
+2345:                         }
+2346:                         Some(CommandCode::FieldList) => {
+2347:                             let result =
+2348:                                 field_list_effects(&packet.payload, session).map(|effects| {
+2349:                                     let mut cls =
+2350:                                         crate::classifier::classify_mysql_sql("SELECT 1", "")
+2351:                                             .expect("constant valid metadata query");
+2352:                                     cls.sql_normalized = "COM_FIELD_LIST".to_owned();
+2353:                                     config.mysql_policy.evaluate_effects(
+2354:                                         &cls,
+2355:                                         "COM_FIELD_LIST",
+2356:                                         MysqlDecisionPhase::ComQuery,
+2357:                                         &MysqlPolicyOptions::default(),
+2358:                                         effects,
+2359:                                     )
+2360:                                 });
+2361:                             should_forward =
+2362:                                 matches!(&result, Ok(r) if r.decision == Decision::Allow);
+2363:                             let reason = match result {
+2364:                                 Ok(r) => r.reason_code,
+2365:                                 Err(reason) => reason.to_owned(),
+2366:                             };
+2367:                             if !should_forward {
+2368:                                 synthesized_err = Some(synthesize_policy_block(
+2369:                                     packet.sequence_id.wrapping_add(1),
+2370:                                     &format!("BLOCKED by AXIS: COM_FIELD_LIST {reason}"),
+2371:                                 ));
+2372:                             }
+2373:                             control_reason = Some(reason);
+2374:                         }
+2375:                         Some(CommandCode::Statistics) => {
+2376:                             should_forward = packet.payload.len() == 1;
+2377:                             control_reason = Some("mysql.statistics".to_owned());
+2378:                             if !should_forward {
+2379:                                 synthesized_err = Some(synthesize_policy_block(
+2380:                                     packet.sequence_id.wrapping_add(1),
+2381:                                     "BLOCKED by AXIS: malformed COM_STATISTICS",
+2382:                                 ));
+2383:                             }
+2384:                         }
+2385:                         Some(CommandCode::Quit) => {
+2386:                             should_forward = packet.payload.len() == 1;
+2387:                             control_reason = Some("mysql.quit".to_owned());
+2388:                             if !should_forward {
+2389:                                 synthesized_err = Some(synthesize_policy_block(
+2390:                                     packet.sequence_id.wrapping_add(1),
+2391:                                     "BLOCKED by AXIS: malformed COM_QUIT",
+2392:                                 ));
+2393:                                 // A rejected teardown must not move the parser out
+2394:                                 // of CommandReady and expose the phase relay path.
+2395:                                 event_override =
+2396:                                     Some(crate::connection_state::ConnectionEvent::ClientCommand {
+2397:                                         raw_byte: Some(CommandCode::Quit.to_byte()),
+2398:                                     });
+2399:                             }
+2400:                         }
+2401:                         None => {
+2402:                             should_forward = false;
+2403:                             let msg = if unknown {
+2404:                                 format!("unknown command 0x{:02X}", packet.payload[0])
+2405:                             } else {
+2406:                                 "empty command payload".to_owned()
+2407:                             };
+2408:                             control_reason = Some(msg.clone());
+2409:                             synthesized_err = Some(synthesize_policy_block(
+2410:                                 packet.sequence_id.wrapping_add(1),
+2411:                                 &format!("BLOCKED by AXIS: {msg}"),
+2412:                             ));
+2413:                         }
+2414:                     }
+2415:                 } else if let Some(err_pkt) = tls_enforced_deny {
+2416:                     // FAZ G.1.2: strict-mode handshake-leg deny (ERR+close,
+2417:                     // 0 bytes upstream; `close_requested` already set above).
+2418:                     should_forward = false;
+2419:                     synthesized_err = Some(err_pkt);
+2420:                 } else {
+2421:                     should_forward = true;
+2422:                 }
+2423: 
+2424:                 if let Some(reason_code) = control_reason {
+2425:                     let event = AuditEvent::ControlCommandDecision {
+2426:                         command: recognized
+2427:                             .map_or("EMPTY_OR_UNKNOWN", CommandCode::as_str)
+2428:                             .to_owned(),
+2429:                         decision: if should_forward { "ALLOW" } else { "BLOCK" }.to_owned(),
+2430:                         reason_code,
+
+$ source crates/protocol-mysql/src/tap.rs:2499-2634 (HEAD 35e0403; unchanged)
+2499: 
+2500:                 *global_next = packet.sequence_id.wrapping_add(1);
+2501:                 decoder.set_expected_sequence(*global_next);
+2502: 
+2503:                 if config.log_events {
+2504:                     info!(event = %observed.to_json(), "observed client_to_server");
+2505:                 }
+2506:                 observe_packet(config, &observed);
+2507:                 if let Err(error) = tx.try_send(observed) {
+2508:                     debug!(%error, "mysql packet observer unavailable; signed transport is independent");
+2509:                 }
+2510: 
+2511:                 // Forward or synthesize
+2512:                 if should_forward {
+2513:                     if let Some(rewritten) = rewritten_forward {
+2514:                         if let Some(lks) = links {
+2515:                             lks.upstream_forward_bytes
+2516:                                 .fetch_add(rewritten.len() as u64, Ordering::Relaxed);
+2517:                         }
+2518:                         match upstream_writer
+2519:                             .send_legacy(
+2520:                                 LegacyForward::new(LegacySite::M01HandshakeRewrite),
+2521:                                 &rewritten,
+2522:                             )
+2523:                             .await
+2524:                         {
+2525:                             Ok(()) => {}
+2526:                             Err(LegacySendError::Write(e)) => {
+2527:                                 warn!(error=%e, "upstream write failed in drain (rewritten)");
+2528:                                 buf.drain(..consumed);
+2529:                                 break;
+2530:                             }
+2531:                             Err(LegacySendError::Flush(e)) => {
+2532:                                 warn!(error=%e, "upstream flush failed");
+2533:                             }
+2534:                         }
+2535:                     } else {
+2536:                         let raw_packet = &buf[..consumed];
+2537:                         if let Some(lks) = links {
+2538:                             // Phase E4 evidence counter: every upstream-forwarded byte.
+2539:                             lks.upstream_forward_bytes
+2540:                                 .fetch_add(raw_packet.len() as u64, Ordering::Relaxed);
+2541:                         }
+2542:                         match upstream_writer
+2543:                             .send_legacy(LegacyForward::new(LegacySite::M02Forward), raw_packet)
+2544:                             .await
+2545:                         {
+2546:                             Ok(()) => {}
+2547:                             Err(LegacySendError::Write(e)) => {
+2548:                                 warn!(error=%e, "upstream write failed in drain");
+2549:                                 buf.drain(..consumed);
+2550:                                 break;
+2551:                             }
+2552:                             Err(LegacySendError::Flush(e)) => {
+2553:                                 warn!(error=%e, "upstream flush failed");
+2554:                             }
+2555:                         }
+2556:                     }
+2557:                 } else if let Some(err_pkt) = synthesized_err {
+2558:                     let err_seq = err_pkt[3];
+2559:                     *global_next = err_seq.wrapping_add(1);
+2560:                     if let Err(e) = client_writer.write_all(&err_pkt).await {
+2561:                         warn!(error=%e, "client write ERR failed");
+2562:                     }
+2563:                     if let Err(e) = client_writer.flush().await {
+2564:                         warn!(error=%e, "client flush ERR failed");
+2565:                     }
+2566:                     info!(decision="BLOCK", raw_byte=?recognized.map(|c| c as u8), "blocked command synthesized ERR");
+2567:                 }
+2568: 
+2569:                 buf.drain(..consumed);
+2570:                 if *close_requested {
+2571:                     return Ok(());
+2572:                 }
+2573:                 if *tls_upgrade_requested {
+2574:                     // FAZ H: stop draining so the relay loop can run the dual
+2575:                     // TLS upgrade before any further (TLS handshake) bytes.
+2576:                     // Anything already in buf is pipelined TLS record data and
+2577:                     // gets pre-fed into the rustls ServerConnection.
+2578:                     return Ok(());
+2579:                 }
+2580:             }
+2581:             Ok(None) => break,
+2582:             Err(e) => {
+2583:                 warn!(error=%e, "client frame decode error");
+2584:                 if buf.len() >= 4 {
+2585:                     let len =
+2586:                         (buf[0] as usize) | ((buf[1] as usize) << 8) | ((buf[2] as usize) << 16);
+2587:                     let seq = buf[3];
+2588:                     let factor = if state.phase()
+2589:                         == crate::connection_state::ConnectionPhase::AuthInProgress
+2590:                     {
+2591:                         Some(state.factor_attempt_count)
+2592:                     } else {
+2593:                         None
+2594:                     };
+2595:                     let ev = ObservedEvent::new(crate::observed_event::ObservedEventArgs {
+2596:                         direction: Direction::ClientToServer,
+2597:                         phase: state.phase(),
+2598:                         sequence_id: seq,
+2599:                         raw_command_byte: None,
+2600:                         recognized: None,
+2601:                         payload_len: len,
+2602:                         phase_violation: true,
+2603:                         unknown_command: false,
+2604:                         factor_attempt_count: factor,
+2605:                         auth_plugin_per_factor: None,
+2606:                         is_continuation: len == MAX_PAYLOAD_PER_PACKET,
+2607:                     });
+2608:                     observe_packet(config, &ev);
+2609:                     if let Err(error) = tx.try_send(ev) {
+2610:                         debug!(%error, "mysql packet observer unavailable; signed transport is independent");
+2611:                     }
+2612:                 }
+2613:                 if buf.len() >= 4 {
+2614:                     let len =
+2615:                         (buf[0] as usize) | ((buf[1] as usize) << 8) | ((buf[2] as usize) << 16);
+2616:                     let total = len.checked_add(4).unwrap_or(4);
+2617:                     if buf.len() >= total && total <= buf.len() && len <= 0xFFFFFF {
+2618:                         let raw = buf[..total.min(buf.len())].to_vec();
+2619:                         let _ = upstream_writer
+2620:                             .send_legacy(LegacyForward::new(LegacySite::M03DecodeErrRelay), &raw)
+2621:                             .await;
+2622:                         buf.drain(..total.min(buf.len()));
+2623:                     } else {
+2624:                         buf.drain(..4.min(buf.len()));
+2625:                     }
+2626:                 }
+2627:                 break;
+2628:             }
+2629:         }
+2630:     }
+2631:     Ok(())
+2632: }
+2633: 
+2634: pub struct DrainServerCtx<'a> {

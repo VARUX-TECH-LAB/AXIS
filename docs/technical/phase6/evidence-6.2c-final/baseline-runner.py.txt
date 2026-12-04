@@ -1,0 +1,11 @@
+from pathlib import Path
+import subprocess, os, json
+r=Path.cwd(); o=r/'docs/technical/phase6/evidence-6.2c-final'; env=os.environ.copy(); env['PATH']='/tmp/axis-phase6-2b-python/bin:'+env['PATH']
+steps=[('environment.txt',['sh','-c','git status --short; git rev-parse HEAD; git branch --show-current; rustc --version; cargo --version; python3 -c "import importlib.metadata; print(importlib.metadata.version(\"PyMySQL\"))"; docker version']),('lab-start.txt',['bash','docs/technical/phase6/evidence-6.2c0/host-lab.sh']),('workspace-baseline.txt',['cargo','test','--workspace']),('mysql-baseline.txt',['cargo','test','--locked','-p','protocol-mysql','--features','test-support','--tests','--no-fail-fast','--','--include-ignored','--test-threads=1']),('historical-before.txt',['cargo','test','--test','audit_historical_fixture','--','--nocapture']),('fixed-wal-before.txt',['cargo','test','-p','axis-audit','fixed_wal_bytes','--','--nocapture'])]
+status={}
+for name,cmd in steps:
+ with (o/name).open('w') as f:
+  f.write('$ '+' '.join(cmd)+'\n');f.flush()
+  p=subprocess.run(cmd,env=env|{'AXIS_E2E':'1','AXIS_PHASE5A_MYSQL_PORT':'3311','AXIS_PHASE5A1_MYSQL_PORT':'3311','AXIS_PHASE5A2_MYSQL_PORT':'3312'},stdout=f,stderr=subprocess.STDOUT)
+ status[name]=p.returncode;(o/'baseline-status.json').write_text(json.dumps(status,indent=2)+'\n'); print(name,p.returncode,flush=True)
+ if p.returncode: break

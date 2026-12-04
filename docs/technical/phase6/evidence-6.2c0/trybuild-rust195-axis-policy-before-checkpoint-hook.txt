@@ -1,0 +1,52 @@
+$ cargo +1.95.0 test -p axis-policy --test gate_ui -- --nocapture
+   Compiling thiserror-impl v1.0.69
+   Compiling thiserror v1.0.69
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.68s
+     Running tests/gate_ui.rs (target/debug/deps/gate_ui-9e2b1da0fc7260d5)
+
+running 1 test
+   Compiling zeroize v1.9.2
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.191
+   Compiling memchr v2.8.3
+   Compiling tracing-core v0.1.36
+   Compiling digest v0.11.3
+   Compiling num-traits v0.2.19
+   Compiling thiserror-impl v1.0.69
+   Compiling sha2 v0.11.2
+   Compiling curve25519-dalek v5.1.0
+   Compiling tracing v0.1.44
+   Compiling thiserror v1.0.69
+   Compiling getrandom v0.4.3
+   Compiling ed25519-dalek v3.0.0
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling uuid v1.29.3
+   Compiling chrono v0.4.45
+   Compiling axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling axis-policy-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-policy)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.16s
+
+
+test tests/ui/gate/adapter_decision_clone.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_decision_constructor.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_decision_fields.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_decision_mutate.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_mint_twice.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_clone.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_constructor.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_fields.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_twice.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_result_conversion.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_skeleton_fields.rs [should fail to compile] ... ok
+test tests/ui/gate/fake_approval_receipt.rs [should fail to compile] ... ok
+test tests/ui/gate_pass/adapter_evaluates_and_consumes.rs [should pass] ... ok
+
+
+test adapter_cannot_forge_or_reuse_gate_capabilities ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.63s
+

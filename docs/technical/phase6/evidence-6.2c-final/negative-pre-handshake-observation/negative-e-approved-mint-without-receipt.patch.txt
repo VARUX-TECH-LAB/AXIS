@@ -1,0 +1,11 @@
+--- crates/protocol-mysql/src/tap.rs
++++ crates/protocol-mysql/src/tap.rs
+@@ -3082,7 +3082,7 @@
+                                     })?;
+                                     let minted = mint_approved(
+                                         d,
+-                                        receipt,
++                                        (),
+                                         bytes,
+                                         upstream_writer.permits()?,
+                                     );

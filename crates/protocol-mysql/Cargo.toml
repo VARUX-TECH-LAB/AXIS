@@ -7,9 +7,11 @@ publish = false
 license = "AGPL-3.0-only"
 
 [features]
-test-support = []
+test-support = ["axis-audit/test-support"]
 
 [dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+axis-audit = { path = "../axis-audit" }
 axis-identity = { path = "../axis-identity" }
 axis-contract = { path = "../axis-contract" }
 axis-policy = { path = "../axis-policy" }
@@ -34,6 +36,8 @@ tokio-rustls = "0.26"
 rustls-pki-types = "1.15"
 
 [dev-dependencies]
+axis-audit = { path = "../axis-audit", features = ["test-support"] }
+trybuild = "1.0.126"
 varux-db-guard = { path = "../.." }
 axis-identity = { path = "../axis-identity", features = ["test-support"] }
 tokio = { version = "1", features = ["full"] }

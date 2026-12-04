@@ -1,0 +1,13 @@
+$ cargo test -p axis-audit --features crash-test-hooks --lib
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.38s
+     Running unittests src/lib.rs (target/debug/build/axis-audit/83258d260323d135/out/axis_audit-83258d260323d135)
+
+running 4 tests
+test crash_test_hooks::tests::boundary_selector_is_exact_and_covers_all_live_crash_cases ... ok
+test crash_test_hooks::tests::stale_release_marker_fails_instead_of_skipping_pause ... ok
+test logger::fixed_wal_bytes ... ok
+test crash_test_hooks::tests::armed_boundary_publishes_marker_and_waits_for_release ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+

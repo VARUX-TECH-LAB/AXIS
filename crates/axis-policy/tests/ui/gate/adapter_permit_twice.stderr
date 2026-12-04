@@ -1,0 +1,17 @@
+error[E0382]: use of moved value: `permit`
+ --> tests/ui/gate/adapter_permit_twice.rs:9:13
+  |
+7 | fn forward_twice(permit: ExecutionPermit) {
+  |                  ------ move occurs because `permit` has type `ExecutionPermit`, which does not implement the `Copy` trait
+8 |     forward(permit);
+  |             ------ value moved here
+9 |     forward(permit);
+  |             ^^^^^^ value used here after move
+  |
+note: consider changing this parameter type in function `forward` to borrow instead if owning the value isn't necessary
+ --> tests/ui/gate/adapter_permit_twice.rs:3:20
+  |
+3 | fn forward(permit: ExecutionPermit) {
+  |    -------         ^^^^^^^^^^^^^^^ this parameter takes ownership of the value
+  |    |
+  |    in this function

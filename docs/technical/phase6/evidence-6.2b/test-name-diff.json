@@ -1,0 +1,30 @@
+{
+  "added": [
+    {
+      "name": "gate::digest_tests::content_digest_fixed_complete_evaluation_fixture",
+      "status": "ok",
+      "count": 1
+    },
+    {
+      "name": "upstream_channel::tests::legacy_sites_preserve_bytes_in_both_states_and_phase_transitions",
+      "status": "ok",
+      "count": 1
+    },
+    {
+      "name": "upstream_channel::tests::permitted_bytes_are_verbatim_and_reader_is_read_only",
+      "status": "ok",
+      "count": 1
+    },
+    {
+      "name": "upstream_channel::tests::wrong_session_equal_and_decreasing_sequences_write_nothing",
+      "status": "ok",
+      "count": 1
+    },
+    {
+      "name": "upstream_transport_and_typestate_are_sealed",
+      "status": "ok",
+      "count": 1
+    }
+  ],
+  "removed": []
+}

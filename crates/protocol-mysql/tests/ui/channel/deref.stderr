@@ -1,0 +1,5 @@
+error[E0614]: type `UpstreamChannel<protocol_mysql::upstream_channel::Command>` cannot be dereferenced
+ --> tests/ui/channel/deref.rs:2:60
+  |
+2 | fn forbidden(channel: UpstreamChannel<Command>) { let _ = &*channel; }
+  |                                                            ^^^^^^^^ can't be dereferenced

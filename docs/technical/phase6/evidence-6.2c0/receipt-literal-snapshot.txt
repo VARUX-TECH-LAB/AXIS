@@ -1,0 +1,32 @@
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+     Running tests/receipt_ui.rs (target/debug/build/axis-audit/6213f3689909847e/out/receipt_ui-6213f3689909847e)
+
+running 1 test
+    Checking axis-audit-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-audit)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+
+
+test tests/ui/clone.rs ... ok
+test tests/ui/copy.rs ... ok
+test tests/ui/default.rs ... ok
+test tests/ui/deserialize.rs ... ok
+test tests/ui/fields.rs ... ok
+test tests/ui/literal.rs ... wip
+
+NOTE: writing the following output to `tests/ui/literal.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0451]: fields `event_hash`, `wire_hash` and `session_id` of struct `ApprovalReceipt` are private
+ --> tests/ui/literal.rs:3:31
+  |
+3 |     let _ = ApprovalReceipt { event_hash: "event".into(), wire_hash: "wire".into(), session_id: "session".into() };
+  |                               ^^^^^^^^^^ private field    ^^^^^^^^^ private field   ^^^^^^^^^^ private field
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/constructor.rs ... ok
+
+
+test sealed_fields_do_not_solve_ack_provenance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+

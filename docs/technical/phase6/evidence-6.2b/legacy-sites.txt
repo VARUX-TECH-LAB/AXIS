@@ -1,0 +1,6 @@
+tap.rs LegacySite::M01HandshakeRewrite: 1
+tap.rs LegacySite::M02Forward: 1
+tap.rs LegacySite::M03DecodeErrRelay: 1
+tap.rs send_legacy calls: 3
+channel wrapper dispatch calls: 2
+production send_permitted calls: 0 (definition only; calls occur in tests/UI fixtures)

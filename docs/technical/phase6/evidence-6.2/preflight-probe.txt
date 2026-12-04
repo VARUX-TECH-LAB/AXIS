@@ -1,0 +1,44 @@
+$ cargo test --locked --test phase6_2_preflight_probe -- --nocapture --test-threads=1
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.52s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/phase6_2_preflight_probe.rs (target/debug/build/varux-db-guard/baf179bb151da447/out/phase6_2_preflight_probe-baf179bb151da447)
+
+running 3 tests
+test byte_conservation_and_sql_kill_baseline ... BASELINE multi=false sql="SELECT 1" decision=ALLOW reason=read_allowed statements=["SELECT 1"]
+BASELINE multi=false sql="SELECT 1 trailing garbage" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1 trailing garbage"]
+BASELINE multi=false sql="SELECT 1 /*" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1 /*"]
+BASELINE multi=false sql="SELECT 1\0" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1\0"]
+BASELINE multi=false sql="SELECT 1; SELECT 2" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1; SELECT 2"]
+BASELINE multi=false sql="SHOW INDEX FROM t trailing garbage" decision=ALLOW reason=read_allowed statements=["SHOW INDEX FROM t trailing garbage"]
+BASELINE multi=false sql="SET TRANSACTION ISOLATION LEVEL READ COMMITTED trailing garbage" decision=BLOCK reason=mysql_effects_unknown statements=["SET TRANSACTION ISOLATION LEVEL READ COMMITTED trailing garbage"]
+BASELINE multi=false sql="KILL 42" decision=BLOCK reason=mysql_effects_unknown statements=["KILL 42"]
+BASELINE multi=true sql="SELECT 1" decision=ALLOW reason=read_allowed statements=["SELECT 1"]
+BASELINE multi=true sql="SELECT 1 trailing garbage" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1 trailing garbage"]
+BASELINE multi=true sql="SELECT 1 /*" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1 /*"]
+BASELINE multi=true sql="SELECT 1\0" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1\0"]
+BASELINE multi=true sql="SELECT 1; SELECT 2" decision=ALLOW reason=read_allowed statements=["SELECT 1", "SELECT 2"]
+BASELINE multi=true sql="SHOW INDEX FROM t trailing garbage" decision=ALLOW reason=read_allowed statements=["SHOW INDEX FROM t trailing garbage"]
+BASELINE multi=true sql="SET TRANSACTION ISOLATION LEVEL READ COMMITTED trailing garbage" decision=BLOCK reason=mysql_effects_unknown statements=["SET TRANSACTION ISOLATION LEVEL READ COMMITTED trailing garbage"]
+BASELINE multi=true sql="KILL 42" decision=BLOCK reason=mysql_effects_unknown statements=["KILL 42"]
+NO_BYTE_CONSERVATION_RULE_ADDED probe_only=true
+ok
+test engine_disabled_set_option_then_multi_statement_wire ... ENGINE_DISABLED_WIRE command=0x1b bytes=7 exact=[3, 0, 0, 0, 27, 0, 0]
+ENGINE_DISABLED_WIRE command=0x03 bytes=23 exact=[19, 0, 0, 0, 3, 83, 69, 76, 69, 67, 84, 32, 49, 59, 32, 83, 69, 76, 69, 67, 84, 32, 50]
+ok
+test unavailable_writer_then_process_exit_loses_gap ... 
+running 1 test
+WIRE_RECORDER synthetic_peer=true query_frames=1 query_bytes=13 exact_bytes=[9, 0, 0, 0, 3, 83, 69, 76, 69, 67, 84, 32, 49]
+BEFORE_PROCESS_EXIT {"lost_events":2,"critical_failures":0,"full_observations":0,"full_approvals":0,"writer_failures":2,"persisted_events":3,"persisted_gaps":0,"pending_gap":true}
+SESSION_CLOSED signed_wal_unchanged=true signed_gap_records=0 recovery_before_exit=false
+test unavailable_writer_then_process_exit_loses_gap ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+
+AFTER_PROCESS_RESTART {"forwarded_query_records_recovered":false,"signed_gap_records":0,"snapshot":{"critical_failures":0,"full_approvals":0,"full_observations":0,"lost_events":0,"pending_gap":false,"persisted_events":0,"persisted_gaps":0,"writer_failures":0},"valid_signed_chain":true,"wal_unchanged":true}
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+EXIT_CODE=0

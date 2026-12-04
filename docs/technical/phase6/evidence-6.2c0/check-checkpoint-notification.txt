@@ -1,0 +1,29 @@
+    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Checking axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+    Checking varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+error[E0061]: this function takes 5 arguments but 4 arguments were supplied
+   --> src/audit/mysql_transport.rs:26:5
+    |
+ 26 |     MysqlSignedAudit::new(
+    |     ^^^^^^^^^^^^^^^^^^^^^
+...
+ 29 |         capacity,
+    |         -------- argument #3 of type `std::option::Option<std::sync::mpsc::Sender<axis_audit::AuditEvent>>` is missing
+    |
+note: associated function defined here
+   --> crates/protocol-mysql/src/mysql_signed_audit.rs:145:12
+    |
+145 |     pub fn new(
+    |            ^^^
+help: provide the argument
+    |
+ 26 |     MysqlSignedAudit::new(
+ 27 |         logger.wal_writer(),
+ 28 |         template,
+ 29 ~         /* Option<Sender<AuditEvent>> */,
+ 30 ~         capacity,
+    |
+
+For more information about this error, try `rustc --explain E0061`.
+error: could not compile `varux-db-guard` (lib) due to 1 previous error

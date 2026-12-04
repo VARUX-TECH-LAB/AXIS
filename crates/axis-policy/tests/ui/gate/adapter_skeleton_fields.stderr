@@ -1,0 +1,17 @@
+error[E0451]: field `kind` of struct `LifecyclePermit` is private
+ --> tests/ui/gate/adapter_skeleton_fields.rs:4:40
+  |
+4 |     let _lifecycle = LifecyclePermit { kind: LifecycleKind::Quit };
+  |                                        ^^^^ private field
+
+error[E0451]: field `_sealed` of struct `LongDataPermit` is private
+ --> tests/ui/gate/adapter_skeleton_fields.rs:5:39
+  |
+5 |     let _long_data = LongDataPermit { _sealed: () };
+  |                                       ^^^^^^^ private field
+
+error[E0451]: field `_sealed` of struct `HandshakePermit` is private
+ --> tests/ui/gate/adapter_skeleton_fields.rs:6:40
+  |
+6 |     let _handshake = HandshakePermit { _sealed: () };
+  |                                        ^^^^^^^ private field

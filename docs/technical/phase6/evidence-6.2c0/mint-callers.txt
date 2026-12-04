@@ -1,0 +1,9 @@
+crates/axis-policy/tests/ui/gate/fake_approval_receipt.rs:1:use axis_policy::gate::{mint_approved, EvaluatedDecision, PermitSession};
+crates/axis-policy/tests/ui/gate/fake_approval_receipt.rs:4:    let _ = mint_approved(decision, FakeReceipt, vec![3, 1], session);
+crates/axis-policy/src/gate.rs:180:pub fn mint_approved(
+crates/axis-policy/tests/gate.rs:218:    use axis_policy::gate::mint_approved;
+crates/axis-policy/tests/gate.rs:222:        mint_approved(
+crates/axis-policy/tests/gate.rs:231:        mint_approved(
+crates/axis-policy/tests/gate.rs:241:            matches!(mint_approved(evaluate(decision),receipt(&bytes,"session-a"),bytes.clone(),&mut session),Err(MintError::NotApproval(actual)) if actual == decision)
+crates/axis-policy/tests/gate.rs:252:        mint_approved(
+crates/axis-policy/tests/gate.rs:264:        mint_approved(decision, receipt(&bytes, "session-a"), bytes, &mut session).unwrap();

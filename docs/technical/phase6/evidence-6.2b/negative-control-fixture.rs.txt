@@ -1,0 +1,6 @@
+use protocol_mysql::upstream_channel::{Command, UpstreamChannel};
+use tokio::io::AsyncWriteExt;
+async fn outside_write(mut channel: UpstreamChannel<Command>) {
+    channel.write_all(b"intentional outside upstream write").await.unwrap();
+}
+fn main() {}

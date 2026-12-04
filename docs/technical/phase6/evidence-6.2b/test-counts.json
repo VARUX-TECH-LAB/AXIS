@@ -1,0 +1,26 @@
+{
+  "workspace-baseline": {
+    "passed": 264,
+    "failed": 1,
+    "ignored": 72,
+    "result_lines": 26
+  },
+  "workspace-baseline-ready": {
+    "passed": 776,
+    "failed": 0,
+    "ignored": 94,
+    "result_lines": 58
+  },
+  "workspace-final-initial": {
+    "passed": 781,
+    "failed": 0,
+    "ignored": 94,
+    "result_lines": 59
+  },
+  "workspace-final": {
+    "passed": 781,
+    "failed": 0,
+    "ignored": 94,
+    "result_lines": 59
+  }
+}

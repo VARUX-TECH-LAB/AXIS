@@ -1,0 +1,5 @@
+#[path = "../../phase62c_candidate/mod.rs"]
+mod candidate;
+fn main() {
+ let _ = candidate::ApprovalReceipt { wire_hash: "adapter-selected".into() };
+}

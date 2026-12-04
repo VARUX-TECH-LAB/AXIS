@@ -1,0 +1,26 @@
+use protocol_mysql::policy_bridge::{MysqlPolicyEngine, MysqlPolicyOptions, MysqlPolicyRuntime};
+use protocol_mysql::session::CLIENT_MULTI_STATEMENTS;
+#[test]
+fn seven_row_byte_conservation_baseline() {
+    let policy = MysqlPolicyRuntime::from_engine(MysqlPolicyEngine::from_bytes(br#"{"schema_version":"1.0","policy_version":"c-baseline","defaults":{"read":"ALLOW","write":"ALLOW","ddl":"ALLOW"},"write_rules":[]}"#).unwrap());
+    for multi in [false, true] {
+        let mut session = protocol_mysql::MySqlSessionState::default();
+        session.charset_client = 45;
+        session.effective_capabilities = if multi { CLIENT_MULTI_STATEMENTS } else { 0 };
+        for (sql, expected) in [
+            ("SELECT 1", "ALLOW"),
+            ("SELECT 1 trailing garbage", "BLOCK"),
+            ("SELECT 1 /*", "BLOCK"),
+            ("SELECT 1\0", "BLOCK"),
+            ("SELECT 1; SELECT 2", if multi { "ALLOW" } else { "BLOCK" }),
+            ("SHOW INDEX FROM t trailing garbage", "ALLOW"),
+            ("SET TRANSACTION ISOLATION LEVEL READ COMMITTED trailing garbage", "BLOCK"),
+        ] {
+            let mut payload = vec![3]; payload.extend_from_slice(sql.as_bytes());
+            let d = protocol_mysql::com_query::decide_com_query_with_policy(&payload, &session, "testdb", &policy, &MysqlPolicyOptions::default()).unwrap();
+            println!("BASELINE multi={multi} sql={sql:?} decision={} reason={} statements={:?}", d.decision.as_str(), d.reason_code, d.statements);
+            assert_eq!(d.decision.as_str(), expected, "{sql:?}/multi={multi}");
+        }
+    }
+    println!("BASELINE_ONLY: SHOW INDEX suffix remains allowed; C1 is NOT implemented");
+}

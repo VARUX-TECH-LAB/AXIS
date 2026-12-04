@@ -1,0 +1,41 @@
+$ git grep -n -E UpstreamStream|UpstreamWriteHalf|upstream.*(write|flush)|upstream_connector|into_split|try_clone|copy_bidirectional 5dd60c2f84e5e443485bb13fd422333db7915cb9 -- crates/protocol-mysql/src
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/lib.rs:73:pub use tls_stream::{ClientStream, UpstreamStream};
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:48:use crate::tls_stream::{ClientStream, UpstreamStream};
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:280:    upstream_stream: UpstreamStream,
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:287:) -> (Option<ClientStream>, Option<UpstreamStream>, bool) {
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:398:        UpstreamStream::Plain(t) => t,
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:399:        UpstreamStream::Tls(_) => {
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:404:    match tls.upstream_connector().connect(name, plain_upstream).await {
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:407:            let tls_upstream_stream = UpstreamStream::Tls(Box::new(tls_upstream));
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:716:    let mut upstream_stream: Option<UpstreamStream> = Some(UpstreamStream::Plain(upstream));
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:758:        let (mut upstream_read, mut upstream_write) = tokio::io::split(cur_upstream);
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:778:                                upstream_writer: &mut upstream_write,
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:838:                upstream_stream = Some(upstream_read.unsplit(upstream_write));
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:847:                upstream_stream = Some(upstream_read.unsplit(upstream_write));
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:893:        let (_upstream_read, mut upstream_write) = tokio::io::split(cur_upstream);
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:905:            upstream_writer: &mut upstream_write,
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:972:    pub upstream_writer: &'a mut crate::tls_stream::UpstreamWriteHalf,
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:1001:        upstream_writer,
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:1207:                // reach upstream and there is nothing left to rewrite.
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:2477:                        if let Err(e) = upstream_writer.write_all(&rewritten).await {
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:2478:                            warn!(error=%e, "upstream write failed in drain (rewritten)");
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:2482:                        if let Err(e) = upstream_writer.flush().await {
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:2483:                            warn!(error=%e, "upstream flush failed");
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:2492:                        if let Err(e) = upstream_writer.write_all(raw_packet).await {
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:2493:                            warn!(error=%e, "upstream write failed in drain");
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:2497:                        if let Err(e) = upstream_writer.flush().await {
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:2498:                            warn!(error=%e, "upstream flush failed");
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:2563:                        let _ = upstream_writer.write_all(&raw).await;
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:2564:                        let _ = upstream_writer.flush().await;
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:3201:        let (_, mut upstream_writer) = tokio::io::split(UpstreamStream::Plain(tap_upstream));
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tap.rs:3249:            upstream_writer: &mut upstream_writer,
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tls.rs:137:    upstream_connector: TlsConnector,
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tls.rs:221:            upstream_connector: TlsConnector::from(Arc::new(client_config)),
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tls.rs:234:    pub fn upstream_connector(&self) -> &TlsConnector {
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tls.rs:235:        &self.upstream_connector
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tls_stream.rs:28:pub enum UpstreamStream {
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tls_stream.rs:78:delegate_rw!(UpstreamStream);
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tls_stream.rs:111:impl UpstreamStream {
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tls_stream.rs:139:pub type UpstreamReadHalf = ReadHalf<UpstreamStream>;
+5dd60c2f84e5e443485bb13fd422333db7915cb9:crates/protocol-mysql/src/tls_stream.rs:140:pub type UpstreamWriteHalf = WriteHalf<UpstreamStream>;
+exit=0

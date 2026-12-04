@@ -1,0 +1,155 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling unicode-ident v1.0.27
+   Compiling version_check v0.9.5
+   Compiling serde v1.0.229
+   Compiling zmij v1.0.23
+   Compiling autocfg v1.5.1
+   Compiling typenum v1.20.1
+   Compiling libc v0.2.191
+   Compiling serde_json v1.0.154
+   Compiling cfg-if v1.0.5
+   Compiling getrandom v0.4.3
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling thiserror v1.0.69
+   Compiling target-tuple v1.0.2
+   Compiling winnow v1.0.5
+   Compiling iana-time-zone v0.1.65
+   Compiling cpufeatures v0.2.17
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling glob v0.3.4
+   Compiling termcolor v1.4.1
+   Compiling generic-array v0.14.7
+   Compiling num-traits v0.2.19
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling uuid v1.29.3
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling thiserror-impl v1.0.69
+   Compiling serde_derive v1.0.229
+   Compiling chrono v0.4.45
+   Compiling trybuild v1.0.126
+   Compiling axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.83s
+     Running tests/gate_ui.rs (/tmp/axis-phase6-2a-rust195-target/debug/deps/gate_ui-d3051c9dfb5bd399)
+
+running 1 test
+    Blocking waiting for file lock on package cache
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling version_check v0.9.5
+   Compiling libc v0.2.191
+   Compiling typenum v1.20.1
+   Compiling autocfg v1.5.1
+   Compiling getrandom v0.4.3
+   Compiling zmij v1.0.23
+   Compiling cfg-if v1.0.5
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling iana-time-zone v0.1.65
+   Compiling thiserror v1.0.69
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling cpufeatures v0.2.17
+   Compiling generic-array v0.14.7
+   Compiling num-traits v0.2.19
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling uuid v1.29.3
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v1.0.69
+   Compiling chrono v0.4.45
+   Compiling axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling axis-policy-tests v0.0.0 (/tmp/axis-phase6-2a-rust195-target/tests/trybuild/axis-policy)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.34s
+
+
+test tests/ui/gate/adapter_decision_clone.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_decision_constructor.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_decision_fields.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_decision_mutate.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_mint_twice.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_clone.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_constructor.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_fields.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_twice.rs [should fail to compile] ... mismatch
+
+EXPECTED:
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0382]: use of moved value: `permit`
+ --> tests/ui/gate/adapter_permit_twice.rs:5:19
+  |
+3 | fn forward_twice(permit: ExecutionPermit) {
+  |                  ------ move occurs because `permit` has type `ExecutionPermit`, which does not implement the `Copy` trait
+4 |     let _first = permit.into_bytes();
+  |                         ------------ `permit` moved due to this method call
+5 |     let _second = permit.into_bytes();
+  |                   ^^^^^^ value used here after move
+  |
+note: `axis_policy::gate::ExecutionPermit::into_bytes` takes ownership of the receiver `self`, which moves `permit`
+ --> src/gate.rs
+  |
+  |     pub fn into_bytes(self) -> Vec<u8> {
+  |                       ^^^^
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+ACTUAL OUTPUT:
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0382]: use of moved value: `permit`
+ --> tests/ui/gate/adapter_permit_twice.rs:5:19
+  |
+3 | fn forward_twice(permit: ExecutionPermit) {
+  |                  ------ move occurs because `permit` has type `ExecutionPermit`, which does not implement the `Copy` trait
+4 |     let _first = permit.into_bytes();
+  |                         ------------ `permit` moved due to this method call
+5 |     let _second = permit.into_bytes();
+  |                   ^^^^^^ value used here after move
+  |
+note: `ExecutionPermit::into_bytes` takes ownership of the receiver `self`, which moves `permit`
+ --> src/gate.rs
+  |
+  |     pub fn into_bytes(self) -> Vec<u8> {
+  |                       ^^^^
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+note: If the actual output is the correct output you can bless it by rerunning
+      your test with the environment variable TRYBUILD=overwrite
+
+test tests/ui/gate/adapter_result_conversion.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_skeleton_fields.rs [should fail to compile] ... ok
+test tests/ui/gate_pass/adapter_evaluates_and_consumes.rs [should pass] ... ok
+
+
+test adapter_cannot_forge_or_reuse_gate_capabilities ... FAILED
+
+failures:
+
+---- adapter_cannot_forge_or_reuse_gate_capabilities stdout ----
+
+thread 'adapter_cannot_forge_or_reuse_gate_capabilities' (222547) panicked at /home/vl3/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/trybuild-1.0.126/src/run.rs:104:13:
+1 of 12 tests failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    adapter_cannot_forge_or_reuse_gate_capabilities
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.32s
+
+error: test failed, to rerun pass `-p axis-policy --test gate_ui`

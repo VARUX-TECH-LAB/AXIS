@@ -1,0 +1,62 @@
+{
+  "workspace-baseline.txt": {
+    "passed": 790,
+    "failed": 0,
+    "ignored": 94
+  },
+  "workspace-c1.txt": {
+    "passed": 791,
+    "failed": 0,
+    "ignored": 94
+  },
+  "workspace-c2-final.txt": {
+    "passed": 796,
+    "failed": 0,
+    "ignored": 94
+  },
+  "workspace-final.txt": {
+    "passed": 805,
+    "failed": 0,
+    "ignored": 94
+  },
+  "mysql-baseline.txt": {
+    "passed": 367,
+    "failed": 0,
+    "ignored": 0
+  },
+  "mysql-c1.txt": {
+    "passed": 368,
+    "failed": 0,
+    "ignored": 0
+  },
+  "mysql-final.txt": {
+    "passed": 382,
+    "failed": 0,
+    "ignored": 0
+  },
+  "fault-final.txt": {
+    "passed": 176,
+    "failed": 0,
+    "ignored": 1
+  },
+  "live-transport-final.txt": {
+    "passed": 2,
+    "failed": 0,
+    "ignored": 0
+  },
+  "trybuild-rust195-audit.txt": {
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0
+  },
+  "trybuild-rust195-policy.txt": {
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0
+  },
+  "trybuild-rust195-protocol.txt": {
+    "passed": 2,
+    "failed": 0,
+    "ignored": 0
+  }
+}

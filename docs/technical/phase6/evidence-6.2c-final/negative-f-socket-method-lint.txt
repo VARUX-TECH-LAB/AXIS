@@ -1,0 +1,19 @@
+$ cargo clippy --workspace -- -D warnings
+    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Checking axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+error: use of a disallowed method `tokio::net::TcpStream::try_write`
+  --> crates/protocol-mysql/src/lib.rs:89:75
+   |
+89 | fn negative_socket_write(stream: &tokio::net::TcpStream) { let _ = stream.try_write(b"raw command"); }
+   |                                                                           ^^^^^^^^^
+   |
+   = note: Upstream writes require a consumed permit
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#disallowed_methods
+note: the lint level is defined here
+  --> crates/protocol-mysql/src/lib.rs:2:9
+   |
+ 2 | #![deny(clippy::disallowed_methods, clippy::disallowed_types)]
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `protocol-mysql` (lib) due to 1 previous error

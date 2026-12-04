@@ -1,0 +1,130 @@
+$ rg -n 'CancelRequest|CopyProtocol|replication|PIPELINING_SUPPORT|run_approval_hold|should_forward = true|phase_violation|parse_would_pipeline|bind_would_pipeline|execute_would_pipeline' src/pgwire/ crates/protocol-mysql/src/ --type rust
+crates/protocol-mysql/src/policy_bridge.rs:239:        // policy can never enable server/client file I/O or replication SQL.
+crates/protocol-mysql/src/policy_bridge.rs:492:        MysqlCategory::Replication => "mysql.replication",
+crates/protocol-mysql/src/policy_bridge.rs:505:            reason_code: "mysql_replication_hard_deny",
+crates/protocol-mysql/src/policy_bridge.rs:506:            matched_rule: "mysql.invariant.replication_hard_deny",
+crates/protocol-mysql/src/policy_bridge.rs:537:    } else if crate::security::is_replication_command(code) {
+crates/protocol-mysql/src/policy_bridge.rs:538:        Some("mysql.replication_command_hard_deny")
+crates/protocol-mysql/src/policy_bridge.rs:707:    fn allow_all_cannot_enable_file_io_or_replication() {
+crates/protocol-mysql/src/policy_bridge.rs:746:        assert_eq!(binlog_dump, Some("mysql.replication_command_hard_deny"));
+crates/protocol-mysql/src/builtin_functions.rs:6://! mutators, replication and internal functions are not opened by this list.
+crates/protocol-mysql/src/effects.rs:138:                Target::new(TargetKind::Server, "replication"),
+crates/protocol-mysql/src/security.rs:8://! - F3: replication commands (`COM_BINLOG_DUMP`, `COM_BINLOG_DUMP_GTID`,
+crates/protocol-mysql/src/security.rs:133:/// True when the command is a replication data-plane command (F3).
+crates/protocol-mysql/src/security.rs:135:/// "vb." (historical replication family); they are denied with the same
+crates/protocol-mysql/src/security.rs:137:pub fn is_replication_command(code: CommandCode) -> bool {
+crates/protocol-mysql/src/security.rs:584:    fn replication_commands_covered() {
+crates/protocol-mysql/src/security.rs:585:        assert!(is_replication_command(CommandCode::BinlogDump));
+crates/protocol-mysql/src/security.rs:586:        assert!(is_replication_command(CommandCode::BinlogDumpGtid));
+crates/protocol-mysql/src/security.rs:587:        assert!(is_replication_command(CommandCode::RegisterSlave));
+crates/protocol-mysql/src/security.rs:588:        assert!(is_replication_command(CommandCode::TableDump));
+crates/protocol-mysql/src/security.rs:589:        assert!(is_replication_command(CommandCode::ConnectOut));
+crates/protocol-mysql/src/security.rs:590:        assert!(!is_replication_command(CommandCode::Query));
+crates/protocol-mysql/src/security.rs:591:        assert!(!is_replication_command(CommandCode::Ping));
+crates/protocol-mysql/src/observed_event.rs:10://!   "phase_violation": false,
+crates/protocol-mysql/src/observed_event.rs:32:    pub phase_violation: bool,
+crates/protocol-mysql/src/observed_event.rs:51:    pub phase_violation: bool,
+crates/protocol-mysql/src/observed_event.rs:65:    pub phase_violation: bool,
+crates/protocol-mysql/src/observed_event.rs:78:            phase_violation: args.phase_violation,
+crates/protocol-mysql/src/observed_event.rs:100:            phase_violation: args.phase_violation,
+crates/protocol-mysql/src/observed_event.rs:117:            phase_violation: args.phase_violation,
+crates/protocol-mysql/src/observed_event.rs:139:    pub phase_violation: bool,
+crates/protocol-mysql/src/observed_event.rs:168:        phase_violation: args.phase_violation,
+crates/protocol-mysql/src/observed_event.rs:185:    phase_violation: bool,
+crates/protocol-mysql/src/observed_event.rs:189:    // Only interpret command byte when in CommandReady and direction is client->server and phase_violation false-ish.
+crates/protocol-mysql/src/observed_event.rs:221:        phase_violation,
+crates/protocol-mysql/src/observed_event.rs:246:            phase_violation: false,
+crates/protocol-mysql/src/observed_event.rs:257:        assert_eq!(v["phase_violation"], false);
+src/pgwire/interceptor.rs:26:    pub replication: Option<String>,
+src/pgwire/interceptor.rs:35:    CancelRequest,
+src/pgwire/interceptor.rs:63:    CopyProtocol { tag: u8, name: &'static str },
+src/pgwire/interceptor.rs:72:            Self::CopyProtocol { name, .. } => format!("copy_protocol_{name}"),
+src/pgwire/interceptor.rs:133:        CANCEL_REQUEST_CODE => StartupKind::CancelRequest,
+src/pgwire/interceptor.rs:216:        b'd' => FrontendMessageKind::Unsupported(UnsupportedFrontendMessage::CopyProtocol {
+src/pgwire/interceptor.rs:220:        b'c' => FrontendMessageKind::Unsupported(UnsupportedFrontendMessage::CopyProtocol {
+src/pgwire/interceptor.rs:224:        b'f' => FrontendMessageKind::Unsupported(UnsupportedFrontendMessage::CopyProtocol {
+src/pgwire/interceptor.rs:299:            "replication" => params.replication = Some(value.clone()),
+crates/protocol-mysql/src/connection_state.rs:3://! Every packet invalid in current state is flagged as phase_violation (but relay not cut - Phase A is observer only).
+crates/protocol-mysql/src/connection_state.rs:102:    /// Returns true if phase_violation.
+crates/protocol-mysql/src/connection_state.rs:564:    fn phase_violation_on_command_before_auth() {
+crates/protocol-mysql/src/implicit_commit.rs:59:            Self::ReplicationControl => "replication_control",
+crates/protocol-mysql/src/implicit_commit.rs:213:            "replica" | "replication" | "group_replication" => {
+crates/protocol-mysql/src/implicit_commit.rs:219:            if matches!(second, "replica" | "replication") {
+crates/protocol-mysql/src/implicit_commit.rs:226:            if matches!(second, "replication" | "master") {
+crates/protocol-mysql/src/implicit_commit.rs:404:    fn admin_and_replication_groups() {
+crates/protocol-mysql/src/command.rs:31:    // FAZ F (F3): replication data-plane family — all denied in v1.
+crates/protocol-mysql/src/audit.rs:283:    /// `replication` (COM_BINLOG_DUMP* / REGISTER_SLAVE / TABLE_DUMP /
+crates/protocol-mysql/src/classifier.rs:183:        || lower.starts_with("change replication")
+crates/protocol-mysql/src/classifier.rs:186:        || lower.starts_with("start replication")
+crates/protocol-mysql/src/classifier.rs:187:        || lower.starts_with("stop replication")
+crates/protocol-mysql/src/classifier.rs:189:        || lower.starts_with("reset replication")
+crates/protocol-mysql/src/classifier.rs:198:            risk_signals: vec!["replication".to_string()],
+src/pgwire/cancel.rs:354:            "invalid PostgreSQL CancelRequest packet",
+src/pgwire/cancel.rs:382:        // acknowledge the CancelRequest and close. Consume all remaining
+src/pgwire/cancel.rs:403:    .map_err(|_| io::Error::new(io::ErrorKind::TimedOut, "backend CancelRequest timed out"))?
+crates/protocol-mysql/src/bin/mysql-generate-golden-corpus.rs:61:            "mysql-replication-block",
+src/pgwire/tests.rs:3426:    assert_eq!(classify_startup(&packet), StartupKind::CancelRequest);
+src/pgwire/tests.rs:3450:            .expect("session exits cleanly after fail-closed CancelRequest");
+src/pgwire/tests.rs:3460:        .expect("write CancelRequest packet");
+src/pgwire/tests.rs:3470:        "CancelRequest must never receive a response"
+src/pgwire/tests.rs:3529:            .expect("expired CancelRequest closes cleanly");
+src/pgwire/tests.rs:3542:        .expect("write expired CancelRequest packet");
+src/pgwire/tests.rs:3604:            .expect("read backend CancelRequest");
+src/pgwire/tests.rs:3689:        .expect("write proxy-key CancelRequest");
+src/pgwire/tests.rs:3791:            .expect("read backend CancelRequest");
+src/pgwire/tests.rs:3911:        .expect("write proxy-key CancelRequest");
+src/pgwire/session.rs:50:use crate::pgwire::extended::{PIPELINING_SUPPORT, POLICY_DENY_MESSAGE, POLICY_DENY_SQLSTATE};
+src/pgwire/session.rs:1686:        if self.extended.parse_would_pipeline() {
+src/pgwire/session.rs:1741:        if self.extended.bind_would_pipeline() {
+src/pgwire/session.rs:2437:        if self.extended.execute_would_pipeline() {
+src/pgwire/session.rs:2840:                StartupKind::CancelRequest => {
+src/pgwire/session.rs:2843:                            "client_mtls_required: PostgreSQL SSLRequest and a successful mutual TLS handshake are required before CancelRequest"
+src/pgwire/session.rs:3051:                AuditEventType::PgwireCancelRequestReceived,
+src/pgwire/session.rs:3089:                    AuditEventType::PgwireCancelRequestValidated,
+src/pgwire/session.rs:3116:                        AuditEventType::PgwireCancelRequestValidated,
+src/pgwire/session.rs:3846:                "pipelining_support": PIPELINING_SUPPORT,
+src/pgwire/session.rs:4598:        .replication
+src/pgwire/session.rs:4602:        bail!("replication startup is unsupported in AXIS PG wire lab mode");
+src/pgwire/session.rs:4899:    fn replication_startup_is_still_rejected() {
+src/pgwire/session.rs:4901:        params.replication = Some("database".to_string());
+src/pgwire/extended/mod.rs:15:pub const PIPELINING_SUPPORT: bool = true;
+crates/protocol-mysql/src/tap.rs:489:async fn run_approval_hold(
+crates/protocol-mysql/src/tap.rs:1686:                                                    let hold = run_approval_hold(
+crates/protocol-mysql/src/tap.rs:1841:                                            should_forward = true;
+crates/protocol-mysql/src/tap.rs:1857:                                            let hold = run_approval_hold(
+crates/protocol-mysql/src/tap.rs:2008:                                            should_forward = true;
+crates/protocol-mysql/src/tap.rs:2067:                                                let hold = run_approval_hold(
+crates/protocol-mysql/src/tap.rs:2082:                                                    should_forward = true;
+crates/protocol-mysql/src/tap.rs:2136:                            should_forward = true;
+crates/protocol-mysql/src/tap.rs:2150:                            should_forward = true;
+crates/protocol-mysql/src/tap.rs:2188:                                        should_forward = true;
+crates/protocol-mysql/src/tap.rs:2191:                                    should_forward = true;
+crates/protocol-mysql/src/tap.rs:2209:                            should_forward = true;
+crates/protocol-mysql/src/tap.rs:2214:                                == Some("mysql.replication_command_hard_deny") =>
+crates/protocol-mysql/src/tap.rs:2216:                            // FAZ F (F3): replication data-plane denied in v1
+crates/protocol-mysql/src/tap.rs:2223:                                "BLOCKED by AXIS: replication command {} denied in v1 (unsupported_protocol_mode=replication)",
+crates/protocol-mysql/src/tap.rs:2233:                                        kind: "replication".to_string(),
+crates/protocol-mysql/src/tap.rs:2243:                                "FAZ F: denied replication command"
+crates/protocol-mysql/src/tap.rs:2247:                            should_forward = true;
+crates/protocol-mysql/src/tap.rs:2260:                                should_forward = true;
+crates/protocol-mysql/src/tap.rs:2270:                    should_forward = true;
+crates/protocol-mysql/src/tap.rs:2281:                let phase_violation_raw =
+crates/protocol-mysql/src/tap.rs:2283:                let phase_violation = phase_violation_raw || seq_mismatch;
+crates/protocol-mysql/src/tap.rs:2318:                        phase_violation,
+crates/protocol-mysql/src/tap.rs:2420:                        phase_violation: true,
+crates/protocol-mysql/src/tap.rs:2536:                    let phase_violation_raw =
+crates/protocol-mysql/src/tap.rs:2538:                    let phase_violation = phase_violation_raw || seq_mismatch;
+crates/protocol-mysql/src/tap.rs:2545:                            phase_violation,
+crates/protocol-mysql/src/tap.rs:2618:                let phase_violation_raw = state.observe_with_payload(event, &packet.payload);
+crates/protocol-mysql/src/tap.rs:2619:                let phase_violation = phase_violation_raw || seq_mismatch;
+crates/protocol-mysql/src/tap.rs:2647:                        phase_violation,
+crates/protocol-mysql/src/tap.rs:2967:                        phase_violation: true,
+src/pgwire/extended/state.rs:10:use super::PIPELINING_SUPPORT;
+src/pgwire/extended/state.rs:92:            pipelining_support: PIPELINING_SUPPORT,
+src/pgwire/extended/state.rs:178:    pub fn bind_would_pipeline(&self) -> bool {
+src/pgwire/extended/state.rs:182:    pub fn execute_would_pipeline(&self) -> bool {
+src/pgwire/extended/state.rs:186:    pub fn parse_would_pipeline(&self) -> bool {
+
+[stderr]
+
+[exit_code] 0

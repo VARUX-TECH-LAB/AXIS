@@ -1,0 +1,31 @@
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.57s
+     Running tests/receipt_ui.rs (target/debug/deps/receipt_ui-a22c0f5e0b46a84a)
+
+running 1 test
+    Checking axis-audit-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-audit)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+
+
+test tests/ui/clone.rs ... ok
+test tests/ui/copy.rs ... ok
+test tests/ui/default.rs ... ok
+test tests/ui/deserialize.rs ... ok
+test tests/ui/fields.rs ... ok
+test tests/ui/rust195/constructor.rs ... wip
+
+NOTE: writing the following output to `tests/ui/rust195/constructor.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0599]: no function or associated item named `new` found for struct `ApprovalReceipt` in the current scope
+ --> tests/ui/rust195/constructor.rs:3:30
+  |
+3 |     let _ = ApprovalReceipt::new("event".into(), "wire".into(), "session".into());
+  |                              ^^^ function or associated item not found in `ApprovalReceipt`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+
+
+test sealed_fields_do_not_solve_ack_provenance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+

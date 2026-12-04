@@ -1,0 +1,200 @@
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+warning: fields `client_cert`, `client_key`, `client_untrusted_cert`, and `client_untrusted_key` are never read
+  --> crates/protocol-mysql/src/test_pki.rs:24:9
+   |
+17 | pub struct TestPki {
+   |            ------- fields in this struct
+...
+24 |     pub client_cert: PathBuf,
+   |         ^^^^^^^^^^^
+25 |     pub client_key: PathBuf,
+   |         ^^^^^^^^^^
+26 |     /// Client leaf signed by a DIFFERENT (untrusted) CA - mTLS reject case.
+27 |     pub client_untrusted_cert: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+28 |     pub client_untrusted_key: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `protocol-mysql` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.59s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/protocol-mysql/f8dc7e41e29edc45/out/protocol_mysql-f8dc7e41e29edc45)
+
+running 162 tests
+test binary_params::tests::decode_long ... ok
+test binary_params::tests::decode_null_bitmap ... ok
+test binary_params::tests::decode_string_blob ... ok
+test binary_params::tests::decode_tiny ... ok
+test approval::tests::reject_path ... ok
+test approval::tests::bounded_pending_per_connection ... ok
+test approval::tests::cancel_makes_waiter_time_out ... ok
+test audit::tests::engine_tag_display ... ok
+test binary_params::tests::hash_known ... ok
+test audit::tests::approval_timeout_event_marks_connection_closed ... ok
+test audit::tests::e2_breaker_events_are_separately_typed ... ok
+test audit::tests::implicit_commit_boundary_event_is_separately_typed ... ok
+test binary_params::tests::decode_date ... ok
+test catalog_effects::tests::phase5a2_constraint_rows_parse_fail_closed ... ok
+test catalog_effects::tests::phase5a2_alias_delete_keeps_its_own_reason ... ok
+test charset::tests::decode_latin1 ... ok
+test charset::tests::decode_utf8 ... ok
+test classifier::tests::call_is_routine_call ... ok
+test classifier::tests::create_user_is_dcl ... ok
+test catalog_effects::tests::phase5a2_opaque_engine_keeps_write_closure_unknown ... ok
+test charset::tests::decode_latin1_vs_utf8_mismatch ... ok
+test classifier::tests::first_word_check_forbidden ... ok
+test classifier::tests::select_into_dumpfile_is_file_io ... ok
+test classifier::tests::grant_is_dcl ... ok
+test classifier::tests::select_into_not_inside_string ... ok
+test classifier::tests::load_data_local_is_file_io ... ok
+test catalog_effects::tests::phase5a2_self_referential_write_keeps_operation_projection ... ok
+test catalog_effects::tests::phase5a2_cascade_targets_are_reported_transitively ... ok
+test classifier::tests::normal_select_is_read ... ok
+test classifier::tests::select_into_outfile_is_file_io_not_read ... ok
+test catalog_effects::tests::phase5a2_referential_write_is_evaluated_as_update_and_delete ... ok
+test command::tests::known_commands_roundtrip ... ok
+test command::tests::prompt_hex_verification_snapshot ... ok
+test command::tests::recognized_from_payload_empty ... ok
+test command::tests::recognized_unknown_flag ... ok
+test catalog_effects::tests::phase5a2_write_closure_requires_complete_constraint_evidence ... ok
+test command::tests::unknown_command_returns_none ... ok
+test connection_state::tests::capability_mismatch_helper ... ok
+test connection_state::tests::change_user_reauth_path ... ok
+test connection_state::tests::classify_packet_routing ... ok
+test connection_state::tests::command_ready_allows_commands ... ok
+test connection_state::tests::direct_handshake_without_tls ... ok
+test connection_state::tests::is_ssl_request_detection ... ok
+test connection_state::tests::multifactor_auth_counter ... ok
+test connection_state::tests::parse_auth_switch_plugin ... ok
+test connection_state::tests::phase_violation_on_command_before_auth ... ok
+test connection_state::tests::reset_connection_stays_ready ... ok
+test connection_state::tests::single_factor_more_data_not_counted ... ok
+test connection_state::tests::tcp_accepted_only_server_handshake ... ok
+test builtin_functions::tests::phase5a3_closed_list_has_a_specimen_for_every_name ... ok
+test connection_state::tests::tls_upgrade_sequence ... ok
+test engine_metadata::tests::e2_breaker_cached_errors_count_towards_threshold ... ok
+test engine_metadata::tests::e2_breaker_halfopen_probe_failed_reopens ... ok
+test engine_metadata::tests::e2_breaker_is_open_helper_covers_halfopen ... ok
+test approval::tests::phase5a_approval_token_binds_each_field_and_is_single_use ... ok
+test engine_metadata::tests::e2_breaker_success_cache_immune_while_open ... ok
+test engine_metadata::tests::cache_ttl_expiry_and_invalidation ... ok
+test engine_metadata::tests::e2_breaker_health_log_bounded_and_resolution_source_strings ... ok
+test com_query::tests::call_requires_approval_or_block ... ok
+test engine_metadata::tests::e2_table_not_visible_resets_streak_and_dedicated_probe ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test engine_metadata::tests::e2_breaker_open_fast_fails_without_backend_and_stats ... ok
+test com_query::tests::charset_utf8_rejects_latin1_byte ... ok
+test engine_metadata::tests::engine_category_mapping ... ok
+test engine_metadata::tests::e2_breaker_trips_after_n_consecutive_failures_and_emits_health ... ok
+test engine_metadata::tests::e8_resolve_fresh_degrades_to_cache_while_breaker_open ... ok
+test engine_safety::tests::assess_escalates_on_nontransactional ... ok
+test engine_safety::tests::assess_innodb_alone_does_not_escalate ... ok
+test engine_metadata::tests::missing_credentials_fail_closed ... ok
+test engine_metadata::tests::e8_resolve_fresh_bypasses_success_cache ... ok
+test com_query::tests::multi_statement_chain_middle_block ... ok
+test com_query::tests::select_into_dumpfile_blocked ... ok
+test engine_safety::tests::assess_mixed_with_tracker ... ok
+test engine_safety::tests::assess_unknown_engine_fails_closed ... ok
+test com_query::tests::select_into_outfile_blocked ... ok
+test com_query::tests::multi_statement_scope_transition_is_attributed_and_denied ... ok
+test engine_safety::tests::extract_ddl_tables ... ok
+test engine_safety::tests::extract_dml_tables ... ok
+test engine_safety::tests::extract_ignores_select_into_outfile_target ... ok
+test com_query::tests::charset_latin1_decode ... ok
+test engine_safety::tests::extract_select_joins_and_lists ... ok
+test com_query::tests::multi_disabled_does_not_split ... ok
+test error::tests::err_packet_roundtrip ... ok
+test engine_safety::tests::tracker_mixed_detection ... ok
+test error::tests::policy_block_synthetic ... ok
+test framing::tests::continuation_flag_set ... ok
+test framing::tests::decode_incomplete_header_returns_none ... ok
+test framing::tests::decode_incomplete_payload_returns_none ... ok
+test com_query::tests::select_with_unresolved_relation_requires_approval ... ok
+test framing::tests::decode_multiple_concatenated_packets ... ok
+test framing::tests::max_logical_message_exceeded ... ok
+test framing::tests::sequence_mismatch_returns_error ... ok
+test framing::tests::wrapping_sequence ... ok
+test com_query::tests::multi_statement_approval_is_sticky ... ok
+test framing::tests::zero_length_payload_allowed ... ok
+test implicit_commit::tests::admin_and_replication_groups ... ok
+test implicit_commit::tests::locking_group ... ok
+test implicit_commit::tests::ddl_statements_are_implicit_commit ... ok
+test implicit_commit::tests::non_implicit_statements ... ok
+test implicit_commit::tests::system_table_group ... ok
+test implicit_commit::tests::temporary_table_exception ... ok
+test implicit_commit::tests::transaction_control_group ... ok
+test observed_event::tests::non_command_phase_nulls_command ... ok
+test observed_event::tests::json_schema_matches_spec ... ok
+test observed_event::tests::server_to_client_never_unknown ... ok
+test observed_event::tests::unknown_command_flags ... ok
+test engine_metadata::tests::phase5a2_breaker_keeps_write_dependencies_unknown ... ok
+test prepared_enforce::tests::drift_detection ... ok
+test policy_bridge::tests::missing_policy_fails_closed ... ok
+test policy_bridge::tests::unknown_mysql_signal_fails_loading ... ok
+test prepared_registry::tests::clear ... ok
+test prepared_registry::tests::max_capacity ... ok
+test security::tests::file_io_hidden_positions ... ok
+test security::tests::load_data_any_covers_both ... ok
+test prepared_registry::tests::insert_get_remove ... ok
+test security::tests::load_data_local_forms ... ok
+test security::tests::local_infile_request_marker ... ok
+test security::tests::replication_commands_covered ... ok
+test security::tests::server_handshake_strip ... ok
+test security::tests::strip_caps_helpers ... ok
+test session::tests::multi_statements_flag ... ok
+test session::tests::parse_handshake_response_basic ... ok
+test engine_metadata::tests::phase5a1_breaker_keeps_warm_cache_out_of_effect_proofs ... ok
+test policy_bridge::tests::allow_all_cannot_enable_file_io_or_replication ... ok
+test policy_bridge::tests::baseline_loads_and_has_mysql_identity ... ok
+test policy_bridge::tests::com_query_approval_overrides_test_allow_without_authorizing_prepared_writes ... ok
+test prepared_enforce::tests::prepare_safe_value_placeholder_allow ... ok
+test prepared_enforce::tests::prepare_outfile_block ... ok
+test prepared_enforce::tests::execute_missing_registry ... ok
+test tap::tests::control_set_option_batch_rejection_independent_of_server_option ... ok
+test tap::tests::database_allowed_block ... ok
+test mysql_signed_audit::receipt_channel_tests::queue_full_writer_stopped_and_timeout_return_no_receipt ... ok
+test tap::tests::unknown_command_flags_in_tap ... ok
+test tap::tests::session_apply_and_reset ... ok
+test tap::tests::control_quit_forward_audit ... ok
+test tap::tests::control_statistics_forward_audit ... ok
+test tls::tests::load_fails_closed_on_bad_upstream_server_name ... ok
+test tls::tests::load_fails_closed_on_garbage_key ... ok
+test tls::tests::load_fails_closed_on_missing_server_cert ... ok
+test tls::tests::load_mtls_enforcement_flag ... ok
+test tokenizer::tests::split_backtick ... ok
+test policy_bridge::tests::phase5a_monotonic_effect_set_policy ... ok
+test tokenizer::tests::split_disabled_returns_single ... ok
+test tls::tests::load_fails_closed_on_missing_upstream_ca ... ok
+test tokenizer::tests::split_double_quotes ... ok
+test tls::tests::load_ok_and_accessors ... ok
+test tokenizer::tests::split_respects_comments ... ok
+test tokenizer::tests::split_enabled_three_statements ... ok
+test tokenizer::tests::split_respects_string_literal ... ok
+test tls::tests::load_sni_certs_registered ... ok
+test tap::tests::relay_transparent_bytes_unchanged ... ok
+test upstream_channel::tests::permitted_bytes_are_verbatim_and_reader_is_read_only ... ok
+test approval::tests::hold_then_approve_forwards ... ok
+test tap::tests::control_debug_hard_deny ... ok
+test tap::tests::control_process_kill_matches_sql_kill ... ok
+test tap::tests::control_unknown_rejected ... ok
+test tap::tests::control_set_option_denied_without_policy_path ... ok
+test tap::tests::control_empty_rejected ... ok
+test approval::tests::timeout_is_denial_not_allow ... ok
+test upstream_channel::tests::wrong_session_equal_and_decreasing_sequences_write_nothing ... ok
+test tap::tests::control_hard_denies_ignore_policy_and_engine_config ... ok
+test tap::tests::control_malformed_forwardable_commands_rejected ... ok
+test tap::tests::control_field_list_read_policy ... ok
+
+test result: ok. 161 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/byte_conservation.rs (target/debug/build/protocol-mysql/23f30c7767c9fcfb/out/byte_conservation-23f30c7767c9fcfb)
+
+running 1 test
+test seven_row_byte_conservation_gate ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

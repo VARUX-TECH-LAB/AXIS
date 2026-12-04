@@ -1,0 +1,352 @@
+$ cargo test -p protocol-mysql --features test-support --lib --test execution_evidence --test run_boundaries -- --nocapture
+warning: fields `client_cert`, `client_key`, `client_untrusted_cert`, and `client_untrusted_key` are never read
+  --> crates/protocol-mysql/src/test_pki.rs:24:9
+   |
+17 | pub struct TestPki {
+   |            ------- fields in this struct
+...
+24 |     pub client_cert: PathBuf,
+   |         ^^^^^^^^^^^
+25 |     pub client_key: PathBuf,
+   |         ^^^^^^^^^^
+26 |     /// Client leaf signed by a DIFFERENT (untrusted) CA - mTLS reject case.
+27 |     pub client_untrusted_cert: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+28 |     pub client_untrusted_key: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `protocol-mysql` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/protocol-mysql/523dc58b5693de29/out/protocol_mysql-523dc58b5693de29)
+
+running 166 tests
+test audit::tests::approval_timeout_event_marks_connection_closed ... ok
+test audit::tests::engine_tag_display ... ok
+test audit::tests::implicit_commit_boundary_event_is_separately_typed ... ok
+test approval::tests::cancel_makes_waiter_time_out ... ok
+test approval::tests::reject_path ... ok
+test approval::tests::bounded_pending_per_connection ... ok
+test audit::tests::e2_breaker_events_are_separately_typed ... ok
+test catalog_effects::tests::phase5a2_constraint_rows_parse_fail_closed ... ok
+plain {"effects":[{"target":{"kind":"table","db":"db","schema":null,"name":"t"},"effect":"write"}],"unknown":[],"source":"parse_tree"}
+cascade_chain {"effects":[{"target":{"kind":"table","db":"db","schema":null,"name":"child"},"effect":"write"},{"target":{"kind":"table","db":"db","schema":null,"name":"grandchild"},"effect":"write"},{"target":{"kind":"table","db":"db","schema":null,"name":"parent"},"effect":"read"},{"target":{"kind":"table","db":"db","schema":null,"name":"parent"},"effect":"write"}],"unknown":[],"source":"parse_tree"}
+BUILTIN ABS(-1) {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"}],"unknown":[{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+referential decision=Block rule=child-no-update reason=child_update_denied
+fk_visibility_unproven {"effects":[{"target":{"kind":"table","db":"db","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+untagged decision=Allow
+cascade_child_trigger {"effects":[{"target":{"kind":"table","db":"db","schema":null,"name":"child"},"effect":"write"},{"target":{"kind":"table","db":"db","schema":null,"name":"grandchild"},"effect":"write"},{"target":{"kind":"table","db":"db","schema":null,"name":"parent"},"effect":"read"},{"target":{"kind":"table","db":"db","schema":null,"name":"parent"},"effect":"write"}],"unknown":[{"reason":"trigger_dependency","severity":"approval"}],"source":"parse_tree"}
+not_fresh {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"trigger_dependency","severity":"approval"},{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+test catalog_effects::tests::phase5a2_referential_write_is_evaluated_as_update_and_delete ... BUILTIN AVG(id) {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"}],"unknown":[{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+cascade_child_not_queried {"effects":[{"target":{"kind":"table","db":"db","schema":null,"name":"parent"},"effect":"read"},{"target":{"kind":"table","db":"db","schema":null,"name":"parent"},"effect":"write"}],"unknown":[{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+okopaque_engine {"effects":[{"target":{"kind":"table","db":"db","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+binding_rejected=wire_hash
+
+self_reference decision=Block reason=self_reference_update_denied
+cache_source {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"trigger_dependency","severity":"approval"},{"reason":"view_resolution_required","severity":"approval"},{"reason":"catalog_unavailable","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+test binary_params::tests::decode_null_bitmap ... cascade_child_error {"effects":[{"target":{"kind":"table","db":"db","schema":null,"name":"parent"},"effect":"read"},{"target":{"kind":"table","db":"db","schema":null,"name":"parent"},"effect":"write"}],"unknown":[{"reason":"catalog_unavailable","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+ok
+alias_delete {"effects":[{"target":{"kind":"table","db":"db","schema":null,"name":"t"},"effect":"read"},{"target":{"kind":"table","db":"db","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"delete_target_alias","severity":"approval"}],"source":"parse_tree"}
+BUILTIN COALESCE(NULL, 1) {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"}],"unknown":[{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+opaque_engine {"effects":[{"target":{"kind":"table","db":"db","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+test binary_params::tests::decode_long ... ok
+test binary_params::tests::decode_string_blob ... okcascade_child_visibility_unproven {"effects":[{"target":{"kind":"table","db":"db","schema":null,"name":"parent"},"effect":"read"},{"target":{"kind":"table","db":"db","schema":null,"name":"parent"},"effect":"write"}],"unknown":[{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+
+test binary_params::tests::decode_tiny ... opaque_engine {"effects":[{"target":{"kind":"table","db":"db","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+okBUILTIN CONCAT('a', 'b') {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"}],"unknown":[{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+
+binding_rejected=statement_digest
+test binary_params::tests::hash_known ... ok
+test binary_params::tests::decode_date ... ok
+test catalog_effects::tests::phase5a2_self_referential_write_keeps_operation_projection ... okBUILTIN CONCAT_WS(',', 'a', 'b') {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"}],"unknown":[{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+
+test charset::tests::decode_latin1 ... plain {"effects":[{"target":{"kind":"table","db":"db","schema":null,"name":"t"},"effect":"read"},{"target":{"kind":"table","db":"db","schema":null,"name":"t"},"effect":"write"}],"unknown":[],"source":"parse_tree"}
+ok
+BUILTIN CONNECTION_ID() {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"}],"unknown":[{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+test catalog_effects::tests::phase5a2_alias_delete_keeps_its_own_reason ... ok
+fk_visibility_unproven {"effects":[{"target":{"kind":"table","db":"db","schema":null,"name":"t"},"effect":"read"},{"target":{"kind":"table","db":"db","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+binding_rejected=effect_set_hash
+test charset::tests::decode_latin1_vs_utf8_mismatch ... ok
+BUILTIN COUNT(*) {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"}],"unknown":[{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+test charset::tests::decode_utf8 ... ok
+test catalog_effects::tests::phase5a2_cascade_targets_are_reported_transitively ... ok
+not_fresh {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"},{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"trigger_dependency","severity":"approval"},{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+BUILTIN DATABASE() {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"}],"unknown":[{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+test catalog_effects::tests::phase5a2_opaque_engine_keeps_write_closure_unknown ... ok
+test classifier::tests::call_is_routine_call ... ok
+test classifier::tests::create_user_is_dcl ... ok
+BUILTIN LOWER('A') {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"}],"unknown":[{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+cache_source {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"},{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"trigger_dependency","severity":"approval"},{"reason":"view_resolution_required","severity":"approval"},{"reason":"catalog_unavailable","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+test classifier::tests::first_word_check_forbidden ... okbinding_rejected=unknown_set_hash
+
+test classifier::tests::load_data_local_is_file_io ... ok
+BUILTIN MAX(id) {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"}],"unknown":[{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+test classifier::tests::grant_is_dcl ... ok
+test classifier::tests::normal_select_is_read ... ok
+test classifier::tests::select_into_dumpfile_is_file_io ... ok
+BUILTIN MIN(id) {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"}],"unknown":[{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+test classifier::tests::select_into_not_inside_string ... ok
+test classifier::tests::select_into_outfile_is_file_io_not_read ... ok
+binding_rejected=ir_version
+BUILTIN NOW() {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"}],"unknown":[{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+test command::tests::known_commands_roundtrip ... ok
+BUILTIN SUM(id) {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"}],"unknown":[{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+test command::tests::prompt_hex_verification_snapshot ... ok
+test command::tests::recognized_from_payload_empty ... ok
+BUILTIN UPPER('a') {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"}],"unknown":[{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+test command::tests::recognized_unknown_flag ... ok
+test builtin_functions::tests::phase5a3_closed_list_has_a_specimen_for_every_name ... ok
+binding_rejected=approval_scope
+test command::tests::unknown_command_returns_none ... ok
+test connection_state::tests::capability_mismatch_helper ... ok
+test connection_state::tests::change_user_reauth_path ... ok
+test connection_state::tests::classify_packet_routing ... ok
+test connection_state::tests::command_ready_allows_commands ... ok
+test connection_state::tests::direct_handshake_without_tls ... ok
+test connection_state::tests::is_ssl_request_detection ... ok
+test connection_state::tests::multifactor_auth_counter ... ok
+test connection_state::tests::parse_auth_switch_plugin ... ok
+test connection_state::tests::reset_connection_stays_ready ... ok
+test connection_state::tests::phase_violation_on_command_before_auth ... ok
+test connection_state::tests::single_factor_more_data_not_counted ... ok
+plain {"effects":[{"target":{"kind":"table","db":"db","schema":null,"name":"t"},"effect":"read"},{"target":{"kind":"table","db":"db","schema":null,"name":"t"},"effect":"write"}],"unknown":[],"source":"parse_tree"}
+test connection_state::tests::tcp_accepted_only_server_handshake ... ok
+binding_rejected=nonce
+test connection_state::tests::tls_upgrade_sequence ... ok
+fk_visibility_unproven {"effects":[{"target":{"kind":"table","db":"db","schema":null,"name":"t"},"effect":"read"},{"target":{"kind":"table","db":"db","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+not_fresh {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"},{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"trigger_dependency","severity":"approval"},{"reason":"view_resolution_required","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+cache_source {"effects":[{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"read"},{"target":{"kind":"relation","db":"db","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"trigger_dependency","severity":"approval"},{"reason":"view_resolution_required","severity":"approval"},{"reason":"catalog_unavailable","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}
+E2 RAW cached-error counting: r1=error r2=error(cached) r3=error(cached) (cached errors COUNT toward N)
+E2 RAW cached-error health JSON: {"event_type":"IntrospectionHealth","previous_state":"closed","new_state":"open","consecutive_failures":3,"reason":"failure_threshold_reached"}
+test catalog_effects::tests::phase5a2_write_closure_requires_complete_constraint_evidence ... ok
+test engine_metadata::tests::e2_breaker_cached_errors_count_towards_threshold ... ok
+E2 RAW probe-fail health[0]: {"event_type":"IntrospectionHealth","previous_state":"closed","new_state":"open","consecutive_failures":2,"reason":"failure_threshold_reached"}
+E2 RAW probe-fail health[1]: {"event_type":"IntrospectionHealth","previous_state":"open","new_state":"half_open","consecutive_failures":2,"reason":"cooldown_elapsed_probe_allowed"}
+E2 RAW probe-fail health[2]: {"event_type":"IntrospectionHealth","previous_state":"half_open","new_state":"open","consecutive_failures":3,"reason":"probe_failed_reopened"}
+test engine_metadata::tests::cache_ttl_expiry_and_invalidation ... ok
+test engine_metadata::tests::e2_breaker_halfopen_probe_failed_reopens ... ok
+binding_rejected=expires_at
+test engine_metadata::tests::e2_breaker_is_open_helper_covers_halfopen ... ok
+test engine_metadata::tests::e2_breaker_success_cache_immune_while_open ... ok
+test engine_metadata::tests::e2_breaker_trips_after_n_consecutive_failures_and_emits_health ... ok
+test engine_metadata::tests::e2_breaker_health_log_bounded_and_resolution_source_strings ... ok
+test engine_metadata::tests::e2_table_not_visible_resets_streak_and_dedicated_probe ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+binding_rejected=effective_policy_id
+E8 RAW plain resolve (stale-allowed): source=cache category=Transactional
+test engine_metadata::tests::e2_breaker_open_fast_fails_without_backend_and_stats ... ok
+E8 RAW resolve_fresh while Open (cached key): source=cache category=Transactional
+E8 RAW resolve_fresh while Open (uncached key): source=error(breaker_open)
+test engine_metadata::tests::engine_category_mapping ... ok
+test engine_metadata::tests::e8_resolve_fresh_degrades_to_cache_while_breaker_open ... ok
+E8 RAW resolve_fresh (authoritative): source=error category=Unknown
+test com_query::tests::charset_utf8_rejects_latin1_byte ... ok
+test engine_metadata::tests::missing_credentials_fail_closed ... ok
+test engine_metadata::tests::e8_resolve_fresh_bypasses_success_cache ... ok
+test engine_safety::tests::assess_innodb_alone_does_not_escalate ... ok
+resolver_received_verified_identity=test.operator original_jti=a9e8271d-d1b6-4039-b906-562596a2dccc
+test engine_safety::tests::assess_escalates_on_nontransactional ... ok
+test com_query::tests::select_into_outfile_blocked ... ok
+test engine_safety::tests::assess_mixed_with_tracker ... ok
+test engine_safety::tests::assess_unknown_engine_fails_closed ... ok
+valid_binding_consumed_once=true
+test com_query::tests::multi_statement_scope_transition_is_attributed_and_denied ... ok
+test com_query::tests::charset_latin1_decode ... ok
+expired_binding_rejected=true
+test com_query::tests::select_into_dumpfile_blocked ... ok
+test engine_safety::tests::tracker_mixed_detection ... ok
+test approval::tests::phase5a_approval_token_binds_each_field_and_is_single_use ... ok
+test error::tests::err_packet_roundtrip ... ok
+test error::tests::policy_block_synthetic ... ok
+test framing::tests::continuation_flag_set ... ok
+test framing::tests::decode_incomplete_header_returns_none ... ok
+test com_query::tests::call_requires_approval_or_block ... ok
+test framing::tests::decode_incomplete_payload_returns_none ... ok
+test com_query::tests::multi_disabled_does_not_split ... ok
+test com_query::tests::multi_statement_chain_middle_block ... ok
+test framing::tests::decode_multiple_concatenated_packets ... ok
+test framing::tests::max_logical_message_exceeded ... ok
+test framing::tests::sequence_mismatch_returns_error ... ok
+test engine_safety::tests::extract_ignores_select_into_outfile_target ... ok
+test engine_safety::tests::extract_ddl_tables ... ok
+test engine_safety::tests::extract_select_joins_and_lists ... ok
+test framing::tests::zero_length_payload_allowed ... ok
+test engine_safety::tests::extract_dml_tables ... ok
+test framing::tests::wrapping_sequence ... ok
+test implicit_commit::tests::admin_and_replication_groups ... ok
+test implicit_commit::tests::locking_group ... ok
+test implicit_commit::tests::non_implicit_statements ... ok
+test implicit_commit::tests::ddl_statements_are_implicit_commit ... ok
+test implicit_commit::tests::temporary_table_exception ... ok
+test implicit_commit::tests::system_table_group ... ok
+test implicit_commit::tests::transaction_control_group ... ok
+test com_query::tests::select_with_unresolved_relation_requires_approval ... ok
+test observed_event::tests::server_to_client_never_unknown ... ok
+test observed_event::tests::non_command_phase_nulls_command ... ok
+test observed_event::tests::unknown_command_flags ... ok
+ALLOW_ALL_HARD_DENY phase=ComQuery sql="SELECT * FROM t INTO OUTFILE '/tmp/x'" decision=BLOCK reason=mysql_effects_unknown rule=mysql.invariant.effect_set
+test observed_event::tests::json_schema_matches_spec ... ok
+test prepared_enforce::tests::drift_detection ... ok
+ALLOW_ALL_HARD_DENY phase=ComQuery sql="SELECT * FROM t INTO DUMPFILE '/tmp/x'" decision=BLOCK reason=mysql_effects_unknown rule=mysql.invariant.effect_set
+ALLOW_ALL_HARD_DENY phase=ComQuery sql="LOAD DATA LOCAL INFILE '/tmp/x' INTO TABLE t" decision=BLOCK reason=mysql_effects_unknown rule=mysql.invariant.effect_set
+test prepared_registry::tests::clear ... ok
+ALLOW_ALL_HARD_DENY phase=ComQuery sql="START REPLICA" decision=BLOCK reason=mysql_effects_unknown rule=mysql.invariant.effect_set
+UNKNOWN_SIGNAL_LOAD_ERROR=mysql_policy_validation_failed:unknown_risk_signal@write_rules[0].match.risk_signals[0]
+FAIL_CLOSED decision=BLOCK reason=mysql_policy_load_failed:mysql_policy_read_failed:/tmp/axis-missing-mysql-policy-d036e971-2423-48f9-96b8-31b3fa0d3510.json:No such file or directory (os error 2) rule=mysql.fail_closed.policy_load
+test com_query::tests::multi_statement_approval_is_sticky ... okALLOW_ALL_HARD_DENY phase=ComQuery sql="USE mysql" decision=BLOCK reason=mysql_database_hard_deny rule=mysql.invariant.database_hard_deny
+
+test policy_bridge::tests::unknown_mysql_signal_fails_loading ... ok
+ALLOW_ALL_HARD_DENY phase=Prepare sql="SELECT * FROM t INTO OUTFILE '/tmp/x'" decision=BLOCK reason=mysql_effects_unknown rule=mysql.invariant.effect_set
+test prepared_registry::tests::insert_get_remove ... ok
+ALLOW_ALL_HARD_DENY phase=Prepare sql="SELECT * FROM t INTO DUMPFILE '/tmp/x'" decision=BLOCK reason=mysql_effects_unknown rule=mysql.invariant.effect_set
+test policy_bridge::tests::missing_policy_fails_closed ... ok
+ALLOW_ALL_HARD_DENY phase=Prepare sql="LOAD DATA LOCAL INFILE '/tmp/x' INTO TABLE t" decision=BLOCK reason=mysql_effects_unknown rule=mysql.invariant.effect_set
+test prepared_registry::tests::max_capacity ... ok
+test security::tests::load_data_any_covers_both ... okALLOW_ALL_HARD_DENY phase=Prepare sql="START REPLICA" decision=BLOCK reason=mysql_effects_unknown rule=mysql.invariant.effect_set
+
+test security::tests::file_io_hidden_positions ... ok
+ALLOW_ALL_HARD_DENY phase=Prepare sql="USE mysql" decision=BLOCK reason=mysql_database_hard_deny rule=mysql.invariant.database_hard_deny
+test security::tests::local_infile_request_marker ... ok
+ALLOW_ALL_HARD_DENY phase=Execute sql="SELECT * FROM t INTO OUTFILE '/tmp/x'" decision=BLOCK reason=mysql_effects_unknown rule=mysql.invariant.effect_set
+test security::tests::load_data_local_forms ... ok
+ALLOW_ALL_HARD_DENY phase=Execute sql="SELECT * FROM t INTO DUMPFILE '/tmp/x'" decision=BLOCK reason=mysql_effects_unknown rule=mysql.invariant.effect_set
+test security::tests::replication_commands_covered ... ok
+test security::tests::server_handshake_strip ... ok
+ALLOW_ALL_HARD_DENY phase=Execute sql="LOAD DATA LOCAL INFILE '/tmp/x' INTO TABLE t" decision=BLOCK reason=mysql_effects_unknown rule=mysql.invariant.effect_set
+test security::tests::strip_caps_helpers ... ok
+ALLOW_ALL_HARD_DENY phase=Execute sql="START REPLICA" decision=BLOCK reason=mysql_effects_unknown rule=mysql.invariant.effect_set
+test session::tests::multi_statements_flag ... ok
+test session::tests::parse_handshake_response_basic ... ok
+ALLOW_ALL_HARD_DENY phase=Execute sql="USE mysql" decision=BLOCK reason=mysql_database_hard_deny rule=mysql.invariant.database_hard_deny
+ALLOW_ALL_COMMAND_HARD_DENY command=COM_CHANGE_USER reason=Some("mysql.change_user_hard_deny")
+ALLOW_ALL_COMMAND_HARD_DENY command=COM_BINLOG_DUMP reason=Some("mysql.replication_command_hard_deny")
+ALLOW_ALL_ENGINE_HARD_DENY shape=unsupported reason=Some("engine.unsupported_hard_deny")
+ALLOW_ALL_ENGINE_HARD_DENY shape=multi_statement reason=Some("engine.multi_statement_hard_deny")
+ALLOW_ALL_DATABASE_HARD_DENY command=COM_INIT_DB db=mysql decision=BLOCK reason=mysql_database_hard_deny rule=mysql.invariant.database_hard_deny
+DATABASE_FIXTURE_MOVED_TO_TEST db=blocked_db invariant=NONE decision=POLICY_OWNED
+DATABASE_FIXTURE_MOVED_TO_TEST db=forbidden_db invariant=NONE decision=POLICY_OWNED
+test policy_bridge::tests::allow_all_cannot_enable_file_io_or_replication ... ok
+breaker=Open source=Cache queries=0 [{"statement_index":0,"decision":"REQUIRE_APPROVAL","reason_code":"mysql_effects_unknown","matched_rule":"mysql.invariant.effect_set","effects":{"effects":[{"target":{"kind":"relation","db":"testdb","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"trigger_dependency","severity":"approval"},{"reason":"view_resolution_required","severity":"approval"},{"reason":"catalog_unavailable","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}}]
+breaker=Open source=Cache queries=0 [{"statement_index":0,"decision":"REQUIRE_APPROVAL","reason_code":"mysql_effects_unknown","matched_rule":"mysql.invariant.effect_set","effects":{"effects":[{"target":{"kind":"relation","db":"testdb","schema":null,"name":"t"},"effect":"read"},{"target":{"kind":"relation","db":"testdb","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"trigger_dependency","severity":"approval"},{"reason":"view_resolution_required","severity":"approval"},{"reason":"catalog_unavailable","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}}]
+breaker=Open source=Cache queries=0 [{"statement_index":0,"decision":"REQUIRE_APPROVAL","reason_code":"mysql_effects_unknown","matched_rule":"mysql.invariant.effect_set","effects":{"effects":[{"target":{"kind":"relation","db":"testdb","schema":null,"name":"t"},"effect":"read"}],"unknown":[{"reason":"view_resolution_required","severity":"approval"},{"reason":"catalog_unavailable","severity":"approval"}],"source":"parse_tree"}}]
+breaker=Open source=Cache queries=0 [{"statement_index":0,"decision":"REQUIRE_APPROVAL","reason_code":"mysql_effects_unknown","matched_rule":"mysql.invariant.effect_set","effects":{"effects":[{"target":{"kind":"relation","db":"testdb","schema":null,"name":"t"},"effect":"read"},{"target":{"kind":"relation","db":"testdb","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"trigger_dependency","severity":"approval"},{"reason":"view_resolution_required","severity":"approval"},{"reason":"catalog_unavailable","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}}]
+breaker=HalfOpen source=Cache queries=0 [{"statement_index":0,"decision":"REQUIRE_APPROVAL","reason_code":"mysql_effects_unknown","matched_rule":"mysql.invariant.effect_set","effects":{"effects":[{"target":{"kind":"relation","db":"testdb","schema":null,"name":"t"},"effect":"read"}],"unknown":[{"reason":"view_resolution_required","severity":"approval"},{"reason":"catalog_unavailable","severity":"approval"}],"source":"parse_tree"}}]
+breaker=HalfOpen source=Cache queries=0 [{"statement_index":0,"decision":"REQUIRE_APPROVAL","reason_code":"mysql_effects_unknown","matched_rule":"mysql.invariant.effect_set","effects":{"effects":[{"target":{"kind":"relation","db":"testdb","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"trigger_dependency","severity":"approval"},{"reason":"view_resolution_required","severity":"approval"},{"reason":"catalog_unavailable","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}}]
+test engine_metadata::tests::phase5a1_breaker_keeps_warm_cache_out_of_effect_proofs ... ok
+test prepared_enforce::tests::execute_missing_registry ... ok
+MYSQL_POLICY_SHA256=9bece4c71b06c607ad265448a9ff6494d1a7cf0c2316857bd243c20c4c232623
+MYSQL_EFFECTIVE_POLICY_ID=94def24fcf1d8220cb5580ef06a982cd68f3351db5d1b29d04158f237bab929f
+breaker=HalfOpen source=Cache queries=0 [{"statement_index":0,"decision":"REQUIRE_APPROVAL","reason_code":"mysql_effects_unknown","matched_rule":"mysql.invariant.effect_set","effects":{"effects":[{"target":{"kind":"relation","db":"testdb","schema":null,"name":"t"},"effect":"read"},{"target":{"kind":"relation","db":"testdb","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"trigger_dependency","severity":"approval"},{"reason":"view_resolution_required","severity":"approval"},{"reason":"catalog_unavailable","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}}]
+test policy_bridge::tests::baseline_loads_and_has_mysql_identity ... ok
+breaker=HalfOpen source=Cache queries=0 [{"statement_index":0,"decision":"REQUIRE_APPROVAL","reason_code":"mysql_effects_unknown","matched_rule":"mysql.invariant.effect_set","effects":{"effects":[{"target":{"kind":"relation","db":"testdb","schema":null,"name":"t"},"effect":"read"},{"target":{"kind":"relation","db":"testdb","schema":null,"name":"t"},"effect":"write"}],"unknown":[{"reason":"trigger_dependency","severity":"approval"},{"reason":"view_resolution_required","severity":"approval"},{"reason":"catalog_unavailable","severity":"approval"},{"reason":"dependency_closure_not_queried","severity":"approval"}],"source":"parse_tree"}}]
+test engine_metadata::tests::phase5a2_breaker_keeps_write_dependencies_unknown ... ok
+SET_OPTION_RISK caps=0 count=1 decision=Block hard_deny=None
+test prepared_enforce::tests::prepare_safe_value_placeholder_allow ... ok
+SET_OPTION_RISK caps=65536 count=2 decision=Allow hard_deny=Some("engine.multi_statement_hard_deny")
+test tap::tests::control_set_option_batch_rejection_independent_of_server_option ... ok
+test prepared_enforce::tests::prepare_outfile_block ... ok
+test policy_bridge::tests::com_query_approval_overrides_test_allow_without_authorizing_prepared_writes ... ok
+SQL_KILL baseline=Block/admin_blocked permissive=Block/mysql_effects_unknown; wire kill always hard-denied
+test mysql_signed_audit::receipt_channel_tests::queue_full_writer_stopped_and_timeout_return_no_receipt ... ok
+test tap::tests::database_allowed_block ... ok
+CONTROL_AUDIT command=COM_QUIT decision=ALLOW reason=mysql.quit
+CONTROL_AUDIT command=COM_STATISTICS decision=ALLOW reason=mysql.statistics
+test tap::tests::control_quit_forward_audit ... CONTROL_AUDIT command=COM_SET_OPTION decision=ALLOW reason=mysql.set_option
+ok
+CONTROL_AUDIT command=COM_FIELD_LIST decision=ALLOW reason=read_allowed
+test tap::tests::control_statistics_forward_audit ... ok
+test tap::tests::session_apply_and_reset ... ok
+test tap::tests::control_set_option_forward_audit ... ok
+test tap::tests::unknown_command_flags_in_tap ... ok
+UNUSED_APPROVAL task_cancelled=true genuine_receipt=true execution_not_attempted=true wal=/tmp/axis-c3-unused-833973e0-8e9d-4506-bebf-e350d369be51
+test tap::tests::cancelled_session_discloses_acknowledged_unused_receipt ... ok
+test tls::tests::load_fails_closed_on_missing_server_cert ... ok
+test tls::tests::load_fails_closed_on_garbage_key ... ok
+test tap::tests::decoder_error_closes_without_raw_relay ... ok
+test tap::tests::relay_transparent_bytes_unchanged ... ok
+monotonicity_comparisons=25476
+test policy_bridge::tests::phase5a_monotonic_effect_set_policy ... ok
+test tokenizer::tests::split_backtick ... ok
+test tokenizer::tests::split_disabled_returns_single ... ok
+test tokenizer::tests::split_double_quotes ... ok
+test tokenizer::tests::split_enabled_three_statements ... ok
+test tokenizer::tests::split_respects_comments ... ok
+test tokenizer::tests::split_respects_string_literal ... ok
+test upstream_channel::tests::permitted_bytes_are_verbatim_and_reader_is_read_only ... ok
+test tls::tests::load_fails_closed_on_bad_upstream_server_name ... ok
+UPSTREAM_WRITE_FAULT real_tcp_reset=true consumed_seq=1 success_frames=0 sequence_reusable=false
+test tls::tests::load_sni_certs_registered ... ok
+test tls::tests::load_ok_and_accessors ... ok
+test upstream_channel::tests::upstream_reset_after_consumption_never_reuses_sequence ... ok
+test approval::tests::hold_then_approve_forwards ... ok
+test tls::tests::load_mtls_enforcement_flag ... ok
+test tls::tests::load_fails_closed_on_missing_upstream_ca ... ok
+CONTROL_AUDIT command=COM_PROCESS_KILL decision=BLOCK reason=admin_blocked
+FAULT_WINDOW stage=BeforeMint forwarded_frames=1 execution_permits=1 exceptions=0 consumed_seq=1 covered={1} wal=/tmp/axis-c3-fault-074ea90e-1d89-4285-b4c7-2fd41dc7e042
+FAULT_WINDOW stage=MintToSend forwarded_frames=1 execution_permits=1 exceptions=0 consumed_seq=1 covered={1} wal=/tmp/axis-c3-fault-3376a192-0685-4760-960b-485c8449c2b5
+CONTROL_AUDIT command=COM_PROCESS_KILL decision=BLOCK reason=admin_blocked
+CONTROL_AUDIT command=EMPTY_OR_UNKNOWN decision=BLOCK reason=empty command payload
+CONTROL_AUDIT command=COM_DEBUG decision=BLOCK reason=mysql.debug_hard_deny
+test tap::tests::control_process_kill_matches_sql_kill ... ok
+test tap::tests::control_empty_rejected ... ok
+CONTROL_AUDIT command=COM_STATISTICS decision=BLOCK reason=mysql.statistics
+test tap::tests::control_debug_hard_deny ... ok
+test approval::tests::timeout_is_denial_not_allow ... okCONTROL_AUDIT command=COM_FIELD_LIST decision=BLOCK reason=mysql_policy_load_failed:fixture policy unavailable
+
+CONTROL_AUDIT command=EMPTY_OR_UNKNOWN decision=BLOCK reason=unknown command 0xFF
+test tap::tests::control_unknown_rejected ... ok
+CONTROL_AUDIT command=COM_DEBUG decision=BLOCK reason=mysql.debug_hard_deny
+FAULT_WINDOW stage=SendToOutcome forwarded_frames=1 execution_permits=1 exceptions=0 consumed_seq=1 covered={1} wal=/tmp/axis-c3-fault-18842cb9-1f0b-463c-a174-67525e104be9
+test tap::tests::writer_fault_windows_preserve_forward_and_sequence_coverage ... ok
+CONTROL_AUDIT command=COM_QUIT decision=BLOCK reason=mysql.quit
+CONTROL_AUDIT command=COM_FIELD_LIST decision=BLOCK reason=read_allowed
+CONTROL_AUDIT command=COM_PROCESS_KILL decision=BLOCK reason=admin_blocked
+test upstream_channel::tests::wrong_session_equal_and_decreasing_sequences_write_nothing ... ok
+CONTROL_AUDIT command=COM_SET_OPTION decision=BLOCK reason=mysql.set_option
+CONTROL_AUDIT command=COM_FIELD_LIST decision=BLOCK reason=malformed_field_list
+CONTROL_AUDIT command=COM_DEBUG decision=BLOCK reason=mysql.debug_hard_deny
+test tap::tests::control_hard_denies_ignore_policy_and_engine_config ... ok
+CONTROL_AUDIT command=COM_SET_OPTION decision=BLOCK reason=mysql.set_option
+CONTROL_AUDIT command=COM_FIELD_LIST decision=BLOCK reason=malformed_field_list
+CONTROL_AUDIT command=COM_FIELD_LIST decision=BLOCK reason=malformed_field_list
+CONTROL_AUDIT command=COM_SET_OPTION decision=BLOCK reason=mysql.set_option
+CONTROL_AUDIT command=COM_SET_OPTION decision=ALLOW reason=mysql.set_option
+test tap::tests::control_malformed_forwardable_commands_rejected ... ok
+CONTROL_AUDIT command=COM_FIELD_LIST decision=BLOCK reason=malformed_field_list
+test tap::tests::control_field_list_read_policy ... ok
+
+test result: ok. 165 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/execution_evidence.rs (target/debug/build/protocol-mysql/124cd06b04a189a7/out/execution_evidence-124cd06b04a189a7)
+
+running 4 tests
+test killed_run_child ... ok
+SIGKILL signal=9 prior_run=33fefac9-bcab-4819-81ad-d53a36b14dd0 coverage=unknown lost_events=unknown
+SIGNED_EVIDENCE path=/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/docs/technical/phase6/evidence-6.2c-final/fault-wals-final/sigkill-a43f3441-e45c-4f0e-ac07-0a325cc331d9 events=4
+test sigkill_subprocess_is_prior_run_unclean ... ok
+COUNT_EQUALITY frames=5 execution=1 handshake=1 lifecycle=2 long_data=1 exceptions=0 consumed_seq=5 decision_seq=5 gap=0
+APPROVAL_FAULT commit_error=no_receipt timeout=no_receipt late_commit=disclosed permits=0 forwarded_frames=0
+SIGNED_EVIDENCE path=/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/docs/technical/phase6/evidence-6.2c-final/fault-wals-final/approval-timeout-b8a1ad5d-d360-4aa5-b64d-6dbf662ed3f1 events=6
+test approval_commit_failure_and_late_timeout_never_forward_and_disclose_unused_approval ... ok
+SIGNED_EVIDENCE path=/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/docs/technical/phase6/evidence-6.2c-final/fault-wals-final/wire-cd562c89-12d2-43f1-b918-1422ca6f624d events=19
+test real_frames_equal_all_four_permit_classes_and_consumed_sequences ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/run_boundaries.rs (target/debug/build/protocol-mysql/15b500fa9da968ea/out/run_boundaries-15b500fa9da968ea)
+
+running 5 tests
+test start_failure_produces_no_run_or_clean_close ... ok
+RUN_CHAIN [{"actor":"historical-test-actor-1","actor_type":"human","app":"historical-fixture-test","decision":null,"env":"test","event_hash":"fa65912928203b36a04f97d5f3c774ba06dd1df8a25d2ea35332cc78d219711c","event_id":"62064662-69dc-41d7-b2e5-704205bb18ae","event_type":"run_started","host":"localhost","key_id":"1e8ad73c-d01f-4b57-bdc8-cfba6d5e5575","occurred_at":"2026-12-04T12:00:53.989184419+00:00","payload":{"run_id":"f7e1f009-5790-4477-986a-19a5fe7c8537"},"policy_decision":null,"policy_version":null,"previous_hash":null,"reason_code":null,"recorded_at":"2026-12-04T12:00:53.989213447+00:00","request_id":"cd99befe-ee88-4e74-947f-8ba8f9f2eabc","risk_signals":[],"role":"test-auditor","scope":"Single","sequence_number":0,"session_id":"historical-test-session","signature":"MhKOtfjMWEqj12P8dkeMxWB9BRb9BCLiF8hPeEQwD6uoKLuhLrjduOl/xa6Ctq4IMWhLzFndkZpGFBbYHSxVDQ==","sql":{"classifier":"Write","fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","normalized":"insert into accounts(id, name) values (?, ?)","operation":"Insert","params":null,"raw":"INSERT INTO accounts(id, name) VALUES (?, ?)"},"sql_fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","target":{"db":"test_db","schema":"public","table":"accounts"},"tenant":"test-tenant","timestamp":"2026-12-04T12:00:53.989184419+00:00"}]
+test closing_flush_failure_never_writes_clean_close ... ok
+RUN_CHAIN [{"actor":"historical-test-actor-1","actor_type":"human","app":"historical-fixture-test","decision":null,"env":"test","event_hash":"e5c64feebd38a9e4541b717d5be5e47596cb15d96d66563b993e05b3332a3e58","event_id":"6da440cd-3b14-4a87-ac86-c9803220a4c0","event_type":"run_started","host":"localhost","key_id":"e72a3778-8956-49f0-918b-083638350cd5","occurred_at":"2026-12-04T12:00:53.989178917+00:00","payload":{"run_id":"f6c2f3e6-ccaa-4df2-add2-aaf32021fb9e"},"policy_decision":null,"policy_version":null,"previous_hash":null,"reason_code":null,"recorded_at":"2026-12-04T12:00:53.989206575+00:00","request_id":"cd99befe-ee88-4e74-947f-8ba8f9f2eabc","risk_signals":[],"role":"test-auditor","scope":"Single","sequence_number":0,"session_id":"historical-test-session","signature":"+DbU9GZ4u4cuI2E/rZpbF2pki/ZoQ1lIUV4Z82mpLoYjStL2UYS35u2tWsNgdpVxjD+/BlKts/7VoXTnVfSFDQ==","sql":{"classifier":"Write","fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","normalized":"insert into accounts(id, name) values (?, ?)","operation":"Insert","params":null,"raw":"INSERT INTO accounts(id, name) VALUES (?, ?)"},"sql_fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","target":{"db":"test_db","schema":"public","table":"accounts"},"tenant":"test-tenant","timestamp":"2026-12-04T12:00:53.989178917+00:00"},{"actor":"historical-test-actor-1","actor_type":"human","app":"historical-fixture-test","decision":null,"env":"test","event_hash":"3ff4f6546469d441306f2fbeaafccebf4d36b2da91732039c8129703f5b75bff","event_id":"58de8e54-5e8e-4b14-b660-60e14a5acdf7","event_type":"mysql_audit_gap","host":"localhost","key_id":"e72a3778-8956-49f0-918b-083638350cd5","occurred_at":"2026-12-04T12:00:53.995865216+00:00","payload":{"lost_events":4,"permit_sequence_ranges":[{"end_seq":2,"session_id":"a","start_seq":1},{"end_seq":4,"session_id":"a","start_seq":4},{"end_seq":9,"session_id":"b","start_seq":9}],"run_id":"f6c2f3e6-ccaa-4df2-add2-aaf32021fb9e"},"policy_decision":null,"policy_version":null,"previous_hash":"e5c64feebd38a9e4541b717d5be5e47596cb15d96d66563b993e05b3332a3e58","reason":"dropped_events=4; window_start=2026-12-04T12:00:53.990217196+00:00; window_end=2026-12-04T12:00:53.991486588+00:00; count_scope=process_local; prior_process_losses=unknown","reason_code":"mysql_audit_transport_gap","recorded_at":"2026-12-04T12:00:53.995989070+00:00","request_id":"cd99befe-ee88-4e74-947f-8ba8f9f2eabc","risk_signals":[],"role":"test-auditor","scope":"Single","sequence_number":1,"session_id":"historical-test-session","signature":"x0a1vZ5V4Gfp68OwLUkcyhuRYwBXWWW8YG49T6rn5Eju1qxeZ+eHvZs8w6zquoOkPHPaGx+/zZDoE6C1FVUjCw==","sql":{"classifier":"Write","fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","normalized":"insert into accounts(id, name) values (?, ?)","operation":"Insert","params":null,"raw":"INSERT INTO accounts(id, name) VALUES (?, ?)"},"sql_fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","target":{"db":"test_db","schema":"public","table":"accounts"},"tenant":"test-tenant","timestamp":"2026-12-04T12:00:53.995865216+00:00"},{"actor":"historical-test-actor-1","actor_type":"human","app":"historical-fixture-test","decision":null,"env":"test","event_hash":"bda19caf7a345c6ca0c1dea598f01597db32c07d824fa96589cdde6e4ff2586c","event_id":"38428556-e2dc-4dad-8dd7-fdf185a00730","event_type":"run_closed_clean","host":"localhost","key_id":"e72a3778-8956-49f0-918b-083638350cd5","occurred_at":"2026-12-04T12:00:53.996356437+00:00","payload":{"flush_acknowledged":true,"run_id":"f6c2f3e6-ccaa-4df2-add2-aaf32021fb9e"},"policy_decision":null,"policy_version":null,"previous_hash":"3ff4f6546469d441306f2fbeaafccebf4d36b2da91732039c8129703f5b75bff","reason_code":null,"recorded_at":"2026-12-04T12:00:53.996500187+00:00","request_id":"cd99befe-ee88-4e74-947f-8ba8f9f2eabc","risk_signals":[],"role":"test-auditor","scope":"Single","sequence_number":2,"session_id":"historical-test-session","signature":"t6Q1gHwW1hlsB+Rbb7wsSpYVPGg65w8FzQ2aEvthxuK1y292VsEQ6h185cD91nZBeTkWQFAfSo1MbYp3GPp1Bw==","sql":{"classifier":"Write","fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","normalized":"insert into accounts(id, name) values (?, ?)","operation":"Insert","params":null,"raw":"INSERT INTO accounts(id, name) VALUES (?, ?)"},"sql_fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","target":{"db":"test_db","schema":"public","table":"accounts"},"tenant":"test-tenant","timestamp":"2026-12-04T12:00:53.996356437+00:00"}]
+test dropped_decisions_preserve_exact_session_sequence_ranges ... ok
+RUN_CHAIN [{"actor":"historical-test-actor-1","actor_type":"human","app":"historical-fixture-test","decision":null,"env":"test","event_hash":"4dbc9ba2b4fc4dcc5341a790d6c85e732600b965dff0d0cc21757026e62985a1","event_id":"77c9431c-5462-4608-b3a5-9a8ae0becb9c","event_type":"run_started","host":"localhost","key_id":"da6fb773-58b7-4aec-b9e7-6bb17f1ae128","occurred_at":"2026-12-04T12:00:53.989146913+00:00","payload":{"run_id":"5234d680-a923-4998-97a6-5727d1d8a88e"},"policy_decision":null,"policy_version":null,"previous_hash":null,"reason_code":null,"recorded_at":"2026-12-04T12:00:53.989166332+00:00","request_id":"cd99befe-ee88-4e74-947f-8ba8f9f2eabc","risk_signals":[],"role":"test-auditor","scope":"Single","sequence_number":0,"session_id":"historical-test-session","signature":"ol6L5VBnOV1bzDbWnO1eSBad/rBIbwGntL1eU+AS9mVk48V7s7ODsC36TBUwtGto+UknaJnhyMYi31fBwTWFAQ==","sql":{"classifier":"Write","fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","normalized":"insert into accounts(id, name) values (?, ?)","operation":"Insert","params":null,"raw":"INSERT INTO accounts(id, name) VALUES (?, ?)"},"sql_fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","target":{"db":"test_db","schema":"public","table":"accounts"},"tenant":"test-tenant","timestamp":"2026-12-04T12:00:53.989146913+00:00"},{"actor":"historical-test-actor-1","actor_type":"human","app":"historical-fixture-test","decision":null,"env":"test","event_hash":"421b678e8a472fe7a164a3db742a80874b2854aec339125c4b8a372f268a2fc0","event_id":"d95c4004-af5a-4a45-9ee9-f032fbe999f2","event_type":"prior_run_unclean","host":"localhost","key_id":"da6fb773-58b7-4aec-b9e7-6bb17f1ae128","occurred_at":"2026-12-04T12:00:53.990050414+00:00","payload":{"lost_events":"unknown","permit_sequence_coverage":"unknown","prior_run_id":"5234d680-a923-4998-97a6-5727d1d8a88e","run_id":"017c703e-0f0b-412e-9ea2-d4cbc8872a23"},"policy_decision":null,"policy_version":null,"previous_hash":"4dbc9ba2b4fc4dcc5341a790d6c85e732600b965dff0d0cc21757026e62985a1","reason_code":null,"recorded_at":"2026-12-04T12:00:53.990198258+00:00","request_id":"cd99befe-ee88-4e74-947f-8ba8f9f2eabc","risk_signals":[],"role":"test-auditor","scope":"Single","sequence_number":1,"session_id":"historical-test-session","signature":"YAcvTwSd5jAbYDTRY8bh1bTANU4afa/sLqsbe5TyygEePdDjQPpmAW0qSImFrFq8eXPFuvmPcZ6rwVpU4JT+Cw==","sql":{"classifier":"Write","fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","normalized":"insert into accounts(id, name) values (?, ?)","operation":"Insert","params":null,"raw":"INSERT INTO accounts(id, name) VALUES (?, ?)"},"sql_fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","target":{"db":"test_db","schema":"public","table":"accounts"},"tenant":"test-tenant","timestamp":"2026-12-04T12:00:53.990050414+00:00"},{"actor":"historical-test-actor-1","actor_type":"human","app":"historical-fixture-test","decision":null,"env":"test","event_hash":"19a293f8803d04c56552666ed84cf147f4e8d4c8edf0229aad3978fe01b3a279","event_id":"49703c1e-b159-4ba5-bdbd-49a98eb766cb","event_type":"run_started","host":"localhost","key_id":"da6fb773-58b7-4aec-b9e7-6bb17f1ae128","occurred_at":"2026-12-04T12:00:53.990475890+00:00","payload":{"run_id":"017c703e-0f0b-412e-9ea2-d4cbc8872a23"},"policy_decision":null,"policy_version":null,"previous_hash":"421b678e8a472fe7a164a3db742a80874b2854aec339125c4b8a372f268a2fc0","reason_code":null,"recorded_at":"2026-12-04T12:00:53.990605965+00:00","request_id":"cd99befe-ee88-4e74-947f-8ba8f9f2eabc","risk_signals":[],"role":"test-auditor","scope":"Single","sequence_number":2,"session_id":"historical-test-session","signature":"LxiFry3TPqDacRNEEU8WQ13Dn8vvB9yMvbMtdiDNwgVnd4g7y9WlxGkJfExq8Hmj+9Xo0fB8oKQ5HbGRjvPEBw==","sql":{"classifier":"Write","fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","normalized":"insert into accounts(id, name) values (?, ?)","operation":"Insert","params":null,"raw":"INSERT INTO accounts(id, name) VALUES (?, ?)"},"sql_fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","target":{"db":"test_db","schema":"public","table":"accounts"},"tenant":"test-tenant","timestamp":"2026-12-04T12:00:53.990475890+00:00"},{"actor":"historical-test-actor-1","actor_type":"human","app":"historical-fixture-test","decision":null,"env":"test","event_hash":"c3630e12985a539bf1572f8efd4c47096c2e2721baa03b3159a64bffcd0048c2","event_id":"4e86b35a-4d3c-40fa-8479-70072313f987","event_type":"run_closed_clean","host":"localhost","key_id":"da6fb773-58b7-4aec-b9e7-6bb17f1ae128","occurred_at":"2026-12-04T12:00:53.990928509+00:00","payload":{"flush_acknowledged":true,"run_id":"017c703e-0f0b-412e-9ea2-d4cbc8872a23"},"policy_decision":null,"policy_version":null,"previous_hash":"19a293f8803d04c56552666ed84cf147f4e8d4c8edf0229aad3978fe01b3a279","reason_code":null,"recorded_at":"2026-12-04T12:00:53.991057192+00:00","request_id":"cd99befe-ee88-4e74-947f-8ba8f9f2eabc","risk_signals":[],"role":"test-auditor","scope":"Single","sequence_number":3,"session_id":"historical-test-session","signature":"35fSXShhvL75cgA9BxShmRghhHnOFur9BBZO6xOQy9Vhtnu04IOWEAIeEBH8sPmKKK14oUMQ7UdsygYL/cwnDg==","sql":{"classifier":"Write","fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","normalized":"insert into accounts(id, name) values (?, ?)","operation":"Insert","params":null,"raw":"INSERT INTO accounts(id, name) VALUES (?, ?)"},"sql_fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","target":{"db":"test_db","schema":"public","table":"accounts"},"tenant":"test-tenant","timestamp":"2026-12-04T12:00:53.990928509+00:00"}]
+test missing_clean_close_is_disclosed_with_unknown_coverage ... ok
+RUN_CHAIN [{"actor":"historical-test-actor-1","actor_type":"human","app":"historical-fixture-test","decision":null,"env":"test","event_hash":"9685953c699d14c8e4feae470803572b686266413d09bee3df8fbc165b4a9c91","event_id":"7951e826-4f4b-4cb8-939a-9fa02d95c986","event_type":"run_started","host":"localhost","key_id":"7f56ec42-0b02-43c3-ba6a-6b1d6a81c683","occurred_at":"2026-12-04T12:00:53.989267528+00:00","payload":{"run_id":"389dcde6-1e54-4ee6-bb3d-d77ba3a9097c"},"policy_decision":null,"policy_version":null,"previous_hash":null,"reason_code":null,"recorded_at":"2026-12-04T12:00:53.989285039+00:00","request_id":"cd99befe-ee88-4e74-947f-8ba8f9f2eabc","risk_signals":[],"role":"test-auditor","scope":"Single","sequence_number":0,"session_id":"historical-test-session","signature":"Br39el/yyKO2Cp9y48jleGGloKwM3ojNSUPG0AN3D6HXX8cKqTXPV22ViXgU48dWWAf5RkN36xEGKqTo4geJAg==","sql":{"classifier":"Write","fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","normalized":"insert into accounts(id, name) values (?, ?)","operation":"Insert","params":null,"raw":"INSERT INTO accounts(id, name) VALUES (?, ?)"},"sql_fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","target":{"db":"test_db","schema":"public","table":"accounts"},"tenant":"test-tenant","timestamp":"2026-12-04T12:00:53.989267528+00:00"},{"actor":"historical-test-actor-1","actor_type":"human","app":"historical-fixture-test","decision":null,"env":"test","event_hash":"455d08cbfca4a3bb941099a6f9dd716a227b1dd2c84bfdb28bb9e2e0364cc2bf","event_id":"06d7ba77-9d99-4227-8dbe-bfdce224f86d","event_type":"run_closed_clean","host":"localhost","key_id":"7f56ec42-0b02-43c3-ba6a-6b1d6a81c683","occurred_at":"2026-12-04T12:00:53.989766576+00:00","payload":{"flush_acknowledged":true,"run_id":"389dcde6-1e54-4ee6-bb3d-d77ba3a9097c"},"policy_decision":null,"policy_version":null,"previous_hash":"9685953c699d14c8e4feae470803572b686266413d09bee3df8fbc165b4a9c91","reason_code":null,"recorded_at":"2026-12-04T12:00:53.990001177+00:00","request_id":"cd99befe-ee88-4e74-947f-8ba8f9f2eabc","risk_signals":[],"role":"test-auditor","scope":"Single","sequence_number":1,"session_id":"historical-test-session","signature":"BP2Knrf0JvYaN7R5ftzTeSWE8d2U3roQ99PFR8B9jHe+WqqiESD6VS2Ud8cd1bemdS/7+ZdoOWDVaVA83XGADQ==","sql":{"classifier":"Write","fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","normalized":"insert into accounts(id, name) values (?, ?)","operation":"Insert","params":null,"raw":"INSERT INTO accounts(id, name) VALUES (?, ?)"},"sql_fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","target":{"db":"test_db","schema":"public","table":"accounts"},"tenant":"test-tenant","timestamp":"2026-12-04T12:00:53.989766576+00:00"},{"actor":"historical-test-actor-1","actor_type":"human","app":"historical-fixture-test","decision":null,"env":"test","event_hash":"7ccc1705bbd9f2d5b30bcda5f4ed7fee0de65833c250e1c784c10c04c011b164","event_id":"711d6384-77ff-49af-b4fb-9d0f5dd8f512","event_type":"run_started","host":"localhost","key_id":"7f56ec42-0b02-43c3-ba6a-6b1d6a81c683","occurred_at":"2026-12-04T12:00:53.991083630+00:00","payload":{"run_id":"a1fd8aee-2546-4ee5-a0c0-dcc12d00c8c1"},"policy_decision":null,"policy_version":null,"previous_hash":"455d08cbfca4a3bb941099a6f9dd716a227b1dd2c84bfdb28bb9e2e0364cc2bf","reason_code":null,"recorded_at":"2026-12-04T12:00:53.991322937+00:00","request_id":"cd99befe-ee88-4e74-947f-8ba8f9f2eabc","risk_signals":[],"role":"test-auditor","scope":"Single","sequence_number":2,"session_id":"historical-test-session","signature":"3kvNmt2d6If1JjoleF+HiEiFPXnMcF8Jnihc9o9aZqy2YkkONn6UJ0iN/Op/Sf/molB3f59zjpT7fKCI/FF4DA==","sql":{"classifier":"Write","fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","normalized":"insert into accounts(id, name) values (?, ?)","operation":"Insert","params":null,"raw":"INSERT INTO accounts(id, name) VALUES (?, ?)"},"sql_fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","target":{"db":"test_db","schema":"public","table":"accounts"},"tenant":"test-tenant","timestamp":"2026-12-04T12:00:53.991083630+00:00"},{"actor":"historical-test-actor-1","actor_type":"human","app":"historical-fixture-test","decision":null,"env":"test","event_hash":"3a97d2f83201da087bfd0e7e3398cb03ec93e76b015dbf306799305305923f2c","event_id":"f57a1569-a69a-477f-81e2-37c70c3bb992","event_type":"run_closed_clean","host":"localhost","key_id":"7f56ec42-0b02-43c3-ba6a-6b1d6a81c683","occurred_at":"2026-12-04T12:00:53.991855550+00:00","payload":{"flush_acknowledged":true,"run_id":"a1fd8aee-2546-4ee5-a0c0-dcc12d00c8c1"},"policy_decision":null,"policy_version":null,"previous_hash":"7ccc1705bbd9f2d5b30bcda5f4ed7fee0de65833c250e1c784c10c04c011b164","reason_code":null,"recorded_at":"2026-12-04T12:00:53.992094759+00:00","request_id":"cd99befe-ee88-4e74-947f-8ba8f9f2eabc","risk_signals":[],"role":"test-auditor","scope":"Single","sequence_number":3,"session_id":"historical-test-session","signature":"6jaCg067UCE009i7Gmu3aRDIQ9pqhZhubeAT+3TdAaZjKoYpV1mUu9X2LIJmWFoOQIYm/thngJ/GAAhDMpyoBA==","sql":{"classifier":"Write","fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","normalized":"insert into accounts(id, name) values (?, ?)","operation":"Insert","params":null,"raw":"INSERT INTO accounts(id, name) VALUES (?, ?)"},"sql_fingerprint":"158b2f9da56d9a2a87aa081542e2a57b5d64590e2ed02cd55789ac6228f33fd5","target":{"db":"test_db","schema":"public","table":"accounts"},"tenant":"test-tenant","timestamp":"2026-12-04T12:00:53.991855550+00:00"}]
+test concrete_flush_ack_is_required_and_clean_runs_do_not_look_unclean ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

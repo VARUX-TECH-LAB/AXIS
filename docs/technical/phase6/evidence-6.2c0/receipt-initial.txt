@@ -1,0 +1,30 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.21s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/approval_receipt.rs (target/debug/build/varux-db-guard/3dba882c6b5cb29f/out/approval_receipt-3dba882c6b5cb29f)
+
+running 3 tests
+
+thread 'malformed_or_unbound_approval_never_produces_receipt' (120613) panicked at tests/approval_receipt.rs:104:5:
+assertion failed: fs::read(&wal).unwrap().is_empty()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test malformed_or_unbound_approval_never_produces_receipt ... FAILED
+GENUINE_ACK verified_events=1 last_event_hash=ff5e50d72ad64b50f1f5ae454f9c78d8dbbb833fad077505b51ca14f93788480
+test genuine_wal_ack_produces_bound_receipt ... ok
+sync_failure_no_receipt; rollback_verified_events=2
+test failed_ack_never_produces_receipt ... ok
+
+failures:
+
+failures:
+    malformed_or_unbound_approval_never_produces_receipt
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p varux-db-guard --test approval_receipt`

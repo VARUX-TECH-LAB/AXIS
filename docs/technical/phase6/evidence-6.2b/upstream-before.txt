@@ -1,0 +1,47 @@
+crates/protocol-mysql/src/tls_stream.rs:28:pub enum UpstreamStream {
+crates/protocol-mysql/src/tls_stream.rs:78:delegate_rw!(UpstreamStream);
+crates/protocol-mysql/src/tls_stream.rs:111:impl UpstreamStream {
+crates/protocol-mysql/src/tls_stream.rs:139:pub type UpstreamReadHalf = ReadHalf<UpstreamStream>;
+crates/protocol-mysql/src/tls_stream.rs:140:pub type UpstreamWriteHalf = WriteHalf<UpstreamStream>;
+crates/protocol-mysql/src/tap.rs:48:use crate::tls_stream::{ClientStream, UpstreamStream};
+crates/protocol-mysql/src/tap.rs:280:    upstream_stream: UpstreamStream,
+crates/protocol-mysql/src/tap.rs:287:) -> (Option<ClientStream>, Option<UpstreamStream>, bool) {
+crates/protocol-mysql/src/tap.rs:398:        UpstreamStream::Plain(t) => t,
+crates/protocol-mysql/src/tap.rs:399:        UpstreamStream::Tls(_) => {
+crates/protocol-mysql/src/tap.rs:404:    match tls.upstream_connector().connect(name, plain_upstream).await {
+crates/protocol-mysql/src/tap.rs:407:            let tls_upstream_stream = UpstreamStream::Tls(Box::new(tls_upstream));
+crates/protocol-mysql/src/tap.rs:467:            let _ = cs.write_all(&err).await;
+crates/protocol-mysql/src/tap.rs:468:            let _ = cs.flush().await;
+crates/protocol-mysql/src/tap.rs:716:    let mut upstream_stream: Option<UpstreamStream> = Some(UpstreamStream::Plain(upstream));
+crates/protocol-mysql/src/tap.rs:757:        let (mut client_read, mut client_write) = tokio::io::split(cur_client);
+crates/protocol-mysql/src/tap.rs:758:        let (mut upstream_read, mut upstream_write) = tokio::io::split(cur_upstream);
+crates/protocol-mysql/src/tap.rs:837:                client_stream = Some(client_read.unsplit(client_write));
+crates/protocol-mysql/src/tap.rs:838:                upstream_stream = Some(upstream_read.unsplit(upstream_write));
+crates/protocol-mysql/src/tap.rs:846:                client_stream = Some(client_read.unsplit(client_write));
+crates/protocol-mysql/src/tap.rs:847:                upstream_stream = Some(upstream_read.unsplit(upstream_write));
+crates/protocol-mysql/src/tap.rs:892:        let (_client_read, mut client_write) = tokio::io::split(cur_client);
+crates/protocol-mysql/src/tap.rs:893:        let (_upstream_read, mut upstream_write) = tokio::io::split(cur_upstream);
+crates/protocol-mysql/src/tap.rs:932:        // Split halves drop here (no unsplit needed): both halves dropping
+crates/protocol-mysql/src/tap.rs:972:    pub upstream_writer: &'a mut crate::tls_stream::UpstreamWriteHalf,
+crates/protocol-mysql/src/tap.rs:2477:                        if let Err(e) = upstream_writer.write_all(&rewritten).await {
+crates/protocol-mysql/src/tap.rs:2482:                        if let Err(e) = upstream_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:2492:                        if let Err(e) = upstream_writer.write_all(raw_packet).await {
+crates/protocol-mysql/src/tap.rs:2497:                        if let Err(e) = upstream_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:2504:                    if let Err(e) = client_writer.write_all(&err_pkt).await {
+crates/protocol-mysql/src/tap.rs:2507:                    if let Err(e) = client_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:2563:                        let _ = upstream_writer.write_all(&raw).await;
+crates/protocol-mysql/src/tap.rs:2564:                        let _ = upstream_writer.flush().await;
+crates/protocol-mysql/src/tap.rs:2690:                    if let Err(e) = client_writer.write_all(&err_pkt).await {
+crates/protocol-mysql/src/tap.rs:2695:                    if let Err(e) = client_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:3051:                    if let Err(e) = client_writer.write_all(&rewritten).await {
+crates/protocol-mysql/src/tap.rs:3056:                    if let Err(e) = client_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:3061:                    if let Err(e) = client_writer.write_all(raw_packet).await {
+crates/protocol-mysql/src/tap.rs:3066:                    if let Err(e) = client_writer.flush().await {
+crates/protocol-mysql/src/tap.rs:3110:                        let _ = client_writer.write_all(&raw).await;
+crates/protocol-mysql/src/tap.rs:3111:                        let _ = client_writer.flush().await;
+crates/protocol-mysql/src/tap.rs:3200:        let (_, mut client_writer) = tokio::io::split(ClientStream::Plain(tap_client));
+crates/protocol-mysql/src/tap.rs:3201:        let (_, mut upstream_writer) = tokio::io::split(UpstreamStream::Plain(tap_upstream));
+crates/protocol-mysql/src/tap.rs:3489:            s.write_all(&ok_packet).await.unwrap();
+crates/protocol-mysql/src/tap.rs:3490:            s.flush().await.unwrap();
+crates/protocol-mysql/src/tap.rs:3505:        client.write_all(&pkt).await.unwrap();
+crates/protocol-mysql/src/tap.rs:3506:        client.flush().await.unwrap();

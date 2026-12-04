@@ -1,0 +1,1650 @@
+$ cargo test --workspace
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+warning: unused import: `Value`
+ --> crates/protocol-mysql/tests/prepared_e2e.rs:7:30
+  |
+7 | use mysql_async::{Pool, Row, Value};
+  |                              ^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `protocol_mysql::framing::encode_packet`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:156:13
+    |
+156 |         use protocol_mysql::framing::encode_packet;
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `AsyncReadExt` and `AsyncWriteExt`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:157:25
+    |
+157 |         use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    |                         ^^^^^^^^^^^^  ^^^^^^^^^^^^^
+
+warning: unused import: `protocol_mysql::framing::encode_packet`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:351:9
+    |
+351 |     use protocol_mysql::framing::encode_packet;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `AsyncWriteExt`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:352:35
+    |
+352 |     use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    |                                   ^^^^^^^^^^^^^
+
+warning: unused import: `protocol_mysql::session::CLIENT_LOCAL_FILES`
+  --> crates/protocol-mysql/tests/phase_h_tls.rs:35:5
+   |
+35 | use protocol_mysql::session::CLIENT_LOCAL_FILES;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:152:13
+    |
+152 |         let mut conn = pool.get_conn().await.unwrap();
+    |             ----^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:159:13
+    |
+159 |         let mut raw = TcpStream::connect(tap_addr).await.unwrap();
+    |             ----^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: unused variable: `raw`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:159:13
+    |
+159 |         let mut raw = TcpStream::connect(tap_addr).await.unwrap();
+    |             ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_raw`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:202:13
+    |
+202 |         let mut conn = pool.get_conn().await.unwrap();
+    |             ----^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: unused variable: `e`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:258:9
+    |
+258 |     let e = reg.get_mut(99).unwrap();
+    |         ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `tap_addr`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:375:9
+    |
+375 |     let tap_addr = tap_listener.local_addr().unwrap();
+    |         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_tap_addr`
+
+warning: fields `dir`, `sni_cert`, `sni_key`, `client_cert`, and `client_key` are never read
+  --> crates/protocol-mysql/tests/common/mod.rs:19:9
+   |
+18 | pub struct TestPki {
+   |            ------- fields in this struct
+19 |     pub dir: PathBuf,
+   |         ^^^
+...
+23 |     pub sni_cert: PathBuf,
+   |         ^^^^^^^^
+24 |     pub sni_key: PathBuf,
+   |         ^^^^^^^
+25 |     pub client_cert: PathBuf,
+   |         ^^^^^^^^^^^
+26 |     pub client_key: PathBuf,
+   |         ^^^^^^^^^^
+   |
+   = note: `TestPki` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/phase_d_closing.rs:412:14
+    |
+412 |     let (tx, mut rx) = mpsc::channel(4096);
+    |              ----^^
+    |              |
+    |              help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `rx`
+   --> crates/protocol-mysql/tests/phase_d_closing.rs:412:14
+    |
+412 |     let (tx, mut rx) = mpsc::channel(4096);
+    |              ^^^^^^ help: if this is intentional, prefix it with an underscore: `_rx`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: named argument `port` is not used by name
+   --> crates/protocol-mysql/tests/phase_g1_fixes.rs:760:9
+    |
+756 |     print("PY NOTE: connected (mock completed auth?) secure={}", conn._secure, flush=True)
+    |                                                             -- this formatting argument uses named argument `port` by position
+...
+760 |         port = tap_addr.port()
+    |         ^^^^ this named argument is referred to by position in formatting string
+    |
+    = note: `#[warn(named_arguments_used_positionally)]` on by default
+help: use the named argument by name to avoid ambiguity
+    |
+756 |     print("PY NOTE: connected (mock completed auth?) secure={port}", conn._secure, flush=True)
+    |                                                              ++++
+
+warning: `protocol-mysql` (test "prepared_e2e") generated 11 warnings (run `cargo fix --test "prepared_e2e" -p protocol-mysql` to apply 11 suggestions)
+warning: `protocol-mysql` (test "phase_d_closing") generated 2 warnings (run `cargo fix --test "phase_d_closing" -p protocol-mysql` to apply 2 suggestions)
+warning: `protocol-mysql` (test "phase_h_tls") generated 2 warnings (run `cargo fix --test "phase_h_tls" -p protocol-mysql` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/prepared_lifecycle.rs:410:9
+    |
+410 |     let mut entry = PreparedStatementEntry {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `protocol_mysql::observed_event::ObservedEvent`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:18:5
+   |
+18 | use protocol_mysql::observed_event::ObservedEvent;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> crates/protocol-mysql/tests/framing_vectors.rs:32:9
+   |
+32 |     let mut consumed_total = 0;
+   |         ----^^^^^^^^^^^^^^
+   |         |
+   |         help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> crates/protocol-mysql/tests/framing_vectors.rs:33:9
+   |
+33 |     let mut result: Option<MySqlPacket> = None;
+   |         ----^^^^^^
+   |         |
+   |         help: remove this `mut`
+
+warning: unused variable: `consumed_total`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:32:9
+   |
+32 |     let mut consumed_total = 0;
+   |         ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_consumed_total`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `result`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:33:9
+   |
+33 |     let mut result: Option<MySqlPacket> = None;
+   |         ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_result`
+
+warning: variable does not need to be mutable
+  --> crates/protocol-mysql/tests/framing_vectors.rs:60:9
+   |
+60 |     let mut decoder = FrameDecoder::new(MAX_PAYLOAD_PER_PACKET);
+   |         ----^^^^^^^
+   |         |
+   |         help: remove this `mut`
+
+warning: unused variable: `decoder`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:60:9
+   |
+60 |     let mut decoder = FrameDecoder::new(MAX_PAYLOAD_PER_PACKET);
+   |         ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_decoder`
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/framing_vectors.rs:102:9
+    |
+102 |     let mut buf = header_claim_50.clone();
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/framing_vectors.rs:119:9
+    |
+119 |     let mut buf2 = large_header.clone();
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: `protocol-mysql` (test "prepared_lifecycle") generated 1 warning (run `cargo fix --test "prepared_lifecycle" -p protocol-mysql` to apply 1 suggestion)
+warning: `protocol-mysql` (test "phase_g1_fixes") generated 1 warning
+warning: `protocol-mysql` (test "framing_vectors") generated 9 warnings (run `cargo fix --test "framing_vectors" -p protocol-mysql` to apply 9 suggestions)
+warning: fields `client_cert`, `client_key`, `client_untrusted_cert`, and `client_untrusted_key` are never read
+  --> crates/protocol-mysql/src/test_pki.rs:24:9
+   |
+17 | pub struct TestPki {
+   |            ------- fields in this struct
+...
+24 |     pub client_cert: PathBuf,
+   |         ^^^^^^^^^^^
+25 |     pub client_key: PathBuf,
+   |         ^^^^^^^^^^
+26 |     /// Client leaf signed by a DIFFERENT (untrusted) CA - mTLS reject case.
+27 |     pub client_untrusted_cert: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+28 |     pub client_untrusted_key: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `protocol-mysql` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.88s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/axis-audit/94df8a3b4c4751c2/out/axis_audit-94df8a3b4c4751c2)
+
+running 1 test
+test logger::fixed_wal_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/receipt_ui.rs (target/debug/build/axis-audit/229bd5d1126f4d92/out/receipt_ui-229bd5d1126f4d92)
+
+running 1 test
+    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Checking axis-audit-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-audit)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.40s
+
+
+test tests/ui/clone.rs ... ok
+test tests/ui/copy.rs ... ok
+test tests/ui/default.rs ... ok
+test tests/ui/deserialize.rs ... ok
+test tests/ui/fields.rs ... ok
+test tests/ui/literal.rs ... ok
+test tests/ui/flush_literal.rs ... ok
+test tests/ui/constructor.rs ... ok
+
+
+test sealed_fields_do_not_solve_ack_provenance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running unittests src/lib.rs (target/debug/build/axis-contract/3c8ed81c66af69ed/out/axis_contract-3c8ed81c66af69ed)
+
+running 3 tests
+test tests::moved_phase3_types_preserve_serde_labels ... ok
+test effects::tests::phase5a_future_effect_cannot_deserialize_as_allow ... ok
+test tests::shared_behavior_surface_preserves_both_protocols ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/axis-identity/66be87ace1e09348/out/axis_identity-66be87ace1e09348)
+
+running 2 tests
+test tests::proof_is_bound_to_one_approval_and_one_use ... ok
+test tests::proof_verification_rejects_tampering_and_expiry ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/axis-policy/11c460d8e23a7b1a/out/axis_policy-11c460d8e23a7b1a)
+
+running 21 tests
+test effective_policy::tests::active_identity_is_independent_of_source_bytes_and_build_commit ... ok
+test effective_policy::tests::mysql_identity_uses_its_own_invariant ... ok
+test diff::tests::removed_rule_is_detected ... ok
+test effective_policy::tests::declared_engine_version_changes_effective_policy_id ... ok
+test effective_policy::tests::same_inputs_produce_same_effective_policy_id ... ok
+test diff::tests::risky_less_restrictive_change_is_detected ... ok
+test diff::tests::modified_action_is_detected ... ok
+test evaluator::tests::plain_read_without_write_signal_is_not_overridden ... ok
+test diff::tests::added_rule_is_detected ... ok
+test evaluator::tests::read_with_cte_write_signal_is_override_to_block ... ok
+test evaluator::tests::read_with_select_into_signal_is_overridden_to_block ... ok
+test gate::digest_tests::content_digest_fixed_complete_evaluation_fixture ... ok
+test risk_signals::tests::known_exact_and_family_signals_are_registered ... ok
+test validator::tests::missing_version_returns_invalid ... ok
+test validator::tests::unknown_action_returns_invalid ... ok
+test loader::tests::loader_fails_closed_on_unknown_risk_signal ... ok
+test validator::tests::unknown_risk_signal_is_a_loading_error ... ok
+test validator::tests::valid_policy_returns_valid_true ... ok
+test validator::tests::duplicate_rule_ids_return_invalid ... ok
+test validator::tests::dangerous_prod_wildcard_allow_returns_warning ... ok
+test validator::tests::unknown_sql_shape_behavior_is_detected ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gate.rs (target/debug/build/axis-policy/8df959cb0796be3e/out/gate-8df959cb0796be3e)
+
+running 6 tests
+test either_epoch_mismatch_rejects_mint ... ok
+test allow_mints_verbatim_bytes_and_bound_metadata_with_increasing_sequence ... ok
+test block_approval_and_tightened_results_never_mint_or_advance_sequence ... ok
+test sealing_preserves_existing_evaluation_in_every_mode ... ok
+test digest_is_stable_and_covers_result_content_and_both_epochs ... ok
+test approved_mint_checks_wire_session_decision_and_epochs_without_advancing_on_failure ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gate_ui.rs (target/debug/build/axis-policy/65931eba921f4b23/out/gate_ui-65931eba921f4b23)
+
+running 1 test
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling axis-policy-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-policy)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.22s
+
+
+test tests/ui/gate/adapter_decision_clone.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_decision_constructor.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_decision_fields.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_decision_mutate.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_mint_twice.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_clone.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_constructor.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_fields.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_twice.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_result_conversion.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_skeleton_fields.rs [should fail to compile] ... ok
+test tests/ui/gate/fake_approval_receipt.rs [should fail to compile] ... ok
+test tests/ui/gate_pass/adapter_evaluates_and_consumes.rs [should pass] ... ok
+
+
+test adapter_cannot_forge_or_reuse_gate_capabilities ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.63s
+
+     Running tests/phase5a3_identity.rs (target/debug/build/axis-policy/b72c8b87736ca0e3/out/phase5a3_identity-b72c8b87736ca0e3)
+
+running 1 test
+test phase5a3_protocol_identity_changes_only_for_mysql ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/protocol-mysql/523dc58b5693de29/out/protocol_mysql-523dc58b5693de29)
+
+running 166 tests
+test audit::tests::approval_timeout_event_marks_connection_closed ... ok
+test approval::tests::cancel_makes_waiter_time_out ... ok
+test approval::tests::reject_path ... ok
+test audit::tests::engine_tag_display ... ok
+test approval::tests::bounded_pending_per_connection ... ok
+test audit::tests::e2_breaker_events_are_separately_typed ... ok
+test binary_params::tests::decode_date ... ok
+test binary_params::tests::decode_null_bitmap ... ok
+test binary_params::tests::decode_long ... ok
+test audit::tests::implicit_commit_boundary_event_is_separately_typed ... ok
+test binary_params::tests::decode_string_blob ... ok
+test binary_params::tests::decode_tiny ... ok
+test binary_params::tests::hash_known ... ok
+test catalog_effects::tests::phase5a2_constraint_rows_parse_fail_closed ... ok
+test charset::tests::decode_latin1 ... ok
+test charset::tests::decode_latin1_vs_utf8_mismatch ... ok
+test charset::tests::decode_utf8 ... ok
+test classifier::tests::call_is_routine_call ... ok
+test catalog_effects::tests::phase5a2_alias_delete_keeps_its_own_reason ... ok
+test classifier::tests::create_user_is_dcl ... ok
+test classifier::tests::first_word_check_forbidden ... ok
+test classifier::tests::grant_is_dcl ... ok
+test classifier::tests::load_data_local_is_file_io ... ok
+test catalog_effects::tests::phase5a2_cascade_targets_are_reported_transitively ... ok
+test classifier::tests::normal_select_is_read ... ok
+test classifier::tests::select_into_dumpfile_is_file_io ... ok
+test classifier::tests::select_into_not_inside_string ... ok
+test catalog_effects::tests::phase5a2_self_referential_write_keeps_operation_projection ... ok
+test catalog_effects::tests::phase5a2_opaque_engine_keeps_write_closure_unknown ... ok
+test classifier::tests::select_into_outfile_is_file_io_not_read ... ok
+test approval::tests::phase5a_approval_token_binds_each_field_and_is_single_use ... ok
+test catalog_effects::tests::phase5a2_write_closure_requires_complete_constraint_evidence ... ok
+test catalog_effects::tests::phase5a2_referential_write_is_evaluated_as_update_and_delete ... ok
+test command::tests::known_commands_roundtrip ... ok
+test builtin_functions::tests::phase5a3_closed_list_has_a_specimen_for_every_name ... ok
+test command::tests::prompt_hex_verification_snapshot ... ok
+test command::tests::recognized_from_payload_empty ... ok
+test command::tests::unknown_command_returns_none ... ok
+test command::tests::recognized_unknown_flag ... ok
+test connection_state::tests::capability_mismatch_helper ... ok
+test connection_state::tests::change_user_reauth_path ... ok
+test connection_state::tests::classify_packet_routing ... ok
+test connection_state::tests::command_ready_allows_commands ... ok
+test connection_state::tests::direct_handshake_without_tls ... ok
+test connection_state::tests::is_ssl_request_detection ... ok
+test connection_state::tests::multifactor_auth_counter ... ok
+test connection_state::tests::parse_auth_switch_plugin ... ok
+test connection_state::tests::phase_violation_on_command_before_auth ... ok
+test connection_state::tests::reset_connection_stays_ready ... ok
+test connection_state::tests::single_factor_more_data_not_counted ... ok
+test connection_state::tests::tcp_accepted_only_server_handshake ... ok
+test connection_state::tests::tls_upgrade_sequence ... ok
+test engine_metadata::tests::e2_breaker_cached_errors_count_towards_threshold ... ok
+test engine_metadata::tests::e2_breaker_halfopen_probe_failed_reopens ... ok
+test engine_metadata::tests::e2_breaker_is_open_helper_covers_halfopen ... ok
+test engine_metadata::tests::e2_breaker_success_cache_immune_while_open ... ok
+test engine_metadata::tests::e2_breaker_trips_after_n_consecutive_failures_and_emits_health ... ok
+test engine_metadata::tests::e2_breaker_open_fast_fails_without_backend_and_stats ... ok
+test engine_metadata::tests::e2_table_not_visible_resets_streak_and_dedicated_probe ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test engine_metadata::tests::cache_ttl_expiry_and_invalidation ... ok
+test engine_metadata::tests::engine_category_mapping ... ok
+test engine_metadata::tests::e2_breaker_health_log_bounded_and_resolution_source_strings ... ok
+test engine_metadata::tests::e8_resolve_fresh_degrades_to_cache_while_breaker_open ... ok
+test com_query::tests::charset_utf8_rejects_latin1_byte ... ok
+test engine_metadata::tests::missing_credentials_fail_closed ... ok
+test engine_metadata::tests::e8_resolve_fresh_bypasses_success_cache ... ok
+test engine_safety::tests::assess_escalates_on_nontransactional ... ok
+test engine_safety::tests::assess_innodb_alone_does_not_escalate ... ok
+test com_query::tests::call_requires_approval_or_block ... ok
+test engine_safety::tests::assess_mixed_with_tracker ... ok
+test com_query::tests::multi_statement_chain_middle_block ... ok
+test com_query::tests::select_into_dumpfile_blocked ... ok
+test com_query::tests::charset_latin1_decode ... ok
+test com_query::tests::multi_statement_scope_transition_is_attributed_and_denied ... ok
+test engine_safety::tests::assess_unknown_engine_fails_closed ... ok
+test com_query::tests::multi_statement_approval_is_sticky ... ok
+test com_query::tests::select_with_unresolved_relation_requires_approval ... ok
+test engine_safety::tests::extract_ignores_select_into_outfile_target ... ok
+test engine_safety::tests::extract_ddl_tables ... ok
+test engine_safety::tests::extract_dml_tables ... ok
+test error::tests::err_packet_roundtrip ... ok
+test engine_safety::tests::tracker_mixed_detection ... ok
+test engine_safety::tests::extract_select_joins_and_lists ... ok
+test error::tests::policy_block_synthetic ... ok
+test framing::tests::continuation_flag_set ... ok
+test framing::tests::decode_incomplete_header_returns_none ... ok
+test framing::tests::decode_incomplete_payload_returns_none ... ok
+test framing::tests::decode_multiple_concatenated_packets ... ok
+test com_query::tests::multi_disabled_does_not_split ... ok
+test framing::tests::max_logical_message_exceeded ... ok
+test implicit_commit::tests::admin_and_replication_groups ... ok
+test implicit_commit::tests::locking_group ... ok
+test implicit_commit::tests::ddl_statements_are_implicit_commit ... ok
+test implicit_commit::tests::non_implicit_statements ... ok
+test implicit_commit::tests::system_table_group ... ok
+test implicit_commit::tests::temporary_table_exception ... ok
+test implicit_commit::tests::transaction_control_group ... ok
+test observed_event::tests::non_command_phase_nulls_command ... ok
+test observed_event::tests::server_to_client_never_unknown ... ok
+test observed_event::tests::unknown_command_flags ... ok
+test observed_event::tests::json_schema_matches_spec ... ok
+test com_query::tests::select_into_outfile_blocked ... ok
+test policy_bridge::tests::missing_policy_fails_closed ... ok
+test engine_metadata::tests::phase5a2_breaker_keeps_write_dependencies_unknown ... ok
+test prepared_enforce::tests::drift_detection ... ok
+test policy_bridge::tests::unknown_mysql_signal_fails_loading ... ok
+test framing::tests::sequence_mismatch_returns_error ... ok
+test framing::tests::wrapping_sequence ... ok
+test policy_bridge::tests::allow_all_cannot_enable_file_io_or_replication ... ok
+test framing::tests::zero_length_payload_allowed ... ok
+test prepared_registry::tests::insert_get_remove ... ok
+test prepared_registry::tests::max_capacity ... ok
+test security::tests::file_io_hidden_positions ... ok
+test security::tests::load_data_any_covers_both ... ok
+test engine_metadata::tests::phase5a1_breaker_keeps_warm_cache_out_of_effect_proofs ... ok
+test security::tests::local_infile_request_marker ... ok
+test security::tests::load_data_local_forms ... ok
+test security::tests::replication_commands_covered ... ok
+test security::tests::server_handshake_strip ... ok
+test session::tests::multi_statements_flag ... ok
+test prepared_registry::tests::clear ... ok
+test security::tests::strip_caps_helpers ... ok
+test session::tests::parse_handshake_response_basic ... ok
+test policy_bridge::tests::com_query_approval_overrides_test_allow_without_authorizing_prepared_writes ... ok
+test policy_bridge::tests::baseline_loads_and_has_mysql_identity ... ok
+test prepared_enforce::tests::prepare_outfile_block ... ok
+test tap::tests::control_set_option_batch_rejection_independent_of_server_option ... ok
+test prepared_enforce::tests::execute_missing_registry ... ok
+test prepared_enforce::tests::prepare_safe_value_placeholder_allow ... ok
+test tap::tests::database_allowed_block ... ok
+test tap::tests::control_statistics_forward_audit ... ok
+test tap::tests::control_set_option_forward_audit ... ok
+test tap::tests::control_quit_forward_audit ... ok
+test tap::tests::session_apply_and_reset ... ok
+test tap::tests::unknown_command_flags_in_tap ... ok
+test tap::tests::cancelled_session_discloses_acknowledged_unused_receipt ... ok
+test tap::tests::decoder_error_closes_without_raw_relay ... ok
+test mysql_signed_audit::receipt_channel_tests::queue_full_writer_stopped_and_timeout_return_no_receipt ... ok
+test tap::tests::relay_transparent_bytes_unchanged ... ok
+test tls::tests::load_fails_closed_on_bad_upstream_server_name ... ok
+test tls::tests::load_fails_closed_on_garbage_key ... ok
+test tls::tests::load_fails_closed_on_missing_server_cert ... ok
+test tokenizer::tests::split_backtick ... ok
+test tokenizer::tests::split_disabled_returns_single ... ok
+test tokenizer::tests::split_double_quotes ... ok
+test tokenizer::tests::split_enabled_three_statements ... ok
+test tokenizer::tests::split_respects_comments ... ok
+test tls::tests::load_mtls_enforcement_flag ... ok
+test tokenizer::tests::split_respects_string_literal ... ok
+test tls::tests::load_ok_and_accessors ... ok
+test tls::tests::load_fails_closed_on_missing_upstream_ca ... ok
+test tls::tests::load_sni_certs_registered ... ok
+test upstream_channel::tests::upstream_reset_after_consumption_never_reuses_sequence ... ok
+test upstream_channel::tests::permitted_bytes_are_verbatim_and_reader_is_read_only ... ok
+test approval::tests::hold_then_approve_forwards ... ok
+test policy_bridge::tests::phase5a_monotonic_effect_set_policy ... ok
+test tap::tests::control_debug_hard_deny ... ok
+test tap::tests::control_empty_rejected ... ok
+test tap::tests::control_process_kill_matches_sql_kill ... ok
+test tap::tests::control_unknown_rejected ... ok
+test approval::tests::timeout_is_denial_not_allow ... ok
+test tap::tests::writer_fault_windows_preserve_forward_and_sequence_coverage ... ok
+test upstream_channel::tests::wrong_session_equal_and_decreasing_sequences_write_nothing ... ok
+test tap::tests::control_hard_denies_ignore_policy_and_engine_config ... ok
+test tap::tests::control_malformed_forwardable_commands_rejected ... ok
+test tap::tests::control_field_list_read_policy ... ok
+
+test result: ok. 165 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running unittests src/bin/mysql-generate-golden-corpus.rs (target/debug/build/protocol-mysql/315d1f2980a531cb/out/mysql_generate_golden_corpus-315d1f2980a531cb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/approval_receipt_boundary.rs (target/debug/build/protocol-mysql/e73db79185cf18e4/out/approval_receipt_boundary-e73db79185cf18e4)
+
+running 1 test
+    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Checking axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+    Checking varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Checking protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.95s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+
+
+test tests/ui/approval_receipt/forged_sink.rs ... ok
+
+
+test forged_ack_must_not_produce_receipt ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.53s
+
+     Running tests/axis_contract.rs (target/debug/build/protocol-mysql/9efbac77179c7978/out/axis_contract-9efbac77179c7978)
+
+running 2 tests
+test legacy_mysql_paths_reexport_the_canonical_types ... ok
+test mysql_persistent_audit_output_remains_string_based ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/byte_conservation.rs (target/debug/build/protocol-mysql/09364e50e76f0743/out/byte_conservation-09364e50e76f0743)
+
+running 1 test
+test seven_row_byte_conservation_gate ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/e2e_mysql_tap.rs (target/debug/build/protocol-mysql/8c0b4b4c312aaec4/out/e2e_mysql_tap-8c0b4b4c312aaec4)
+
+running 1 test
+test e2e_real_mysql_via_tap ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/execution_evidence.rs (target/debug/build/protocol-mysql/124cd06b04a189a7/out/execution_evidence-124cd06b04a189a7)
+
+running 4 tests
+test killed_run_child ... ok
+test sigkill_subprocess_is_prior_run_unclean ... ok
+test approval_commit_failure_and_late_timeout_never_forward_and_disclose_unused_approval ... ok
+test real_frames_equal_all_four_permit_classes_and_consumed_sequences ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/framing_vectors.rs (target/debug/build/protocol-mysql/eac90bf19f395657/out/framing_vectors-eac90bf19f395657)
+
+running 14 tests
+test vector_capability_mismatch ... ok
+test vector_capability_mismatch_realistic ... ok
+test vector_malformed_length_no_panic ... ok
+test vector_sequence_mismatch ... ok
+test vector_max_payload_boundary ... ok
+test vector_max_payload_continuation_flag ... ok
+test vector_split_packet_reassembly ... ok
+test vector_tls_violation_if_command_before_handshake ... ok
+test vector_tls_without_upgrade_direct ... ok
+test vector_tls_upgrade_sequence ... ok
+test vector_unknown_command ... ok
+test vector_unknown_command_observed_event ... ok
+test vector_unknown_command_phase_violation_if_in_wrong_phase ... ok
+test vector_relay_transparent_integration ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gate_ui.rs (target/debug/build/protocol-mysql/dd6efc41d341da8b/out/gate_ui-dd6efc41d341da8b)
+
+running 1 test
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.90s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+
+
+test tests/ui/channel/command_tls.rs [should fail to compile] ... ok
+test tests/ui/channel/deref.rs [should fail to compile] ... ok
+test tests/ui/channel/external_write.rs [should fail to compile] ... ok
+test tests/ui/channel/get_mut.rs [should fail to compile] ... ok
+test tests/ui/channel/handshake_permit.rs [should fail to compile] ... ok
+test tests/ui/channel/into_inner.rs [should fail to compile] ... ok
+test tests/ui/channel/private_stream.rs [should fail to compile] ... ok
+test tests/ui/channel/private_writer.rs [should fail to compile] ... ok
+test tests/ui/channel/reader_unsplit.rs [should fail to compile] ... ok
+test tests/ui/channel_pass/transitions.rs [should pass] ... ok
+
+
+test upstream_transport_and_typestate_are_sealed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.63s
+
+     Running tests/golden_decision_corpus.rs (target/debug/build/protocol-mysql/73251fd6496a7753/out/golden_decision_corpus-73251fd6496a7753)
+
+running 4 tests
+test golden_mysql_security_expectations ... ok
+test golden_mysql_unsupported_inputs_fail_closed ... ok
+test golden_mysql_covers_every_evaluate_policy_branch_and_reachable_category ... ok
+test golden_mysql_preserved_behavior ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/part1_factor_gate.rs (target/debug/build/protocol-mysql/8be8625520e6f8f5/out/part1_factor_gate-8be8625520e6f8f5)
+
+running 4 tests
+test part1_community_rejects_two_password_factors ... ignored, requires AXIS_E2E=1 and the MySQL Community lab on port 3307
+test part1_single_cold ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test part1_single_fast ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test part1_two_factor_synthetic ... ok
+
+test result: ok. 1 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/part2_com_query.rs (target/debug/build/protocol-mysql/e114598a2c162a07/out/part2_com_query-e114598a2c162a07)
+
+running 6 tests
+test part2_allowed_select ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test part2_block_dumpfile ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test part2_block_outfile ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test part2_multi_statement_middle_block ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test part2_charset_latin1_vector ... ok
+test part2_mutation_bypass_attempt ... ok
+
+test result: ok. 2 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/phase5a1_catalog.rs (target/debug/build/protocol-mysql/b6d1275e1e1d1ac5/out/phase5a1_catalog-b6d1275e1e1d1ac5)
+
+running 4 tests
+test phase5a1_live_base_view_trigger_and_visibility ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A1_MYSQL_PORT
+test phase5a1_live_fresh_write_observes_new_trigger ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A1_MYSQL_PORT
+test phase5a1_live_golden_unknown_inventory ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A1_MYSQL_PORT
+test phase5a1_live_wire_allows_base_table_without_approval ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A1_MYSQL_PORT
+
+test result: ok. 0 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase5a2_catalog.rs (target/debug/build/protocol-mysql/3d17b796b43928cd/out/phase5a2_catalog-3d17b796b43928cd)
+
+running 10 tests
+test phase5a2_live_cascade_targets_are_written ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase5a2_live_fresh_write_observes_new_foreign_key ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase5a2_live_golden_unknown_inventory ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase5a2_live_legitimate_corpus ... ignored, requires disposable MySQL fixture and PyMySQL on PYTHONPATH
+test phase5a2_live_plain_table_writes_allow ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase5a2_live_restrict_constraints_add_no_uncertainty ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase5a2_live_self_reference_checks_update_policy ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase5a2_live_unproven_dependencies_stay_unknown ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase5a2_live_wire_plain_writes_without_approval ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase612_live_flag_corpus_comparison ... ignored, requires disposable MySQL 8.4 catalog fixture and PyMySQL
+
+test result: ok. 0 passed; 0 failed; 10 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase5a3_explain.rs (target/debug/build/protocol-mysql/864d01e410b3584a/out/phase5a3_explain-864d01e410b3584a)
+
+running 1 test
+test phase5a3_explain_resolves_aliases_and_counts_no_evidence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase5a3_functions.rs (target/debug/build/protocol-mysql/94459141281d0709/out/phase5a3_functions-94459141281d0709)
+
+running 16 tests
+test phase5a3_live_native_catalog_and_negative_wire ... ignored, requires disposable MySQL 8.4.11 fixture, AXIS_PHASE5A2_MYSQL_PORT and PyMySQL 1.1.2
+test phase5a3_parser_ast_normalizes_call_gaps ... ok
+test phase5a3_load_file_stays_file_io_blocked ... ok
+test phase5a3_call_stays_opaque_even_with_native_name ... ok
+test phase5a3_qualified_native_name_stays_opaque ... ok
+test phase5a3_metadata_policy_matches_schema_and_object ... ok
+test phase5a3_mysql_schema_and_user_views_stay_normal_relations ... ok
+test phase5a3_unqualified_native_call_has_no_routine_target ... ok
+test phase5a3_quoted_native_name_stays_opaque ... ok
+test phase5a3_permissive_policy_cannot_open_phase_f_or_engine_denies ... ok
+test phase5a3_unlisted_name_stays_opaque ... ok
+test phase5a3_system_catalog_reads_are_metadata ... ok
+test phase5a3_separated_calls_stay_opaque ... ok
+test phase5a3_system_writes_cannot_be_opened_by_permissive_policy ... ok
+test phase5a3_aggregate_and_scalar_have_identical_relation_effects ... ok
+test phase5a3_batch_scope_and_boundary_gaps_are_preserved ... ok
+
+test result: ok. 15 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase5a_effects.rs (target/debug/build/protocol-mysql/79eaff426e35d2d5/out/phase5a_effects-79eaff426e35d2d5)
+
+running 6 tests
+test phase5a_live_catalog_keeps_view_dependencies_opaque ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A_MYSQL_PORT
+test phase5a_noop_and_unknown ... ok
+test phase5a_multi_independent_decisions ... ok
+test phase5a_soundness_parse_tree_oracle ... ok
+test phase5a_closure_block_wire ... ok
+test phase5a_closure_approval_wire ... ok
+
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/phase6_control_commands.rs (target/debug/build/protocol-mysql/88fcb01b002ec193/out/phase6_control_commands-88fcb01b002ec193)
+
+running 4 tests
+test empty_command_denied_zero_upstream_bytes ... ignored, requires AXIS_E2E=1, MySQL 8.4 on 3307, and PyMySQL 1.1.2
+test process_kill_denied_victim_alive ... ignored, requires AXIS_E2E=1, MySQL 8.4 on 3307, and PyMySQL 1.1.2
+test set_option_with_handshake_multi_still_denies_batch ... ignored, requires AXIS_E2E=1, MySQL 8.4 on 3307, and PyMySQL 1.1.2
+test set_option_without_handshake_multi_still_denies_batch ... ignored, requires AXIS_E2E=1, MySQL 8.4 on 3307, and PyMySQL 1.1.2
+
+test result: ok. 0 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase_d_closing.rs (target/debug/build/protocol-mysql/66ca472e92e3789a/out/phase_d_closing-66ca472e92e3789a)
+
+running 7 tests
+test item2_com_init_db_real_via_pymysql ... ignored, requires AXIS_E2E=1, PyMySQL, and the MySQL lab on port 3307
+test item3_commit_proves_insert ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test item3_proves_isolation_global_still_blocked ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test item3_rollback_proves_undo ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test item2_com_init_db_mock_wire_allowed ... ok
+test item2_com_init_db_mock_wire_blocked ... ok
+test item2_com_init_db_synthetic_observed_event ... ok
+
+test result: ok. 3 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/phase_d_session.rs (target/debug/build/protocol-mysql/75e5c295c1158251/out/phase_d_session-75e5c295c1158251)
+
+running 7 tests
+test phase_d_change_user_deny ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test phase_d_init_db_denied ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test phase_d_init_db_success ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test phase_d_reset_clears_registry ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test phase_d_set_names_latin1 ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test phase_d_transaction_state ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test phase_d_com_init_db_mock ... ok
+
+test result: ok. 1 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/phase_e_e2e.rs (target/debug/build/protocol-mysql/ff1b583439013965/out/phase_e_e2e-ff1b583439013965)
+
+running 22 tests
+test e11_ambiguous_marker_on_failed_implicit_commit ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e1_engine_resolution_and_sync_invalidation ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e1_hard_deny_multi_statement_packet ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e1_hard_deny_unsupported_statement ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2_mixed_engine_detection_in_one_transaction ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2_single_engine_transaction_no_escalation ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2b_breaker_open_denies_write_zero_bytes_and_conn_alive ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2b_breaker_open_fails_closed_for_relation_statements ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2b_breaker_recovery_halfopen_to_closed ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2b_breaker_trip_and_health ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e3_breaker_connection_failure_still_trips ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e3_breaker_grant_missing_does_not_trip ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e3_breaker_recovery_with_grant_missing_first_request ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e3_control_rollback_without_ddl_is_effective ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e3_implicit_commit_makes_rollback_ineffective ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e3b_empirical_implicit_commit_on_failed_ddl ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e4_engine_escalation_hold_zero_bytes_myisam ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e4_policy_hold_zero_bytes_until_approval ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e4_reject_denies_but_keeps_connection_alive ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e4_timeout_denies_and_closes_connection ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e8_oof_alter_visible_to_write_path ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e8_tx_write_resolution_is_authoritative_per_statement ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+
+test result: ok. 0 passed; 0 failed; 22 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase_e_engine.rs (target/debug/build/protocol-mysql/cc567ed61528d871/out/phase_e_engine-cc567ed61528d871)
+
+running 11 tests
+test blocker1_hard_deny_contract_takes_no_policy_input ... ok
+test e1_engine_categories_are_fail_closed ... ok
+test e3_classifications_match_15_3_3 ... ok
+test review_cte_forms_extraction_and_classification ... ok
+test e2_extraction_is_statement_type_independent ... ok
+test e_audit_events_are_typed_json ... ok
+test e2_mixed_detection_requires_two_categories_in_one_tx ... ok
+test review_multi_statement_packet_engine_safety_gap ... ok
+test e1_resolver_without_credentials_fails_closed_fast ... ok
+test e4_gate_hold_resolve_and_bounds ... ok
+test e4_gate_timeout_is_denial ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/phase_f_hardening.rs (target/debug/build/protocol-mysql/abf7860e95f8f39f/out/phase_f_hardening-abf7860e95f8f39f)
+
+running 13 tests
+test f1_load_data_local_blocked_zero_bytes_upstream ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test f1_load_data_local_prepare_blocked ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test f2_file_io_stays_blocked_with_grant_worker ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test f2_file_io_stays_blocked_with_reject_worker ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test f2_into_outfile_blocked_default ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test f3_replication_sql_blocked ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test f3_real_replication_api_scope_disclosure ... ok
+test f1_unit_local_infile_detection_and_caps ... ok
+test f3_unit_replication_commands_recognized ... ok
+test f2_unit_hidden_positions_and_obfuscation ... ok
+test f1_capability_stripping_both_legs ... ok
+test f1_downstream_local_infile_request_blocked ... ok
+test f3_replication_commands_blocked_synthetic ... ok
+
+test result: ok. 7 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 2.03s
+
+     Running tests/phase_g1_fixes.rs (target/debug/build/protocol-mysql/6c6d593ead889474/out/phase_g1_fixes-6c6d593ead889474)
+
+running 14 tests
+test g1_describe_column_filter_fails_closed_e2e ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test g1_describe_explain_allow_e2e ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test g1_explain_blocked_inner_still_blocked_e2e ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test g1_tls_enforcement_off_plaintext_still_works ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test g1_tls_enforcement_real_mysql_denies_plaintext ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test g1_downstream_greeting_ssl_stripped_other_bits_intact ... ok
+test g1_unit_explain_depth_cap_fail_closed ... ok
+test g1_tls_enforcement_default_off_pin ... ok
+test g1_unit_explain_select_forms_apply_dependency_floor ... ok
+test g1_unit_explain_wrapping_no_bypass ... ok
+test g1_unit_describe_family_read_allow ... ok
+test g1_tls_enforcement_plaintext_denied_zero_bytes ... ok
+test g1_sslrequest_denied_unconditional_default_config ... ok
+test g1_downstream_strip_preferred_sends_no_sslrequest ... ok
+
+test result: ok. 9 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 4.72s
+
+     Running tests/phase_g_compat.rs (target/debug/build/protocol-mysql/2fdd8301598e1423/out/phase_g_compat-2fdd8301598e1423)
+
+running 16 tests
+test g1_batch_rewrite_vs_multistatement_e2e ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test g1_hikari_pool_startup_burst_e2e ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test g1_jdbc_lifecycle_replay_e2e ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test g2_prisma_introspection_replay_e2e ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test g2_prisma_migration_ddl_hold_and_boundary_e2e ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test g2_prisma_nested_write_transaction_replay_e2e ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test g3_dotnet_startup_replay_e2e ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test g3_go_modes_replay_e2e ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test g3_pymysql_real_e2e ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test g_friction_call_and_fileio_e2e ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test g_friction_replication_and_change_user_e2e ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test g_unit_batch_single_vs_multi_statement ... ok
+test g_unit_go_interpolate_vs_prepare_policy_paths ... ok
+test g_unit_prisma_ddl_implicit_commit_and_category ... ok
+test g_unit_friction_matrix_policy_pins ... ok
+test g_unit_driver_startup_matrix ... ok
+
+test result: ok. 5 passed; 0 failed; 11 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/phase_h_tls.rs (target/debug/build/protocol-mysql/14900de9a16f3d3f/out/phase_h_tls-14900de9a16f3d3f)
+
+running 6 tests
+2026-12-04T11:59:59.049553Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-04T11:59:59.049718Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-04T11:59:59.049930Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-04T11:59:59.050031Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-04T11:59:59.050158Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-04T11:59:59.050199Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+test default_profile_regression_ssl_request_still_denied ... ok
+2026-12-04T11:59:59.050477Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-04T11:59:59.050481Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-04T11:59:59.050583Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-04T11:59:59.051053Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-04T11:59:59.051487Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-04T11:59:59.051546Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-04T11:59:59.051636Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-04T11:59:59.051692Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-04T11:59:59.051876Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-04T11:59:59.051892Z  WARN protocol_mysql::tap: FAZ H: downstream TLS handshake failed - closing (fail-closed, no plaintext fallback) error=peer sent no certificates
+2026-12-04T11:59:59.051918Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-04T11:59:59.051944Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+test mtls_rejects_client_without_certificate ... ok
+2026-12-04T11:59:59.053405Z  WARN protocol_mysql::tap: FAZ H: upstream TLS connect failed - denying session (fail-closed, no plaintext fallback) error=tls handshake eof
+2026-12-04T11:59:59.053442Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-04T11:59:59.053759Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-04T11:59:59.053790Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-04T11:59:59.053913Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+test upstream_tls_failure_is_fail_closed_with_err_over_tls ... ok
+2026-12-04T11:59:59.054010Z  WARN protocol_mysql::tap: FAZ H: downstream TLS handshake failed - closing (fail-closed, no plaintext fallback) error=invalid peer certificate: UnknownIssuer
+2026-12-04T11:59:59.054056Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+test mtls_rejects_untrusted_client_certificate ... ok
+2026-12-04T11:59:59.054698Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-04T11:59:59.054802Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+test tls_pipelined_client_hello_completes_without_another_client_write ... ok
+2026-12-04T11:59:59.055511Z  WARN protocol_mysql::tap: client read error error=peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+test tls_full_flow_and_classifier_block_over_tls ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/prepared_e2e.rs (target/debug/build/protocol-mysql/9c46d537a7db4812/out/prepared_e2e-9c46d537a7db4812)
+
+running 10 tests
+test e2e_execute_wrong_id_err ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2e_fetch_denied ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2e_long_data_within_limit ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2e_multi_param_hashes ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2e_prepare_dangerous_delete_block ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2e_prepare_execute_close_cycle ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2e_prepare_safe_select_allow_execute ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2e_scope_drift ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2e_long_data_exceeding_limit ... ok
+test e2e_wire_block_zero_bytes ... ok
+
+test result: ok. 2 passed; 0 failed; 8 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/prepared_lifecycle.rs (target/debug/build/protocol-mysql/d44a082c12a73b90/out/prepared_lifecycle-d44a082c12a73b90)
+
+running 16 tests
+test binary_param_decode_various_types ... ok
+test fetch_denied ... ok
+test fingerprint_deterministic ... ok
+test null_bitmap_handling ... ok
+test long_data_exceeding_limit ... ok
+test param_hash_known ... ok
+test registry_insert_get_remove_clear ... ok
+test registry_max_capacity_enforcement ... ok
+test reset_clears_param_state ... ok
+test long_data_within_limit ... ok
+test execute_missing_registry_err ... ok
+test close_removes_entry ... ok
+test execute_with_block_not_forwarded ... ok
+test prepare_with_block_not_stored ... ok
+test execute_with_allow_forwarded ... ok
+test session_scope_drift_detection ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/prepared_mutation.rs (target/debug/build/protocol-mysql/82503d258ffd8f4e/out/prepared_mutation-82503d258ffd8f4e)
+
+running 8 tests
+test mutation_parameter_hashing_must_exist ... ok
+test mutation_reset_must_clear_long_data ... ok
+test mutation_fetch_must_be_denied ... ok
+test mutation_unknown_id_must_be_rejected ... ok
+test mutation_registry_lookup_must_exist ... ok
+test mutation_scope_drift_must_be_detected ... ok
+test mutation_execute_time_policy_must_be_re_evaluated ... ok
+test mutation_block_must_enforce_zero_bytes ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/run_boundaries.rs (target/debug/build/protocol-mysql/15b500fa9da968ea/out/run_boundaries-15b500fa9da968ea)
+
+running 5 tests
+test start_failure_produces_no_run_or_clean_close ... ok
+test closing_flush_failure_never_writes_clean_close ... ok
+test dropped_decisions_preserve_exact_session_sequence_ranges ... ok
+test concrete_flush_ack_is_required_and_clean_runs_do_not_look_unclean ... ok
+test missing_clean_close_is_disclosed_with_unknown_coverage ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (target/debug/build/varux-db-guard/04c9d1fb4177e79c/out/varux_db_guard-04c9d1fb4177e79c)
+
+running 420 tests
+test audit::checkpoint::tests::file_replica_append_and_load_detects_truncated_records ... ok
+test audit::evidence_bundle::tests::event_hashes_hash_detects_event_hash_mutation ... ok
+test audit::evidence_bundle::tests::invalid_signing_config_fails_without_key_material ... ok
+test audit::evidence_bundle::tests::payload_hash_detects_mutation ... ok
+test audit::checkpoint::tests::checkpoint_signature_round_trips ... ok
+test audit::evidence_bundle::tests::unsigned_bundle_has_v1_schema_and_deterministic_hashes ... ok
+test approval::store::tests::corrupt_approval_sqlite_fails_fast ... ok
+test approval::store::tests::approval_record_preserves_explain_fields ... ok
+test approval::store::tests::full_sql_migration_does_not_expire_records_when_audit_commit_fails ... ok
+test audit::evidence_bundle::tests::signed_bundle_verifies_and_detects_tampering ... ok
+test approval::store::tests::retry_with_different_actor_is_blocked_without_reservation ... ok
+test audit::evidence_package::tests::audit_chain_valid_chain_passes_and_broken_previous_hash_fails ... ok
+test audit::evidence_package::tests::keygen_writes_json_key_files_and_refuses_overwrite_without_force ... ok
+test approval::store::tests::fail_closed_fingerprint_collision_cannot_execute_different_exact_sql ... ok
+test audit::evidence_package::tests::manifest_canonicalization_is_stable ... ok
+test audit::evidence_package::tests::manifest_artifact_hash_detects_modified_artifact ... ok
+test approval::store::tests::approved_retry_reservation_is_single_use ... ok
+test audit::evidence_package::tests::failed_export_does_not_leave_final_signed_package ... ok
+test audit::evidence_package::tests::invalid_private_key_json_fails_signing_configuration ... ok
+test approval::store::tests::pre_migration_pending_without_raw_sql_is_expired_on_open ... ok
+test approval::store::tests::executed_approval_cannot_be_reserved_again ... ok
+test approval::store::tests::approval_resolution_is_immutable ... ok
+test audit::evidence_package::tests::missing_signing_key_fails_unless_unsigned_allowed ... ok
+test audit::evidence_summary_pdf::tests::verdict_does_not_fully_verify_unsigned_packages ... ok
+test audit::evidence_package::tests::missing_policy_sha256_on_decision_event_fails_chain_report ... ok
+test audit::evidence_summary_pdf::tests::render_pdf_contains_plain_summary_fields ... ok
+test approval::store::tests::expired_approval_cannot_be_reserved ... ok
+test audit::evidence_package::tests::redaction_preserves_fingerprint_and_requires_raw_flag_for_raw_preimage ... ok
+test audit::http::tests::audit_verify_endpoint_returns_server_error_for_unreadable_log ... ok
+test approval::store::tests::full_sql_migration_warns_and_writes_one_counted_audit_event ... ok
+test audit::http::tests::audit_verify_endpoint_returns_ok_for_verification_failure ... ok
+test audit::evidence_package::tests::manifest_signature_verifies_and_detects_tampering ... ok
+test audit::index::tests::corrupt_wal_prevents_index_rebuild ... ok
+test audit::evidence_package::tests::approval_double_execute_rejected_expired_and_policy_mismatch_fail ... ok
+test audit::evidence_package::tests::summary_pdf_generation_failure_does_not_leave_final_signed_package ... ok
+test approval::store::tests::parallel_reservation_allows_exactly_one_executor ... ok
+test audit::evidence_package::tests::executed_approval_with_valid_lifecycle_passes ... ok
+test audit::http::tests::audit_verify_endpoint_returns_ok_for_valid_log ... ok
+test audit::evidence_package::tests::unsigned_export_includes_summary_pdf_with_manifest_hash_and_expected_content ... ok
+test audit::index::tests::corrupt_index_is_detected_by_checksum ... ok
+test audit::evidence_package::tests::raw_sql_export_adds_summary_warning_without_printing_raw_sql ... ok
+test audit::index::tests::index_checksum_excludes_its_own_checksum_field ... ok
+test audit::logger::tests::corrupt_wal_fails_fast_on_startup ... ok
+test audit::index::tests::index_file_does_not_store_raw_sql ... ok
+test audit::logger::tests::missing_audit_signing_key_path_fails_startup ... ok
+test audit::logger::tests::new_signing_epoch_must_sync_before_signer_is_usable ... ok
+test audit::logger::tests::duplicate_epoch_records_fail_startup_safely ... ok
+test audit::index::tests::malformed_wal_is_not_hidden_by_existing_index ... ok
+test audit::reader::tests::audit_cursor_round_trips ... ok
+test audit::logger::tests::projection_failure_does_not_replace_wal_success ... ok
+test audit::logger::tests::restart_continues_hash_chain_from_last_event ... ok
+test audit::reader::tests::missing_audit_log_reads_as_empty ... ok
+test audit::index::tests::stale_index_is_detected_when_wal_changes ... ok
+test audit::index::tests::detail_lookup_uses_index_but_returns_wal_body ... ok
+test audit::index::tests::validation_rejects_self_consistent_wrong_index_metadata ... ok
+test audit::reader::tests::missing_audit_event_returns_none ... ok
+test audit::reader::tests::finds_audit_event_by_event_hash ... ok
+test audit::reader::tests::reports_malformed_json_lines_without_dropping_valid_events ... ok
+test approval::store::tests::parameterized_statement_corpus_keeps_using_placeholders_in_all_evidence_sinks ... ok
+test audit::index::tests::index_wal_mismatch_rebuilds_and_returns_wal_data ... ok
+test audit::evidence_package::tests::signed_export_zip_contains_verifiable_manifest_and_artifacts ... ok
+test audit::reader::tests::supports_legacy_object_fields ... ok
+test audit::index::tests::export_candidates_are_loaded_from_wal_not_index_body ... ok
+test audit::index::tests::missing_index_is_rebuilt_from_wal ... ok
+test audit::reader::tests::strict_event_page_returns_parse_error_on_malformed_line ... ok
+test audit::verifier::tests::corrupt_json_line_fails ... ok
+test audit::verifier::tests::empty_audit_file_verifies ... ok
+test approval::store::tests::utility_literal_privacy_corpus_is_fail_closed_in_all_three_evidence_sinks ... ok
+test audit::reader::tests::reads_recent_events_newest_first ... ok
+test audit::verifier::tests::evidence_verify_treats_missing_file_as_empty_valid_chain ... ok
+test audit::reader::tests::summary_includes_counts_and_last_hash ... ok
+test audit::reader::tests::strict_event_detail_finds_by_event_id_and_hash ... ok
+test audit::reader::tests::strict_export_returns_matching_events ... ok
+test audit::verifier::tests::evidence_verify_returns_v04_shape_for_valid_chain ... ok
+test audit::verifier::tests::first_event_must_use_null_genesis_previous_hash ... ok
+test audit::index::tests::index_builds_from_valid_wal ... ok
+test audit::trace::tests::trace_by_event_hash_returns_source_event_trace_without_raw_sql ... ok
+test audit::verifier::tests::evidence_verify_returns_invalid_for_broken_chain ... ok
+test audit::reader::tests::strict_event_page_filters_and_limits_newest_first ... ok
+test audit::index::tests::corrupt_index_does_not_corrupt_wal ... ok
+test audit::logger::tests::key_rotation_appends_epochs_and_restart_verifies_historical_events ... ok
+test audit::verifier::tests::unknown_key_id_fails_verification ... ok
+test config::tests::audit_checkpoint_config_validates_intervals_and_url ... ok
+test config::tests::auth_config_defaults_to_disabled ... ok
+test config::tests::auth_config_requires_secret_for_hs256_mode ... ok
+test config::tests::local_profile_allows_labeled_demo_secrets ... ok
+test config::tests::pg_hba_config_validates_cidr_and_interval ... ok
+test config::tests::pgwire_config_parses_batch_size_bound ... ok
+test config::tests::pgwire_upstream_tls_disable_is_local_lab_only ... ok
+test config::tests::pgwire_upstream_tls_mode_is_fail_closed ... ok
+test config::tests::production_jwt_hs256_rejects_weak_secret ... ok
+test config::tests::production_jwt_hs256_accepts_strong_secret ... ok
+test config::tests::production_profile_cannot_disable_client_certificate_enforcement ... ok
+test config::tests::production_rejects_weak_operator_identity_secret ... ok
+test config::tests::production_profile_requires_strong_operator_token ... ok
+test config::tests::production_rejects_enterprise_local_operator_token ... ok
+test config::tests::runtime_config_accepts_valid_timeout_pool_and_size_overrides ... ok
+test config::tests::runtime_config_rejects_invalid_rate_limit_settings ... ok
+test config::tests::runtime_config_rejects_invalid_timeout_values ... ok
+test config::tests::runtime_config_defaults_are_valid ... ok
+test audit::trace::tests::trace_returns_verification_error_for_tampered_wal ... ok
+test config::tests::runtime_config_rejects_pool_and_size_overrides_outside_bounds ... ok
+test db::postgres::tests::production_dbpool_accepts_only_required_ssl_with_mtls_material ... ok
+test db::postgres::tests::production_dbpool_rejects_non_required_ssl_modes ... ok
+test config::tests::tls_config_rejects_unpaired_upstream_cert_and_key ... ok
+test db::postgres::tests::production_dbpool_requires_explicit_ca_and_client_identity ... ok
+test config::tests::runtime_config_rejects_request_timeout_not_greater_than_db_timeout ... ok
+test errors::tests::all_codes_have_required_metadata ... ok
+test errors::tests::details_redact_sensitive_fields ... ok
+test errors::tests::required_status_mappings_are_stable ... ok
+test errors::tests::axis_error_body_builder_uses_central_metadata_and_redacts_details ... ok
+test errors::tests::redacts_sensitive_material_in_allowed_detail_values ... ok
+test gate::ast_normalizer::tests::normalizer_nfc_normalizes_before_parse ... ok
+test gate::ast_normalizer::tests::normalizer_rejects_bidi_controls_without_sql_leak ... ok
+test gate::ast_normalizer::tests::strict_utf8_rejects_invalid_overlong_and_truncated_bytes ... ok
+test gate::ast_normalizer::tests::normalizer_rejects_mixed_script_identifier_confusable ... ok
+test gate::classifier::tests::call_is_unsupported_and_fails_closed ... ok
+test gate::classifier::tests::copy_to_stdout_fails_closed_unsupported_shape ... ok
+test gate::classifier::tests::copy_from_fails_closed_unsupported_shape ... ok
+test gate::classifier::tests::create_table_as_fails_closed_unsupported_shape ... ok
+test gate::classifier::tests::cte_read_with_no_write_is_read ... ok
+test gate::classifier::tests::cte_write_is_classified_as_write_dml_not_read ... ok
+test gate::classifier::tests::cte_write_operation_is_write_path ... ok
+test gate::classifier::tests::deallocate_is_classified_as_read_session_control ... ok
+test gate::classifier::tests::do_block_is_unsupported_and_fails_closed ... ok
+test gate::classifier::tests::cte_write_signal_preserved_as_metadata ... ok
+test gate::classifier::tests::insert_scope_is_derived_from_column_list ... ok
+test gate::classifier::tests::insert_scope_recognizes_orm_camelcase_columns ... ok
+test gate::classifier::tests::multi_statement_sql_is_rejected ... ok
+test gate::classifier::tests::merge_is_unsupported_and_fails_closed ... ok
+test gate::classifier::tests::multiple_write_cte_is_write_dml ... ok
+test gate::classifier::tests::plain_select_is_read ... ok
+test gate::classifier::tests::nested_write_cte_is_write_dml ... ok
+test audit::trace::tests::trace_by_approval_id_returns_resolved_approval_state ... ok
+test gate::classifier::tests::refresh_materialized_view_fails_closed_unsupported_shape ... ok
+test gate::classifier::tests::select_count_is_read ... ok
+test gate::classifier::tests::select_for_update_stays_read_with_signal ... ok
+test gate::classifier::tests::read_shapes_with_locking_or_write_semantics_are_classified_correctly ... ok
+test gate::classifier::tests::privacy_normalization_corpus_never_returns_literals ... ok
+test gate::classifier::tests::scoped_update_requires_tenant_id_and_id ... ok
+test gate::classifier::tests::select_into_is_classified_as_write_ddl_not_read ... ok
+test gate::classifier::tests::select_into_operation_is_write_path ... ok
+test gate::classifier::tests::select_into_signal_preserved_as_metadata ... ok
+test gate::classifier::tests::select_union_is_unsupported_and_fails_closed ... ok
+test gate::classifier::tests::select_with_subquery_is_read ... ok
+test gate::classifier::tests::select_with_join_is_read ... ok
+test gate::classifier::tests::test_classifier_allows_exact_begin ... ok
+test gate::classifier::tests::test_classifier_allows_exact_rollback ... ok
+test gate::classifier::tests::test_classifier_allows_exact_commit ... ok
+test gate::classifier::tests::test_classifier_rejects_begin_with_comment_suffix ... ok
+test gate::classifier::tests::test_classifier_allows_exact_deallocate_all ... ok
+test gate::classifier::tests::test_classifier_rejects_begin_select_multistatement_passthrough ... ok
+test gate::classifier::tests::test_classifier_does_not_use_prefix_matching_for_session_control ... ok
+test gate::classifier::tests::test_classifier_rejects_commit_delete_multistatement_passthrough ... ok
+test gate::classifier::tests::test_execute_wrapper_is_not_classified_as_safe_by_itself ... ok
+test gate::classifier::tests::test_classifier_rejects_begin_with_extra_tokens ... ok
+test gate::classifier::tests::test_classifier_rejects_deallocate_all_drop_multistatement_passthrough ... ok
+test gate::classifier::tests::test_function_call_signal_marks_opaque_bodies ... ok
+test gate::classifier::tests::test_multistatement_set_role_then_set_application_name_denies_both ... ok
+test gate::classifier::tests::test_multistatement_set_application_name_then_set_role_denies_second_statement ... ok
+test gate::classifier::tests::test_reset_all_is_always_allowed ... ok
+test gate::classifier::tests::test_reset_whitelisted_param_is_allowed ... ok
+test gate::classifier::tests::test_savepoint_commands_are_not_prefix_passthrough ... ok
+test gate::classifier::tests::test_savepoint_multistatement_does_not_bypass_policy ... ok
+test gate::classifier::tests::test_select_set_config_whitelisted_guc_is_read_with_signals ... ok
+test audit::verifier::tests::missing_previous_hash_fails ... ok
+test audit::verifier::tests::sequence_number_mismatch_fails_before_signature_check ... ok
+test gate::classifier::tests::test_select_set_config_search_path_is_denied ... ok
+test gate::classifier::tests::test_set_application_name_is_allowed ... ok
+test gate::classifier::tests::test_select_set_config_disallowed_gucs_are_denied ... ok
+test gate::classifier::tests::test_set_client_encoding_is_allowed ... ok
+test gate::classifier::tests::test_set_config_does_not_downgrade_write_classification ... ok
+test gate::classifier::tests::test_select_set_config_dynamic_guc_fails_closed ... ok
+test gate::classifier::tests::test_set_case_insensitive_guc_name_matching ... ok
+test audit::verifier::tests::missing_event_hash_fails ... ok
+test gate::classifier::tests::test_set_role_is_denied ... ok
+test gate::classifier::tests::test_set_does_not_use_prefix_matching_for_guc_names ... ok
+test gate::classifier::tests::test_set_row_security_off_is_denied ... ok
+test audit::verifier::tests::modified_event_body_fails_hash_check ... ok
+test gate::classifier::tests::test_unparseable_sql_is_unknown_and_fails_closed_with_distinct_tag ... ok
+test gate::classifier::tests::test_set_unknown_guc_is_denied_fail_closed ... ok
+test gate::classifier::tests::test_set_statement_timeout_is_allowed ... ok
+test gate::classifier::tests::test_set_session_authorization_is_denied ... ok
+test gate::classifier::tests::test_show_any_param_is_allowed_readonly ... ok
+test gate::classifier::tests::test_set_search_path_is_denied ... ok
+test gate::classifier::tests::test_set_config_in_from_where_or_cte_is_denied ... ok
+test gate::classifier::tests::test_set_local_scoped_uses_same_whitelist_as_set_session ... ok
+test gate::classifier::tests::utility_fingerprint_compatibility_change_is_explicit ... ok
+test gate::classifier::tests::transaction_control_is_classified_as_read_control_traffic ... ok
+test gate::classifier::tests::update_scope_recognizes_orm_camelcase_tenant_column ... ok
+test audit::trace::tests::trace_by_request_id_returns_related_timeline ... ok
+test audit::verifier::tests::signed_audit_events_include_sequence_key_and_signature ... ok
+test audit::verifier::tests::broken_hash_chain_fails_previous_hash_check ... ok
+test gate::enforcer::tests::wal_commit_failure_blocks_protected_write_before_db_call ... ok
+test gate::enforcer::tests::confirmed_execution_result_evidence_failure_is_explicit ... ok
+test gate::enforcer::tests::ambiguous_db_result_records_execution_unknown ... ok
+test gate::enforcer::tests::allow_protected_write_executes_after_wal_decision_commit ... ok
+test gate::listener::tests::audit_endpoint_returns_empty_array_when_log_is_missing ... ok
+test audit::verifier::tests::malformed_signature_fails_verification_without_rehashing_event ... ok
+test gate::listener::tests::audit_endpoint_returns_parsed_events_and_malformed_count ... ok
+test audit::verifier::tests::valid_audit_chain_verifies ... ok
+test gate::listener::tests::audit_events_endpoint_rejects_malformed_query_params ... ok
+test audit::index::tests::query_uses_index_for_filters_and_pagination ... ok
+test gate::listener::tests::audit_event_endpoint_returns_event_by_hash_and_404_when_missing ... ok
+test gate::listener::tests::audit_events_endpoint_rejects_malformed_audit_input ... ok
+test audit::verifier::tests::whitespace_lines_are_ignored_and_physical_failure_line_is_preserved ... ok
+test gate::listener::tests::approval_reject_succeeds_without_reveal_and_audit_has_no_reveal_event ... ok
+test gate::listener::tests::audit_trace_endpoint_rejects_bad_lookup_parameters ... ok
+test gate::listener::tests::audit_events_endpoint_returns_limited_filtered_events ... ok
+test gate::listener::tests::audit_export_endpoint_fails_safely_for_invalid_signing_config ... ok
+test gate::listener::tests::audit_export_can_require_operator_auth_when_configured ... ok
+test gate::listener::tests::approved_write_result_evidence_failure_is_explicit ... ok
+test gate::listener::tests::approved_write_commits_wal_evidence_before_execution ... ok
+test gate::listener::tests::audit_trace_endpoint_is_read_only ... ok
+test gate::listener::tests::audit_verify_endpoint_returns_verified_tampered_and_unverifiable ... ok
+test gate::listener::tests::mutating_policy_lifecycle_requires_configured_operator_token ... ok
+test gate::listener::tests::operator_auth_accepts_valid_token ... ok
+test gate::listener::tests::health_response_reports_auth_and_signing_without_secrets ... ok
+test gate::listener::tests::approval_list_is_redacted_and_authorized_reveal_is_audited ... ok
+test gate::listener::tests::auth_middleware_production_disabled_is_fail_closed ... ok
+test gate::listener::tests::audit_trace_endpoint_returns_structured_not_found_errors ... ok
+test gate::listener::tests::evidence_verify_endpoint_reports_valid_and_broken_chains ... ok
+test gate::listener::tests::audit_trace_endpoint_reports_wal_integrity_errors ... ok
+test gate::listener::tests::audit_trace_endpoint_returns_approval_trace ... ok
+test gate::listener::tests::audit_event_detail_endpoint_returns_event_by_id_and_404_when_missing ... ok
+test gate::listener::tests::policy_endpoints_return_loaded_policy ... ok
+test gate::listener::tests::operator_auth_rejects_invalid_token_and_does_not_echo_secret ... ok
+test gate::listener::tests::prometheus_metrics_requires_operator_token_and_exposes_counters ... ok
+test gate::listener::tests::audit_export_endpoint_returns_evidence_bundle ... ok
+test gate::listener::tests::query_auth_mode_rejects_missing_invalid_and_expired_tokens ... ok
+test gate::listener::tests::query_endpoint_rejects_invalid_json_with_structured_error ... ok
+test gate::listener::tests::query_api_and_audit_include_decision_explanation ... ok
+test gate::listener::tests::query_auth_mode_accepts_valid_token_without_body_identity ... ok
+test gate::listener::tests::prepared_statement_without_session_returns_stable_code ... ok
+test gate::listener::tests::query_decision_appends_safe_runtime_log ... ok
+test gate::listener::tests::query_endpoint_rejects_oversized_body_with_structured_error ... ok
+test gate::listener::tests::query_api_returns_integrity_failure_after_confirmed_execution_if_result_evidence_fails ... ok
+test gate::listener::tests::query_auth_mode_uses_verified_actor_when_body_spoofs_context ... ok
+test gate::listener::tests::query_auth_mode_valid_token_risky_write_still_follows_policy ... ok
+test pgwire::cancel::tests::backend_and_cancel_packets_round_trip_exact_keys ... ok
+test pgwire::cancel::tests::backend_key_mapping_uses_distinct_proxy_key_and_resolves_real_target ... ok
+test gate::listener::tests::audit_trace_endpoint_returns_event_hash_and_request_id_traces ... ok
+test gate::listener::tests::runtime_logs_endpoint_returns_empty_array_and_honors_limit ... ok
+test pgwire::cancel::tests::source_rate_limit_rejects_excess_guesses ... ok
+test pgwire::cancel::tests::unregister_invalidates_mapping_and_reclaims_entry ... ok
+test gate::listener::tests::query_endpoint_rejects_oversized_sql_without_raw_sql_leak ... ok
+test gate::listener::tests::query_endpoint_rejects_invalid_schema_with_structured_error ... ok
+test pgwire::extended::resolver::tests::binary_bind_values_are_decoded_by_oid ... ok
+test pgwire::extended::resolver::tests::invalid_integer_text_parameter_fails_closed ... ok
+test pgwire::extended::resolver::tests::oid_less_bind_mixed_cast_and_default_types ... ok
+test pgwire::extended::resolver::tests::oid_less_bind_with_cast_context_infers_int8 ... ok
+test pgwire::extended::resolver::tests::parameter_sets_do_not_reuse_resolved_fingerprint ... ok
+test pgwire::extended::resolver::tests::oid_less_bind_parameters_default_to_text_and_stay_typed ... ok
+test gate::listener::tests::query_endpoint_returns_structured_db_timeout_error ... ok
+test pgwire::extended::resolver::tests::unsupported_oid_fails_closed ... ok
+test pgwire::extended::resolver::tests::text_bind_values_are_resolved_without_debug_leak ... ok
+test pgwire::extended::tests::bind_allows_binary_parameters_with_nul_and_non_utf8_bytes ... ok
+test pgwire::cancel::tests::expired_mapping_is_rejected_and_removed ... ok
+test gate::listener::tests::runtime_stats_endpoint_returns_stable_json ... ok
+test gate::listener::tests::query_endpoint_returns_structured_pool_exhausted_error ... ok
+test pgwire::extended::tests::bind_decodes_hashes_without_storing_raw_parameter_values ... ok
+test pgwire::extended::tests::bind_rejects_invalid_parameter_format_code ... ok
+test pgwire::extended::tests::bind_rejects_nul_and_invalid_utf8_text_parameters ... ok
+test pgwire::extended::tests::bind_rejects_oversized_aggregate_parameter_payload ... ok
+test pgwire::extended::tests::bind_rejects_parameter_format_count_mismatch ... ok
+test pgwire::extended::tests::fake_policy_portal_names_use_reserved_prefix ... ok
+test pgwire::extended::tests::parse_decodes_statement_template_and_type_oids ... ok
+test pgwire::extended::resolver::tests::prisma_insert_binary_values_resolve_with_scope ... ok
+test pgwire::session::search_path_invariant_tests::parses_only_search_path_parameter_status ... ok
+test pgwire::session::search_path_invariant_tests::safe_search_path_values_match_public_assumption ... ok
+test pgwire::session::search_path_invariant_tests::unsafe_search_path_values_fail_closed ... ok
+test pgwire::session::startup_options_tests::replication_startup_is_still_rejected ... ok
+test pgwire::session::startup_options_tests::startup_options_disallowed_and_unknown_gucs_are_rejected ... ok
+test pgwire::sql_prepared::tests::counts_placeholders_outside_literals_and_comments ... ok
+test pgwire::session::startup_options_tests::startup_options_search_path_is_rejected ... ok
+test pgwire::session::startup_options_tests::startup_options_whitelisted_gucs_pass ... ok
+test pgwire::session::startup_options_tests::startup_options_malformed_fails_closed ... ok
+test gate::listener::tests::rate_limit_allows_normal_query_and_blocks_abuse ... ok
+test pgwire::sql_prepared::tests::execute_argument_hash_does_not_include_raw_values ... ok
+test pgwire::extended::resolver::tests::prisma_findmany_binary_limit_offset_binds_resolve ... ok
+test pgwire::state::tests::test_commit_clears_savepoint_stack ... ok
+test pgwire::state::tests::test_duplicate_savepoint_names_follow_postgres_semantics ... ok
+test pgwire::state::tests::test_release_savepoint_removes_named_and_newer ... ok
+test pgwire::state::tests::test_rollback_clears_savepoint_stack ... ok
+test pgwire::state::tests::test_rollback_to_savepoint_keeps_named_and_removes_newer ... ok
+test pgwire::state::tests::test_savepoint_multistatement_does_not_bypass_policy ... ok
+test pgwire::state::tests::test_savepoint_pushes_stack ... ok
+test pgwire::state::tests::test_savepoint_commands_are_not_prefix_passthrough ... ok
+test pgwire::state::tests::parses_savepoint_forms ... ok
+test gate::listener::tests::auth_middleware_protects_all_endpoints_and_allows_health ... ok
+test pgwire::tests::cancel_request_is_classified_as_separate_startup_packet ... ok
+test pgwire::tests::error_response_has_required_postgresql_fields ... ok
+test gate::listener::tests::query_endpoint_rejects_empty_and_multi_statement_sql_structurally ... ok
+test pgwire::cancel::tests::duplicate_cancel_is_suppressed_but_later_cancel_is_allowed ... ok
+test pgwire::tests::audit_corrupt_never_permits_allow_forwarding ... ok
+test pgwire::tests::backend_tcp_dial_is_centralized_in_upstream_connector ... ok
+test gate::listener::tests::prepared_statement_blocks_embed_structured_error_metadata ... ok
+test pgwire::tests::audit_unavailable_blocks_before_backend_write ... ok
+test pgwire::tests::backend_write_failure_does_not_emit_backend_dispatched ... ok
+test gate::listener::tests::audit_verify_full_reports_corrupt_signature_sequence ... ok
+test pgwire::tests::block_inside_transaction_poison_closes_and_only_sends_safety_rollback ... ok
+test pgwire::tests::extended_lifecycle_rejects_duplicate_portal_and_describe_unknown_portal ... ok
+test pgwire::tests::extended_execute_row_limit_keeps_portal_for_subsequent_execute ... ok
+test gate::listener::tests::audit_export_endpoint_signs_when_configured ... ok
+test pgwire::tests::extended_batch_size_bound_rejects_second_bind_when_limit_is_one ... ok
+test pgwire::tests::approval_required_writes_zero_backend_bytes_and_creates_ticket ... ok
+test pgwire::tests::extended_batch_allows_whitelisted_set_mixed_with_dml_before_sync ... ok
+test pgwire::tests::extended_pipeline_first_item_deny_discards_remaining_and_malformed_until_sync ... ok
+test pgwire::tests::extended_query_allow_forwards_parse_bind_execute_sync ... ok
+test pgwire::tests::extended_query_allows_parse_bind_describe_execute_sync_cycle ... ok
+test pgwire::tests::extended_batch_rejects_search_path_mixed_with_dml_and_preserves_item_indexing ... ok
+test pgwire::tests::extended_query_describe_close_and_flush_are_forwarded_when_not_discarding ... ok
+test pgwire::tests::extended_query_oid_less_bind_inferred_text_allowed_and_audited ... ok
+test pgwire::tests::malformed_extended_query_fails_closed_without_backend_forward ... ok
+test pgwire::tests::extended_query_deny_passes_through_failed_transaction_ready_status ... ok
+test pgwire::tests::extended_query_allows_second_parse_after_execute_before_sync ... ok
+test pgwire::tests::extended_query_allows_bind_execute_bind_execute_before_sync ... ok
+test pgwire::tests::extended_pipeline_last_item_deny_preserves_earlier_successes ... ok
+test pgwire::tests::extended_query_allows_multiple_binds_before_sync ... ok
+test pgwire::tests::extended_query_oid_less_bind_inferred_text_does_not_bypass_policy_deny ... ok
+test pgwire::tests::policy_unavailable_blocks_before_backend_write ... ok
+test pgwire::tests::extended_query_policy_deny_uses_fake_abort_and_discards_until_sync ... ok
+test pgwire::tests::extended_query_reuses_prepared_statement_across_sync_cycles ... ok
+test pgwire::tests::startup_audit_corrupt_fails_closed_with_actionable_error ... ok
+test pgwire::tests::pgwire_savepoint_stack_tracks_extended_successful_commands ... ok
+test pgwire::tests::extended_query_recovers_after_deny_sync_and_ready ... ok
+test pgwire::tests::simple_query_block_writes_zero_backend_bytes ... ok
+test pgwire::tests::simple_commit_with_semicolon_is_forwarded_to_backend ... ok
+test pgwire::tests::simple_commit_in_failed_transaction_is_forwarded_to_backend ... ok
+test gate::listener::tests::policy_block_query_response_embeds_axis_error_metadata ... ok
+test pgwire::tests::simple_transaction_control_is_forwarded_and_tracks_ready_status ... ok
+test pgwire::tests::test_copy_to_stdout_is_rejected_or_explicitly_blocked ... ok
+test pgwire::tests::test_copy_from_stdin_is_rejected_or_explicitly_blocked ... ok
+test pgwire::tests::test_execute_prepared_multi_param_position_mapping_extended_query ... ok
+test gate::listener::tests::runtime_metrics_endpoint_returns_safe_stable_shape ... ok
+test pgwire::tests::test_execute_unknown_prepared_does_not_bypass_policy ... ok
+test pgwire::tests::test_connection_remains_usable_after_copy_rejection ... ok
+test pgwire::tests::test_extended_query_execute_prepared_uses_bind_parameters_redacted ... ok
+test pgwire::tests::test_pgwire_multistatement_set_role_then_set_application_name_denies_both_before_backend_forward ... ok
+test pgwire::tests::test_pgwire_multistatement_set_application_name_then_set_role_denies_before_backend_forward ... ok
+test pgwire::tests::test_prepare_via_extended_query_has_zero_wire_parameters ... ok
+test pgwire::tests::test_ready_for_query_status_remains_authoritative ... ok
+test pgwire::tests::pgwire_savepoint_stack_tracks_simple_successful_commands ... ok
+test pgwire::tests::test_execute_prepared_uses_inner_sql_template_for_policy ... ok
+test pgwire::tests::test_deallocate_all_clears_prepared_statement_store ... ok
+test pgwire::tests::test_deallocate_named_removes_only_one_prepared_statement ... ok
+test pgwire::tests::test_policy_deny_without_savepoint_requires_full_rollback ... ok
+test pgwire::tests::test_simple_query_comment_between_statements_does_not_hide_second_statement ... ok
+test pgwire::tests::test_simple_query_first_statement_denied_second_never_reaches_backend ... ok
+test pgwire::tests::test_simple_query_empty_statements_between_semicolons_not_misclassified ... ok
+test policy::dry_run::tests::candidate_policy_dry_run_is_deterministic ... ok
+test policy::dry_run::tests::current_policy_dry_run_does_not_execute_or_audit ... ok
+test policy::dry_run::tests::unsupported_sql_fails_safe ... ok
+test policy::manifest::tests::checksum_mismatch_fails ... ok
+test pgwire::tests::test_simple_query_hidden_delete_after_select_is_denied ... ok
+test policy::manifest::tests::invalid_active_policy_path_fails ... ok
+test policy::manifest::tests::candidate_dry_run_does_not_mutate_active_policy ... ok
+test policy::manifest::tests::missing_manifest_fails ... ok
+test policy::manifest::tests::missing_policy_file_fails ... ok
+test policy::manifest::tests::crlf_policy_matches_lf_manifest ... ok
+test policy::manifest::tests::missing_required_field_fails ... ok
+test pgwire::tests::test_prepare_execute_raw_args_never_logged ... ok
+test policy::manifest::tests::policy_checksum_preserves_every_other_byte ... ok
+test policy::manifest::tests::missing_policy_version_fails ... ok
+test policy::manifest::tests::manifest_parse_success ... ok
+test policy::manifest::tests::policy_version_mismatch_fails ... ok
+test policy::manifest::tests::reload_disabled_keeps_old_policy ... ok
+test pgwire::tests::test_simple_query_hidden_drop_after_harmless_select_is_denied ... ok
+test policy::manifest::tests::unsupported_manifest_version_fails ... ok
+test policy::manifest::tests::unsafe_candidate_dry_run_fails ... ok
+test policy::manifest::tests::reload_failure_keeps_old_policy ... ok
+test policy::store::tests::candidate_creation_validates_first ... ok
+test pgwire::tests::test_simple_query_multistatement_all_statements_classified_separately ... ok
+test runtime::logs::tests::empty_store_returns_logs_array ... ok
+test runtime::logs::tests::bounded_store_drops_oldest_entries ... ok
+test runtime::logs::tests::invalid_limit_fails_without_panic ... ok
+test runtime::logs::tests::limit_defaults_and_clamps_to_max ... ok
+test pgwire::tests::test_rollback_to_savepoint_not_blocked_in_failed_transaction ... ok
+test runtime::tests::rate_limiter_allows_burst_then_limits ... ok
+test runtime::logs::tests::secret_like_metadata_is_redacted_or_removed ... ok
+test security::pg_hba::tests::broad_cert_rule_is_unsafe_even_when_cert_auth_is_used ... ok
+test security::auth::tests::hs256_token_produces_trusted_context ... ok
+test security::auth::tests::hs256_token_rejects_expired_token ... ok
+test security::pg_hba::tests::generator_emits_deterministic_cert_rule ... ok
+test security::pg_hba::tests::broad_trust_rule_before_safe_rule_is_unsafe ... ok
+test security::pg_hba::tests::generator_rejects_invalid_inputs ... ok
+test security::pg_hba::tests::fingerprint_changes_on_relevant_rule_drift ... ok
+test security::pg_hba::tests::safe_proxy_only_cert_rule_passes ... ok
+test security::redaction::tests::redacts_authorization_bearer_token ... ok
+test security::redaction::tests::redacts_private_key_blocks ... ok
+test security::redaction::tests::redacts_secret_token_and_signing_fields ... ok
+test security::redaction::tests::redacts_postgres_url_password_and_keyword_password ... ok
+test session::parser::tests::ignores_prepared_keywords_inside_leading_comments ... ok
+test security::redaction::tests::redacts_sensitive_cli_flag_values ... ok
+test security::redaction::tests::redacts_jwt_like_token_without_header_context ... ok
+test security::redaction::tests::redacts_structured_sensitive_fields ... ok
+test session::parser::tests::parses_deallocate_all ... ok
+test session::parser::tests::rejects_malformed_and_unsupported_names ... ok
+test session::parser::tests::test_parse_execute_prepared_with_args_redacted ... ok
+test session::parser::tests::parses_prepare_execute_and_deallocate ... ok
+test session::parser::tests::test_parse_prepare_delete_statement ... ok
+test session::parser::tests::test_parse_prepare_select_statement ... ok
+test session::store::tests::deallocate_all_clears_only_target_session ... ok
+test session::parser::tests::test_prepare_multistatement_does_not_bypass_policy ... ok
+test session::parser::tests::test_parse_prepare_update_statement ... ok
+test session::store::tests::duplicate_prepare_blocks_until_deallocate ... ok
+test session::store::tests::session_id_validation_is_bounded_and_printable ... ok
+test session::store::tests::register_resolve_and_deallocate_are_session_scoped ... ok
+test pgwire::tests::test_simple_query_multistatement_allow_all_executes_all ... ok
+test policy::manifest::tests::reload_success_swaps_policy ... ok
+test policy::store::tests::activation_switches_active_version_and_wrong_hash_fails ... ok
+test policy::store::tests::rollback_switches_back_to_previous_valid_version ... ok
+test pgwire::tests::test_rollback_to_savepoint_not_discarded_by_stale_wire_cycle_flag ... ok
+test pgwire::tests::test_policy_deny_with_savepoint_allows_rollback_to_savepoint_recovery ... ok
+test pgwire::tests::test_simple_query_multistatement_deny_recovers_connection_after_sync_equivalent ... ok
+test pgwire::tests::simple_query_allow_forwards_original_bytes_and_audits_order ... ok
+test pgwire::tests::expired_cancel_request_is_silently_rejected_without_backend_contact ... ok
+test pgwire::tests::backend_key_data_is_substituted_and_valid_cancel_reaches_backend ... ok
+test pgwire::tests::unknown_cancel_request_is_silently_rejected_and_audited ... ok
+test pgwire::tests::cancel_error_is_relayed_to_client_and_session_recovers ... ok
+
+test result: ok. 420 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+
+     Running unittests src/bin/axis-audit-verify.rs (target/debug/build/varux-db-guard/424ade1742fcc248/out/axis_audit_verify-424ade1742fcc248)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/axis-evidence-export.rs (target/debug/build/varux-db-guard/23d6c584a2823afa/out/axis_evidence_export-23d6c584a2823afa)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/axis-evidence-keygen.rs (target/debug/build/varux-db-guard/d7b82080d3c3e036/out/axis_evidence_keygen-d7b82080d3c3e036)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/axis-generate-golden-pg.rs (target/debug/build/varux-db-guard/1359eeb500fab708/out/axis_generate_golden_pg-1359eeb500fab708)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/axis-generate-pg-hba.rs (target/debug/build/varux-db-guard/6d845b3dc72fafa1/out/axis_generate_pg_hba-6d845b3dc72fafa1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/axis-mysql-tap.rs (target/debug/build/varux-db-guard/dd759210a742bf97/out/axis_mysql_tap-dd759210a742bf97)
+
+running 2 tests
+test tests::default_on_requires_both_credentials ... ok
+test tests::opt_out_is_explicit_and_misspellings_fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/axis-phase1-policy-report.rs (target/debug/build/varux-db-guard/4390eec74691b7e2/out/axis_phase1_policy_report-4390eec74691b7e2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/varux-db-guard/309535dec4e7dc13/out/varux_db_guard-309535dec4e7dc13)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/approval_receipt.rs (target/debug/build/varux-db-guard/f0bb27a891decc48/out/approval_receipt-f0bb27a891decc48)
+
+running 4 tests
+test malformed_or_unbound_approval_never_produces_receipt ... ok
+test genuine_wal_ack_produces_bound_receipt ... ok
+test failed_ack_never_produces_receipt ... ok
+test mysql_transport_preserves_optional_checkpoint_notifications ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/audit_historical_fixture.rs (target/debug/build/varux-db-guard/b954d4a31d6b7504/out/audit_historical_fixture-b954d4a31d6b7504)
+
+running 3 tests
+test historical_v0_rejects_one_changed_actor_byte ... ok
+test historical_v0_rejects_one_changed_signature_byte ... ok
+test historical_v0_from_unmodified_42af561_verifies_across_two_signing_epochs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/audit_serde_fixture.rs (target/debug/build/varux-db-guard/6bd97d3bf0dee314/out/audit_serde_fixture-6bd97d3bf0dee314)
+
+running 3 tests
+test synthetic_v1_changed_payload_bytes_fail_even_when_json_values_are_equal ... ok
+test new_policy_audit_event_contains_effective_policy_id ... ok
+test synthetic_v1_forward_fixture_keeps_hash_and_signature_chain_verifiable ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/audit_signing.rs (target/debug/build/varux-db-guard/f5ba7643f273b7b4/out/audit_signing-f5ba7643f273b7b4)
+
+running 1 test
+test standalone_audit_verifier_passes_without_private_key_and_fails_after_tamper ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/axis_contract.rs (target/debug/build/varux-db-guard/34a93b2e844c53ab/out/axis_contract-34a93b2e844c53ab)
+
+running 1 test
+test legacy_postgres_paths_reexport_the_canonical_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoints.rs (target/debug/build/varux-db-guard/dcab19c2efac635b/out/checkpoints-dcab19c2efac635b)
+
+running 6 tests
+test webhook_anchor_posts_signed_checkpoint_and_validates_receipt ... ok
+test failed_checkpoint_anchor_writes_a_signed_warning_event ... ok
+test file_replica_checkpoint_verifies_and_signed_wrong_hash_fails_precisely ... ok
+test checkpoint_webhook_is_not_on_the_synchronous_audit_write_path ... ok
+test checkpoint_failure_counter_resets_only_after_confirmed_success ... ok
+test checkpoint_failure_warning_is_not_checkpoint_eligible ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.54s
+
+     Running tests/evasion_corpus.rs (target/debug/build/varux-db-guard/a05412c0524311cd/out/evasion_corpus-a05412c0524311cd)
+
+running 9 tests
+test overlong_utf8_is_rejected_at_byte_boundary ... ok
+test unicode_homoglyph_is_rejected_before_policy_classification ... ok
+test postgresql_parser_rejection_has_no_old_parser_fallback ... ok
+test raw_utf8_boundary_rejects_invalid_truncated_and_surrogate_bytes ... ok
+test dollar_quote_evasion_is_read_not_stacked_statement ... ok
+test comment_injection_is_read_not_stacked_statement ... ok
+test malformed_adversarial_inputs_fail_closed_with_exact_reasons ... ok
+test stacked_statement_hidden_by_comment_is_rejected ... ok
+test bind_time_value_substitution_classifies_resolved_typed_scope ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/golden_decision_corpus.rs (target/debug/build/varux-db-guard/cc29752de0918388/out/golden_decision_corpus-cc29752de0918388)
+
+running 7 tests
+test determinism_child_probe ... ok
+test every_dangerous_wildcard_allow_warning_has_a_security_expectation ... ok
+test golden_pg_unsupported_inputs_fail_closed ... ok
+test golden_pg_policy_rules_and_default_branches_are_covered ... ok
+test golden_pg_security_expectations ... ok
+test golden_pg_preserved_behavior ... ok
+test decision_path_is_deterministic_across_process_hash_seeds ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/mtls.rs (target/debug/build/varux-db-guard/79540fb5a883bf88/out/mtls-79540fb5a883bf88)
+
+running 16 tests
+test pgwire_listener_preparation_rejects_missing_and_unreadable_frontend_pki ... ok
+test native_upstream_tls_rejects_mismatched_client_key_before_dial ... ok
+test pgwire_listener_preparation_accepts_valid_frontend_pki ... ok
+test native_default_require_never_forwards_startup_to_plaintext_backend ... ok
+test native_upstream_tls_rejects_untrusted_server_certificate ... ok
+test native_upstream_tls_rejects_hostname_mismatch ... ok
+test native_upstream_tls_accepts_trusted_mutual_identity ... ok
+test native_upstream_tls_rejects_untrusted_client_certificate ... ok
+test real_session_rejects_plaintext_startup_until_tls_handshake_completes ... ok
+test dbpool_rustls_connector_rejects_hostname_mismatch ... ok
+test dbpool_rustls_connector_rejects_untrusted_server_certificate ... ok
+test proxy_to_db_upstream_mtls_presents_configured_client_certificate ... ok
+test client_to_proxy_mtls_rejects_missing_expired_and_untrusted_then_accepts_valid ... ok
+test native_upstream_tls_requires_client_identity_before_dial ... ok
+test real_session_rejects_direct_plaintext_startup_when_mtls_is_configured ... ok
+test real_session_rejects_direct_plaintext_cancel_request_when_mtls_is_configured ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/mysql_engine_safety_startup.rs (target/debug/build/varux-db-guard/d23d366b31447f64/out/mysql_engine_safety_startup-d23d366b31447f64)
+
+running 3 tests
+test real_mysql_binary_default_denies_batch_and_explicit_off_allows_it ... ignored, requires disposable real MySQL 8.4 on 3307
+test default_without_introspection_refuses_startup ... ok
+test explicit_off_warns_and_commits_signed_event_before_listening ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mysql_evidence_transport.rs (target/debug/build/varux-db-guard/794656d16576659a/out/mysql_evidence_transport-794656d16576659a)
+
+running 2 tests
+test real_mysql_approval_fields_three_outcomes ... ignored, requires existing MySQL 8.4.11 and pinned PyMySQL; retains approval-field WAL evidence
+test real_mysql_signed_transport_asymmetric_failure_and_recovery ... ignored, requires existing MySQL 8.4.11 at 3307 and pinned PyMySQL; stores real signed evidence
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pg_hba_drift_audit.rs (target/debug/build/varux-db-guard/451db61e0eb5eb26/out/pg_hba_drift_audit-451db61e0eb5eb26)
+
+running 1 test
+test pg_hba_drift_event_is_signed_and_verifiable_by_standalone_verifier ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/phase5a_pg_ir.rs (target/debug/build/varux-db-guard/6c72170ddc992b3a/out/phase5a_pg_ir-6c72170ddc992b3a)
+
+running 2 tests
+test phase5a_pg_ir_distinguishes_parse_bind_execute ... ok
+test phase5a_pg_ir_preserves_pg_shapes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/policy_registry.rs (target/debug/build/varux-db-guard/f4b91aa6f66e6fb5/out/policy_registry-f4b91aa6f66e6fb5)
+
+running 1 test
+test every_versioned_policy_file_passes_risk_signal_registry_validation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axis_audit
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axis_contract
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axis_identity
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests axis_policy
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests protocol_mysql
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests varux_db_guard
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,13 @@
+error[E0308]: mismatched types
+ --> tests/ui/gate/fake_approval_receipt.rs:4:37
+  |
+4 |     let _ = mint_approved(decision, FakeReceipt, vec![3, 1], session);
+  |             -------------           ^^^^^^^^^^^ expected `ApprovalReceipt`, found `FakeReceipt`
+  |             |
+  |             arguments to this function are incorrect
+  |
+note: function defined here
+ --> src/gate.rs
+  |
+  | pub fn mint_approved(
+  |        ^^^^^^^^^^^^^

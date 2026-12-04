@@ -1,0 +1,37 @@
+[
+  {
+    "wal": "fault-wals-final/approval-timeout-5c25d999-f17a-4f13-8f3f-d64d84557641/audit.wal",
+    "sha256": "72671b87f9ac390959dc3c3f6ce2348feaacd5bfba88ed1e65eef3059211d928",
+    "verify_exit": 0
+  },
+  {
+    "wal": "fault-wals-final/sigkill-9c3a2ac4-badf-4108-a27f-d27b2ab7b7ae/audit.wal",
+    "sha256": "a100d92ade1d6291c7e1cf4320d8a34f75ab06e1d3082ea14860937aec3c4c2d",
+    "verify_exit": 0
+  },
+  {
+    "wal": "fault-wals-final/windows/BeforeMint/audit.wal",
+    "sha256": "7015eb7e0c6f7dd3c7bd6bef0af76a7e3d650bc47fd0a6a2cc9fd030d71e9bf6",
+    "verify_exit": 0
+  },
+  {
+    "wal": "fault-wals-final/windows/MintToSend/audit.wal",
+    "sha256": "e1414c479c18606068064f1c242f88662c0e16a03ecc6adf86ebd737d31b6e54",
+    "verify_exit": 0
+  },
+  {
+    "wal": "fault-wals-final/windows/SendToOutcome/audit.wal",
+    "sha256": "4603a7d9fd78dc7c0fcb247028b507ace03aaca1dd7984d58a3dfec18332982e",
+    "verify_exit": 0
+  },
+  {
+    "wal": "fault-wals-final/windows/UNUSED_APPROVAL/audit.wal",
+    "sha256": "8a7bf6c6ce9ea6755bc1b8021895bfef5730e36ca156cf89d872e6bee99e8629",
+    "verify_exit": 0
+  },
+  {
+    "wal": "fault-wals-final/wire-d9bb4ae8-4ae4-4815-bebf-b679d5db48c6/audit.wal",
+    "sha256": "bca9f52020d10af4aef695009ac12054d772d7d99b927f215b9f748f65017f25",
+    "verify_exit": 0
+  }
+]

@@ -157,6 +157,7 @@ async fn start_tap_with_resolver(
     // Audit gerektiren disabled-tap'ler için engine_safety AÇIK config
     // kullanılmalıdır (FileIo/CALL yolları engine'e girmez, audit korunur).
     let links_opt = if cfg.engine_safety.enabled {
+        let signed_audit = audit_fixture::sink();
         Some(TapSessionLinks {
             resolver,
             gate: Arc::clone(&gate),
@@ -167,7 +168,8 @@ async fn start_tap_with_resolver(
             // warns "observations unsigned and approval resolution
             // fail-closed" and the hold can never be resolved, so an
             // ApproveAfter worker would just run out the approval timeout.
-            audit_sink: Some(audit_fixture::sink()),
+            audit_sink: Some(signed_audit.clone()),
+            approval_writer: Some(signed_audit),
             config: cfg.engine_safety.clone(),
         })
     } else {
@@ -280,6 +282,7 @@ async fn start_tap_loop(
                     upstream_forward_bytes: Arc::clone(&counter_each),
                     audit_tx: None,
                     audit_sink: None,
+                    approval_writer: None,
                     config: cfg_each.engine_safety.clone(),
                 };
                 let use_links = if cfg_each.engine_safety.enabled {

@@ -1,0 +1,9 @@
+/AGENTS.md: exists=False
+/home/AGENTS.md: exists=False
+/home/vl3/AGENTS.md: exists=False
+/home/vl3/Masaüstü/AGENTS.md: exists=False
+/home/vl3/Masaüstü/AXİS.OSS/AGENTS.md: exists=False
+/home/vl3/Masaüstü/AXİS.OSS/release-work/AGENTS.md: exists=False
+/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/AGENTS.md: exists=False
+$ find crates docs -name AGENTS.md -print
+exit=0

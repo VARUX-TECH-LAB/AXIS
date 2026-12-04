@@ -1,0 +1,16 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.02s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/approval_receipt.rs (target/debug/build/varux-db-guard/3dba882c6b5cb29f/out/approval_receipt-3dba882c6b5cb29f)
+
+running 4 tests
+test malformed_or_unbound_approval_never_produces_receipt ... ok
+GENUINE_ACK verified_events=1 last_event_hash=974049be9a539f48dc5e456b5cdcbb9283b7d67b0eb0d29e9392fc06ac03d9c9
+test genuine_wal_ack_produces_bound_receipt ... ok
+sync_failure_no_receipt; rollback_verified_events=2
+test failed_ack_never_produces_receipt ... ok
+test mysql_transport_preserves_optional_checkpoint_notifications ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

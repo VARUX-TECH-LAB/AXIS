@@ -1,0 +1,10 @@
+axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+├── axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+├── axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+├── serde v1.0.229
+├── serde_json v1.0.154
+├── sha2 v0.10.9
+└── thiserror v1.0.69
+[dev-dependencies]
+├── trybuild v1.0.126
+└── uuid v1.29.3

@@ -1,0 +1,5 @@
+error[E0599]: no method named `unsplit` found for struct `UpstreamReadHalf` in the current scope
+ --> tests/ui/channel/reader_unsplit.rs:2:94
+  |
+2 | fn forbidden(reader: UpstreamReadHalf, channel: UpstreamChannel<Handshake>) { let _ = reader.unsplit(channel); }
+  |                                                                                              ^^^^^^^ method not found in `UpstreamReadHalf`

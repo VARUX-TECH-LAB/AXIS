@@ -1,0 +1,17 @@
+$ docker ps --format {{.Names}} {{.Image}} {{.Status}}
+axis-612-mysql-3312 mysql:8.4.11 Up 4 minutes
+axis-612-mysql-3311 mysql:8.4.11 Up 4 minutes
+axis-612-mysql-3307 mysql:8.4.11 Up 4 minutes
+exit=0
+$ docker exec axis-612-mysql-3307 mysql --protocol=TCP -h127.0.0.1 -P3307 -uroot -proot --get-server-public-key -N -e SELECT VERSION(), @@port;
+8.4.11	3307
+mysql: [Warning] Using a password on the command line interface can be insecure.
+exit=0
+$ docker exec axis-612-mysql-3311 mysql --protocol=TCP -h127.0.0.1 -P3311 -uroot -proot --get-server-public-key -N -e SELECT VERSION(), @@port;
+8.4.11	3311
+mysql: [Warning] Using a password on the command line interface can be insecure.
+exit=0
+$ docker exec axis-612-mysql-3312 mysql --protocol=TCP -h127.0.0.1 -P3312 -uroot -proot --get-server-public-key -N -e SELECT VERSION(), @@port;
+8.4.11	3312
+mysql: [Warning] Using a password on the command line interface can be insecure.
+exit=0

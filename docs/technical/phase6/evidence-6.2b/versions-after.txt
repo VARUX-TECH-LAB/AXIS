@@ -1,0 +1,40 @@
+crates/axis-contract/src/effects.rs:9:pub const IR_VERSION: &str = "2";
+crates/axis-policy/src/effective_policy.rs:18:pub use axis_contract::IR_VERSION;
+crates/axis-policy/src/effective_policy.rs:20:const PG_IR_VERSION: &str = "0";
+crates/axis-policy/src/effective_policy.rs:23:pub const AXIS_DECISION_ENGINE_VERSION: &str = "axis-decision-engine/1";
+crates/axis-policy/src/effective_policy.rs:26:pub const AXIS_PG_INVARIANT_VERSION: &str = "protocol-pg-invariants/1";
+crates/axis-policy/src/effective_policy.rs:29:pub const AXIS_MYSQL_INVARIANT_VERSION: &str = "protocol-mysql-invariants/9";
+crates/axis-policy/src/effective_policy.rs:60:        &[AXIS_PG_INVARIANT_VERSION],
+crates/axis-policy/src/effective_policy.rs:61:        AXIS_DECISION_ENGINE_VERSION,
+crates/axis-policy/src/effective_policy.rs:62:        PG_IR_VERSION,
+crates/axis-policy/src/effective_policy.rs:69:        &[AXIS_MYSQL_INVARIANT_VERSION],
+crates/axis-policy/src/effective_policy.rs:70:        AXIS_DECISION_ENGINE_VERSION,
+crates/axis-policy/src/effective_policy.rs:71:        IR_VERSION,
+crates/axis-policy/src/effective_policy.rs:84:        AXIS_DECISION_ENGINE_VERSION, AXIS_MYSQL_INVARIANT_VERSION, AXIS_PG_INVARIANT_VERSION,
+crates/axis-policy/src/effective_policy.rs:85:        IR_VERSION,
+crates/axis-policy/src/effective_policy.rs:100:            &[AXIS_PG_INVARIANT_VERSION],
+crates/axis-policy/src/effective_policy.rs:101:            AXIS_DECISION_ENGINE_VERSION,
+crates/axis-policy/src/effective_policy.rs:102:            IR_VERSION,
+crates/axis-policy/src/effective_policy.rs:104:        let bumped = format!("{AXIS_DECISION_ENGINE_VERSION}-bumped-for-test");
+crates/axis-policy/src/effective_policy.rs:107:            &[AXIS_PG_INVARIANT_VERSION],
+crates/axis-policy/src/effective_policy.rs:109:            IR_VERSION,
+crates/axis-policy/src/effective_policy.rs:130:                &[AXIS_MYSQL_INVARIANT_VERSION],
+crates/axis-policy/src/effective_policy.rs:131:                AXIS_DECISION_ENGINE_VERSION,
+crates/axis-policy/src/effective_policy.rs:132:                IR_VERSION,
+crates/axis-policy/src/effective_policy.rs:135:        assert_ne!(AXIS_MYSQL_INVARIANT_VERSION, AXIS_PG_INVARIANT_VERSION);
+crates/protocol-mysql/src/tap.rs:1444:                                        ir_version = axis_contract::IR_VERSION,
+crates/axis-policy/tests/phase5a3_identity.rs:3:    AXIS_DECISION_ENGINE_VERSION, AXIS_MYSQL_INVARIANT_VERSION, AXIS_PG_INVARIANT_VERSION,
+crates/axis-policy/tests/phase5a3_identity.rs:8:    assert_eq!(AXIS_DECISION_ENGINE_VERSION, "axis-decision-engine/1");
+crates/axis-policy/tests/phase5a3_identity.rs:9:    assert_eq!(AXIS_PG_INVARIANT_VERSION, "protocol-pg-invariants/1");
+crates/axis-policy/tests/phase5a3_identity.rs:10:    assert_eq!(AXIS_MYSQL_INVARIANT_VERSION, "protocol-mysql-invariants/9");
+crates/axis-policy/tests/phase5a3_identity.rs:11:    assert_eq!(axis_contract::IR_VERSION, "2");
+crates/axis-policy/tests/phase5a3_identity.rs:14:        &["protocol-pg-invariants/1"],
+crates/axis-policy/tests/phase5a3_identity.rs:15:        "axis-decision-engine/1",
+crates/axis-policy/tests/phase5a3_identity.rs:20:        &["protocol-mysql-invariants/4"],
+crates/axis-policy/tests/phase5a3_identity.rs:21:        "axis-decision-engine/1",
+crates/axis-policy/tests/phase5a3_identity.rs:31:        &["protocol-mysql-invariants/5"],
+crates/axis-policy/tests/phase5a3_identity.rs:32:        "axis-decision-engine/1",
+crates/axis-policy/tests/phase5a3_identity.rs:39:        &["protocol-mysql-invariants/6"],
+crates/axis-policy/tests/phase5a3_identity.rs:40:        "axis-decision-engine/1",
+crates/protocol-mysql/src/approval.rs:33:    Effect, EffectSet, EffectSource, Target, UnknownReason, UnknownSeverity, IR_VERSION,
+crates/protocol-mysql/src/approval.rs:139:            ir_version: IR_VERSION,

@@ -1,0 +1,387 @@
+
+$ source crates/protocol-mysql/src/audit_transport.rs:1-60 (HEAD 35e0403; unchanged)
+1: //! Transport only: protocol event payloads are passed through unchanged.
+2: use std::future::Future;
+3: use std::pin::Pin;
+4: 
+5: use crate::audit::AuditEvent;
+6: use crate::observed_event::ObservedEvent;
+7: 
+8: #[derive(Debug)]
+9: pub enum MysqlAuditRecord {
+10:     Protocol(AuditEvent),
+11:     Observed(ObservedEvent),
+12: }
+13: 
+14: pub type AuditCommit<'a> = Pin<Box<dyn Future<Output = Result<(), String>> + Send + 'a>>;
+15: 
+16: pub trait MysqlAuditSink: std::fmt::Debug + Send + Sync {
+17:     /// Bounded, nonblocking observation submission. Errors must be signalled/counted.
+18:     fn observe(&self, event: MysqlAuditRecord) -> Result<(), String>;
+19:     /// Approval completion requires acknowledgement of the durable WAL commit.
+20:     fn commit(&self, event: AuditEvent) -> AuditCommit<'_>;
+21: }
+
+$ source src/audit/mysql_transport.rs:122-215 (HEAD 35e0403; unchanged)
+122:     Event(Box<AuditEvent>, Option<oneshot::Sender<Result<(), String>>>),
+123:     Flush(oneshot::Sender<Result<(), String>>),
+124: }
+125: 
+126: pub struct MysqlSignedAudit {
+127:     tx: mpsc::SyncSender<Message>,
+128:     state: Arc<State>,
+129:     context: RequestContext,
+130:     confirmation_timeout: Duration,
+131: }
+132: 
+133: impl std::fmt::Debug for MysqlSignedAudit {
+134:     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+135:         f.debug_struct("MysqlSignedAudit")
+136:             .field("health", &self.snapshot())
+137:             .finish()
+138:     }
+139: }
+140: 
+141: impl MysqlSignedAudit {
+142:     pub fn new(
+143:         logger: Arc<AuditLogger>,
+144:         capacity: usize,
+145:         confirmation_timeout: Duration,
+146:     ) -> Arc<Self> {
+147:         let (tx, rx) = mpsc::sync_channel::<Message>(capacity.max(1));
+148:         let state = Arc::new(State::default());
+149:         let context = transport_context();
+150:         let worker_state = state.clone();
+151:         let worker_context = context.clone();
+152:         std::thread::spawn(move || loop {
+153:             match rx.recv_timeout(Duration::from_millis(100)) {
+154:                 Ok(Message::Event(event, confirmation)) => {
+155:                     let result =
+156:                         flush_gap(&logger, &worker_state, &worker_context).and_then(|()| {
+157:                             logger
+158:                                 .log(*event)
+159:                                 .map(|_| ())
+160:                                 .map_err(|error| error.to_string())
+161:                         });
+162:                     match &result {
+163:                         Ok(()) => {
+164:                             worker_state.persisted.fetch_add(1, Ordering::Relaxed);
+165:                         }
+166:                         Err(error) => {
+167:                             worker_state.writer_failures.fetch_add(1, Ordering::Relaxed);
+168:                             worker_state.lost(confirmation.is_some(), error);
+169:                         }
+170:                     }
+171:                     if let Some(tx) = confirmation {
+172:                         let _ = tx.send(result);
+173:                     }
+174:                 }
+175:                 Ok(Message::Flush(confirmation)) => {
+176:                     let _ = confirmation.send(flush_gap(&logger, &worker_state, &worker_context));
+177:                 }
+178:                 Err(mpsc::RecvTimeoutError::Timeout) => {
+179:                     if let Err(error) = flush_gap(&logger, &worker_state, &worker_context) {
+180:                         tracing::error!(target: "axis_mysql_audit_transport", %error, "mysql audit gap still unwritable");
+181:                     }
+182:                 }
+183:                 Err(mpsc::RecvTimeoutError::Disconnected) => {
+184:                     if let Err(error) = flush_gap(&logger, &worker_state, &worker_context) {
+185:                         tracing::error!(target: "axis_mysql_audit_transport", %error, "mysql audit transport stopped with unwritten gap");
+186:                     }
+187:                     break;
+188:                 }
+189:             }
+190:         });
+191:         Arc::new(Self {
+192:             tx,
+193:             state,
+194:             context,
+195:             confirmation_timeout,
+196:         })
+197:     }
+198: 
+199:     pub fn snapshot(&self) -> MysqlAuditTransportSnapshot {
+200:         MysqlAuditTransportSnapshot {
+201:             lost_events: self.state.lost.load(Ordering::Relaxed),
+202:             critical_failures: self.state.critical_failures.load(Ordering::Relaxed),
+203:             full_observations: self.state.full_observations.load(Ordering::Relaxed),
+204:             full_approvals: self.state.full_approvals.load(Ordering::Relaxed),
+205:             writer_failures: self.state.writer_failures.load(Ordering::Relaxed),
+206:             persisted_events: self.state.persisted.load(Ordering::Relaxed),
+207:             persisted_gaps: self.state.gaps.load(Ordering::Relaxed),
+208:             pending_gap: self
+209:                 .state
+210:                 .pending
+211:                 .lock()
+212:                 .map(|gap| gap.is_some())
+213:                 .unwrap_or(true),
+214:         }
+215:     }
+
+$ source src/audit/mysql_transport.rs:290-340 (HEAD 35e0403; unchanged)
+290:                 })?;
+291:             match tokio::time::timeout(self.confirmation_timeout, rx).await {
+292:                 Ok(Ok(result)) => result,
+293:                 Ok(Err(_)) => {
+294:                     self.state.critical_failures.fetch_add(1, Ordering::Relaxed);
+295:                     self.state.uncertain("writer stopped before confirmation");
+296:                     Err("mysql_audit_writer_stopped".to_owned())
+297:                 }
+298:                 Err(_) => {
+299:                     self.state.critical_failures.fetch_add(1, Ordering::Relaxed);
+300:                     self.state
+301:                         .uncertain("durable commit confirmation timed out");
+302:                     Err("mysql_audit_confirmation_timeout".to_owned())
+303:                 }
+304:             }
+305:         })
+306:     }
+307: }
+308: 
+309: fn flush_gap(logger: &AuditLogger, state: &State, context: &RequestContext) -> Result<(), String> {
+310:     let Some(gap) = state
+311:         .pending
+312:         .lock()
+313:         .unwrap_or_else(|error| error.into_inner())
+314:         .take()
+315:     else {
+316:         return Ok(());
+317:     };
+318:     let count = gap
+319:         .count
+320:         .map(|n| n.to_string())
+321:         .unwrap_or_else(|| "unknown".to_owned());
+322:     let mut event = create_audit_event(
+323:         context,
+324:         AuditEventType::MysqlAuditGap,
+325:         None,
+326:         None,
+327:         Some(GAP_REASON.to_owned()),
+328:         None,
+329:         None,
+330:         vec![],
+331:         Value::Null,
+332:     );
+333:     event.reason = Some(format!("dropped_events={count}; window_start={}; window_end={}; count_scope=process_local; prior_process_losses=unknown", gap.first, gap.last));
+334:     match logger.log(event) {
+335:         Ok(_) => {
+336:             state.gaps.fetch_add(1, Ordering::Relaxed);
+337:             Ok(())
+338:         }
+339:         Err(error) => {
+340:             state.restore(gap);
+
+$ source src/audit/logger.rs:570-612 (HEAD 35e0403; unchanged)
+570:         event.key_id = Some(signer.key_id());
+571:         event.signature = Some(signature);
+572:         drop(signer);
+573: 
+574:         let event_id = event.event_id.clone();
+575:         let json = serde_json::to_string(&event)?;
+576:         #[cfg(feature = "crash-test-hooks")]
+577:         super::crash_test_hooks::pause_if_armed(super::crash_test_hooks::CrashBoundary::C03)
+578:             .context("crash_test_hook_c03_failed")?;
+579:         writeln!(state.file, "{}", json).with_context(|| {
+580:             format!(
+581:                 "{}: failed to append audit WAL event",
+582:                 AUDIT_STORAGE_UNAVAILABLE
+583:             )
+584:         })?;
+585:         state.file.flush().with_context(|| {
+586:             format!(
+587:                 "{}: failed to flush audit WAL event",
+588:                 AUDIT_STORAGE_UNAVAILABLE
+589:             )
+590:         })?;
+591:         #[cfg(feature = "crash-test-hooks")]
+592:         super::crash_test_hooks::pause_if_armed(super::crash_test_hooks::CrashBoundary::C04)
+593:             .context("crash_test_hook_c04_failed")?;
+594:         state.file.sync_all().with_context(|| {
+595:             format!(
+596:                 "{}: failed to fsync audit WAL event",
+597:                 AUDIT_STORAGE_UNAVAILABLE
+598:             )
+599:         })?;
+600:         #[cfg(feature = "crash-test-hooks")]
+601:         super::crash_test_hooks::pause_if_armed(super::crash_test_hooks::CrashBoundary::C05)
+602:             .context("crash_test_hook_c05_failed")?;
+603:         let wal_metadata = state.file.metadata().ok();
+604:         state.previous_hash = Some(event_hash);
+605:         state.next_sequence_number = state.next_sequence_number.saturating_add(1);
+606:         state.wal_byte_len = wal_metadata
+607:             .as_ref()
+608:             .map(std::fs::Metadata::len)
+609:             .unwrap_or_else(|| state.wal_byte_len.saturating_add(json.len() as u64 + 1));
+610:         state.wal_modified = wal_metadata.and_then(|metadata| metadata.modified().ok());
+611:         drop(state);
+612: 
+
+$ source crates/protocol-mysql/src/tap.rs:185-235 (HEAD 35e0403; unchanged)
+185: /// `relay_session_linked`.
+186: pub struct TapSessionLinks {
+187:     pub resolver: Arc<EngineMetadataResolver>,
+188:     pub gate: Arc<ApprovalGate>,
+189:     /// Total upstream-forwarded byte count for this session (E4 evidence:
+190:     /// must be 0 while a statement is held pending approval).
+191:     pub upstream_forward_bytes: Arc<AtomicU64>,
+192:     /// Structured Phase E audit events (implicit_commit_boundary, approval_*,
+193:     /// engine_*). None when the caller does not collect them.
+194:     pub audit_tx: Option<mpsc::Sender<AuditEvent>>,
+195:     pub audit_sink: Option<Arc<dyn MysqlAuditSink>>,
+196:     /// Engine-safety snapshot (timeout, bounds).
+197:     pub config: EngineSafetyConfig,
+198: }
+199: 
+200: fn emit_audit(links: &TapSessionLinks, ev: AuditEvent) {
+201:     let json = ev.to_json();
+202:     info!(target: "axis_mysql_audit", event = %json, "phase_e_audit_event");
+203:     if let Some(sink) = &links.audit_sink {
+204:         if let Err(error) = sink.observe(MysqlAuditRecord::Protocol(ev.clone())) {
+205:             warn!(%error, "mysql audit observation lost; transport counts the gap");
+206:         }
+207:     } else {
+208:         warn!("mysql audit sink unconfigured; signed evidence unavailable");
+209:     }
+210:     if let Some(tx) = &links.audit_tx {
+211:         if let Err(error) = tx.try_send(ev) {
+212:             warn!(%error, "mysql audit observer channel unavailable; WAL transport is independent");
+213:         }
+214:     }
+215: }
+216: 
+217: async fn commit_approval_audit(links: &TapSessionLinks, event: AuditEvent) -> bool {
+218:     let Some(sink) = &links.audit_sink else {
+219:         warn!("mysql approval audit sink unconfigured; resolution denied");
+220:         return false;
+221:     };
+222:     if let Err(error) = sink.commit(event.clone()).await {
+223:         warn!(%error, "mysql approval audit uncommitted; resolution denied");
+224:         return false;
+225:     }
+226:     if let Some(tx) = &links.audit_tx {
+227:         if let Err(error) = tx.try_send(event) {
+228:             warn!(%error, "mysql audit observer unavailable after durable approval commit");
+229:         }
+230:     }
+231:     true
+232: }
+233: 
+234: fn observe_packet(config: &TapConfig, event: &ObservedEvent) {
+235:     if let Some(sink) = &config.audit_sink {
+
+$ source crates/protocol-mysql/src/tap.rs:550-598 (HEAD 35e0403; unchanged)
+550:                 },
+551:             );
+552:             let bytes_before = links.upstream_forward_bytes.load(Ordering::Relaxed);
+553:             match ApprovalGate::wait(rx, started, links.config.approval_timeout).await {
+554:                 ApprovalWaitResult::Resolved(mut resolution) => {
+555:                     let evidence = Some(audit_binding.evidence(
+556:                         resolution.outcome.into(),
+557:                         resolution.operator_identity.as_ref(),
+558:                     ));
+559:                     let event = match resolution.outcome {
+560:                         ApprovalOutcome::Approved => AuditEvent::ApprovalGranted {
+561:                             approval_id,
+562:                             hold_ms: started.elapsed().as_millis(),
+563:                             upstream_bytes_before_forward: bytes_before,
+564:                             evidence,
+565:                         },
+566:                         ApprovalOutcome::Rejected => AuditEvent::ApprovalRejected {
+567:                             approval_id,
+568:                             hold_ms: started.elapsed().as_millis(),
+569:                             evidence,
+570:                         },
+571:                     };
+572:                     let committed = resolution.operator_identity.is_some()
+573:                         && commit_approval_audit(links, event).await;
+574:                     resolution.confirm(committed);
+575:                     if !committed {
+576:                         return HoldOutcome {
+577:                             forward: false,
+578:                             err: Some(synthesize_policy_block(
+579:                                 err_seq,
+580:                                 "BLOCKED by AXIS: approval audit commit unavailable",
+581:                             )),
+582:                             close: false,
+583:                         };
+584:                     }
+585:                     if resolution.outcome == ApprovalOutcome::Approved {
+586:                         HoldOutcome {
+587:                             forward: true,
+588:                             err: None,
+589:                             close: false,
+590:                         }
+591:                     } else {
+592:                         let msg = format!("BLOCKED by AXIS: approval REJECTED ({})", reason_code);
+593:                         HoldOutcome {
+594:                             forward: false,
+595:                             err: Some(crate::error::encode_err_packet(
+596:                                 1142, "42000", &msg, err_seq,
+597:                             )),
+598:                             close: false,
+
+$ source crates/axis-policy/src/gate.rs:25-43 (HEAD 35e0403; unchanged)
+25: }
+26: 
+27: impl EvaluatedDecision {
+28:     // Private to this module; the only caller is PolicyEvaluator::evaluate_for_gate.
+29:     fn new(result: EvaluationResult, epochs: PermitEpochs) -> Self {
+30:         Self { result, epochs }
+31:     }
+32: 
+33:     pub fn result(&self) -> &EvaluationResult {
+34:         &self.result
+35:     }
+36: 
+37:     pub fn epochs(&self) -> PermitEpochs {
+38:         self.epochs
+39:     }
+40: 
+41:     /// Consumes the previous capability. There is no corresponding relax API.
+42:     /// Retains the evaluator's policy decision as evidence of the original result.
+43:     pub fn tighten_to_deny(mut self, reason: impl Into<String>) -> Self {
+
+$ source crates/axis-policy/src/gate.rs:153-195 (HEAD 35e0403; unchanged)
+153:     SequenceExhausted,
+154:     #[error("cannot digest evaluated decision: {0}")]
+155:     Digest(#[from] serde_json::Error),
+156: }
+157: 
+158: /// Consumes the sealed decision. Block and RequireApproval never yield a
+159: /// permit; failed minting does not advance the session's sequence.
+160: pub fn mint(
+161:     decision: EvaluatedDecision,
+162:     bytes: Vec<u8>,
+163:     session: &mut PermitSession,
+164: ) -> Result<ExecutionPermit, MintError> {
+165:     if decision.result.decision != Decision::Allow {
+166:         return Err(MintError::NotAllowed(decision.result.decision));
+167:     }
+168:     if decision.epochs != session.epochs {
+169:         return Err(MintError::EpochMismatch);
+170:     }
+171:     let seq = session
+172:         .last_seq
+173:         .checked_add(1)
+174:         .ok_or(MintError::SequenceExhausted)?;
+175:     let digest = decision.content_digest()?;
+176:     let permit = ExecutionPermit::new(
+177:         bytes,
+178:         session.session_id.clone(),
+179:         seq,
+180:         digest,
+181:         decision.epochs,
+182:     );
+183:     session.last_seq = seq;
+184:     Ok(permit)
+185: }
+186: 
+187: /// Lifecycle categories only; no lifecycle permit can be minted in stage A.
+188: #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+189: pub enum LifecycleKind {
+190:     Quit,
+191:     StatementClose,
+192:     StatementReset,
+193:     ResetConnection,
+194: }
+195: 

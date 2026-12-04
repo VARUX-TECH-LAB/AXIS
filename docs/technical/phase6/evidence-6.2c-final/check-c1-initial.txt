@@ -1,0 +1,10 @@
+    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Checking axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+error: expected identifier, found `:`
+   --> crates/protocol-mysql/src/tap.rs:523:32
+    |
+523 |                         receipt: None,    let HeldCommand {
+    |                                ^ expected identifier
+
+error: could not compile `protocol-mysql` (lib) due to 1 previous error

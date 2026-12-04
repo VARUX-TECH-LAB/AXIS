@@ -1,0 +1,7 @@
+error[E0451]: fields `result` and `epochs` of struct `EvaluatedDecision` are private
+ --> tests/ui/gate/adapter_decision_fields.rs:5:25
+  |
+5 |     EvaluatedDecision { result, epochs }
+  |                         ^^^^^^  ^^^^^^ private field
+  |                         |
+  |                         private field

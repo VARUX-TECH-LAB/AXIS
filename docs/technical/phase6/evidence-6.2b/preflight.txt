@@ -1,0 +1,10 @@
+İlk salt-okunur araç çağrısında gözlenen stdout (kanıt dizini oluşturulmadan önce):
+
+$ git status --porcelain=v1
+[stdout empty]
+$ git branch --show-current
+faz6/execution-gate
+$ git rev-parse HEAD
+5dd60c2f84e5e443485bb13fd422333db7915cb9
+
+initial-status.txt kanıt dizini oluşturulduktan sonraki yeniden kontroldür; yalnız bu çalışmanın yeni kanıt dizinini gösterir.

@@ -1,0 +1,4 @@
+#[path = "../../phase62c_candidate/mod.rs"]
+mod candidate;
+fn reuse(receipt: candidate::ApprovalReceipt) { let _ = receipt.clone(); }
+fn main() {}

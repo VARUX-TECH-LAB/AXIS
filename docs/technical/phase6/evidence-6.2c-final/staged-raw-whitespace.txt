@@ -1,0 +1,84 @@
+docs/technical/phase6/evidence-6.2c-final/authority-mint-tests.txt:35: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/execution-evidence-initial.txt:21: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/fault-final.txt:356: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/fault-windows-initial.txt:34: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/fixed-wal-final.txt:17: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/golden-mysql-final.txt:28: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/golden-pg-final.txt:68: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/historical-final.txt:18: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/live-transport-final.txt:457: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/mysql-final.txt:867: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/negative-f-socket-method-lint.patch.txt:5: trailing whitespace.
++ 
+docs/technical/phase6/evidence-6.2c-final/negative-g-socket-type-lint.patch.txt:5: trailing whitespace.
++ 
+docs/technical/phase6/evidence-6.2c-final/negative-pre-handshake-observation/negative-f-socket-method-lint.patch.txt:5: trailing whitespace.
++ 
+docs/technical/phase6/evidence-6.2c-final/negative-pre-handshake-observation/negative-g-socket-type-lint.patch.txt:5: trailing whitespace.
++ 
+docs/technical/phase6/evidence-6.2c-final/negative-pre-owned-authority/negative-f-socket-method-lint.patch.txt:5: trailing whitespace.
++ 
+docs/technical/phase6/evidence-6.2c-final/negative-pre-owned-authority/negative-g-socket-type-lint.patch.txt:5: trailing whitespace.
++ 
+docs/technical/phase6/evidence-6.2c-final/negative-pre-reporting/negative-f-socket-method-lint.patch.txt:5: trailing whitespace.
++ 
+docs/technical/phase6/evidence-6.2c-final/negative-pre-reporting/negative-g-socket-type-lint.patch.txt:5: trailing whitespace.
++ 
+docs/technical/phase6/evidence-6.2c-final/owned-authority-wire.txt:21: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-dispatch-reporting/fault-final.txt:352: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-dispatch-reporting/fixed-wal-final.txt:17: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-dispatch-reporting/golden-mysql-final.txt:28: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-dispatch-reporting/golden-pg-final.txt:68: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-dispatch-reporting/historical-final.txt:18: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-dispatch-reporting/live-transport-final.txt:449: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-dispatch-reporting/mysql-final.txt:863: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-dispatch-reporting/trybuild-rust195-audit.txt:25: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-dispatch-reporting/trybuild-rust195-policy.txt:31: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-dispatch-reporting/trybuild-rust195-protocol.txt:51: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-dispatch-reporting/workspace-final.txt:1635: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-handshake-seq-observation/fault-final.txt:356: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-handshake-seq-observation/fixed-wal-final.txt:17: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-handshake-seq-observation/golden-mysql-final.txt:28: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-handshake-seq-observation/golden-pg-final.txt:68: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-handshake-seq-observation/historical-final.txt:18: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-handshake-seq-observation/live-transport-final.txt:461: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-handshake-seq-observation/mysql-final.txt:867: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-handshake-seq-observation/trybuild-rust195-audit.txt:25: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-handshake-seq-observation/trybuild-rust195-policy.txt:31: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-handshake-seq-observation/trybuild-rust195-protocol.txt:53: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-handshake-seq-observation/workspace-final.txt:1654: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-owned-authority/fault-final.txt:352: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-owned-authority/fixed-wal-final.txt:17: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-owned-authority/golden-mysql-final.txt:28: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-owned-authority/golden-pg-final.txt:68: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-owned-authority/historical-final.txt:18: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-owned-authority/live-transport-final.txt:465: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-owned-authority/mysql-final.txt:863: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-owned-authority/trybuild-rust195-audit.txt:25: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-owned-authority/trybuild-rust195-policy.txt:31: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-owned-authority/trybuild-rust195-protocol.txt:51: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/pre-owned-authority/workspace-final.txt:1650: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/staged-raw-whitespace.txt:12: trailing whitespace.
+++ 
+docs/technical/phase6/evidence-6.2c-final/staged-raw-whitespace.txt:14: trailing whitespace.
+++ 
+docs/technical/phase6/evidence-6.2c-final/staged-raw-whitespace.txt:16: trailing whitespace.
+++ 
+docs/technical/phase6/evidence-6.2c-final/staged-raw-whitespace.txt:18: trailing whitespace.
+++ 
+docs/technical/phase6/evidence-6.2c-final/staged-raw-whitespace.txt:20: trailing whitespace.
+++ 
+docs/technical/phase6/evidence-6.2c-final/staged-raw-whitespace.txt:22: trailing whitespace.
+++ 
+docs/technical/phase6/evidence-6.2c-final/staged-raw-whitespace.txt:54: trailing whitespace.
+++G1 RAW PyMySQL PREFERRED must resolve (connect or fail) through tap, stdout: 
+docs/technical/phase6/evidence-6.2c-final/trybuild-authority-snapshots.txt:60: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/trybuild-flush-snapshot.txt:34: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/trybuild-rust195-audit.txt:25: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/trybuild-rust195-policy.txt:31: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/trybuild-rust195-protocol.txt:53: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/unused-approval-cancel.txt:32: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/upstream-write-fault.txt:32: new blank line at EOF.
+docs/technical/phase6/evidence-6.2c-final/workspace-final-environment.txt:883: trailing whitespace.
++G1 RAW PyMySQL PREFERRED must resolve (connect or fail) through tap, stdout: 
+docs/technical/phase6/evidence-6.2c-final/workspace-final.txt:1654: new blank line at EOF.

@@ -1,0 +1,3 @@
+docker: Error response from daemon: Conflict. The container name "/axis-612-mysql-3307" is already in use by container "67a7f4965e19229e508e3abb29dff691e15ae551b70d2da5348060c536470a8b". You have to remove (or rename) that container to be able to reuse that name.
+
+Run 'docker run --help' for more information

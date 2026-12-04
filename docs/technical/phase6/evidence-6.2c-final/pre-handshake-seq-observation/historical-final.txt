@@ -1,0 +1,18 @@
+$ cargo test --test audit_historical_fixture -- --nocapture
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.08s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/audit_historical_fixture.rs (target/debug/build/varux-db-guard/5a85c9964daaddd4/out/audit_historical_fixture-5a85c9964daaddd4)
+
+running 3 tests
+historical_one_byte_rejected offset=298 code=event_hash_mismatch line=1
+test historical_v0_rejects_one_changed_actor_byte ... ok
+historical_one_byte_rejected offset=1176 code=signature_verification_failed line=1
+test historical_v0_rejects_one_changed_signature_byte ... ok
+historical_verified_events=24 signing_epochs=2 last_event_hash=b73d6b132968309e1ffb088da4e4e9a101c2fdeb07b9570fe02acfbb3f03b8e0
+test historical_v0_from_unmodified_42af561_verifies_across_two_signing_epochs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+

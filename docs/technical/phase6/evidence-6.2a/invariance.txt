@@ -1,0 +1,6 @@
+PG generator output byte_equal=True
+PG before sha256=1b22044dcb5434a1f25ec245cb8ca7d4b37e226b2c6467f94a9b3e0fddc842df
+PG after sha256=1b22044dcb5434a1f25ec245cb8ca7d4b37e226b2c6467f94a9b3e0fddc842df
+PG effective_policy_id before=['67c5c353263984e412b964cc7334c20bfbf4cb879abb2d9da85e120a8b31cfd9']
+PG effective_policy_id after=['67c5c353263984e412b964cc7334c20bfbf4cb879abb2d9da85e120a8b31cfd9']
+Version constants, version-source hashes and PG corpus hash: before==after

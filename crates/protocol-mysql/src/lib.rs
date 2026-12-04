@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+#![deny(clippy::disallowed_methods, clippy::disallowed_types)]
 //! protocol-mysql - AXIS MySQL Phase A Wire Observer
 //! Transparent relay + parallel decode-log tap.
 //! Phase A has no policy/enforcement, only observation.
@@ -18,6 +20,7 @@ pub mod effects;
 pub mod engine_metadata;
 pub mod engine_safety;
 pub mod error;
+mod execution_gate;
 pub mod framing;
 pub mod implicit_commit;
 pub mod observed_event;
@@ -70,7 +73,8 @@ pub use tap::{
     TapConfig, TapSessionLinks,
 };
 pub use tls::{TapTlsConfig, TapTlsSpec, TlsConfigError};
-pub use tls_stream::{ClientStream, UpstreamStream};
+pub use tls_stream::ClientStream;
+pub mod upstream_channel;
 pub use tokenizer::split_mysql_statements;
 
 /// Crate-level version for evidence (audit)
@@ -78,3 +82,5 @@ pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");
 #[cfg(test)]
 #[path = "../tests/support/mod.rs"]
 mod test_support;
+
+pub mod mysql_signed_audit;

@@ -1,0 +1,481 @@
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.21s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/gate_ui.rs (target/debug/build/protocol-mysql/00bee7ef363221be/out/gate_ui-00bee7ef363221be)
+
+running 1 test
+   Compiling libc v0.2.191
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling pkg-config v0.3.34
+   Compiling memchr v2.8.3
+   Compiling bytes v1.12.2
+   Compiling smallvec v1.16.6
+   Compiling typenum v1.20.1
+   Compiling log v0.4.35
+   Compiling pin-project-lite v0.2.18
+   Compiling vcpkg v0.2.15
+   Compiling parking_lot_core v0.9.12
+   Compiling scopeguard v1.2.0
+   Compiling serde_core v1.0.229
+   Compiling futures-core v0.3.34
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling lock_api v0.4.14
+   Compiling stable_deref_trait v1.2.1
+   Compiling num-traits v0.2.19
+   Compiling futures-sink v0.3.34
+   Compiling fs_extra v1.3.0
+   Compiling rand_core v0.10.1
+   Compiling getrandom v0.4.3
+   Compiling glob v0.3.4
+   Compiling cfg-if v1.0.5
+   Compiling bitflags v2.13.2
+   Compiling once_cell v1.21.4
+   Compiling futures-io v0.3.34
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling dunce v1.0.5
+   Compiling percent-encoding v2.3.2
+   Compiling regex-syntax v0.8.12
+   Compiling equivalent v1.0.3
+   Compiling minimal-lexical v0.2.1
+   Compiling hashbrown v0.17.2
+   Compiling clang-sys v1.9.1
+   Compiling serde_json v1.0.154
+   Compiling anyhow v1.0.105
+   Compiling cmov v0.5.4
+   Compiling tracing-core v0.1.36
+   Compiling hybrid-array v0.4.15
+   Compiling libloading v0.8.9
+   Compiling const-oid v0.10.3
+   Compiling ctutils v0.4.8
+   Compiling utf_types v1.0.0
+   Compiling base64 v0.22.1
+   Compiling either v1.19.0
+   Compiling writeable v0.6.4
+   Compiling untrusted v0.9.0
+   Compiling litemap v0.8.3
+   Compiling time-core v0.1.9
+   Compiling utf8_iter v1.1.0
+   Compiling indexmap v2.14.2
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling nom v7.1.3
+   Compiling icu_properties_data v2.4.0
+   Compiling num-conv v0.2.2
+   Compiling icu_normalizer_data v2.4.0
+   Compiling cpufeatures v0.3.1
+   Compiling aws-lc-rs v1.19.0
+   Compiling generic-array v0.14.7
+   Compiling jobserver v0.1.35
+   Compiling errno v0.3.15
+   Compiling getrandom v0.2.17
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling cc v1.12.0
+   Compiling signal-hook-registry v1.4.8
+   Compiling parking_lot v0.12.5
+   Compiling time-macros v0.2.32
+   Compiling http v1.5.0
+   Compiling deranged v0.5.9
+   Compiling digest v0.11.3
+   Compiling zerocopy v0.8.66
+   Compiling regex-automata v0.4.19
+   Compiling powerfmt v0.2.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling itertools v0.14.0
+   Compiling num-integer v0.1.47
+   Compiling byteorder v1.5.0
+   Compiling http-body v1.1.0
+   Compiling cmake v0.1.58
+   Compiling subtle v2.6.1
+   Compiling heck v0.5.0
+   Compiling cexpr v0.6.0
+   Compiling crc32fast v1.5.6
+   Compiling prettyplease v0.2.37
+   Compiling rustversion v1.0.23
+   Compiling foldhash v0.2.0
+   Compiling tinyvec v1.13.3
+   Compiling num-bigint v0.4.8
+   Compiling block-buffer v0.10.4
+   Compiling unicode-normalization v0.1.26
+   Compiling crypto-common v0.1.7
+   Compiling form_urlencoded v1.2.3
+   Compiling aho-corasick v1.1.5
+   Compiling futures-channel v0.3.34
+   Compiling tower-service v0.3.3
+   Compiling time v0.3.55
+   Compiling regex v1.13.2
+   Compiling rustix v0.38.44
+   Compiling synstructure v0.14.0
+   Compiling rustix v1.1.6
+   Compiling bindgen v0.73.2
+   Compiling httparse v1.10.1
+   Compiling rustls v0.23.46
+   Compiling strsim v0.11.1
+   Compiling fnv v1.0.7
+   Compiling ident_case v1.0.1
+   Compiling frunk_core v0.5.0
+   Compiling winnow v1.0.5
+   Compiling ring v0.17.14
+   Compiling aws-lc-sys v0.47.0
+   Compiling openssl-sys v0.9.118
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling libz-sys v1.1.33
+   Compiling darling_core v0.20.11
+   Compiling digest v0.10.7
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling frunk_proc_macro_helpers v0.1.5
+   Compiling uuid v1.29.3
+   Compiling sha2 v0.11.2
+   Compiling rand_core v0.6.4
+   Compiling chacha20 v0.10.2
+   Compiling try-lock v0.2.5
+   Compiling base64 v0.23.1
+   Compiling openssl v0.10.82
+   Compiling crossbeam-epoch v0.9.21
+   Compiling radium v0.7.0
+   Compiling zstd-safe v7.4.2
+   Compiling linux-raw-sys v0.4.15
+   Compiling libm v0.2.16
+   Compiling zeroize_derive v1.5.0
+   Compiling tracing-attributes v0.1.31
+   Compiling thiserror-impl v1.0.69
+   Compiling prost-derive v0.13.5
+   Compiling rustc-hash v2.1.3
+   Compiling unicode-bidi v0.3.18
+   Compiling linux-raw-sys v0.12.1
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling ppv-lite86 v0.2.21
+   Compiling foreign-types-shared v0.1.1
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling tokio-macros v2.7.2
+   Compiling zerovec-derive v0.11.7
+   Compiling zeroize v1.9.2
+   Compiling futures-macro v0.3.34
+   Compiling serde_derive v1.0.229
+   Compiling displaydoc v0.2.7
+   Compiling rustls-pki-types v1.16.0
+   Compiling tokio v1.54.1
+   Compiling async-trait v0.1.92
+   Compiling futures-util v0.3.34
+   Compiling thiserror v2.0.21
+   Compiling unicode-properties v0.1.5
+   Compiling darling_macro v0.20.11
+   Compiling tracing v0.1.44
+   Compiling thiserror v1.0.69
+   Compiling stringprep v0.1.5
+   Compiling rand_chacha v0.3.1
+   Compiling foreign-types v0.3.2
+   Compiling thiserror-impl v2.0.21
+   Compiling toml_edit v0.25.21+spec-1.1.0
+   Compiling zerofrom v0.1.8
+   Compiling prost v0.13.5
+   Compiling yoke v0.8.4
+   Compiling openssl-macros v0.1.1
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling rand v0.10.4
+   Compiling want v0.3.2
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_locale_core v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling md-5 v0.11.0
+   Compiling hmac v0.13.0
+   Compiling subprocess v0.2.15
+   Compiling sync_wrapper v1.0.2
+   Compiling proc-macro-error-attr2 v2.0.0
+   Compiling bigdecimal v0.4.11
+   Compiling icu_provider v2.4.0
+   Compiling fallible-iterator v0.2.0
+   Compiling tower-layer v0.3.3
+   Compiling httpdate v1.0.3
+   Compiling rust_decimal v1.43.0
+   Compiling bindgen v0.66.1
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling lazy_static v1.5.1
+   Compiling crossbeam-deque v0.8.8
+   Compiling fixedbitset v0.5.9
+   Compiling semver v1.0.28
+   Compiling home v0.5.12
+   Compiling tap v1.0.1
+   Compiling fastrand v2.5.0
+   Compiling zlib-rs v0.6.9
+   Compiling native-tls v0.2.18
+   Compiling atomic-waker v1.1.2
+   Compiling siphasher v1.0.4
+   Compiling tempfile v3.27.0
+   Compiling petgraph v0.7.1
+   Compiling rustc_version v0.4.1
+   Compiling wyz v0.5.1
+   Compiling serde v1.0.229
+   Compiling phf_shared v0.13.1
+   Compiling which v4.4.2
+   Compiling postgres-protocol v0.6.12
+   Compiling proc-macro-error2 v2.0.1
+   Compiling proc-macro-crate v3.5.0
+   Compiling prost-types v0.13.5
+   Compiling rand v0.8.8
+   Compiling darling v0.20.11
+   Compiling frunk_proc_macros v0.1.5
+   Compiling idna_adapter v1.2.2
+   Compiling der_derive v0.7.3
+   Compiling idna v1.1.0
+   Compiling frunk_derives v0.4.4
+   Compiling sha2 v0.10.9
+   Compiling url v2.5.9
+   Compiling tokio-util v0.7.20
+   Compiling hyper v1.13.0
+   Compiling pem v3.0.6
+   Compiling termcolor v1.4.1
+   Compiling frunk_core v0.4.4
+   Compiling funty v2.0.0
+   Compiling rustc-hash v1.1.0
+   Compiling shlex v1.3.0
+   Compiling arrayvec v0.7.9
+   Compiling multimap v0.10.1
+   Compiling flagset v0.4.7
+   Compiling lazycell v1.3.0
+   Compiling allocator-api2 v0.2.22
+   Compiling const-oid v0.9.6
+   Compiling openssl-probe v0.2.2
+   Compiling ipnet v2.12.3
+   Compiling foldhash v0.1.5
+   Compiling peeking_take_while v0.1.2
+   Compiling mysql-common-derive v0.31.2
+   Compiling hashbrown v0.15.5
+   Compiling bitvec v1.1.1
+   Compiling hyper-util v0.1.21
+   Compiling flate2 v1.1.11
+   Compiling frunk v0.4.4
+   Compiling der v0.7.10
+   Compiling prost-build v0.13.5
+   Compiling chrono v0.4.45
+   Compiling tower v0.5.3
+   Compiling postgres-types v0.2.14
+   Compiling simple_asn1 v0.6.4
+   Compiling curve25519-dalek v5.1.0
+   Compiling phf v0.13.1
+   Compiling pin-project-internal v1.2.0
+   Compiling sha1 v0.10.7
+   Compiling constant_time_eq v0.6.2
+   Compiling libsqlite3-sys v0.40.0
+   Compiling crossbeam-channel v0.5.17
+   Compiling crossbeam-queue v0.3.14
+   Compiling http-body-util v0.1.5
+   Compiling whoami v2.1.3
+   Compiling btoi v0.4.3
+   Compiling saturating v0.1.0
+   Compiling base64 v0.21.7
+   Compiling static_assertions v1.1.0
+   Compiling ryu v1.0.23
+   Compiling twox-hash v1.6.3
+   Compiling tokio-postgres v0.7.18
+   Compiling axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+   Compiling crossbeam v0.8.5
+   Compiling serde_urlencoded v0.7.1
+   Compiling jsonwebtoken v9.3.1
+   Compiling spki v0.7.3
+   Compiling tokio-native-tls v0.3.1
+   Compiling lru v0.12.5
+   Compiling keyed_priority_queue v0.4.2
+   Compiling webpki-roots v1.0.12
+   Compiling sqlparser_derive v0.3.0
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling socket2 v0.5.10
+   Compiling signature v3.0.0
+   Compiling mime v0.3.18
+   Compiling bumpalo v3.20.4
+   Compiling simd-adler32 v0.3.10
+   Compiling itertools v0.10.5
+   Compiling pin-project v1.2.0
+   Compiling sqlparser v0.53.0
+   Compiling zopfli v0.8.4
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling axum-core v0.4.5
+   Compiling ed25519 v3.0.0
+   Compiling x509-cert v0.2.5
+   Compiling tower-http v0.6.11
+   Compiling axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
+   Compiling zstd v0.13.6
+   Compiling bb8 v0.8.6
+   Compiling mysql_common v0.32.4
+   Compiling sharded-slab v0.1.7
+   Compiling matchers v0.2.0
+   Compiling axum-macros v0.4.2
+   Compiling hashlink v0.12.2
+   Compiling serde_path_to_error v0.1.20
+   Compiling tracing-log v0.2.0
+   Compiling thread_local v1.1.10
+   Compiling fallible-iterator v0.3.0
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling nu-ansi-term v0.50.3
+   Compiling typed-path v0.13.0
+   Compiling unicode-script v0.5.9
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling matchit v0.7.3
+   Compiling tracing-subscriber v0.3.23
+   Compiling unicode-security v0.1.3
+   Compiling ed25519-dalek v3.0.0
+   Compiling bb8-postgres v0.8.1
+   Compiling pem v4.0.0
+   Compiling yasna v0.6.0
+   Compiling dotenvy v0.15.7
+   Compiling zip v9.9.0
+   Compiling rcgen v0.14.10
+   Compiling axum v0.7.9
+   Compiling pg_query v6.2.1
+   Compiling mysql_async v0.34.2
+   Compiling rusqlite v0.43.0
+   Compiling rustls-webpki v0.103.17
+test upstream_transport_and_typestate_are_sealed has been running for over 60 seconds
+   Compiling tokio-rustls v0.26.6
+   Compiling hyper-rustls v0.27.10
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling tokio-postgres-rustls v0.14.0
+   Compiling reqwest v0.12.28
+   Compiling protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 33s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+
+
+test tests/ui/channel/command_tls.rs [should fail to compile] ... wip
+
+NOTE: writing the following output to `tests/ui/channel/command_tls.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0599]: no method named `upgrade_tls` found for struct `UpstreamChannel<protocol_mysql::upstream_channel::Command>` in the current scope
+ --> tests/ui/channel/command_tls.rs:2:119
+  |
+2 | ... { let _ = channel.upgrade_tls(reader, tls).await; }
+  |                       ^^^^^^^^^^^ method not found in `UpstreamChannel<protocol_mysql::upstream_channel::Command>`
+  |
+  = note: the method was found for `UpstreamChannel<protocol_mysql::upstream_channel::Handshake>`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/channel/deref.rs [should fail to compile] ... wip
+
+NOTE: writing the following output to `tests/ui/channel/deref.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0614]: type `UpstreamChannel<protocol_mysql::upstream_channel::Command>` cannot be dereferenced
+ --> tests/ui/channel/deref.rs:2:60
+  |
+2 | fn forbidden(channel: UpstreamChannel<Command>) { let _ = &*channel; }
+  |                                                            ^^^^^^^^ can't be dereferenced
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/channel/external_write.rs [should fail to compile] ... wip
+
+NOTE: writing the following output to `tests/ui/channel/external_write.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0599]: the method `write_all` exists for struct `UpstreamChannel<protocol_mysql::upstream_channel::Command>`, but its trait bounds were not satisfied
+ --> tests/ui/channel/external_write.rs:3:69
+  |
+3 | async fn forbidden(mut channel: UpstreamChannel<Command>) { channel.write_all(b"bypass").await.unwrap(); }
+  |                                                                     ^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
+  |
+ ::: src/upstream_channel.rs
+  |
+  | pub struct UpstreamChannel<State> {
+  | --------------------------------- doesn't satisfy `_: AsyncWriteExt` or `_: AsyncWrite`
+  |
+  = note: the following trait bounds were not satisfied:
+          `UpstreamChannel<protocol_mysql::upstream_channel::Command>: AsyncWrite`
+          which is required by `UpstreamChannel<protocol_mysql::upstream_channel::Command>: AsyncWriteExt`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/channel/get_mut.rs [should fail to compile] ... wip
+
+NOTE: writing the following output to `tests/ui/channel/get_mut.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0599]: no method named `get_mut` found for struct `UpstreamChannel<State>` in the current scope
+ --> tests/ui/channel/get_mut.rs:2:73
+  |
+2 | fn forbidden(mut channel: UpstreamChannel<Handshake>) { let _ = channel.get_mut(); }
+  |                                                                         ^^^^^^^ method not found in `UpstreamChannel<protocol_mysql::upstream_channel::Handshake>`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/channel/handshake_permit.rs [should fail to compile] ... wip
+
+NOTE: writing the following output to `tests/ui/channel/handshake_permit.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0599]: no method named `send_permitted` found for struct `UpstreamChannel<protocol_mysql::upstream_channel::Handshake>` in the current scope
+ --> tests/ui/channel/handshake_permit.rs:3:96
+  |
+3 | async fn forbidden(mut channel: UpstreamChannel<Handshake>, permit: ExecutionPermit) { channel.send_permitted(permit).await.unwrap(); }
+  |                                                                                                ^^^^^^^^^^^^^^ method not found in `UpstreamChannel<protocol_mysql::upstream_channel::Handshake>`
+  |
+  = note: the method was found for `UpstreamChannel<protocol_mysql::upstream_channel::Command>`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/channel/into_inner.rs [should fail to compile] ... wip
+
+NOTE: writing the following output to `tests/ui/channel/into_inner.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0599]: no method named `into_inner` found for struct `UpstreamChannel<State>` in the current scope
+ --> tests/ui/channel/into_inner.rs:2:67
+  |
+2 | fn forbidden(channel: UpstreamChannel<Command>) { let _ = channel.into_inner(); }
+  |                                                                   ^^^^^^^^^^ method not found in `UpstreamChannel<protocol_mysql::upstream_channel::Command>`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/channel/private_stream.rs [should fail to compile] ... wip
+
+NOTE: writing the following output to `tests/ui/channel/private_stream.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0603]: enum `UpstreamStream` is private
+ --> tests/ui/channel/private_stream.rs:1:39
+  |
+1 | use protocol_mysql::upstream_channel::UpstreamStream;
+  |                                       ^^^^^^^^^^^^^^ private enum
+  |
+note: the enum `UpstreamStream` is defined here
+ --> src/upstream_channel.rs
+  |
+  | enum UpstreamStream {
+  | ^^^^^^^^^^^^^^^^^^^
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/channel/private_writer.rs [should fail to compile] ... wip
+
+NOTE: writing the following output to `tests/ui/channel/private_writer.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0603]: type alias `UpstreamWriteHalf` is private
+ --> tests/ui/channel/private_writer.rs:1:39
+  |
+1 | use protocol_mysql::upstream_channel::UpstreamWriteHalf;
+  |                                       ^^^^^^^^^^^^^^^^^ private type alias
+  |
+note: the type alias `UpstreamWriteHalf` is defined here
+ --> src/upstream_channel.rs
+  |
+  | type UpstreamWriteHalf = WriteHalf<UpstreamStream>;
+  | ^^^^^^^^^^^^^^^^^^^^^^
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/channel/reader_unsplit.rs [should fail to compile] ... wip
+
+NOTE: writing the following output to `tests/ui/channel/reader_unsplit.stderr`.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0599]: no method named `unsplit` found for struct `UpstreamReadHalf` in the current scope
+ --> tests/ui/channel/reader_unsplit.rs:2:94
+  |
+2 | fn forbidden(reader: UpstreamReadHalf, channel: UpstreamChannel<Handshake>) { let _ = reader.unsplit(channel); }
+  |                                                                                              ^^^^^^^ method not found in `UpstreamReadHalf`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/channel_pass/transitions.rs [should pass] ... ok
+
+
+test upstream_transport_and_typestate_are_sealed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 98.19s
+
+exit=0

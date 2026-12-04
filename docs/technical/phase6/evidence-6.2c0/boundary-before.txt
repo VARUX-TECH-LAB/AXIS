@@ -1,0 +1,203 @@
+src/session/types.rs:3:use crate::policy::types::{DecisionClassification, RiskLevel};
+src/session/types.rs:5:pub use axis_contract::{PreparedCommandType, PreparedStatementContext};
+src/session/types.rs:8:pub struct PreparedStatementRecord {
+src/session/types.rs:27:impl PreparedStatementRecord {
+src/audit/signing.rs:5:#[cfg(test)]
+src/audit/signing.rs:17:pub const AUDIT_EPOCH_SCHEMA: &str = "axis.audit.signing_epoch.v1";
+src/audit/signing.rs:18:pub const AUDIT_SIGNATURE_ALGORITHM: &str = "ed25519";
+src/audit/signing.rs:19:pub const EPOCH_LOG_FILE_NAME: &str = "epochs.log";
+src/audit/signing.rs:22:#[cfg(test)]
+src/audit/signing.rs:25:#[cfg(test)]
+src/audit/signing.rs:26:pub fn fail_next_epoch_sync_for_wal_path_for_tests(wal_path: &Path) {
+src/audit/signing.rs:36:struct EvidencePrivateKeyFile {
+src/audit/signing.rs:46:pub struct KeyEpoch {
+src/audit/signing.rs:53:pub struct AuditSigner {
+src/audit/signing.rs:59:struct EpochRecord {
+src/audit/signing.rs:67:impl AuditSigner {
+src/audit/signing.rs:93:            super::crash_test_hooks::pause_if_armed(super::crash_test_hooks::CrashBoundary::C02)
+src/audit/signing.rs:143:pub fn epoch_log_path_for_wal(wal_path: &Path) -> PathBuf {
+src/audit/signing.rs:151:pub fn load_epoch_log(path: &Path) -> anyhow::Result<Vec<KeyEpoch>> {
+src/audit/signing.rs:208:pub fn verify_audit_event_signature(
+src/audit/signing.rs:239:pub fn verify_checkpoint_signature(
+src/audit/signing.rs:269:pub fn canonical_audit_signature_payload(
+src/audit/signing.rs:288:pub fn canonical_checkpoint_signature_payload(
+src/audit/signing.rs:302:pub fn timestamp_unix_nanos(timestamp: &str) -> anyhow::Result<i64> {
+src/audit/signing.rs:310:fn append_epoch_record(path: &Path, epoch: &KeyEpoch) -> anyhow::Result<()> {
+src/audit/signing.rs:344:    super::crash_test_hooks::pause_if_armed(super::crash_test_hooks::CrashBoundary::C01)
+src/audit/signing.rs:350:fn sync_epoch_record(file: &File, _path: &Path) -> anyhow::Result<()> {
+src/audit/signing.rs:366:fn load_private_signing_key(path: &Path) -> anyhow::Result<SigningKey> {
+src/audit/signing.rs:390:fn decode_b64_32(value: &str, reason: &'static str) -> anyhow::Result<[u8; 32]> {
+src/audit/signing.rs:400:fn decode_hex_32(value: &str, reason: &'static str) -> anyhow::Result<[u8; 32]> {
+src/audit/signing.rs:413:#[cfg(unix)]
+src/audit/signing.rs:414:fn validate_private_key_permissions(path: &Path) -> anyhow::Result<()> {
+src/audit/signing.rs:425:#[cfg(windows)]
+src/audit/signing.rs:426:fn validate_private_key_permissions(path: &Path) -> anyhow::Result<()> {
+src/audit/signing.rs:436:#[cfg(all(not(unix), not(windows)))]
+src/audit/signing.rs:437:fn validate_private_key_permissions(path: &Path) -> anyhow::Result<()> {
+src/audit/logger.rs:4:#[cfg(test)]
+src/audit/logger.rs:16:use crate::gate::classifier::{
+src/audit/logger.rs:20:use crate::gate::types::{ActorType, RequestContext};
+src/audit/logger.rs:21:use crate::policy::effective_policy::active_pg_effective_policy_id;
+src/audit/logger.rs:22:use crate::policy::evaluator::EvaluationResult;
+src/audit/logger.rs:23:use crate::policy::manifest::ActivePolicyMetadata;
+src/audit/logger.rs:24:use crate::policy::types::{Decision, DecisionClassification, DecisionExplain, RiskLevel};
+src/audit/logger.rs:25:use crate::session::types::PreparedStatementContext;
+src/audit/logger.rs:27:use super::checkpoint::{CheckpointConfig, CheckpointRuntime, SignedCheckpoint};
+src/audit/logger.rs:28:use super::signing::{timestamp_unix_nanos, AuditSigner};
+src/audit/logger.rs:30:pub const AUDIT_STORAGE_UNAVAILABLE: &str = "audit_storage_unavailable";
+src/audit/logger.rs:31:pub const AUDIT_STORAGE_CORRUPT: &str = "audit_storage_corrupt";
+src/audit/logger.rs:32:pub const EXECUTION_RESULT_UNKNOWN: &str = "execution_result_unknown";
+src/audit/logger.rs:33:pub const EXECUTION_CONFIRMED_EVIDENCE_FAILED: &str = "execution_confirmed_evidence_failed";
+src/audit/logger.rs:34:pub const RESULT_EVIDENCE_COMMIT_FAILED: &str = "result_evidence_commit_failed";
+src/audit/logger.rs:38:pub enum AuditEventType {
+src/audit/logger.rs:134:pub struct AuditEvent<P = Value> {
+src/audit/logger.rs:200:pub struct SqlEvidence {
+src/audit/logger.rs:209:struct AuditState {
+src/audit/logger.rs:218:pub struct AuditRuntimeSnapshot {
+src/audit/logger.rs:226:pub enum ProjectionHealth {
+src/audit/logger.rs:234:pub enum AuditIntegrityHealth {
+src/audit/logger.rs:240:pub struct AuditIntegrityFailure {
+src/audit/logger.rs:249:pub struct AuditIntegritySnapshot {
+src/audit/logger.rs:254:struct AuditIntegrityState {
+src/audit/logger.rs:259:pub struct AuditLogger {
+src/audit/logger.rs:275:impl AuditLogger {
+src/audit/logger.rs:577:        super::crash_test_hooks::pause_if_armed(super::crash_test_hooks::CrashBoundary::C03)
+src/audit/logger.rs:592:        super::crash_test_hooks::pause_if_armed(super::crash_test_hooks::CrashBoundary::C04)
+src/audit/logger.rs:601:        super::crash_test_hooks::pause_if_armed(super::crash_test_hooks::CrashBoundary::C05)
+src/audit/logger.rs:636:            super::crash_test_hooks::pause_if_armed(super::crash_test_hooks::CrashBoundary::C07)
+src/audit/logger.rs:725:pub fn compute_audit_event_hash<P: Serialize + Clone>(
+src/audit/logger.rs:737:pub fn redact_sql_for_evidence(sql: &str) -> String {
+src/audit/logger.rs:741:fn ensure_audit_path_writable(path: &Path) -> anyhow::Result<()> {
+src/audit/logger.rs:806:fn load_last_audit_state(path: &Path) -> anyhow::Result<(Option<String>, u64)> {
+src/audit/logger.rs:855:fn load_last_wal_record_hash(path: &Path) -> anyhow::Result<Option<String>> {
+src/audit/logger.rs:875:fn read_last_non_empty_line(path: &Path) -> anyhow::Result<Option<String>> {
+src/audit/logger.rs:923:fn validate_wal_record(
+src/audit/logger.rs:942:fn validate_wal_record_hash(line: &str, line_number: usize) -> anyhow::Result<Option<String>> {
+src/audit/logger.rs:946:fn validate_wal_record_parts(
+src/audit/logger.rs:1039:fn initialize_projection_path(path: Option<&Path>) -> ProjectionHealth {
+src/audit/logger.rs:1061:fn append_projection_line(path: &Path, json: &str) -> anyhow::Result<()> {
+src/audit/logger.rs:1074:fn display_hash(hash: Option<&str>) -> &str {
+src/audit/logger.rs:1078:fn display_optional_path(path: Option<&Path>) -> String {
+src/audit/logger.rs:1083:pub fn request_received_event(context: &RequestContext) -> AuditEvent {
+src/audit/logger.rs:1125:pub fn policy_loaded_event(metadata: &ActivePolicyMetadata) -> AuditEvent {
+src/audit/logger.rs:1159:pub fn policy_activation_failed_event(
+src/audit/logger.rs:1188:pub fn policy_dry_run_passed_event(
+src/audit/logger.rs:1222:pub fn decision_made_event(context: &RequestContext, evaluation: &EvaluationResult) -> AuditEvent {
+src/audit/logger.rs:1240:fn policy_audit_context(env: &str, sql: impl Into<String>) -> RequestContext {
+src/audit/logger.rs:1244:fn system_audit_context(env: &str, sql: impl Into<String>, risk_signal: &str) -> RequestContext {
+src/audit/logger.rs:1272:pub fn pg_hba_drift_detected_event(env: &str, payload: Value) -> AuditEvent {
+src/audit/logger.rs:1295:pub fn approval_expired_full_sql_unavailable_event(
+src/audit/logger.rs:1296:    expired: &[crate::approval::store::FullSqlUnavailableMigrationEntry],
+src/audit/logger.rs:1329:pub fn checkpoint_anchor_failed_event(
+src/audit/logger.rs:1378:pub fn approval_requested_event(
+src/audit/logger.rs:1399:pub fn approval_created_event(
+src/audit/logger.rs:1427:pub fn approval_resolved_event(
+src/audit/logger.rs:1460:pub fn approval_resolved_state_event(
+src/audit/logger.rs:1498:pub fn approval_sql_revealed_event(
+src/audit/logger.rs:1525:pub fn approval_sql_reveal_denied_event(
+src/audit/logger.rs:1553:pub fn approval_retry_blocked_event(
+src/audit/logger.rs:1576:pub fn approval_execution_attempted_event(
+src/audit/logger.rs:1597:pub fn approval_execution_succeeded_event(
+src/audit/logger.rs:1620:pub fn approval_execution_failed_event(
+src/audit/logger.rs:1645:pub fn approval_stale_execution_event(
+src/audit/logger.rs:1671:pub fn query_executed_event(
+src/audit/logger.rs:1695:pub fn execution_failed_event(
+src/audit/logger.rs:1719:pub fn execution_unknown_event(
+src/audit/logger.rs:1742:pub fn query_blocked_event(
+src/audit/logger.rs:1770:pub fn response_sent_event(
+src/audit/logger.rs:1800:pub fn create_audit_event(
+src/audit/logger.rs:1890:#[cfg(test)]
+src/audit/logger.rs:1901:    use super::{
+src/audit/logger.rs:1905:    use crate::audit::signing::{
+src/audit/logger.rs:1908:    use crate::audit::verifier::test_support::{
+src/audit/logger.rs:1911:    use crate::audit::verifier::verify_audit_log;
+src/audit/checkpoint.rs:17:use super::logger::{checkpoint_anchor_failed_event, AuditLogger};
+src/audit/checkpoint.rs:18:use super::signing::{timestamp_unix_nanos, verify_checkpoint_signature, AuditSigner, KeyEpoch};
+src/audit/checkpoint.rs:20:pub const CHECKPOINT_SCHEMA: &str = "axis.audit.checkpoint.v1";
+src/audit/checkpoint.rs:21:pub const CHECKPOINT_RECEIPT_SCHEMA: &str = "axis.audit.anchor_receipt.v1";
+src/audit/checkpoint.rs:26:pub const DEFAULT_CHECKPOINT_MAX_BACKOFF_SECONDS: u64 = 60;
+src/audit/checkpoint.rs:29:pub struct CheckpointConfig {
+src/audit/checkpoint.rs:39:impl CheckpointConfig {
+src/audit/checkpoint.rs:46:pub struct SignedCheckpoint {
+src/audit/checkpoint.rs:56:pub struct AnchorReceipt {
+src/audit/checkpoint.rs:65:pub struct CheckpointRecord {
+src/audit/checkpoint.rs:72:pub struct AnchorError {
+src/audit/checkpoint.rs:77:impl std::fmt::Display for AnchorError {
+src/audit/checkpoint.rs:83:impl std::error::Error for AnchorError {}
+src/audit/checkpoint.rs:85:pub trait CheckpointAnchor: Send + Sync {
+src/audit/checkpoint.rs:90:pub struct FileReplicaAnchor {
+src/audit/checkpoint.rs:94:impl FileReplicaAnchor {
+src/audit/checkpoint.rs:100:impl CheckpointAnchor for FileReplicaAnchor {
+src/audit/checkpoint.rs:115:pub struct WebhookAnchor {
+src/audit/checkpoint.rs:121:impl WebhookAnchor {
+src/audit/checkpoint.rs:144:impl CheckpointAnchor for WebhookAnchor {
+src/audit/checkpoint.rs:183:pub struct CheckpointRuntime {
+src/audit/checkpoint.rs:196:struct CheckpointScheduleState {
+src/audit/checkpoint.rs:204:impl CheckpointRuntime {
+src/audit/checkpoint.rs:356:impl Drop for CheckpointRuntime {
+src/audit/checkpoint.rs:365:pub fn sign_checkpoint(
+src/audit/checkpoint.rs:383:pub fn append_checkpoint_record(
+src/audit/checkpoint.rs:418:    super::crash_test_hooks::pause_if_armed(super::crash_test_hooks::CrashBoundary::C06)
+src/audit/checkpoint.rs:423:pub fn load_checkpoint_records(path: &Path) -> anyhow::Result<Vec<CheckpointRecord>> {
+src/audit/checkpoint.rs:447:pub fn verify_checkpoint_record_signature(
+src/audit/checkpoint.rs:465:pub fn checkpoint_id(checkpoint: &SignedCheckpoint) -> String {
+src/audit/checkpoint.rs:469:fn build_anchors(config: &CheckpointConfig) -> anyhow::Result<Vec<Box<dyn CheckpointAnchor>>> {
+src/audit/checkpoint.rs:487:fn recover_last_checkpointed(config: &CheckpointConfig) -> anyhow::Result<Option<(u64, String)>> {
+src/audit/checkpoint.rs:504:fn validate_checkpoint_record(record: &CheckpointRecord) -> anyhow::Result<()> {
+src/audit/checkpoint.rs:514:fn validate_receipt(
+src/audit/checkpoint.rs:531:#[cfg(test)]
+src/audit/checkpoint.rs:533:    use super::super::signing::AuditSigner;
+src/audit/checkpoint.rs:534:    use super::*;
+src/audit/checkpoint.rs:549:        let epochs = super::super::signing::load_epoch_log(
+src/audit/checkpoint.rs:550:            &super::super::signing::epoch_log_path_for_wal(&wal),
+crates/axis-contract/src/effects.rs:5:use crate::{Decision, SqlTarget};
+crates/axis-contract/src/effects.rs:9:pub const IR_VERSION: &str = "2";
+crates/axis-contract/src/effects.rs:13:pub enum TargetKind {
+crates/axis-contract/src/effects.rs:30:pub struct Target {
+crates/axis-contract/src/effects.rs:37:impl Target {
+crates/axis-contract/src/effects.rs:68:pub enum Effect {
+crates/axis-contract/src/effects.rs:84:pub struct EffectPair {
+crates/axis-contract/src/effects.rs:91:pub enum UnknownReason {
+crates/axis-contract/src/effects.rs:111:pub enum UnknownSeverity {
+crates/axis-contract/src/effects.rs:118:pub struct Unknown {
+crates/axis-contract/src/effects.rs:125:pub enum EffectSource {
+crates/axis-contract/src/effects.rs:135:pub struct EffectSet {
+crates/axis-contract/src/effects.rs:142:struct EffectSetFields {
+crates/axis-contract/src/effects.rs:148:impl From<EffectSetFields> for EffectSet {
+crates/axis-contract/src/effects.rs:154:impl EffectSet {
+crates/axis-contract/src/effects.rs:233:#[cfg(test)]
+crates/axis-contract/src/effects.rs:235:    use super::*;
+src/audit/crash_test_hooks.rs:25:impl CrashBoundary {
+src/audit/crash_test_hooks.rs:50:fn is_selected(boundary: CrashBoundary, selected: Option<&OsStr>) -> bool {
+src/audit/crash_test_hooks.rs:54:fn pause_in_directory(boundary: CrashBoundary, directory: &Path) -> anyhow::Result<()> {
+src/audit/crash_test_hooks.rs:94:#[cfg(test)]
+src/audit/crash_test_hooks.rs:101:    use super::*;
+crates/axis-contract/src/lib.rs:11:pub use effects::*;
+crates/axis-contract/src/lib.rs:15:pub enum QueryType {
+crates/axis-contract/src/lib.rs:23:pub enum Operation {
+crates/axis-contract/src/lib.rs:33:impl Operation {
+crates/axis-contract/src/lib.rs:44:pub enum ScopeEstimate {
+crates/axis-contract/src/lib.rs:51:pub struct SqlTarget {
+crates/axis-contract/src/lib.rs:59:pub enum Decision {
+crates/axis-contract/src/lib.rs:66:impl Decision {
+crates/axis-contract/src/lib.rs:90:pub enum ActorType {
+crates/axis-contract/src/lib.rs:99:pub enum OperatingMode {
+crates/axis-contract/src/lib.rs:107:pub struct OperatingModeParseError {
+crates/axis-contract/src/lib.rs:111:impl std::fmt::Display for OperatingModeParseError {
+crates/axis-contract/src/lib.rs:117:impl std::error::Error for OperatingModeParseError {}
+crates/axis-contract/src/lib.rs:119:impl FromStr for OperatingMode {
+crates/axis-contract/src/lib.rs:137:pub enum RiskLevel {
+crates/axis-contract/src/lib.rs:146:pub struct DecisionClassification {
+crates/axis-contract/src/lib.rs:157:impl Default for DecisionClassification {
+crates/axis-contract/src/lib.rs:173:pub enum PreparedCommandType {
+crates/axis-contract/src/lib.rs:181:pub struct PreparedStatementContext {
+crates/axis-contract/src/lib.rs:199:impl PreparedStatementContext {
+crates/axis-contract/src/lib.rs:243:pub struct TrustedRequestContext {
+crates/axis-contract/src/lib.rs:261:pub struct TrustedIdentityConflict {
+crates/axis-contract/src/lib.rs:268:pub struct RequestContext<T = EffectSet> {
+crates/axis-contract/src/lib.rs:297:pub type LegacyRequestContext = RequestContext<SqlTarget>;
+crates/axis-contract/src/lib.rs:327:impl LegacyRequestContext {
+crates/axis-contract/src/lib.rs:342:pub struct ActivePolicyMetadata {
+crates/axis-contract/src/lib.rs:361:pub struct ActivePolicy<P> {
+crates/axis-contract/src/lib.rs:392:#[cfg(test)]
+crates/axis-contract/src/lib.rs:394:    use super::*;

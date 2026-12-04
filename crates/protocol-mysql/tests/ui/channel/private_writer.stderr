@@ -1,0 +1,11 @@
+error[E0603]: type alias `UpstreamWriteHalf` is private
+ --> tests/ui/channel/private_writer.rs:1:39
+  |
+1 | use protocol_mysql::upstream_channel::UpstreamWriteHalf;
+  |                                       ^^^^^^^^^^^^^^^^^ private type alias
+  |
+note: the type alias `UpstreamWriteHalf` is defined here
+ --> src/upstream_channel.rs
+  |
+  | type UpstreamWriteHalf = WriteHalf<UpstreamStream>;
+  | ^^^^^^^^^^^^^^^^^^^^^^

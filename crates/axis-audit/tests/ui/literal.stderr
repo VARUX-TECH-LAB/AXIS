@@ -1,0 +1,5 @@
+error[E0451]: fields `event_hash`, `wire_hash` and `session_id` of struct `ApprovalReceipt` are private
+ --> tests/ui/literal.rs:3:31
+  |
+3 |     let _ = ApprovalReceipt { event_hash: "event".into(), wire_hash: "wire".into(), session_id: "session".into() };
+  |                               ^^^^^^^^^^ private field    ^^^^^^^^^ private field   ^^^^^^^^^^ private field

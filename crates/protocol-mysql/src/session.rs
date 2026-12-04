@@ -163,11 +163,17 @@ pub fn parse_handshake_response(payload: &[u8]) -> Option<(u32, u8, Option<Strin
     let auth_len = if (caps & CLIENT_PLUGIN_AUTH_LENENC_CLIENT_DATA) != 0 {
         // lenenc
         let (len, consumed) = parse_lenenc(&payload[pos..])?;
-        pos += consumed + len;
+        pos = pos.checked_add(consumed)?.checked_add(len)?;
+        if pos > payload.len() {
+            return None;
+        }
         len
     } else if (caps & CLIENT_SECURE_CONNECTION) != 0 {
         let len = payload[pos] as usize;
-        pos += 1 + len;
+        pos = pos.checked_add(1)?.checked_add(len)?;
+        if pos > payload.len() {
+            return None;
+        }
         len
     } else {
         // auth data is null-terminated

@@ -1,0 +1,9 @@
+--- crates/protocol-mysql/src/lib.rs
++++ crates/protocol-mysql/src/lib.rs
+@@ -84,3 +84,6 @@
+ mod test_support;
+ 
+ pub mod mysql_signed_audit;
++
++#[allow(dead_code)]
++fn negative_socket_type(_: std::net::TcpStream) {}

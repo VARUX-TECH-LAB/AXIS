@@ -1,0 +1,5 @@
+error[E0599]: no associated function or constant named `new` found for struct `ApprovalReceipt` in the current scope
+ --> tests/ui/constructor.rs:3:30
+  |
+3 |     let _ = ApprovalReceipt::new("event".into(), "wire".into(), "session".into());
+  |                              ^^^ associated function or constant not found in `ApprovalReceipt`

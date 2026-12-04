@@ -1,0 +1,23 @@
+{
+  "added": [
+    "connection_state::tests::handshake_mint_requires_expected_turn_complete_shape_and_sequence",
+    "prepared_registry::tests::long_data_mint_requires_existing_authorized_prepare_without_consuming_failure_seq",
+    "tap::tests::cancelled_session_discloses_acknowledged_unused_receipt",
+    "tap::tests::decoder_error_closes_without_raw_relay",
+    "tap::tests::writer_fault_windows_preserve_forward_and_sequence_coverage",
+    "upstream_channel::tests::upstream_reset_after_consumption_never_reuses_sequence",
+    "seven_row_byte_conservation_gate",
+    "approval_commit_failure_and_late_timeout_never_forward_and_disclose_unused_approval",
+    "killed_run_child",
+    "real_frames_equal_all_four_permit_classes_and_consumed_sequences",
+    "sigkill_subprocess_is_prior_run_unclean",
+    "closing_flush_failure_never_writes_clean_close",
+    "concrete_flush_ack_is_required_and_clean_runs_do_not_look_unclean",
+    "dropped_decisions_preserve_exact_session_sequence_ranges",
+    "missing_clean_close_is_disclosed_with_unknown_coverage",
+    "start_failure_produces_no_run_or_clean_close"
+  ],
+  "removed": [
+    "upstream_channel::tests::legacy_sites_preserve_bytes_in_both_states_and_phase_transitions"
+  ]
+}

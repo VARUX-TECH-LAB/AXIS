@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use axis_identity::{mint_operator_identity_proof_for_test, OperatorIdentityProofError};
 use protocol_mysql::approval::{ApprovalGate, ApprovalOutcome, ApprovalReview};
-use protocol_mysql::audit_transport::{AuditCommit, MysqlAuditRecord, MysqlAuditSink};
+use protocol_mysql::audit_transport::{MysqlAuditRecord, MysqlAuditSink};
 use protocol_mysql::engine_metadata::EngineMetadataResolver;
 use protocol_mysql::tap::{relay_session_linked, TapConfig, TapSessionLinks};
 use serde_json::{json, Value};
@@ -23,7 +23,7 @@ use tokio::time::{sleep, timeout};
 use uuid::Uuid;
 use varux_db_guard::audit::evidence_package::write_evidence_keypair_files;
 use varux_db_guard::audit::logger::AuditLogger;
-use varux_db_guard::audit::mysql_transport::MysqlSignedAudit;
+use varux_db_guard::audit::mysql_transport::{new_signed_audit, MysqlSignedAudit};
 use varux_db_guard::audit::signing::epoch_log_path_for_wal;
 use varux_db_guard::audit::verifier::verify_audit_log_with_epochs;
 use varux_db_guard::security::operator_identity::verify_operator_identity_proof;
@@ -51,9 +51,6 @@ impl MysqlAuditSink for SessionSink {
             self.lost.fetch_add(1, Ordering::Relaxed);
         }
         result
-    }
-    fn commit(&self, event: protocol_mysql::AuditEvent) -> AuditCommit<'_> {
-        self.signed.commit(event)
     }
 }
 
@@ -238,10 +235,11 @@ async fn real_mysql_signed_transport_asymmetric_failure_and_recovery() {
         AuditLogger::with_projection_and_signing_key_path(&wal, None, &keys.private_key_path)
             .unwrap(),
     );
-    let audit = MysqlSignedAudit::new(logger, 1, Duration::from_secs(2));
+    let audit = new_signed_audit(logger, 1, Duration::from_secs(2));
     let (reviews, mut review_rx) = mpsc::channel::<ApprovalReview>(128);
     let mut config = TapConfig {
         audit_sink: Some(audit.clone()),
+        approval_writer: Some(audit.clone()),
         approval_review_tx: Some(reviews),
         log_events: false,
         ..Default::default()
@@ -281,6 +279,7 @@ async fn real_mysql_signed_transport_asymmetric_failure_and_recovery() {
                 upstream_forward_bytes: counter,
                 audit_tx: None,
                 audit_sink: config.audit_sink.clone(),
+                approval_writer: config.approval_writer.clone(),
                 config: config.engine_safety.clone(),
             };
             let (observed, _rx) = mpsc::channel(1);
@@ -529,7 +528,7 @@ async fn real_mysql_approval_fields_three_outcomes() {
         AuditLogger::with_projection_and_signing_key_path(&wal, None, &keys.private_key_path)
             .unwrap(),
     );
-    let audit = MysqlSignedAudit::new(logger, 1024, Duration::from_secs(2));
+    let audit = new_signed_audit(logger, 1024, Duration::from_secs(2));
     let mut direct = mysql_async::Conn::new(
         mysql_async::Opts::from_url("mysql://testuser:testpass@127.0.0.1:3307/testdb").unwrap(),
     )
@@ -544,6 +543,7 @@ async fn real_mysql_approval_fields_three_outcomes() {
     let (reviews, mut review_rx) = mpsc::channel::<ApprovalReview>(8);
     let mut config = TapConfig {
         audit_sink: Some(audit.clone()),
+        approval_writer: Some(audit.clone()),
         approval_review_tx: Some(reviews),
         log_events: false,
         ..Default::default()

@@ -1,0 +1,25 @@
+$ cargo test -p protocol-mysql --test run_boundaries concrete_flush_ack_is_required -- --nocapture
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.06s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/run_boundaries.rs (target/debug/build/protocol-mysql/d7ce5a9c2c1511e9/out/run_boundaries-d7ce5a9c2c1511e9)
+
+running 1 test
+
+thread 'concrete_flush_ack_is_required_and_clean_runs_do_not_look_unclean' (59367) panicked at crates/protocol-mysql/tests/run_boundaries.rs:71:5:
+assertion failed: logger.commit_event(forged).is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test concrete_flush_ack_is_required_and_clean_runs_do_not_look_unclean ... FAILED
+
+failures:
+
+failures:
+    concrete_flush_ack_is_required_and_clean_runs_do_not_look_unclean
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p protocol-mysql --test run_boundaries`
