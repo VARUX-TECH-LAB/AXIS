@@ -1,0 +1,3 @@
+$ axis-audit-verify --epochs mysql-run/epochs.log mysql-run/audit.wal
+PASS wal=docs/technical/phase7/evidence-7a/mysql-run/audit.wal verified_events=194 last_event_hash=578b9d4dfa50465e100e691ca30e36e9303aa93c4afc35a68e0aada188e2001f
+EXIT=0

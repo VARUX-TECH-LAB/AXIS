@@ -1,0 +1,10 @@
+== summary computed from 02_test_workspace_venv.txt
+passed=805 failed=0 ignored=94 test_binaries=67
+EXIT_CODE=0
+== summary computed from 01_test_first_run_no_venv.txt (stops at first failing test binary)
+passed=284 failed=1 ignored=72 test_binaries=32
+EXIT_CODE=101
+6:ModuleNotFoundError: No module named 'pymysql'
+865:test g1_downstream_strip_preferred_sends_no_sslrequest ... FAILED
+878:ModuleNotFoundError: No module named 'pymysql'
+890:test result: FAILED. 8 passed; 1 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.62s

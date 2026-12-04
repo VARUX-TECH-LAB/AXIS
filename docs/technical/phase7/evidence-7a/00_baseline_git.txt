@@ -1,0 +1,23 @@
+$ date -u
+Cum 04 Ara 2026 18:03:01 UTC
+$ git rev-parse HEAD
+2134009219841c2e432b161de51343c9c56206ff
+$ git branch --show-current
+faz7/evidence-boundary
+$ git status --porcelain=v1 (empty = clean)
+?? docs/technical/phase7/
+$ git log --oneline -5
+2134009 Merge phase 6.2: MySQL structural execution gate (#1)
+366c20e docs(phase6): clarify final report completion and raw paths
+8e34bea test(mysql): prove sealed permit and audit fault boundaries (6.2C3)
+71fe56f feat(audit): add acknowledged run boundaries and permit sequences (6.2C2)
+29a1dd4 feat(mysql): enforce structural execution permits (6.2C1)
+$ git rev-parse origin/main
+2134009219841c2e432b161de51343c9c56206ff
+$ git log --oneline main..origin/faz6/prepared-gate (6.3B NOT in main)
+84f11be docs(phase6): record phase 6.3B PrepareOnly gate report and evidence
+00e6675 feat(mysql): admit PREPARE as PrepareOnly and bind sql_mode to prepared scope (6.3B)
+af5055a docs: record phase 6.3A prepared path discovery and evidence
+$ rustc --version; cargo --version
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)

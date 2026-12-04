@@ -1,0 +1,75 @@
+$ grep -rn (unparseable|never_leak|redact|normaliz) test fns
+src/errors.rs:806:pub fn redact_sensitive_fields(value: Value) -> Value {
+src/errors.rs:841:fn redact_sensitive_string(value: &str) -> String {
+src/errors.rs:1041:    fn axis_error_body_builder_uses_central_metadata_and_redacts_details() {
+src/errors.rs:1070:    fn details_redact_sensitive_fields() {
+src/errors.rs:1088:    fn redacts_sensitive_material_in_allowed_detail_values() {
+src/audit/evidence_summary_pdf.rs:1354:fn redact_sensitive(value: &str) -> String {
+src/approval/store.rs:528:    pub fn mark_sql_revealed(
+src/approval/store.rs:1280:fn redacted_context(context: &RequestContext) -> RequestContext {
+src/approval/store.rs:1290:fn redact_sql(sql: &str) -> String {
+src/approval/store.rs:1842:    fn utility_literal_privacy_corpus_is_fail_closed_in_all_three_evidence_sinks() {
+src/gate/ast_normalizer.rs:59:pub fn normalize_and_parse(sql: &str) -> Result<NormalizedStatement, NormalizationError> {
+src/gate/ast_normalizer.rs:220:    fn normalizer_rejects_bidi_controls_without_sql_leak() {
+src/gate/ast_normalizer.rs:228:    fn normalizer_rejects_mixed_script_identifier_confusable() {
+src/gate/ast_normalizer.rs:235:    fn normalizer_nfc_normalizes_before_parse() {
+src/audit/index.rs:817:fn normalized_compare(value: &str) -> String {
+src/audit/evidence_package.rs:1441:fn normalize_key_id(configured: &str, public_key: &[u8; 32]) -> String {
+src/audit/evidence_package.rs:2187:    fn redaction_preserves_fingerprint_and_requires_raw_flag_for_raw_preimage() {
+src/audit/reader.rs:233:pub fn normalize_limit(limit: Option<usize>) -> usize {
+src/audit/reader.rs:657:fn redact_sensitive_fields(raw: &Value) -> Value {
+src/audit/reader.rs:718:fn normalized_token(value: Option<&str>) -> Option<String> {
+src/audit/reader.rs:838:fn normalized_compare(value: &str) -> String {
+src/audit/reader.rs:953:fn redact_value(value: &Value, key: Option<&str>) -> Value {
+src/audit/reader.rs:1002:fn redact_string_if_path(value: &str) -> String {
+src/audit/logger.rs:104:pub fn redact_sql_for_evidence(sql: &str) -> String {
+src/audit/logger.rs:523:pub fn approval_sql_revealed_event(
+src/audit/logger.rs:550:pub fn approval_sql_reveal_denied_event(
+src/session/parser.rs:406:    fn test_parse_execute_prepared_with_args_redacted() {
+src/pgwire/sql_prepared.rs:126:pub fn redacted_execute_arguments_hash(argument_count: usize) -> String {
+src/pgwire/sql_prepared.rs:225:    fn counts_placeholders_outside_literals_and_comments() {
+src/pgwire/extended/abort.rs:54:pub fn redacted_backend_error(sqlstate: &'static str) -> PgErrorResponse {
+src/pgwire/extended/resolver.rs:869:fn literal_node(value: &TypedParameterValue) -> Node {
+src/pgwire/extended/resolver.rs:927:    fn text_bind_values_are_resolved_without_debug_leak() {
+src/audit/trace.rs:647:fn normalize_decision_token(value: &str) -> String {
+src/pgwire/state.rs:199:fn normalize_savepoint_name(name: &str) -> String {
+src/security/redaction.rs:57:pub fn redact_value(value: Value) -> Value {
+src/security/redaction.rs:61:fn redact_value_with_key(value: Value, key: Option<&str>) -> Value {
+src/security/redaction.rs:82:pub fn redact_string(value: &str) -> String {
+src/security/redaction.rs:150:fn normalize_key(value: &str) -> String {
+src/security/redaction.rs:165:fn redact_named_secret_mentions(input: &str) -> String {
+src/security/redaction.rs:192:fn redact_postgres_url_passwords(input: &str) -> String {
+src/security/redaction.rs:240:fn redact_key_values(input: &str) -> String {
+src/security/redaction.rs:347:fn redact_bearer_tokens(input: &str) -> String {
+src/security/redaction.rs:377:fn redact_cli_sensitive_flags(input: &str) -> String {
+src/security/redaction.rs:437:fn redact_jwt_like_tokens(input: &str) -> String {
+src/security/redaction.rs:489:    fn redacts_authorization_bearer_token() {
+src/security/redaction.rs:495:    fn redacts_jwt_like_token_without_header_context() {
+src/security/redaction.rs:504:    fn redacts_postgres_url_password_and_keyword_password() {
+src/security/redaction.rs:517:    fn redacts_secret_token_and_signing_fields() {
+src/security/redaction.rs:527:    fn redacts_sensitive_cli_flag_values() {
+src/security/redaction.rs:539:    fn redacts_structured_sensitive_fields() {
+src/security/redaction.rs:557:    fn redacts_private_key_blocks() {
+src/runtime/logs.rs:553:    fn secret_like_metadata_is_redacted_or_removed() {
+src/gate/classifier.rs:174:fn classification_error_from_normalization(error: NormalizationError) -> ClassificationError {
+src/gate/classifier.rs:185:fn analyze_normalized_statement(
+src/gate/classifier.rs:366:fn canonical_policy_normalized_sql(sql: &str) -> String {
+src/gate/classifier.rs:1170:pub fn normalize_sql_with_status(sql: &str) -> SafeSqlNormalization {
+src/gate/classifier.rs:1193:fn privacy_safe_normalized_sql(normalized: &NormalizedStatement) -> Option<String> {
+src/gate/classifier.rs:1210:fn pg_normalization_parameterizes_literals(node: &NodeEnum) -> bool {
+src/gate/classifier.rs:1228:fn failed_sql_normalization() -> SafeSqlNormalization {
+src/gate/classifier.rs:1235:pub fn normalize_sql(sql: &str) -> String {
+src/gate/classifier.rs:1514:fn normalize_guc_name_part(raw: &str) -> String {
+src/gate/classifier.rs:2094:    fn test_unparseable_sql_is_unknown_and_fails_closed_with_distinct_tag() {
+src/gate/classifier.rs:2424:    fn privacy_normalization_corpus_never_returns_literals() {
+src/pgwire/tests.rs:2015:async fn test_extended_query_execute_prepared_uses_bind_parameters_redacted() {
+src/gate/listener.rs:2485:fn redacted_path() -> String {
+src/gate/listener.rs:5078:pub async fn reveal_approval_sql(
+src/gate/listener.rs:6732:    async fn approval_reject_succeeds_without_reveal_and_audit_has_no_reveal_event() {
+src/gate/listener.rs:8120:    async fn query_endpoint_rejects_oversized_sql_without_raw_sql_leak() {
+src/gate/listener.rs:8466:    async fn approval_list_is_redacted_and_authorized_reveal_is_audited() {
+src/gate/listener.rs:9030:    fn operator_reveal_headers(token: &str, proof: &str) -> HeaderMap {
+crates/protocol-mysql/src/classifier.rs:498:fn normalize_for_classify(sql: &str) -> String {
+crates/protocol-mysql/src/tokenizer.rs:158:    fn split_respects_string_literal() {
+crates/protocol-mysql/tests/phase5a3_functions.rs:94:fn phase5a3_parser_ast_normalizes_call_gaps() {
+tests/golden_decision_corpus.rs:113:fn replay_privacy_normalization(case: &Value) -> Value {

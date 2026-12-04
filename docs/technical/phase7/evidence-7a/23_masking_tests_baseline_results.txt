@@ -1,0 +1,48 @@
+== masking/privacy/historical test results extracted verbatim from 02_test_workspace_venv.txt
+test tests/ui/literal.rs ... ok
+test tests/ui/flush_literal.rs ... ok
+test tests::moved_phase3_types_preserve_serde_labels ... ok
+test tokenizer::tests::split_respects_string_literal ... ok
+test tests/ui/channel/handshake_literal.rs [should fail to compile] ... ok
+test tests/ui/channel/long_data_literal.rs [should fail to compile] ... ok
+test golden_mysql_security_expectations ... ok
+test golden_mysql_unsupported_inputs_fail_closed ... ok
+test golden_mysql_covers_every_evaluate_policy_branch_and_reachable_category ... ok
+test golden_mysql_preserved_behavior ... ok
+test phase5a1_live_golden_unknown_inventory ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A1_MYSQL_PORT
+test phase5a2_live_golden_unknown_inventory ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase5a3_parser_ast_normalizes_call_gaps ... ok
+test audit::evidence_package::tests::redaction_preserves_fingerprint_and_requires_raw_flag_for_raw_preimage ... ok
+test audit::logger::tests::key_rotation_appends_epochs_and_restart_verifies_historical_events ... ok
+test errors::tests::axis_error_body_builder_uses_central_metadata_and_redacts_details ... ok
+test errors::tests::details_redact_sensitive_fields ... ok
+test errors::tests::redacts_sensitive_material_in_allowed_detail_values ... ok
+test gate::ast_normalizer::tests::normalizer_nfc_normalizes_before_parse ... ok
+test gate::ast_normalizer::tests::normalizer_rejects_bidi_controls_without_sql_leak ... ok
+test gate::ast_normalizer::tests::normalizer_rejects_mixed_script_identifier_confusable ... ok
+test gate::ast_normalizer::tests::strict_utf8_rejects_invalid_overlong_and_truncated_bytes ... ok
+test approval::store::tests::utility_literal_privacy_corpus_is_fail_closed_in_all_three_evidence_sinks ... ok
+test gate::classifier::tests::privacy_normalization_corpus_never_returns_literals ... ok
+test gate::classifier::tests::test_unparseable_sql_is_unknown_and_fails_closed_with_distinct_tag ... ok
+test gate::listener::tests::approval_reject_succeeds_without_reveal_and_audit_has_no_reveal_event ... ok
+test gate::listener::tests::approval_list_is_redacted_and_authorized_reveal_is_audited ... ok
+test gate::listener::tests::query_endpoint_rejects_oversized_sql_without_raw_sql_leak ... ok
+test pgwire::extended::resolver::tests::text_bind_values_are_resolved_without_debug_leak ... ok
+test pgwire::sql_prepared::tests::counts_placeholders_outside_literals_and_comments ... ok
+test pgwire::tests::test_extended_query_execute_prepared_uses_bind_parameters_redacted ... ok
+test runtime::logs::tests::secret_like_metadata_is_redacted_or_removed ... ok
+test security::redaction::tests::redacts_authorization_bearer_token ... ok
+test security::redaction::tests::redacts_jwt_like_token_without_header_context ... ok
+test security::redaction::tests::redacts_private_key_blocks ... ok
+test security::redaction::tests::redacts_secret_token_and_signing_fields ... ok
+test security::redaction::tests::redacts_postgres_url_password_and_keyword_password ... ok
+test security::redaction::tests::redacts_structured_sensitive_fields ... ok
+test security::redaction::tests::redacts_sensitive_cli_flag_values ... ok
+test session::parser::tests::test_parse_execute_prepared_with_args_redacted ... ok
+test historical_v0_rejects_one_changed_actor_byte ... ok
+test historical_v0_rejects_one_changed_signature_byte ... ok
+test historical_v0_from_unmodified_42af561_verifies_across_two_signing_epochs ... ok
+test golden_pg_unsupported_inputs_fail_closed ... ok
+test golden_pg_policy_rules_and_default_branches_are_covered ... ok
+test golden_pg_security_expectations ... ok
+test golden_pg_preserved_behavior ... ok

@@ -1,0 +1,18 @@
+bb95f8614201bec36974d1a6a428c28c4a06ee625b3c6f83c39f3e2f13f50ee6
+EXIT=1
+image=mysql:8.4.11 id=sha256:0f51e63e537a1f176423fa03ef559aabe6fa4372a53160a44bc7e75da7d15364 labels={"axis.test-lab":"phase7a"}
+# first attempt: readiness probe lacked --get-server-public-key (caching_sha2 without TLS) -> EXIT=1 although server was up; probe fixed, container kept
+mysql: [Warning] Using a password on the command line interface can be insecure.
+8.4.11
+t7a
+*************************** 1. row ***************************
+t7a
+CREATE TABLE `t7a` (
+  `id` int NOT NULL,
+  `secret` text,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+EXIT=0
+$ docker rm -f axis-7a-mysql-3307
+axis-7a-mysql-3307
+EXIT=0

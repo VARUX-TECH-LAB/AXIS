@@ -1,0 +1,24 @@
+$ grep -rn "pub trait" crates/axis-contract/src
+EXIT=1 (1 = no match)
+$ grep -rn "pub trait" crates/*/src src | grep -i "mask\|normaliz\|redact"
+EXIT=1 (1 = no match)
+$ grep -rn "pub trait" crates/*/src src (all)
+crates/protocol-mysql/src/audit_transport.rs:16:pub trait MysqlAuditSink: std::fmt::Debug + Send + Sync {
+src/audit/http.rs:16:pub trait AuditLogPathProvider {
+src/audit/checkpoint.rs:76:pub trait CheckpointAnchor: Send + Sync {
+src/db/postgres.rs:103:pub trait QueryExecutor: Send + Sync {
+src/pgwire/upstream.rs:18:pub trait BackendStream: AsyncRead + AsyncWrite + Unpin + Send {
+src/pgwire/forwarder.rs:19:pub trait BackendTransport: Send {
+$ grep -rn "pg_query" crates --include=*.rs --include=Cargo.toml
+crates/protocol-mysql/Cargo.toml:33:# would pull axum/pg_query (libclang build tooling) into this crate.
+crates/protocol-mysql/src/tls.rs:6://!   package would pull axum / pg_query (libclang build tooling) into this
+$ grep -n sql axis-contract/src/lib.rs
+190:    pub original_sql_fingerprint: Option<String>,
+206:            original_sql_fingerprint: None,
+234:        self.original_sql_fingerprint = Some(fingerprint.into());
+282:    pub sql: String,
+283:    pub sql_normalized: String,
+284:    pub sql_fingerprint: String,
+312:            sql: self.sql.clone(),
+313:            sql_normalized: self.sql_normalized.clone(),
+314:            sql_fingerprint: self.sql_fingerprint.clone(),

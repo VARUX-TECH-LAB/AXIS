@@ -1,0 +1,10 @@
+$ python3 -I docs/technical/phase7/evidence-7a/digest_dictionary_probe.py <run>/wal/audit.wal <queries>
+== which digest construction matches each probe SQL exactly
+MATCH Q04_hex_literal sha256(header||0x03||sql) aca818b995b2147c088b39c2edaa15c1f36493ca6d79525a5af813eb1bbf739b -> [('PermitDecision', 'wire_hash', 'ecb104fb-fbe0-4b68-a5e2-2abd2fd7a3d3')]
+MATCH Q05_dash_comment sha256(header||0x03||sql) 16d801190199077100edfb83f22be3e6cd8ea23f789074d52f5277e08b5464b3 -> [('PermitDecision', 'wire_hash', 'a5934bc0-d1b0-4009-8698-0216b06ca04b')]
+MATCH Q06_hash_comment sha256(header||0x03||sql) 5db516ddbce11389f006c597133d89b79df330d39922a0e99b6b9781dcaf2de0 -> [('PermitDecision', 'wire_hash', 'b5f997f5-20bb-4a3f-9c83-f39c3f02b679')]
+MATCH Q10_pin_select sha256(header||0x03||sql) 2bb66b336b0a530ea6a0273d1f34c0e43d56fa64a9b219c4e8ad70e1a47bc396 -> [('PermitDecision', 'wire_hash', '48f5781b-2613-4e73-a1ab-26e150f31a85')]
+== offline dictionary attack on PIN query 'SELECT id FROM t7a WHERE id = <n>' n in 0..99999
+RECOVERED n=4711 via sha256(header||0x03||sql) 2bb66b336b0a530ea6a0273d1f34c0e43d56fa64a9b219c4e8ad70e1a47bc396 -> [('PermitDecision', 'wire_hash', '48f5781b-2613-4e73-a1ab-26e150f31a85')]
+== offline confirmation of multi-statement literal
+EXIT=0
