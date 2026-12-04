@@ -1,0 +1,15 @@
+$ rustc --edition=2021 docs/technical/phase6/evidence-6.3a/probe.rs -L dependency=target/debug/deps --extern protocol_mysql=target/debug/deps/libprotocol_mysql-caaa50ebf871be04.rlib -o /tmp/axis-6.3a-probe
+error[E0514]: found crate `protocol_mysql` compiled by an incompatible version of rustc
+ --> docs/technical/phase6/evidence-6.3a/probe.rs:1:5
+  |
+1 | use protocol_mysql::{effects::extract_effects, prepared_enforce::{decide_prepare,decide_execute,create_entry_from_prepare}, prepared_...
+  |     ^^^^^^^^^^^^^^
+  |
+  = note: the following crate versions were found:
+          crate `protocol_mysql` compiled by <unknown rustc version>: /home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/debug/deps/libprotocol_mysql-caaa50ebf871be04.rlib
+  = help: please recompile that crate using this compiler (rustc 1.100.0 (0ef1bc386 2026-11-09)) (consider running `cargo clean` first)
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0514`.
+compile_exit=1

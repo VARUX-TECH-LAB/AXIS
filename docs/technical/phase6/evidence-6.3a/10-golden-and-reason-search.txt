@@ -1,0 +1,208 @@
+$ rg -n PreparedParameterDependent|prepared_parameter_dependent crates --glob *.rs
+crates/axis-contract/src/effects.rs:101:    PreparedParameterDependent,
+crates/protocol-mysql/src/prepared_enforce.rs:164:            UnknownReason::PreparedParameterDependent,
+exit_code=0
+$ rg -n PrepareOnly crates
+exit_code=1
+$ rg -n decide_com_query|0x03|prepared_enforce crates/protocol-mysql/tests/golden_decision_corpus.rs
+5:use protocol_mysql::prepared_enforce::fingerprint_sql;
+6:use protocol_mysql::{decide_com_query, MySqlSessionState};
+50:        let mut payload = vec![0x03];
+52:        let decision = decide_com_query(&payload, &session, default_db)
+exit_code=0
+crates/protocol-mysql/tests/golden_decision_corpus.rs:1: use std::fs;
+crates/protocol-mysql/tests/golden_decision_corpus.rs:2: use std::path::PathBuf;
+crates/protocol-mysql/tests/golden_decision_corpus.rs:3: 
+crates/protocol-mysql/tests/golden_decision_corpus.rs:4: use protocol_mysql::classifier::{classify_mysql_sql, MysqlCategory};
+crates/protocol-mysql/tests/golden_decision_corpus.rs:5: use protocol_mysql::prepared_enforce::fingerprint_sql;
+crates/protocol-mysql/tests/golden_decision_corpus.rs:6: use protocol_mysql::{decide_com_query, MySqlSessionState};
+crates/protocol-mysql/tests/golden_decision_corpus.rs:7: use serde_json::{json, Value};
+crates/protocol-mysql/tests/golden_decision_corpus.rs:8: 
+crates/protocol-mysql/tests/golden_decision_corpus.rs:9: fn corpus_cases(section: &str) -> Vec<Value> {
+crates/protocol-mysql/tests/golden_decision_corpus.rs:10:     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+crates/protocol-mysql/tests/golden_decision_corpus.rs:11:         .join("../../tests/fixtures/golden-decision-corpus/decisions.jsonl");
+crates/protocol-mysql/tests/golden_decision_corpus.rs:12:     fs::read_to_string(path)
+crates/protocol-mysql/tests/golden_decision_corpus.rs:13:         .expect("read shared golden decision corpus")
+crates/protocol-mysql/tests/golden_decision_corpus.rs:14:         .lines()
+crates/protocol-mysql/tests/golden_decision_corpus.rs:15:         .filter(|line| !line.trim().is_empty())
+crates/protocol-mysql/tests/golden_decision_corpus.rs:16:         .map(|line| serde_json::from_str::<Value>(line).expect("parse corpus JSONL"))
+crates/protocol-mysql/tests/golden_decision_corpus.rs:17:         .filter(|case| case["protocol"] == "mysql" && case["section"] == section)
+crates/protocol-mysql/tests/golden_decision_corpus.rs:18:         .collect()
+crates/protocol-mysql/tests/golden_decision_corpus.rs:19: }
+crates/protocol-mysql/tests/golden_decision_corpus.rs:20: 
+crates/protocol-mysql/tests/golden_decision_corpus.rs:21: #[test]
+crates/protocol-mysql/tests/golden_decision_corpus.rs:22: fn golden_mysql_preserved_behavior() {
+crates/protocol-mysql/tests/golden_decision_corpus.rs:23:     run_section("preserved_behavior");
+crates/protocol-mysql/tests/golden_decision_corpus.rs:24: }
+crates/protocol-mysql/tests/golden_decision_corpus.rs:25: 
+crates/protocol-mysql/tests/golden_decision_corpus.rs:26: #[test]
+crates/protocol-mysql/tests/golden_decision_corpus.rs:27: fn golden_mysql_security_expectations() {
+crates/protocol-mysql/tests/golden_decision_corpus.rs:28:     run_section("security_expectation");
+crates/protocol-mysql/tests/golden_decision_corpus.rs:29: }
+crates/protocol-mysql/tests/golden_decision_corpus.rs:30: 
+crates/protocol-mysql/tests/golden_decision_corpus.rs:31: #[test]
+crates/protocol-mysql/tests/golden_decision_corpus.rs:32: fn golden_mysql_unsupported_inputs_fail_closed() {
+crates/protocol-mysql/tests/golden_decision_corpus.rs:33:     run_section("unsupported_fail_closed");
+crates/protocol-mysql/tests/golden_decision_corpus.rs:34: }
+crates/protocol-mysql/tests/golden_decision_corpus.rs:35: 
+crates/protocol-mysql/tests/golden_decision_corpus.rs:36: fn run_section(section: &str) {
+crates/protocol-mysql/tests/golden_decision_corpus.rs:37:     let cases = corpus_cases(section);
+crates/protocol-mysql/tests/golden_decision_corpus.rs:38:     assert!(!cases.is_empty(), "missing MySQL corpus section {section}");
+crates/protocol-mysql/tests/golden_decision_corpus.rs:39:     let mut failures = Vec::new();
+crates/protocol-mysql/tests/golden_decision_corpus.rs:40:     for case in cases {
+crates/protocol-mysql/tests/golden_decision_corpus.rs:41:         let id = case["id"].as_str().expect("case id");
+crates/protocol-mysql/tests/golden_decision_corpus.rs:42:         let sql = case["input"]["raw_input"].as_str().expect("raw SQL");
+crates/protocol-mysql/tests/golden_decision_corpus.rs:43:         let default_db = case["input"]["request_context"]["default_db"]
+crates/protocol-mysql/tests/golden_decision_corpus.rs:44:             .as_str()
+crates/protocol-mysql/tests/golden_decision_corpus.rs:45:             .expect("default database");
+crates/protocol-mysql/tests/golden_decision_corpus.rs:46:         let mut session = MySqlSessionState::default();
+crates/protocol-mysql/tests/golden_decision_corpus.rs:47:         session.charset_client = case["input"]["request_context"]["charset_client"]
+crates/protocol-mysql/tests/golden_decision_corpus.rs:48:             .as_u64()
+crates/protocol-mysql/tests/golden_decision_corpus.rs:49:             .expect("charset") as u8;
+crates/protocol-mysql/tests/golden_decision_corpus.rs:50:         let mut payload = vec![0x03];
+crates/protocol-mysql/tests/golden_decision_corpus.rs:51:         payload.extend_from_slice(sql.as_bytes());
+crates/protocol-mysql/tests/golden_decision_corpus.rs:52:         let decision = decide_com_query(&payload, &session, default_db)
+crates/protocol-mysql/tests/golden_decision_corpus.rs:53:             .unwrap_or_else(|error| panic!("{id} decision error: {error:?}"));
+crates/protocol-mysql/tests/golden_decision_corpus.rs:54:         let classification = classify_mysql_sql(&decision.sql, default_db)
+crates/protocol-mysql/tests/golden_decision_corpus.rs:55:             .unwrap_or_else(|error| panic!("{id} classification error: {error}"));
+crates/protocol-mysql/tests/golden_decision_corpus.rs:56:         let actual = json!({
+crates/protocol-mysql/tests/golden_decision_corpus.rs:57:             "decision": decision.decision.as_str(),
+crates/protocol-mysql/tests/golden_decision_corpus.rs:58:             "policy_decision": decision.decision.as_str(),
+crates/protocol-mysql/tests/golden_decision_corpus.rs:59:             "reason_code": decision.reason_code,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:60:             "matched_rule": decision.matched_rule,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:61:             "risk_level": null,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:62:             "risk_signals": classification.risk_signals,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:63:             "sql_normalized": classification.sql_normalized,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:64:             "raw_sql_redacted": "<mysql-sql-redacted>",
+crates/protocol-mysql/tests/golden_decision_corpus.rs:65:             "sql_fingerprint": fingerprint_sql(&decision.sql),
+crates/protocol-mysql/tests/golden_decision_corpus.rs:66:             "policy_version": null,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:67:             "load_error_code": null,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:68:             "load_error_path": null,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:69:         });
+crates/protocol-mysql/tests/golden_decision_corpus.rs:70:         let mut expected = case["expected"].clone();
+crates/protocol-mysql/tests/golden_decision_corpus.rs:71:         let decision_change = match id {
+crates/protocol-mysql/tests/golden_decision_corpus.rs:72:             "mysql-read-allow" => Some("REQUIRE_APPROVAL"),
+crates/protocol-mysql/tests/golden_decision_corpus.rs:73:             "mysql-unsupported-block" => Some("BLOCK"),
+crates/protocol-mysql/tests/golden_decision_corpus.rs:74:             _ => None,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:75:         };
+crates/protocol-mysql/tests/golden_decision_corpus.rs:76:         if let Some(decision) = decision_change {
+crates/protocol-mysql/tests/golden_decision_corpus.rs:77:             use serde_json::Value::String;
+crates/protocol-mysql/tests/golden_decision_corpus.rs:78:             expected["decision"] = String(decision.to_owned());
+crates/protocol-mysql/tests/golden_decision_corpus.rs:79:             expected["policy_decision"] = String(decision.to_owned());
+crates/protocol-mysql/tests/golden_decision_corpus.rs:80:             expected["reason_code"] = String("mysql_effects_unknown".to_owned());
+crates/protocol-mysql/tests/golden_decision_corpus.rs:81:             expected["matched_rule"] = String("mysql.invariant.effect_set".to_owned());
+crates/protocol-mysql/tests/golden_decision_corpus.rs:82:         }
+crates/protocol-mysql/tests/golden_decision_corpus.rs:83:         println!("GOLDEN_MYSQL id={id} section={section} phase5a_delta={decision_change:?} actual={actual}");
+crates/protocol-mysql/tests/golden_decision_corpus.rs:84:         if actual != expected {
+crates/protocol-mysql/tests/golden_decision_corpus.rs:85:             failures.push(format!("{id}: expected={expected} actual={actual}"));
+crates/protocol-mysql/tests/golden_decision_corpus.rs:86:         }
+crates/protocol-mysql/tests/golden_decision_corpus.rs:87:     }
+crates/protocol-mysql/tests/golden_decision_corpus.rs:88:     assert!(
+crates/protocol-mysql/tests/golden_decision_corpus.rs:89:         failures.is_empty(),
+crates/protocol-mysql/tests/golden_decision_corpus.rs:90:         "golden MySQL {section} failures:\n{}",
+crates/protocol-mysql/tests/golden_decision_corpus.rs:91:         failures.join("\n")
+crates/protocol-mysql/tests/golden_decision_corpus.rs:92:     );
+crates/protocol-mysql/tests/golden_decision_corpus.rs:93: }
+crates/protocol-mysql/tests/golden_decision_corpus.rs:94: 
+crates/protocol-mysql/tests/golden_decision_corpus.rs:95: fn evaluate_policy_branch(category: MysqlCategory) -> &'static str {
+crates/protocol-mysql/tests/golden_decision_corpus.rs:96:     match category {
+crates/protocol-mysql/tests/golden_decision_corpus.rs:97:         MysqlCategory::Read => "read_allow",
+crates/protocol-mysql/tests/golden_decision_corpus.rs:98:         MysqlCategory::Write => "write_block",
+crates/protocol-mysql/tests/golden_decision_corpus.rs:99:         MysqlCategory::Ddl => "ddl_approval",
+crates/protocol-mysql/tests/golden_decision_corpus.rs:100:         MysqlCategory::Dcl => "dcl_approval",
+crates/protocol-mysql/tests/golden_decision_corpus.rs:101:         MysqlCategory::FileIo => "file_io_block",
+crates/protocol-mysql/tests/golden_decision_corpus.rs:102:         MysqlCategory::RoutineCall => "routine_call_approval",
+crates/protocol-mysql/tests/golden_decision_corpus.rs:103:         MysqlCategory::TransactionControl | MysqlCategory::SessionControl => "session_allow",
+crates/protocol-mysql/tests/golden_decision_corpus.rs:104:         MysqlCategory::Administrative
+crates/protocol-mysql/tests/golden_decision_corpus.rs:105:         | MysqlCategory::Replication
+crates/protocol-mysql/tests/golden_decision_corpus.rs:106:         | MysqlCategory::ProcessControl => "administrative_block",
+crates/protocol-mysql/tests/golden_decision_corpus.rs:107:         MysqlCategory::Unsupported => "unsupported_block",
+crates/protocol-mysql/tests/golden_decision_corpus.rs:108:     }
+crates/protocol-mysql/tests/golden_decision_corpus.rs:109: }
+crates/protocol-mysql/tests/golden_decision_corpus.rs:110: 
+crates/protocol-mysql/tests/golden_decision_corpus.rs:111: #[test]
+crates/protocol-mysql/tests/golden_decision_corpus.rs:112: fn golden_mysql_covers_every_evaluate_policy_branch_and_reachable_category() {
+crates/protocol-mysql/tests/golden_decision_corpus.rs:113:     const CATEGORY_EXEMPTIONS: &[(MysqlCategory, &str)] = &[(
+crates/protocol-mysql/tests/golden_decision_corpus.rs:114:         MysqlCategory::Administrative,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:115:         "classifier.rs has no producer for MysqlCategory::Administrative; replication and process control still exercise the shared decision arm",
+crates/protocol-mysql/tests/golden_decision_corpus.rs:116:     )];
+crates/protocol-mysql/tests/golden_decision_corpus.rs:117:     let categories = [
+crates/protocol-mysql/tests/golden_decision_corpus.rs:118:         MysqlCategory::Read,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:119:         MysqlCategory::Write,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:120:         MysqlCategory::Ddl,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:121:         MysqlCategory::Dcl,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:122:         MysqlCategory::TransactionControl,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:123:         MysqlCategory::SessionControl,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:124:         MysqlCategory::Administrative,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:125:         MysqlCategory::FileIo,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:126:         MysqlCategory::RoutineCall,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:127:         MysqlCategory::Replication,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:128:         MysqlCategory::ProcessControl,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:129:         MysqlCategory::Unsupported,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:130:     ];
+crates/protocol-mysql/tests/golden_decision_corpus.rs:131:     let all_cases: Vec<Value> = [
+crates/protocol-mysql/tests/golden_decision_corpus.rs:132:         "preserved_behavior",
+crates/protocol-mysql/tests/golden_decision_corpus.rs:133:         "security_expectation",
+crates/protocol-mysql/tests/golden_decision_corpus.rs:134:         "unsupported_fail_closed",
+crates/protocol-mysql/tests/golden_decision_corpus.rs:135:     ]
+crates/protocol-mysql/tests/golden_decision_corpus.rs:136:     .into_iter()
+crates/protocol-mysql/tests/golden_decision_corpus.rs:137:     .flat_map(corpus_cases)
+crates/protocol-mysql/tests/golden_decision_corpus.rs:138:     .collect();
+crates/protocol-mysql/tests/golden_decision_corpus.rs:139:     let covered_categories: std::collections::BTreeSet<String> = all_cases
+crates/protocol-mysql/tests/golden_decision_corpus.rs:140:         .iter()
+crates/protocol-mysql/tests/golden_decision_corpus.rs:141:         .filter_map(|case| {
+crates/protocol-mysql/tests/golden_decision_corpus.rs:142:             serde_json::from_value::<MysqlCategory>(
+crates/protocol-mysql/tests/golden_decision_corpus.rs:143:                 case["input"]["request_context"]["category"].clone(),
+crates/protocol-mysql/tests/golden_decision_corpus.rs:144:             )
+crates/protocol-mysql/tests/golden_decision_corpus.rs:145:             .ok()
+crates/protocol-mysql/tests/golden_decision_corpus.rs:146:         })
+crates/protocol-mysql/tests/golden_decision_corpus.rs:147:         .map(|category| category.as_str().to_string())
+crates/protocol-mysql/tests/golden_decision_corpus.rs:148:         .collect();
+crates/protocol-mysql/tests/golden_decision_corpus.rs:149:     let covered_branches: std::collections::BTreeSet<&str> = all_cases
+crates/protocol-mysql/tests/golden_decision_corpus.rs:150:         .iter()
+crates/protocol-mysql/tests/golden_decision_corpus.rs:151:         .filter_map(|case| {
+crates/protocol-mysql/tests/golden_decision_corpus.rs:152:             serde_json::from_value::<MysqlCategory>(
+crates/protocol-mysql/tests/golden_decision_corpus.rs:153:                 case["input"]["request_context"]["category"].clone(),
+crates/protocol-mysql/tests/golden_decision_corpus.rs:154:             )
+crates/protocol-mysql/tests/golden_decision_corpus.rs:155:             .ok()
+crates/protocol-mysql/tests/golden_decision_corpus.rs:156:         })
+crates/protocol-mysql/tests/golden_decision_corpus.rs:157:         .map(evaluate_policy_branch)
+crates/protocol-mysql/tests/golden_decision_corpus.rs:158:         .collect();
+crates/protocol-mysql/tests/golden_decision_corpus.rs:159:     let exempt_categories: std::collections::BTreeSet<&str> = CATEGORY_EXEMPTIONS
+crates/protocol-mysql/tests/golden_decision_corpus.rs:160:         .iter()
+crates/protocol-mysql/tests/golden_decision_corpus.rs:161:         .map(|(category, _)| category.as_str())
+crates/protocol-mysql/tests/golden_decision_corpus.rs:162:         .collect();
+crates/protocol-mysql/tests/golden_decision_corpus.rs:163:     let required_branches: std::collections::BTreeSet<&str> = categories
+crates/protocol-mysql/tests/golden_decision_corpus.rs:164:         .iter()
+crates/protocol-mysql/tests/golden_decision_corpus.rs:165:         .copied()
+crates/protocol-mysql/tests/golden_decision_corpus.rs:166:         .map(evaluate_policy_branch)
+crates/protocol-mysql/tests/golden_decision_corpus.rs:167:         .collect();
+crates/protocol-mysql/tests/golden_decision_corpus.rs:168:     let missing_branches: Vec<&str> = required_branches
+crates/protocol-mysql/tests/golden_decision_corpus.rs:169:         .difference(&covered_branches)
+crates/protocol-mysql/tests/golden_decision_corpus.rs:170:         .copied()
+crates/protocol-mysql/tests/golden_decision_corpus.rs:171:         .collect();
+crates/protocol-mysql/tests/golden_decision_corpus.rs:172:     let missing_categories: Vec<&str> = categories
+crates/protocol-mysql/tests/golden_decision_corpus.rs:173:         .iter()
+crates/protocol-mysql/tests/golden_decision_corpus.rs:174:         .map(MysqlCategory::as_str)
+crates/protocol-mysql/tests/golden_decision_corpus.rs:175:         .filter(|category| {
+crates/protocol-mysql/tests/golden_decision_corpus.rs:176:             !covered_categories.contains(*category) && !exempt_categories.contains(*category)
+crates/protocol-mysql/tests/golden_decision_corpus.rs:177:         })
+crates/protocol-mysql/tests/golden_decision_corpus.rs:178:         .collect();
+crates/protocol-mysql/tests/golden_decision_corpus.rs:179: 
+crates/protocol-mysql/tests/golden_decision_corpus.rs:180:     assert!(
+crates/protocol-mysql/tests/golden_decision_corpus.rs:181:         missing_branches.is_empty() && missing_categories.is_empty(),
+crates/protocol-mysql/tests/golden_decision_corpus.rs:182:         "golden MySQL coverage gaps:\nmissing evaluate_policy branches: {}\nmissing reachable MysqlCategory variants: {}\nexplicit exemptions: {}",
+crates/protocol-mysql/tests/golden_decision_corpus.rs:183:         missing_branches.join(", "),
+crates/protocol-mysql/tests/golden_decision_corpus.rs:184:         missing_categories.join(", "),
+crates/protocol-mysql/tests/golden_decision_corpus.rs:185:         CATEGORY_EXEMPTIONS
+crates/protocol-mysql/tests/golden_decision_corpus.rs:186:             .iter()
+crates/protocol-mysql/tests/golden_decision_corpus.rs:187:             .map(|(category, reason)| format!("{}: {reason}", category.as_str()))
+crates/protocol-mysql/tests/golden_decision_corpus.rs:188:             .collect::<Vec<_>>()
+crates/protocol-mysql/tests/golden_decision_corpus.rs:189:             .join(", ")
+crates/protocol-mysql/tests/golden_decision_corpus.rs:190:     );
+crates/protocol-mysql/tests/golden_decision_corpus.rs:191:     assert_eq!(
+crates/protocol-mysql/tests/golden_decision_corpus.rs:192:         required_branches.len(),
+crates/protocol-mysql/tests/golden_decision_corpus.rs:193:         9,
+crates/protocol-mysql/tests/golden_decision_corpus.rs:194:         "evaluate_policy branch inventory changed"
+crates/protocol-mysql/tests/golden_decision_corpus.rs:195:     );
+crates/protocol-mysql/tests/golden_decision_corpus.rs:196: }

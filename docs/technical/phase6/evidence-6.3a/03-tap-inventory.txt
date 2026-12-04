@@ -1,0 +1,734 @@
+$ nl -ba crates/protocol-mysql/src/tap.rs | sed -n 2157,2515p
+crates/protocol-mysql/src/tap.rs:2157:                         Some(CommandCode::StmtPrepare) => {
+crates/protocol-mysql/src/tap.rs:2158:                             let policy_options = mysql_policy_options(config);
+crates/protocol-mysql/src/tap.rs:2159:                             match decide_prepare_with_policy(
+crates/protocol-mysql/src/tap.rs:2160:                                 &packet.payload,
+crates/protocol-mysql/src/tap.rs:2161:                                 session,
+crates/protocol-mysql/src/tap.rs:2162:                                 "",
+crates/protocol-mysql/src/tap.rs:2163:                                 &config.mysql_policy,
+crates/protocol-mysql/src/tap.rs:2164:                                 &policy_options,
+crates/protocol-mysql/src/tap.rs:2165:                             ) {
+crates/protocol-mysql/src/tap.rs:2166:                                 Ok(mut dec) => {
+crates/protocol-mysql/src/tap.rs:2167:                                     if let Some(lks) = links.filter(|_| {
+crates/protocol-mysql/src/tap.rs:2168:                                         !*catalog_scope_tainted
+crates/protocol-mysql/src/tap.rs:2169:                                             && catalog_charset_known(session, &dec.sql)
+crates/protocol-mysql/src/tap.rs:2170:                                     }) {
+crates/protocol-mysql/src/tap.rs:2171:                                         if let Some(result) = evaluate_prepared_catalog(
+crates/protocol-mysql/src/tap.rs:2172:                                             &lks.resolver,
+crates/protocol-mysql/src/tap.rs:2173:                                             &config.mysql_policy,
+crates/protocol-mysql/src/tap.rs:2174:                                             &policy_options,
+crates/protocol-mysql/src/tap.rs:2175:                                             MysqlDecisionPhase::Prepare,
+crates/protocol-mysql/src/tap.rs:2176:                                             &dec.sql,
+crates/protocol-mysql/src/tap.rs:2177:                                             &dec.effects,
+crates/protocol-mysql/src/tap.rs:2178:                                         )
+crates/protocol-mysql/src/tap.rs:2179:                                         .await
+crates/protocol-mysql/src/tap.rs:2180:                                         {
+crates/protocol-mysql/src/tap.rs:2181:                                             dec.decision = result.decision;
+crates/protocol-mysql/src/tap.rs:2182:                                             dec.reason_code = result.reason_code;
+crates/protocol-mysql/src/tap.rs:2183:                                             dec.matched_rule = result.matched_rule;
+crates/protocol-mysql/src/tap.rs:2184:                                             dec.effective_policy_id = result.effective_policy_id;
+crates/protocol-mysql/src/tap.rs:2185:                                             dec.effects = result.effects;
+crates/protocol-mysql/src/tap.rs:2186:                                         }
+crates/protocol-mysql/src/tap.rs:2187:                                     }
+crates/protocol-mysql/src/tap.rs:2188:                                     // Faz E.1: Engine Safety Contract for prepared
+crates/protocol-mysql/src/tap.rs:2189:                                     // statements (Unsupported is crate-owned deny).
+crates/protocol-mysql/src/tap.rs:2190:                                     if let Some(deny_reason) =
+crates/protocol-mysql/src/tap.rs:2191:                                         crate::engine_safety::engine_safety_hard_deny(
+crates/protocol-mysql/src/tap.rs:2192:                                             config.engine_safety.enabled,
+crates/protocol-mysql/src/tap.rs:2193:                                             1,
+crates/protocol-mysql/src/tap.rs:2194:                                             dec.category,
+crates/protocol-mysql/src/tap.rs:2195:                                         )
+crates/protocol-mysql/src/tap.rs:2196:                                     {
+crates/protocol-mysql/src/tap.rs:2197:                                         info!(reason = %deny_reason, "PHASE E.1: engine safety hard-deny at PREPARE");
+crates/protocol-mysql/src/tap.rs:2198:                                         if let Some(lks) = links {
+crates/protocol-mysql/src/tap.rs:2199:                                             emit_audit(
+crates/protocol-mysql/src/tap.rs:2200:                                                 lks,
+crates/protocol-mysql/src/tap.rs:2201:                                                 AuditEvent::EngineSafetyHardDeny {
+crates/protocol-mysql/src/tap.rs:2202:                                                     kind: "unsupported_statement".to_string(),
+crates/protocol-mysql/src/tap.rs:2203:                                                     statement_count: Some(1),
+crates/protocol-mysql/src/tap.rs:2204:                                                     statement_digest: fingerprint_sql(&dec.sql),
+crates/protocol-mysql/src/tap.rs:2205:                                                     active_database: session
+crates/protocol-mysql/src/tap.rs:2206:                                                         .active_database
+crates/protocol-mysql/src/tap.rs:2207:                                                         .clone(),
+crates/protocol-mysql/src/tap.rs:2208:                                                 },
+crates/protocol-mysql/src/tap.rs:2209:                                             );
+crates/protocol-mysql/src/tap.rs:2210:                                         }
+crates/protocol-mysql/src/tap.rs:2211:                                         dec.decision = Decision::Block;
+crates/protocol-mysql/src/tap.rs:2212:                                         dec.reason_code = deny_reason.to_string();
+crates/protocol-mysql/src/tap.rs:2213:                                     }
+crates/protocol-mysql/src/tap.rs:2214:                                     if dec.decision != Decision::Block {
+crates/protocol-mysql/src/tap.rs:2215:                                         gate_decision = Some(crate::execution_gate::seal_sql(
+crates/protocol-mysql/src/tap.rs:2216:                                             &dec.sql,
+crates/protocol-mysql/src/tap.rs:2217:                                             dec.effects.clone(),
+crates/protocol-mysql/src/tap.rs:2218:                                             if recognized == Some(CommandCode::StmtPrepare) {
+crates/protocol-mysql/src/tap.rs:2219:                                                 MysqlDecisionPhase::Prepare
+crates/protocol-mysql/src/tap.rs:2220:                                             } else {
+crates/protocol-mysql/src/tap.rs:2221:                                                 MysqlDecisionPhase::Execute
+crates/protocol-mysql/src/tap.rs:2222:                                             },
+crates/protocol-mysql/src/tap.rs:2223:                                             config,
+crates/protocol-mysql/src/tap.rs:2224:                                             gate_epochs,
+crates/protocol-mysql/src/tap.rs:2225:                                             session.active_database.as_deref().unwrap_or(""),
+crates/protocol-mysql/src/tap.rs:2226:                                         )?);
+crates/protocol-mysql/src/tap.rs:2227:                                         if dec.decision == Decision::RequireApproval {
+crates/protocol-mysql/src/tap.rs:2228:                                             gate_decision = gate_decision.map(|d| {
+crates/protocol-mysql/src/tap.rs:2229:                                                 d.tighten_to_approval(
+crates/protocol-mysql/src/tap.rs:2230:                                                     "prepared effect floor requires approval",
+crates/protocol-mysql/src/tap.rs:2231:                                                 )
+crates/protocol-mysql/src/tap.rs:2232:                                             });
+crates/protocol-mysql/src/tap.rs:2233:                                         }
+crates/protocol-mysql/src/tap.rs:2234:                                     }
+crates/protocol-mysql/src/tap.rs:2235:                                     match dec.decision {
+crates/protocol-mysql/src/tap.rs:2236:                                         Decision::Allow => {
+crates/protocol-mysql/src/tap.rs:2237:                                             should_forward = true;
+crates/protocol-mysql/src/tap.rs:2238:                                             pending_queue
+crates/protocol-mysql/src/tap.rs:2239:                                                 .push_back(PendingKind::Prepare(dec.sql.clone()));
+crates/protocol-mysql/src/tap.rs:2240:                                         }
+crates/protocol-mysql/src/tap.rs:2241:                                         Decision::RequireApproval if links.is_some() => {
+crates/protocol-mysql/src/tap.rs:2242:                                             let lks = links.ok_or_else(|| {
+crates/protocol-mysql/src/tap.rs:2243:                                                 crate::execution_gate::denied(
+crates/protocol-mysql/src/tap.rs:2244:                                                     "missing approval session links",
+crates/protocol-mysql/src/tap.rs:2245:                                                 )
+crates/protocol-mysql/src/tap.rs:2246:                                             })?;
+crates/protocol-mysql/src/tap.rs:2247:                                             let approval = ApprovalPayload::new(
+crates/protocol-mysql/src/tap.rs:2248:                                                 &buf[..consumed],
+crates/protocol-mysql/src/tap.rs:2249:                                                 std::slice::from_ref(&dec.sql),
+crates/protocol-mysql/src/tap.rs:2250:                                                 [(0, dec.effects.clone())],
+crates/protocol-mysql/src/tap.rs:2251:                                                 dec.effective_policy_id.clone().ok_or_else(
+crates/protocol-mysql/src/tap.rs:2252:                                                     || {
+crates/protocol-mysql/src/tap.rs:2253:                                                         crate::execution_gate::denied(
+crates/protocol-mysql/src/tap.rs:2254:                                                             "missing approval policy",
+crates/protocol-mysql/src/tap.rs:2255:                                                         )
+crates/protocol-mysql/src/tap.rs:2256:                                                     },
+crates/protocol-mysql/src/tap.rs:2257:                                                 )?,
+crates/protocol-mysql/src/tap.rs:2258:                                                 ApprovalScope::Prepare,
+crates/protocol-mysql/src/tap.rs:2259:                                                 lks.config.approval_timeout,
+crates/protocol-mysql/src/tap.rs:2260:                                             );
+crates/protocol-mysql/src/tap.rs:2261:                                             let hold = run_approval_hold(
+crates/protocol-mysql/src/tap.rs:2262:                                                 lks,
+crates/protocol-mysql/src/tap.rs:2263:                                                 config.approval_review_tx.as_ref(),
+crates/protocol-mysql/src/tap.rs:2264:                                                 HeldCommand {
+crates/protocol-mysql/src/tap.rs:2265:                                                     session_id: &gate_session_id,
+crates/protocol-mysql/src/tap.rs:2266:                                                     payload: approval,
+crates/protocol-mysql/src/tap.rs:2267:                                                     sql_evidence: std::slice::from_ref(&dec.sql),
+crates/protocol-mysql/src/tap.rs:2268:                                                     reason_code: &dec.reason_code,
+crates/protocol-mysql/src/tap.rs:2269:                                                     err_seq: packet.sequence_id.wrapping_add(1),
+crates/protocol-mysql/src/tap.rs:2270:                                                 },
+crates/protocol-mysql/src/tap.rs:2271:                                                 session,
+crates/protocol-mysql/src/tap.rs:2272:                                             )
+crates/protocol-mysql/src/tap.rs:2273:                                             .await;
+crates/protocol-mysql/src/tap.rs:2274:                                             approved_receipt = hold.receipt.map(|receipt| {
+crates/protocol-mysql/src/tap.rs:2275:                                                 PendingApproval::new(receipt, links)
+crates/protocol-mysql/src/tap.rs:2276:                                             });
+crates/protocol-mysql/src/tap.rs:2277:                                             should_forward = hold.forward;
+crates/protocol-mysql/src/tap.rs:2278:                                             synthesized_err = hold.err;
+crates/protocol-mysql/src/tap.rs:2279:                                             *close_requested = hold.close;
+crates/protocol-mysql/src/tap.rs:2280:                                             if should_forward {
+crates/protocol-mysql/src/tap.rs:2281:                                                 pending_queue
+crates/protocol-mysql/src/tap.rs:2282:                                                     .push_back(PendingKind::Prepare(dec.sql));
+crates/protocol-mysql/src/tap.rs:2283:                                             }
+crates/protocol-mysql/src/tap.rs:2284:                                         }
+crates/protocol-mysql/src/tap.rs:2285:                                         Decision::Block | Decision::RequireApproval => {
+crates/protocol-mysql/src/tap.rs:2286:                                             should_forward = false;
+crates/protocol-mysql/src/tap.rs:2287:                                             let err_seq = packet.sequence_id.wrapping_add(1);
+crates/protocol-mysql/src/tap.rs:2288:                                             let msg = if dec.decision == Decision::Block {
+crates/protocol-mysql/src/tap.rs:2289:                                                 format!(
+crates/protocol-mysql/src/tap.rs:2290:                                                     "BLOCKED by AXIS policy: {} ({})",
+crates/protocol-mysql/src/tap.rs:2291:                                                     dec.reason_code,
+crates/protocol-mysql/src/tap.rs:2292:                                                     dec.category.as_str()
+crates/protocol-mysql/src/tap.rs:2293:                                                 )
+crates/protocol-mysql/src/tap.rs:2294:                                             } else {
+crates/protocol-mysql/src/tap.rs:2295:                                                 format!(
+crates/protocol-mysql/src/tap.rs:2296:                                                     "AXIS approval required: {} ({})",
+crates/protocol-mysql/src/tap.rs:2297:                                                     dec.reason_code,
+crates/protocol-mysql/src/tap.rs:2298:                                                     dec.category.as_str()
+crates/protocol-mysql/src/tap.rs:2299:                                                 )
+crates/protocol-mysql/src/tap.rs:2300:                                             };
+crates/protocol-mysql/src/tap.rs:2301:                                             let code = 1142;
+crates/protocol-mysql/src/tap.rs:2302:                                             let state_code = if dec.decision == Decision::Block {
+crates/protocol-mysql/src/tap.rs:2303:                                                 "42000"
+crates/protocol-mysql/src/tap.rs:2304:                                             } else {
+crates/protocol-mysql/src/tap.rs:2305:                                                 "HY000"
+crates/protocol-mysql/src/tap.rs:2306:                                             };
+crates/protocol-mysql/src/tap.rs:2307:                                             let err_pkt = crate::error::encode_err_packet(
+crates/protocol-mysql/src/tap.rs:2308:                                                 code, state_code, &msg, err_seq,
+crates/protocol-mysql/src/tap.rs:2309:                                             );
+crates/protocol-mysql/src/tap.rs:2310:                                             synthesized_err = Some(err_pkt);
+crates/protocol-mysql/src/tap.rs:2311:                                             // FAZ F (F1/F2): prepared FileIo never
+crates/protocol-mysql/src/tap.rs:2312:                                             // reaches upstream (stronger than hold).
+crates/protocol-mysql/src/tap.rs:2313:                                             if dec.category
+crates/protocol-mysql/src/tap.rs:2314:                                                 == crate::classifier::MysqlCategory::FileIo
+crates/protocol-mysql/src/tap.rs:2315:                                             {
+crates/protocol-mysql/src/tap.rs:2316:                                                 if let Some(lks) = links {
+crates/protocol-mysql/src/tap.rs:2317:                                                     emit_audit(
+crates/protocol-mysql/src/tap.rs:2318:                                                         lks,
+crates/protocol-mysql/src/tap.rs:2319:                                                         AuditEvent::SecurityBlocked {
+crates/protocol-mysql/src/tap.rs:2320:                                                             kind: "local_infile_upstream"
+crates/protocol-mysql/src/tap.rs:2321:                                                                 .to_string(),
+crates/protocol-mysql/src/tap.rs:2322:                                                             detail: format!(
+crates/protocol-mysql/src/tap.rs:2323:                                                                 "prepare denied: {}",
+crates/protocol-mysql/src/tap.rs:2324:                                                                 dec.reason_code
+crates/protocol-mysql/src/tap.rs:2325:                                                             ),
+crates/protocol-mysql/src/tap.rs:2326:                                                             statement_digest: Some(
+crates/protocol-mysql/src/tap.rs:2327:                                                                 fingerprint_sql(&dec.sql),
+crates/protocol-mysql/src/tap.rs:2328:                                                             ),
+crates/protocol-mysql/src/tap.rs:2329:                                                             active_database: session
+crates/protocol-mysql/src/tap.rs:2330:                                                                 .active_database
+crates/protocol-mysql/src/tap.rs:2331:                                                                 .clone(),
+crates/protocol-mysql/src/tap.rs:2332:                                                         },
+crates/protocol-mysql/src/tap.rs:2333:                                                     );
+crates/protocol-mysql/src/tap.rs:2334:                                                 }
+crates/protocol-mysql/src/tap.rs:2335:                                                 info!(
+crates/protocol-mysql/src/tap.rs:2336:                                                     decision = "BLOCK",
+crates/protocol-mysql/src/tap.rs:2337:                                                     category = "FILE_IO",
+crates/protocol-mysql/src/tap.rs:2338:                                                     sql = %dec.sql,
+crates/protocol-mysql/src/tap.rs:2339:                                                     "FAZ F: blocked FileIo/LOCAL INFILE at PREPARE (COM_QUERY dışı yol)"
+crates/protocol-mysql/src/tap.rs:2340:                                                 );
+crates/protocol-mysql/src/tap.rs:2341:                                             }
+crates/protocol-mysql/src/tap.rs:2342:                                         }
+crates/protocol-mysql/src/tap.rs:2343:                                     }
+crates/protocol-mysql/src/tap.rs:2344:                                 }
+crates/protocol-mysql/src/tap.rs:2345:                                 Err(e) => {
+crates/protocol-mysql/src/tap.rs:2346:                                     should_forward = false;
+crates/protocol-mysql/src/tap.rs:2347:                                     let err_seq = packet.sequence_id.wrapping_add(1);
+crates/protocol-mysql/src/tap.rs:2348:                                     let err_pkt = synthesize_policy_block(
+crates/protocol-mysql/src/tap.rs:2349:                                         err_seq,
+crates/protocol-mysql/src/tap.rs:2350:                                         &format!("BLOCKED prepare: {}", e),
+crates/protocol-mysql/src/tap.rs:2351:                                     );
+crates/protocol-mysql/src/tap.rs:2352:                                     synthesized_err = Some(err_pkt);
+crates/protocol-mysql/src/tap.rs:2353:                                 }
+crates/protocol-mysql/src/tap.rs:2354:                             }
+crates/protocol-mysql/src/tap.rs:2355:                         }
+crates/protocol-mysql/src/tap.rs:2356:                         Some(CommandCode::StmtExecute) => {
+crates/protocol-mysql/src/tap.rs:2357:                             let policy_options = mysql_policy_options(config);
+crates/protocol-mysql/src/tap.rs:2358:                             match decide_execute_with_policy(
+crates/protocol-mysql/src/tap.rs:2359:                                 &packet.payload,
+crates/protocol-mysql/src/tap.rs:2360:                                 registry,
+crates/protocol-mysql/src/tap.rs:2361:                                 session,
+crates/protocol-mysql/src/tap.rs:2362:                                 "",
+crates/protocol-mysql/src/tap.rs:2363:                                 &config.mysql_policy,
+crates/protocol-mysql/src/tap.rs:2364:                                 &policy_options,
+crates/protocol-mysql/src/tap.rs:2365:                             ) {
+crates/protocol-mysql/src/tap.rs:2366:                                 Ok(mut dec) => {
+crates/protocol-mysql/src/tap.rs:2367:                                     if let Some(lks) = links.filter(|_| {
+crates/protocol-mysql/src/tap.rs:2368:                                         !*catalog_scope_tainted
+crates/protocol-mysql/src/tap.rs:2369:                                             && catalog_charset_known(session, &dec.sql)
+crates/protocol-mysql/src/tap.rs:2370:                                     }) {
+crates/protocol-mysql/src/tap.rs:2371:                                         if let Some(result) = evaluate_prepared_catalog(
+crates/protocol-mysql/src/tap.rs:2372:                                             &lks.resolver,
+crates/protocol-mysql/src/tap.rs:2373:                                             &config.mysql_policy,
+crates/protocol-mysql/src/tap.rs:2374:                                             &policy_options,
+crates/protocol-mysql/src/tap.rs:2375:                                             MysqlDecisionPhase::Execute,
+crates/protocol-mysql/src/tap.rs:2376:                                             &dec.sql,
+crates/protocol-mysql/src/tap.rs:2377:                                             &dec.effects,
+crates/protocol-mysql/src/tap.rs:2378:                                         )
+crates/protocol-mysql/src/tap.rs:2379:                                         .await
+crates/protocol-mysql/src/tap.rs:2380:                                         {
+crates/protocol-mysql/src/tap.rs:2381:                                             dec.decision = result.decision;
+crates/protocol-mysql/src/tap.rs:2382:                                             dec.reason_code = result.reason_code;
+crates/protocol-mysql/src/tap.rs:2383:                                             dec.matched_rule = result.matched_rule;
+crates/protocol-mysql/src/tap.rs:2384:                                             dec.effective_policy_id = result.effective_policy_id;
+crates/protocol-mysql/src/tap.rs:2385:                                             dec.effects = result.effects;
+crates/protocol-mysql/src/tap.rs:2386:                                         }
+crates/protocol-mysql/src/tap.rs:2387:                                     }
+crates/protocol-mysql/src/tap.rs:2388:                                     // Faz E.1: Engine Safety Contract at EXECUTE
+crates/protocol-mysql/src/tap.rs:2389:                                     // (canonical_sql is re-classified here).
+crates/protocol-mysql/src/tap.rs:2390:                                     if let Some(deny_reason) =
+crates/protocol-mysql/src/tap.rs:2391:                                         crate::engine_safety::engine_safety_hard_deny(
+crates/protocol-mysql/src/tap.rs:2392:                                             config.engine_safety.enabled,
+crates/protocol-mysql/src/tap.rs:2393:                                             1,
+crates/protocol-mysql/src/tap.rs:2394:                                             dec.category,
+crates/protocol-mysql/src/tap.rs:2395:                                         )
+crates/protocol-mysql/src/tap.rs:2396:                                     {
+crates/protocol-mysql/src/tap.rs:2397:                                         info!(reason = %deny_reason, "PHASE E.1: engine safety hard-deny at EXECUTE");
+crates/protocol-mysql/src/tap.rs:2398:                                         if let Some(lks) = links {
+crates/protocol-mysql/src/tap.rs:2399:                                             emit_audit(
+crates/protocol-mysql/src/tap.rs:2400:                                                 lks,
+crates/protocol-mysql/src/tap.rs:2401:                                                 AuditEvent::EngineSafetyHardDeny {
+crates/protocol-mysql/src/tap.rs:2402:                                                     kind: "unsupported_statement".to_string(),
+crates/protocol-mysql/src/tap.rs:2403:                                                     statement_count: Some(1),
+crates/protocol-mysql/src/tap.rs:2404:                                                     statement_digest: fingerprint_sql(&dec.sql),
+crates/protocol-mysql/src/tap.rs:2405:                                                     active_database: session
+crates/protocol-mysql/src/tap.rs:2406:                                                         .active_database
+crates/protocol-mysql/src/tap.rs:2407:                                                         .clone(),
+crates/protocol-mysql/src/tap.rs:2408:                                                 },
+crates/protocol-mysql/src/tap.rs:2409:                                             );
+crates/protocol-mysql/src/tap.rs:2410:                                         }
+crates/protocol-mysql/src/tap.rs:2411:                                         dec.decision = Decision::Block;
+crates/protocol-mysql/src/tap.rs:2412:                                         dec.reason_code = deny_reason.to_string();
+crates/protocol-mysql/src/tap.rs:2413:                                     }
+crates/protocol-mysql/src/tap.rs:2414:                                     if dec.decision != Decision::Block {
+crates/protocol-mysql/src/tap.rs:2415:                                         gate_decision = Some(crate::execution_gate::seal_sql(
+crates/protocol-mysql/src/tap.rs:2416:                                             &dec.sql,
+crates/protocol-mysql/src/tap.rs:2417:                                             dec.effects.clone(),
+crates/protocol-mysql/src/tap.rs:2418:                                             if recognized == Some(CommandCode::StmtPrepare) {
+crates/protocol-mysql/src/tap.rs:2419:                                                 MysqlDecisionPhase::Prepare
+crates/protocol-mysql/src/tap.rs:2420:                                             } else {
+crates/protocol-mysql/src/tap.rs:2421:                                                 MysqlDecisionPhase::Execute
+crates/protocol-mysql/src/tap.rs:2422:                                             },
+crates/protocol-mysql/src/tap.rs:2423:                                             config,
+crates/protocol-mysql/src/tap.rs:2424:                                             gate_epochs,
+crates/protocol-mysql/src/tap.rs:2425:                                             session.active_database.as_deref().unwrap_or(""),
+crates/protocol-mysql/src/tap.rs:2426:                                         )?);
+crates/protocol-mysql/src/tap.rs:2427:                                         if dec.decision == Decision::RequireApproval {
+crates/protocol-mysql/src/tap.rs:2428:                                             gate_decision = gate_decision.map(|d| {
+crates/protocol-mysql/src/tap.rs:2429:                                                 d.tighten_to_approval(
+crates/protocol-mysql/src/tap.rs:2430:                                                     "prepared effect floor requires approval",
+crates/protocol-mysql/src/tap.rs:2431:                                                 )
+crates/protocol-mysql/src/tap.rs:2432:                                             });
+crates/protocol-mysql/src/tap.rs:2433:                                         }
+crates/protocol-mysql/src/tap.rs:2434:                                     }
+crates/protocol-mysql/src/tap.rs:2435:                                     match dec.decision {
+crates/protocol-mysql/src/tap.rs:2436:                                         Decision::Allow => {
+crates/protocol-mysql/src/tap.rs:2437:                                             should_forward = true;
+crates/protocol-mysql/src/tap.rs:2438:                                         }
+crates/protocol-mysql/src/tap.rs:2439:                                         Decision::Block => {
+crates/protocol-mysql/src/tap.rs:2440:                                             should_forward = false;
+crates/protocol-mysql/src/tap.rs:2441:                                             let err_seq = packet.sequence_id.wrapping_add(1);
+crates/protocol-mysql/src/tap.rs:2442:                                             let err_pkt = crate::error::encode_err_packet(
+crates/protocol-mysql/src/tap.rs:2443:                                                 1142,
+crates/protocol-mysql/src/tap.rs:2444:                                                 "42000",
+crates/protocol-mysql/src/tap.rs:2445:                                                 &format!(
+crates/protocol-mysql/src/tap.rs:2446:                                                     "BLOCKED by AXIS policy: {} (drift={})",
+crates/protocol-mysql/src/tap.rs:2447:                                                     dec.reason_code, dec.drift_detected
+crates/protocol-mysql/src/tap.rs:2448:                                                 ),
+crates/protocol-mysql/src/tap.rs:2449:                                                 err_seq,
+crates/protocol-mysql/src/tap.rs:2450:                                             );
+crates/protocol-mysql/src/tap.rs:2451:                                             synthesized_err = Some(err_pkt);
+crates/protocol-mysql/src/tap.rs:2452:                                             if dec.category
+crates/protocol-mysql/src/tap.rs:2453:                                                 == crate::classifier::MysqlCategory::FileIo
+crates/protocol-mysql/src/tap.rs:2454:                                             {
+crates/protocol-mysql/src/tap.rs:2455:                                                 if let Some(lks) = links {
+crates/protocol-mysql/src/tap.rs:2456:                                                     emit_audit(
+crates/protocol-mysql/src/tap.rs:2457:                                                         lks,
+crates/protocol-mysql/src/tap.rs:2458:                                                         AuditEvent::SecurityBlocked {
+crates/protocol-mysql/src/tap.rs:2459:                                                             kind: "local_infile_upstream"
+crates/protocol-mysql/src/tap.rs:2460:                                                                 .to_string(),
+crates/protocol-mysql/src/tap.rs:2461:                                                             detail: format!(
+crates/protocol-mysql/src/tap.rs:2462:                                                                 "execute denied: {}",
+crates/protocol-mysql/src/tap.rs:2463:                                                                 dec.reason_code
+crates/protocol-mysql/src/tap.rs:2464:                                                             ),
+crates/protocol-mysql/src/tap.rs:2465:                                                             statement_digest: Some(
+crates/protocol-mysql/src/tap.rs:2466:                                                                 fingerprint_sql(&dec.sql),
+crates/protocol-mysql/src/tap.rs:2467:                                                             ),
+crates/protocol-mysql/src/tap.rs:2468:                                                             active_database: session
+crates/protocol-mysql/src/tap.rs:2469:                                                                 .active_database
+crates/protocol-mysql/src/tap.rs:2470:                                                                 .clone(),
+crates/protocol-mysql/src/tap.rs:2471:                                                         },
+crates/protocol-mysql/src/tap.rs:2472:                                                     );
+crates/protocol-mysql/src/tap.rs:2473:                                                 }
+crates/protocol-mysql/src/tap.rs:2474:                                                 info!(
+crates/protocol-mysql/src/tap.rs:2475:                                                     decision = "BLOCK",
+crates/protocol-mysql/src/tap.rs:2476:                                                     category = "FILE_IO",
+crates/protocol-mysql/src/tap.rs:2477:                                                     sql = %dec.sql,
+crates/protocol-mysql/src/tap.rs:2478:                                                     "FAZ F: blocked FileIo at EXECUTE"
+crates/protocol-mysql/src/tap.rs:2479:                                                 );
+crates/protocol-mysql/src/tap.rs:2480:                                             }
+crates/protocol-mysql/src/tap.rs:2481:                                         }
+crates/protocol-mysql/src/tap.rs:2482:                                         Decision::RequireApproval => {
+crates/protocol-mysql/src/tap.rs:2483:                                             if let Some(lks) = links {
+crates/protocol-mysql/src/tap.rs:2484:                                                 // Phase E4: pre-execution hold for
+crates/protocol-mysql/src/tap.rs:2485:                                                 // prepared statements too.
+crates/protocol-mysql/src/tap.rs:2486:                                                 let approval = ApprovalPayload::new(
+crates/protocol-mysql/src/tap.rs:2487:                                                     &buf[..consumed],
+crates/protocol-mysql/src/tap.rs:2488:                                                     std::slice::from_ref(&dec.sql),
+crates/protocol-mysql/src/tap.rs:2489:                                                     [(0, dec.effects.clone())],
+crates/protocol-mysql/src/tap.rs:2490:                                                     dec.effective_policy_id.clone().ok_or_else(
+crates/protocol-mysql/src/tap.rs:2491:                                                         || {
+crates/protocol-mysql/src/tap.rs:2492:                                                             crate::execution_gate::denied(
+crates/protocol-mysql/src/tap.rs:2493:                                                                 "missing approval policy",
+crates/protocol-mysql/src/tap.rs:2494:                                                             )
+crates/protocol-mysql/src/tap.rs:2495:                                                         },
+crates/protocol-mysql/src/tap.rs:2496:                                                     )?,
+crates/protocol-mysql/src/tap.rs:2497:                                                     ApprovalScope::Execute,
+crates/protocol-mysql/src/tap.rs:2498:                                                     lks.config.approval_timeout,
+crates/protocol-mysql/src/tap.rs:2499:                                                 );
+crates/protocol-mysql/src/tap.rs:2500:                                                 let hold = run_approval_hold(
+crates/protocol-mysql/src/tap.rs:2501:                                                     lks,
+crates/protocol-mysql/src/tap.rs:2502:                                                     config.approval_review_tx.as_ref(),
+crates/protocol-mysql/src/tap.rs:2503:                                                     HeldCommand {
+crates/protocol-mysql/src/tap.rs:2504:                                                         session_id: &gate_session_id,
+crates/protocol-mysql/src/tap.rs:2505:                                                         payload: approval,
+crates/protocol-mysql/src/tap.rs:2506:                                                         sql_evidence: std::slice::from_ref(
+crates/protocol-mysql/src/tap.rs:2507:                                                             &dec.sql,
+crates/protocol-mysql/src/tap.rs:2508:                                                         ),
+crates/protocol-mysql/src/tap.rs:2509:                                                         reason_code: &dec.reason_code,
+crates/protocol-mysql/src/tap.rs:2510:                                                         err_seq: packet.sequence_id.wrapping_add(1),
+crates/protocol-mysql/src/tap.rs:2511:                                                     },
+crates/protocol-mysql/src/tap.rs:2512:                                                     session,
+crates/protocol-mysql/src/tap.rs:2513:                                                 )
+crates/protocol-mysql/src/tap.rs:2514:                                                 .await;
+crates/protocol-mysql/src/tap.rs:2515:                                                 approved_receipt = hold.receipt.map(|receipt| {
+$ nl -ba crates/protocol-mysql/src/tap.rs | sed -n 2589,2640p
+crates/protocol-mysql/src/tap.rs:2589:                         Some(CommandCode::StmtSendLongData) => {
+crates/protocol-mysql/src/tap.rs:2590:                             if packet.payload.len() < 7 {
+crates/protocol-mysql/src/tap.rs:2591:                                 should_forward = false;
+crates/protocol-mysql/src/tap.rs:2592:                                 let err_seq = packet.sequence_id.wrapping_add(1);
+crates/protocol-mysql/src/tap.rs:2593:                                 let err_pkt = synthesize_policy_block(
+crates/protocol-mysql/src/tap.rs:2594:                                     err_seq,
+crates/protocol-mysql/src/tap.rs:2595:                                     "BLOCKED: malformed COM_STMT_SEND_LONG_DATA",
+crates/protocol-mysql/src/tap.rs:2596:                                 );
+crates/protocol-mysql/src/tap.rs:2597:                                 synthesized_err = Some(err_pkt);
+crates/protocol-mysql/src/tap.rs:2598:                             } else {
+crates/protocol-mysql/src/tap.rs:2599:                                 let sid = u32::from_le_bytes([
+crates/protocol-mysql/src/tap.rs:2600:                                     packet.payload[1],
+crates/protocol-mysql/src/tap.rs:2601:                                     packet.payload[2],
+crates/protocol-mysql/src/tap.rs:2602:                                     packet.payload[3],
+crates/protocol-mysql/src/tap.rs:2603:                                     packet.payload[4],
+crates/protocol-mysql/src/tap.rs:2604:                                 ]);
+crates/protocol-mysql/src/tap.rs:2605:                                 let param_id =
+crates/protocol-mysql/src/tap.rs:2606:                                     u16::from_le_bytes([packet.payload[5], packet.payload[6]]);
+crates/protocol-mysql/src/tap.rs:2607:                                 let data = &packet.payload[7..];
+crates/protocol-mysql/src/tap.rs:2608:                                 let permitted = registry.prepare_was_permitted(sid);
+crates/protocol-mysql/src/tap.rs:2609:                                 let entry = registry.get_mut(sid).filter(|_| permitted);
+crates/protocol-mysql/src/tap.rs:2610:                                 if let Some(ent) = entry {
+crates/protocol-mysql/src/tap.rs:2611:                                     let existing_len: usize =
+crates/protocol-mysql/src/tap.rs:2612:                                         ent.long_data.values().map(|v| v.len()).sum();
+crates/protocol-mysql/src/tap.rs:2613:                                     if existing_len + data.len() > long_data_max {
+crates/protocol-mysql/src/tap.rs:2614:                                         should_forward = false;
+crates/protocol-mysql/src/tap.rs:2615:                                         let err_seq = packet.sequence_id.wrapping_add(1);
+crates/protocol-mysql/src/tap.rs:2616:                                         let err_pkt = synthesize_policy_block(
+crates/protocol-mysql/src/tap.rs:2617:                                             err_seq,
+crates/protocol-mysql/src/tap.rs:2618:                                             "BLOCKED: long data exceeds limit",
+crates/protocol-mysql/src/tap.rs:2619:                                         );
+crates/protocol-mysql/src/tap.rs:2620:                                         synthesized_err = Some(err_pkt);
+crates/protocol-mysql/src/tap.rs:2621:                                     } else {
+crates/protocol-mysql/src/tap.rs:2622:                                         ent.long_data
+crates/protocol-mysql/src/tap.rs:2623:                                             .entry(param_id)
+crates/protocol-mysql/src/tap.rs:2624:                                             .or_default()
+crates/protocol-mysql/src/tap.rs:2625:                                             .extend_from_slice(data);
+crates/protocol-mysql/src/tap.rs:2626:                                         should_forward = true;
+crates/protocol-mysql/src/tap.rs:2627:                                     }
+crates/protocol-mysql/src/tap.rs:2628:                                 } else {
+crates/protocol-mysql/src/tap.rs:2629:                                     should_forward = false;
+crates/protocol-mysql/src/tap.rs:2630:                                     synthesized_err = Some(synthesize_policy_block(
+crates/protocol-mysql/src/tap.rs:2631:                                         packet.sequence_id.wrapping_add(1),
+crates/protocol-mysql/src/tap.rs:2632:                                         "unknown statement for long data",
+crates/protocol-mysql/src/tap.rs:2633:                                     ));
+crates/protocol-mysql/src/tap.rs:2634:                                 }
+crates/protocol-mysql/src/tap.rs:2635:                             }
+crates/protocol-mysql/src/tap.rs:2636:                         }
+crates/protocol-mysql/src/tap.rs:2637:                         Some(CommandCode::StmtFetch) => {
+crates/protocol-mysql/src/tap.rs:2638:                             should_forward = false;
+crates/protocol-mysql/src/tap.rs:2639:                             let err_seq = packet.sequence_id.wrapping_add(1);
+crates/protocol-mysql/src/tap.rs:2640:                             let err_pkt = crate::error::encode_err_packet(
+$ nl -ba crates/protocol-mysql/src/tap.rs | sed -n 2960,3160p
+crates/protocol-mysql/src/tap.rs:2960:                         phase_violation,
+crates/protocol-mysql/src/tap.rs:2961:                         factor_attempt_count: factor_count,
+crates/protocol-mysql/src/tap.rs:2962:                         auth_plugin_per_factor: auth_plugins,
+crates/protocol-mysql/src/tap.rs:2963:                         is_continuation: was_continuation,
+crates/protocol-mysql/src/tap.rs:2964:                     },
+crates/protocol-mysql/src/tap.rs:2965:                 );
+crates/protocol-mysql/src/tap.rs:2966:                 let mut observed = observed;
+crates/protocol-mysql/src/tap.rs:2967:                 if is_command_phase && unknown {
+crates/protocol-mysql/src/tap.rs:2968:                     observed.unknown_command = true;
+crates/protocol-mysql/src/tap.rs:2969:                     observed.recognized_command = None;
+crates/protocol-mysql/src/tap.rs:2970:                     if observed.raw_command_byte.is_none() {
+crates/protocol-mysql/src/tap.rs:2971:                         observed.raw_command_byte = Some(packet.payload[0]);
+crates/protocol-mysql/src/tap.rs:2972:                     }
+crates/protocol-mysql/src/tap.rs:2973:                 }
+crates/protocol-mysql/src/tap.rs:2974: 
+crates/protocol-mysql/src/tap.rs:2975:                 *global_next = packet.sequence_id.wrapping_add(1);
+crates/protocol-mysql/src/tap.rs:2976:                 decoder.set_expected_sequence(*global_next);
+crates/protocol-mysql/src/tap.rs:2977: 
+crates/protocol-mysql/src/tap.rs:2978:                 if config.log_events {
+crates/protocol-mysql/src/tap.rs:2979:                     info!(event = %observed.to_json(), "observed client_to_server");
+crates/protocol-mysql/src/tap.rs:2980:                 }
+crates/protocol-mysql/src/tap.rs:2981:                 observe_packet(config, &observed);
+crates/protocol-mysql/src/tap.rs:2982:                 if let Err(error) = tx.try_send(observed) {
+crates/protocol-mysql/src/tap.rs:2983:                     debug!(%error, "mysql packet observer unavailable; signed transport is independent");
+crates/protocol-mysql/src/tap.rs:2984:                 }
+crates/protocol-mysql/src/tap.rs:2985: 
+crates/protocol-mysql/src/tap.rs:2986:                 // All command writes consume a typed capability owning the exact frame.
+crates/protocol-mysql/src/tap.rs:2987:                 if should_forward && is_command_phase {
+crates/protocol-mysql/src/tap.rs:2988:                     use crate::execution_gate::{classify, CommandClass};
+crates/protocol-mysql/src/tap.rs:2989:                     if classify(recognized) == CommandClass::Deny {
+crates/protocol-mysql/src/tap.rs:2990:                         should_forward = false;
+crates/protocol-mysql/src/tap.rs:2991:                         synthesized_err = Some(synthesize_policy_block(
+crates/protocol-mysql/src/tap.rs:2992:                             packet.sequence_id.wrapping_add(1),
+crates/protocol-mysql/src/tap.rs:2993:                             "command has no execution decision path",
+crates/protocol-mysql/src/tap.rs:2994:                         ));
+crates/protocol-mysql/src/tap.rs:2995:                     }
+crates/protocol-mysql/src/tap.rs:2996:                 }
+crates/protocol-mysql/src/tap.rs:2997:                 if should_forward
+crates/protocol-mysql/src/tap.rs:2998:                     && (client_closed.load(Ordering::Acquire)
+crates/protocol-mysql/src/tap.rs:2999:                         || upstream_closed.load(Ordering::Acquire))
+crates/protocol-mysql/src/tap.rs:3000:                 {
+crates/protocol-mysql/src/tap.rs:3001:                     *close_requested = true;
+crates/protocol-mysql/src/tap.rs:3002:                     return Err(std::io::Error::new(
+crates/protocol-mysql/src/tap.rs:3003:                         std::io::ErrorKind::ConnectionAborted,
+crates/protocol-mysql/src/tap.rs:3004:                         "client closed before dispatch",
+crates/protocol-mysql/src/tap.rs:3005:                     ));
+crates/protocol-mysql/src/tap.rs:3006:                 }
+crates/protocol-mysql/src/tap.rs:3007:                 #[cfg(any(test, feature = "test-support"))]
+crates/protocol-mysql/src/tap.rs:3008:                 if should_forward && is_command_phase {
+crates/protocol-mysql/src/tap.rs:3009:                     execution_fault(config, ExecutionFaultStage::BeforeMint);
+crates/protocol-mysql/src/tap.rs:3010:                 }
+crates/protocol-mysql/src/tap.rs:3011:                 if should_forward {
+crates/protocol-mysql/src/tap.rs:3012:                     let byte_count;
+crates/protocol-mysql/src/tap.rs:3013:                     let result = if !is_command_phase {
+crates/protocol-mysql/src/tap.rs:3014:                         let permit = handshake_authorization.take().ok_or_else(|| {
+crates/protocol-mysql/src/tap.rs:3015:                             crate::execution_gate::denied("missing handshake authorization")
+crates/protocol-mysql/src/tap.rs:3016:                         })?;
+crates/protocol-mysql/src/tap.rs:3017:                         byte_count = permit.byte_len() as u64;
+crates/protocol-mysql/src/tap.rs:3018:                         upstream_writer.send_handshake(permit).await
+crates/protocol-mysql/src/tap.rs:3019:                     } else {
+crates/protocol-mysql/src/tap.rs:3020:                         let bytes = buf[..consumed].to_vec();
+crates/protocol-mysql/src/tap.rs:3021:                         byte_count = bytes.len() as u64;
+crates/protocol-mysql/src/tap.rs:3022:                         let wire_hash = format!("{:x}", Sha256::digest(&bytes));
+crates/protocol-mysql/src/tap.rs:3023:                         use crate::execution_gate::{classify, CommandClass};
+crates/protocol-mysql/src/tap.rs:3024:                         let permit = match classify(recognized) {
+crates/protocol-mysql/src/tap.rs:3025:                             CommandClass::Execution => {
+crates/protocol-mysql/src/tap.rs:3026:                                 let command = recognized.ok_or_else(|| {
+crates/protocol-mysql/src/tap.rs:3027:                                     crate::execution_gate::denied("missing command")
+crates/protocol-mysql/src/tap.rs:3028:                                 })?;
+crates/protocol-mysql/src/tap.rs:3029:                                 let epochs = upstream_writer.permits()?.epochs();
+crates/protocol-mysql/src/tap.rs:3030:                                 let evaluation = if approved_receipt.is_some() {
+crates/protocol-mysql/src/tap.rs:3031:                                     crate::execution_gate::evaluate(
+crates/protocol-mysql/src/tap.rs:3032:                                         command,
+crates/protocol-mysql/src/tap.rs:3033:                                         &packet.payload,
+crates/protocol-mysql/src/tap.rs:3034:                                         session,
+crates/protocol-mysql/src/tap.rs:3035:                                         registry,
+crates/protocol-mysql/src/tap.rs:3036:                                         config,
+crates/protocol-mysql/src/tap.rs:3037:                                         links,
+crates/protocol-mysql/src/tap.rs:3038:                                         scope_was_tainted,
+crates/protocol-mysql/src/tap.rs:3039:                                         epochs,
+crates/protocol-mysql/src/tap.rs:3040:                                         tracker,
+crates/protocol-mysql/src/tap.rs:3041:                                     )
+crates/protocol-mysql/src/tap.rs:3042:                                     .await
+crates/protocol-mysql/src/tap.rs:3043:                                 } else {
+crates/protocol-mysql/src/tap.rs:3044:                                     gate_decision.take().ok_or_else(|| {
+crates/protocol-mysql/src/tap.rs:3045:                                         crate::execution_gate::denied(
+crates/protocol-mysql/src/tap.rs:3046:                                             "missing sealed command decision",
+crates/protocol-mysql/src/tap.rs:3047:                                         )
+crates/protocol-mysql/src/tap.rs:3048:                                     })
+crates/protocol-mysql/src/tap.rs:3049:                                 };
+crates/protocol-mysql/src/tap.rs:3050:                                 let decision = match evaluation {
+crates/protocol-mysql/src/tap.rs:3051:                                     Ok(d) => d,
+crates/protocol-mysql/src/tap.rs:3052:                                     Err(error) => {
+crates/protocol-mysql/src/tap.rs:3053:                                         if let Some(receipt) = approved_receipt.take() {
+crates/protocol-mysql/src/tap.rs:3054:                                             unused_approval(
+crates/protocol-mysql/src/tap.rs:3055:                                                 links,
+crates/protocol-mysql/src/tap.rs:3056:                                                 &receipt,
+crates/protocol-mysql/src/tap.rs:3057:                                                 &format!("fresh evaluation denied; {error}"),
+crates/protocol-mysql/src/tap.rs:3058:                                             );
+crates/protocol-mysql/src/tap.rs:3059:                                         }
+crates/protocol-mysql/src/tap.rs:3060:                                         *close_requested = true;
+crates/protocol-mysql/src/tap.rs:3061:                                         return Err(error);
+crates/protocol-mysql/src/tap.rs:3062:                                     }
+crates/protocol-mysql/src/tap.rs:3063:                                 };
+crates/protocol-mysql/src/tap.rs:3064:                                 let permit = if let Some(approval) = approved_receipt.as_mut() {
+crates/protocol-mysql/src/tap.rs:3065:                                     let wire_hash = approval.wire_hash.clone();
+crates/protocol-mysql/src/tap.rs:3066:                                     if decision.result().decision == Decision::Block {
+crates/protocol-mysql/src/tap.rs:3067:                                         unused_approval(
+crates/protocol-mysql/src/tap.rs:3068:                                             links,
+crates/protocol-mysql/src/tap.rs:3069:                                             approval,
+crates/protocol-mysql/src/tap.rs:3070:                                             "fresh evaluation tightened to Block",
+crates/protocol-mysql/src/tap.rs:3071:                                         );
+crates/protocol-mysql/src/tap.rs:3072:                                         *close_requested = true;
+crates/protocol-mysql/src/tap.rs:3073:                                         return Err(crate::execution_gate::denied(
+crates/protocol-mysql/src/tap.rs:3074:                                             "approval stale",
+crates/protocol-mysql/src/tap.rs:3075:                                         ));
+crates/protocol-mysql/src/tap.rs:3076:                                     }
+crates/protocol-mysql/src/tap.rs:3077:                                     // Engine uncertainty may have escalated an evaluator Allow.
+crates/protocol-mysql/src/tap.rs:3078:                                     let d = decision
+crates/protocol-mysql/src/tap.rs:3079:                                         .tighten_to_approval("approved engine or policy hold");
+crates/protocol-mysql/src/tap.rs:3080:                                     let receipt = approval.receipt.take().ok_or_else(|| {
+crates/protocol-mysql/src/tap.rs:3081:                                         crate::execution_gate::denied(
+crates/protocol-mysql/src/tap.rs:3082:                                             "approval receipt already consumed",
+crates/protocol-mysql/src/tap.rs:3083:                                         )
+crates/protocol-mysql/src/tap.rs:3084:                                     })?;
+crates/protocol-mysql/src/tap.rs:3085:                                     let minted = mint_approved(
+crates/protocol-mysql/src/tap.rs:3086:                                         d,
+crates/protocol-mysql/src/tap.rs:3087:                                         receipt,
+crates/protocol-mysql/src/tap.rs:3088:                                         bytes,
+crates/protocol-mysql/src/tap.rs:3089:                                         upstream_writer.permits()?,
+crates/protocol-mysql/src/tap.rs:3090:                                     );
+crates/protocol-mysql/src/tap.rs:3091:                                     if minted.is_ok() {
+crates/protocol-mysql/src/tap.rs:3092:                                         approval.phase = "permit minted; execution not attempted";
+crates/protocol-mysql/src/tap.rs:3093:                                     }
+crates/protocol-mysql/src/tap.rs:3094:                                     if minted.is_err() {
+crates/protocol-mysql/src/tap.rs:3095:                                         emit_execution_failure(
+crates/protocol-mysql/src/tap.rs:3096:                                             links,
+crates/protocol-mysql/src/tap.rs:3097:                                             &gate_session_id,
+crates/protocol-mysql/src/tap.rs:3098:                                             &wire_hash,
+crates/protocol-mysql/src/tap.rs:3099:                                             "approved permit mint failed; execution not attempted",
+crates/protocol-mysql/src/tap.rs:3100:                                         );
+crates/protocol-mysql/src/tap.rs:3101:                                     }
+crates/protocol-mysql/src/tap.rs:3102:                                     minted
+crates/protocol-mysql/src/tap.rs:3103:                                 } else {
+crates/protocol-mysql/src/tap.rs:3104:                                     mint(decision, bytes, upstream_writer.permits()?)
+crates/protocol-mysql/src/tap.rs:3105:                                 };
+crates/protocol-mysql/src/tap.rs:3106:                                 CommandPermit::Execution(
+crates/protocol-mysql/src/tap.rs:3107:                                     permit.map_err(crate::execution_gate::denied)?,
+crates/protocol-mysql/src/tap.rs:3108:                                 )
+crates/protocol-mysql/src/tap.rs:3109:                             }
+crates/protocol-mysql/src/tap.rs:3110:                             CommandClass::Lifecycle(kind) => CommandPermit::Lifecycle(
+crates/protocol-mysql/src/tap.rs:3111:                                 mint_lifecycle(kind, bytes, upstream_writer.permits()?)
+crates/protocol-mysql/src/tap.rs:3112:                                     .map_err(crate::execution_gate::denied)?,
+crates/protocol-mysql/src/tap.rs:3113:                             ),
+crates/protocol-mysql/src/tap.rs:3114:                             CommandClass::LongData => CommandPermit::LongData(
+crates/protocol-mysql/src/tap.rs:3115:                                 registry
+crates/protocol-mysql/src/tap.rs:3116:                                     .mint_long_data(bytes, upstream_writer.permits()?)
+crates/protocol-mysql/src/tap.rs:3117:                                     .map_err(crate::execution_gate::denied)?,
+crates/protocol-mysql/src/tap.rs:3118:                             ),
+crates/protocol-mysql/src/tap.rs:3119:                             CommandClass::Deny => {
+crates/protocol-mysql/src/tap.rs:3120:                                 return Err(crate::execution_gate::denied("denied command"))
+crates/protocol-mysql/src/tap.rs:3121:                             }
+crates/protocol-mysql/src/tap.rs:3122:                         };
+crates/protocol-mysql/src/tap.rs:3123:                         let class = match &permit {
+crates/protocol-mysql/src/tap.rs:3124:                             CommandPermit::Execution(_) => "Execution",
+crates/protocol-mysql/src/tap.rs:3125:                             CommandPermit::Lifecycle(_) => "Lifecycle",
+crates/protocol-mysql/src/tap.rs:3126:                             CommandPermit::LongData(_) => "LongData",
+crates/protocol-mysql/src/tap.rs:3127:                         };
+crates/protocol-mysql/src/tap.rs:3128:                         let decision_digest = match &permit {
+crates/protocol-mysql/src/tap.rs:3129:                             CommandPermit::Execution(p) => Some(
+crates/protocol-mysql/src/tap.rs:3130:                                 p.decision_digest()
+crates/protocol-mysql/src/tap.rs:3131:                                     .iter()
+crates/protocol-mysql/src/tap.rs:3132:                                     .map(|byte| format!("{byte:02x}"))
+crates/protocol-mysql/src/tap.rs:3133:                                     .collect(),
+crates/protocol-mysql/src/tap.rs:3134:                             ),
+crates/protocol-mysql/src/tap.rs:3135:                             CommandPermit::Lifecycle(_) | CommandPermit::LongData(_) => None,
+crates/protocol-mysql/src/tap.rs:3136:                         };
+crates/protocol-mysql/src/tap.rs:3137:                         let event = if let Some(mut event) = control_event.take() {
+crates/protocol-mysql/src/tap.rs:3138:                             if let AuditEvent::ControlCommandDecision {
+crates/protocol-mysql/src/tap.rs:3139:                                 permit_seq,
+crates/protocol-mysql/src/tap.rs:3140:                                 permit_class,
+crates/protocol-mysql/src/tap.rs:3141:                                 wire_hash: hash,
+crates/protocol-mysql/src/tap.rs:3142:                                 decision_digest: digest,
+crates/protocol-mysql/src/tap.rs:3143:                                 ..
+crates/protocol-mysql/src/tap.rs:3144:                             } = &mut event
+crates/protocol-mysql/src/tap.rs:3145:                             {
+crates/protocol-mysql/src/tap.rs:3146:                                 *permit_seq = Some(permit.seq());
+crates/protocol-mysql/src/tap.rs:3147:                                 *permit_class = Some(class.to_owned());
+crates/protocol-mysql/src/tap.rs:3148:                                 *hash = Some(wire_hash.clone());
+crates/protocol-mysql/src/tap.rs:3149:                                 *digest = decision_digest;
+crates/protocol-mysql/src/tap.rs:3150:                             }
+crates/protocol-mysql/src/tap.rs:3151:                             event
+crates/protocol-mysql/src/tap.rs:3152:                         } else {
+crates/protocol-mysql/src/tap.rs:3153:                             AuditEvent::PermitDecision {
+crates/protocol-mysql/src/tap.rs:3154:                                 session_id: gate_session_id.clone(),
+crates/protocol-mysql/src/tap.rs:3155:                                 permit_seq: permit.seq(),
+crates/protocol-mysql/src/tap.rs:3156:                                 permit_class: class.into(),
+crates/protocol-mysql/src/tap.rs:3157:                                 command: recognized.map_or("UNKNOWN", CommandCode::as_str).into(),
+crates/protocol-mysql/src/tap.rs:3158:                                 wire_hash: wire_hash.clone(),
+crates/protocol-mysql/src/tap.rs:3159:                                 decision_digest,
+crates/protocol-mysql/src/tap.rs:3160:                             }
+$ nl -ba crates/protocol-mysql/src/tap.rs | sed -n 3495,3542p
+crates/protocol-mysql/src/tap.rs:3495:                 observed.unknown_command = false;
+crates/protocol-mysql/src/tap.rs:3496: 
+crates/protocol-mysql/src/tap.rs:3497:                 // ---- Phase D: apply pending session changes only after upstream success ----
+crates/protocol-mysql/src/tap.rs:3498:                 let is_ok = packet.payload.first() == Some(&0x00);
+crates/protocol-mysql/src/tap.rs:3499:                 let is_err = packet.payload.first() == Some(&0xFF);
+crates/protocol-mysql/src/tap.rs:3500:                 if !pending_queue.is_empty() && (is_ok || is_err) {
+crates/protocol-mysql/src/tap.rs:3501:                     let front = pending_queue.front().cloned();
+crates/protocol-mysql/src/tap.rs:3502:                     if front.is_some() {
+crates/protocol-mysql/src/tap.rs:3503:                         // For Prepare, we need to ensure this packet looks like PREPARE_OK before consuming?
+crates/protocol-mysql/src/tap.rs:3504:                         // But FIFO ensures order; we just pop and handle.
+crates/protocol-mysql/src/tap.rs:3505:                         // If pending is Prepare and packet is generic OK for earlier session change, order would be wrong only if pipelined.
+crates/protocol-mysql/src/tap.rs:3506:                         // Assume no pipelining misorder; pop and handle.
+crates/protocol-mysql/src/tap.rs:3507:                         let popped = pending_queue.pop_front().unwrap();
+crates/protocol-mysql/src/tap.rs:3508:                         match popped {
+crates/protocol-mysql/src/tap.rs:3509:                             PendingKind::Prepare(sql) => {
+crates/protocol-mysql/src/tap.rs:3510:                                 if is_ok && packet.payload.len() >= 12 {
+crates/protocol-mysql/src/tap.rs:3511:                                     let stmt_id = u32::from_le_bytes([
+crates/protocol-mysql/src/tap.rs:3512:                                         packet.payload[1],
+crates/protocol-mysql/src/tap.rs:3513:                                         packet.payload[2],
+crates/protocol-mysql/src/tap.rs:3514:                                         packet.payload[3],
+crates/protocol-mysql/src/tap.rs:3515:                                         packet.payload[4],
+crates/protocol-mysql/src/tap.rs:3516:                                     ]);
+crates/protocol-mysql/src/tap.rs:3517:                                     let num_columns =
+crates/protocol-mysql/src/tap.rs:3518:                                         u16::from_le_bytes([packet.payload[5], packet.payload[6]]);
+crates/protocol-mysql/src/tap.rs:3519:                                     let num_params =
+crates/protocol-mysql/src/tap.rs:3520:                                         u16::from_le_bytes([packet.payload[7], packet.payload[8]]);
+crates/protocol-mysql/src/tap.rs:3521:                                     let mut entry =
+crates/protocol-mysql/src/tap.rs:3522:                                         crate::prepared_enforce::create_entry_from_prepare(
+crates/protocol-mysql/src/tap.rs:3523:                                             stmt_id,
+crates/protocol-mysql/src/tap.rs:3524:                                             sql.clone(),
+crates/protocol-mysql/src/tap.rs:3525:                                             num_params,
+crates/protocol-mysql/src/tap.rs:3526:                                             session,
+crates/protocol-mysql/src/tap.rs:3527:                                         );
+crates/protocol-mysql/src/tap.rs:3528:                                     entry.column_count = num_columns;
+crates/protocol-mysql/src/tap.rs:3529:                                     entry.parameter_count = num_params;
+crates/protocol-mysql/src/tap.rs:3530:                                     let _ = registry.insert_authorized(entry);
+crates/protocol-mysql/src/tap.rs:3531:                                     info!(stmt_id=%stmt_id, sql=%sql, "PREPARE registry inserted after upstream OK");
+crates/protocol-mysql/src/tap.rs:3532:                                 } else if is_err {
+crates/protocol-mysql/src/tap.rs:3533:                                     info!(sql=%sql, "PREPARE failed upstream, not inserted");
+crates/protocol-mysql/src/tap.rs:3534:                                 } else {
+crates/protocol-mysql/src/tap.rs:3535:                                     // Unexpected packet type for Prepare - shouldn't happen
+crates/protocol-mysql/src/tap.rs:3536:                                     warn!(
+crates/protocol-mysql/src/tap.rs:3537:                                         "PREPARE pending but server packet not OK/ERR as expected"
+crates/protocol-mysql/src/tap.rs:3538:                                     );
+crates/protocol-mysql/src/tap.rs:3539:                                 }
+crates/protocol-mysql/src/tap.rs:3540:                             }
+crates/protocol-mysql/src/tap.rs:3541:                             _ => {
+crates/protocol-mysql/src/tap.rs:3542:                                 if is_ok {
+$ nl -ba docs/technical/phase6/PHASE6_1_INVENTORY.md | sed -n 390,398p
+docs/technical/phase6/PHASE6_1_INVENTORY.md:390: ulaşılabilirlik zinciri ile mevcut test çalıştırması ayrı belirtilir.
+docs/technical/phase6/PHASE6_1_INVENTORY.md:391: 
+docs/technical/phase6/PHASE6_1_INVENTORY.md:392: | FINDING | Dosya:satır | Kararsız upstream yazma yolu ve ulaşılabilirlik | Şiddet tahmini |
+docs/technical/phase6/PHASE6_1_INVENTORY.md:393: |---|---|---|---|
+docs/technical/phase6/PHASE6_1_INVENTORY.md:394: | F-M01 | `crates/protocol-mysql/src/tap.rs:2437` | `FrameDecoder::decode` Err → tam frame varsa raw write+flush; policy, hard-deny, hold çalışmaz. **Koşullu statik ispat:** `TapConfig.max_logical_message_size = 8`, 9-byte payload içeren tam seq=0 `COM_QUERY` frame'i (örn. `\x03SELECT 1`) → `framing.rs:91–95` MaxLogicalMessageExceeded → :2435 true → write. Düzeltme yok. **Varsayılan 16 MiB için bu tetikleyici yok:** 3-byte length ≤ 0xffffff < limit; decoder'a beklenen seq actual olarak atanıyor (:1008), bu yüzden sequence Err de bu çağıranda oluşmaz. 64-bit uzunluk overflow'u da bu sınırla oluşmaz. Default binary ayarı (`axis-mysql-tap.rs:63–68`) limiti küçültmez. Default deployment'ta bu dalın erişilebilir olduğu iddia edilmez. | Yüksek, düşük limitli kullanımda; default için latent |
+docs/technical/phase6/PHASE6_1_INVENTORY.md:395: | F-M02 | `crates/protocol-mysql/src/tap.rs:2366` (atamalar :2188/:2191) | Auth tamam, pending_queue boş, continuation değil; payload `0x18 + stmt_id(4 LE) + param_id(2 LE) + data` → StmtSendLongData → yeterli boy/kota (veya unknown ID) → true → M02. Policy evaluator yok; Execute henüz gelmeden client data upstream'de. Statik akış; bu özel vektör çalıştırılmadı. | Yüksek (byte-gate); DB etki sonucu BELİRSİZ |
+docs/technical/phase6/PHASE6_1_INVENTORY.md:396: | F-M03 | `crates/protocol-mysql/src/tap.rs:2366` (atamalar :2136/:2150/:2209/:2247/:2260) | CommandReady, pending boş: StmtClose/StmtReset/ResetConnection, fallback FieldList/Statistics/ProcessKill/Debug/SetOption/Quit ya da boş payload → true → M02. Özellikle ProcessKill ID byte'ları için evaluator çağrısı yok. Unknown **nonempty** komut normal yolda reddedilir. Statik enum/match analizi; örneklerin DB etkisi test edilmedi. | Yüksek (ProcessKill ve kapı); cleanup için düşük |
+docs/technical/phase6/PHASE6_1_INVENTORY.md:397: | F-M04 | `crates/protocol-mysql/src/tap.rs:2366` (atama :2270; gözlem :2281–2283) | `is_command_phase == false` ve TLS deny yok → true; `phase_violation` yalnız gözleme eklenir, forward'ı değiştirmez. Örn. henüz greeting gelmemiş TcpAccepted durumunda seq=0 COM_QUERY → M02, policy yok. `relay_transparent_bytes_unchanged` mevcut testi tam bu greeting'siz relay davranışını kullanır. AuthInProgress'te arbitrary payload da auth yanıtı olarak taşınabilir; bu byte'ların server'da sorgu olarak yürütülmesi BELİRSİZ. | Yüksek (faz/byte kapısı); execution bypass kanıtlanmadı |
+docs/technical/phase6/PHASE6_1_INVENTORY.md:398: | F-P01 | `src/pgwire/session.rs:1715` | `P` → decode → statement store → queue → write; Bind kararı henüz yok. Policy'nin sonra reddettiği DELETE SQL'i bile Parse içinde upstream'e gider. Pipeline'ın ikinci Parse'ında da support=true nedeniyle aynı yol açık. Mevcut deny-first pipeline testi `P,E,S` bekliyor; E AXIS abort'u, S kararsız Sync. | Yüksek (byte kapısı); Parse tek başına Execute değildir |
+$ nl -ba crates/protocol-mysql/tests/phase_g_compat.rs | sed -n 565,605p
+crates/protocol-mysql/tests/phase_g_compat.rs:565:     // interpolateParams=true: client-side interpolation => COM_QUERY text.
+crates/protocol-mysql/tests/phase_g_compat.rs:566:     let interpolated = "INSERT INTO g_go VALUES (1, 'alice')";
+crates/protocol-mysql/tests/phase_g_compat.rs:567:     let mut payload = vec![0x03u8];
+crates/protocol-mysql/tests/phase_g_compat.rs:568:     payload.extend_from_slice(interpolated.as_bytes());
+crates/protocol-mysql/tests/phase_g_compat.rs:569:     let dec = decide_com_query(&payload, &sess, "testdb").unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:570:     assert_eq!(dec.category, MysqlCategory::Write);
+crates/protocol-mysql/tests/phase_g_compat.rs:571:     assert_eq!(
+crates/protocol-mysql/tests/phase_g_compat.rs:572:         dec.decision,
+crates/protocol-mysql/tests/phase_g_compat.rs:573:         Decision::Block,
+crates/protocol-mysql/tests/phase_g_compat.rs:574:         "G RAW go-interpolated COM_QUERY write must be BLOCK (default policy)"
+crates/protocol-mysql/tests/phase_g_compat.rs:575:     );
+crates/protocol-mysql/tests/phase_g_compat.rs:576:     println!("G RAW go interpolate=ON (COM_QUERY text) => WRITE/BLOCK (Faz C/F COM_QUERY path)");
+crates/protocol-mysql/tests/phase_g_compat.rs:577: 
+crates/protocol-mysql/tests/phase_g_compat.rs:578:     // interpolateParams=false: binary protocol => COM_STMT_PREPARE.
+crates/protocol-mysql/tests/phase_g_compat.rs:579:     let mut prep = vec![0x16u8];
+crates/protocol-mysql/tests/phase_g_compat.rs:580:     prep.extend_from_slice("INSERT INTO g_go VALUES (?, ?)".as_bytes());
+crates/protocol-mysql/tests/phase_g_compat.rs:581:     let pdec = decide_prepare_v2(&prep, &sess, "testdb").unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:582:     assert_eq!(pdec.category, MysqlCategory::Write);
+crates/protocol-mysql/tests/phase_g_compat.rs:583:     assert_eq!(
+crates/protocol-mysql/tests/phase_g_compat.rs:584:         pdec.decision,
+crates/protocol-mysql/tests/phase_g_compat.rs:585:         Decision::Block,
+crates/protocol-mysql/tests/phase_g_compat.rs:586:         "G RAW go-interpolated=OFF (PREPARE) write must be BLOCK at PREPARE (Faz C invariant)"
+crates/protocol-mysql/tests/phase_g_compat.rs:587:     );
+crates/protocol-mysql/tests/phase_g_compat.rs:588:     println!(
+crates/protocol-mysql/tests/phase_g_compat.rs:589:         "G RAW go interpolate=OFF (PREPARE binary) => PREPARE BLOCK (Faz C path, hold-stronger)"
+crates/protocol-mysql/tests/phase_g_compat.rs:590:     );
+crates/protocol-mysql/tests/phase_g_compat.rs:591: 
+crates/protocol-mysql/tests/phase_g_compat.rs:592:     // Katalog bağımlılığı olan hazırlanan SELECT onay gerektirir.
+crates/protocol-mysql/tests/phase_g_compat.rs:593:     let mut prep_sel = vec![0x16u8];
+crates/protocol-mysql/tests/phase_g_compat.rs:594:     prep_sel.extend_from_slice("SELECT * FROM g_go WHERE id = ?".as_bytes());
+crates/protocol-mysql/tests/phase_g_compat.rs:595:     let sdec = decide_prepare_v2(&prep_sel, &sess, "testdb").unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:596:     assert_eq!(sdec.decision, Decision::RequireApproval);
+crates/protocol-mysql/tests/phase_g_compat.rs:597:     assert!(sdec
+crates/protocol-mysql/tests/phase_g_compat.rs:598:         .effects
+crates/protocol-mysql/tests/phase_g_compat.rs:599:         .unknown()
+crates/protocol-mysql/tests/phase_g_compat.rs:600:         .iter()
+crates/protocol-mysql/tests/phase_g_compat.rs:601:         .any(|effect| effect.reason == axis_contract::UnknownReason::ViewResolutionRequired));
+crates/protocol-mysql/tests/phase_g_compat.rs:602:     println!("G RAW prepared SELECT => REQUIRE_APPROVAL");
+crates/protocol-mysql/tests/phase_g_compat.rs:603: }
+crates/protocol-mysql/tests/phase_g_compat.rs:604: 
+crates/protocol-mysql/tests/phase_g_compat.rs:605: // ---------------------------------------------------------------------------
+$ nl -ba crates/protocol-mysql/tests/phase_g_compat.rs | sed -n 730,746p
+crates/protocol-mysql/tests/phase_g_compat.rs:730:     println!("G1 RAW CRUD UPDATE ok");
+crates/protocol-mysql/tests/phase_g_compat.rs:731:     // PreparedStatement okuma yolu (binary protocol, SELECT => ALLOW).
+crates/protocol-mysql/tests/phase_g_compat.rs:732:     let stmt = conn.prep("SELECT ? + ?").await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:733:     let sum: Option<f64> = conn.exec_first(&stmt, (20, 22)).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:734:     assert_eq!(sum, Some(42.0));
+crates/protocol-mysql/tests/phase_g_compat.rs:735:     println!("G1 RAW PreparedStatement SELECT ? + ? => 42 ok");
+crates/protocol-mysql/tests/phase_g_compat.rs:736:     // Prepared WRITE yolu: Faz C değişmezi — PREPARE'da BLOCK (sürtünme).
+crates/protocol-mysql/tests/phase_g_compat.rs:737:     let prep_write = conn
+crates/protocol-mysql/tests/phase_g_compat.rs:738:         .prep(format!("INSERT INTO {table} VALUES (?, ?)").as_str())
+crates/protocol-mysql/tests/phase_g_compat.rs:739:         .await;
+crates/protocol-mysql/tests/phase_g_compat.rs:740:     assert!(
+crates/protocol-mysql/tests/phase_g_compat.rs:741:         prep_write.is_err(),
+crates/protocol-mysql/tests/phase_g_compat.rs:742:         "G1 RAW prepared INSERT must BLOCK at PREPARE (Faz C invariant, explicit friction)"
+crates/protocol-mysql/tests/phase_g_compat.rs:743:     );
+crates/protocol-mysql/tests/phase_g_compat.rs:744:     println!("G1 RAW prepared INSERT BLOCK at PREPARE (documented friction, not fixed)");
+crates/protocol-mysql/tests/phase_g_compat.rs:745:     conn.close(stmt).await.unwrap();
+crates/protocol-mysql/tests/phase_g_compat.rs:746:     // Transaction commit + rollback.

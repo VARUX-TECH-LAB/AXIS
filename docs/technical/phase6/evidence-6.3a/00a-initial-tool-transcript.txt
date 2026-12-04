@@ -1,0 +1,15 @@
+Source: first exec_command result in this chat, chunk_id=eefac7, exit_code=0. Copied verbatim output; captured BEFORE creating evidence files. The later 00-start.txt captures its own evidence directory as untracked and is preserved separately.
+Command: pwd && git status --porcelain=v1 && git rev-parse HEAD && git branch --show-current && rg --files -g AGENTS.md -g '*PHASE6_1_INVENTORY*' -g '*PHASE6*'
+Output:
+/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public
+2134009219841c2e432b161de51343c9c56206ff
+main
+docs/technical/phase6/PHASE6_2_REPORT.md
+docs/technical/phase6/PHASE6_2C_REPORT.md
+docs/technical/phase6/PHASE6_2C_FINAL_REPORT.md
+docs/technical/phase6/PHASE6_2C0_REPORT.md
+docs/technical/phase6/PHASE6_2B_REPORT.md
+docs/technical/phase6/PHASE6_2A_REPORT.md
+docs/technical/phase6/PHASE6_1_INVENTORY.md
+docs/technical/phase6/PHASE6_1_2_ENGINE_SAFETY.md
+docs/technical/phase6/PHASE6_1_1_MYSQL_CONTROLS.md

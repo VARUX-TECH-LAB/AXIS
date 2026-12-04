@@ -1,0 +1,14 @@
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.09s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/execution_evidence.rs (target/debug/build/protocol-mysql/e149d3255b99c08b/out/execution_evidence-e149d3255b99c08b)
+
+running 1 test
+COUNT_EQUALITY frames=5 execution=1 handshake=1 lifecycle=2 long_data=1 exceptions=0 consumed_seq=5 decision_seq=5 gap=0
+SIGNED_EVIDENCE path=/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/docs/technical/phase6/evidence-6.3a/wire-be5b5aba-53b2-4297-865a-9bb64e660cd2 events=19
+test real_frames_equal_all_four_permit_classes_and_consumed_sequences ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.43s
+
