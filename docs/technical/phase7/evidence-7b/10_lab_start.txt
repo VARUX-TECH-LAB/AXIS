@@ -1,0 +1,8 @@
+664811edd35bdb61a88d498d5e5d1b5f58aa60cc02e823751eeb7a8d47aa36e6
+8.4.11
+t7a
+EXIT=0
+image=mysql:8.4.11 id=sha256:0f51e63e537a1f176423fa03ef559aabe6fa4372a53160a44bc7e75da7d15364 labels={"axis.test-lab":"phase7a"}
+$ docker rm -f axis-7a-mysql-3307
+axis-7a-mysql-3307
+EXIT=0

@@ -1,0 +1,10 @@
+$ insert before fn redact_sql in src/approval/store.rs (temporary): #[allow(dead_code)] fn boundary_probe_7b4() -> String { crate::gate::classifier::normalize_sql("SELECT 1") }
+$ cargo test --test masking_boundary evidence_sinks
+MASKING_BOUNDARY files_scanned=16 violations=1
+thread 'evidence_sinks_mask_only_through_adapter_maskers' (102913) panicked at tests/masking_boundary.rs:83:5:
+    "src/approval/store.rs:1291: #[allow(dead_code)] fn boundary_probe_7b4() -> String { crate::gate::classifier::normalize_sql(\"SELECT 1\") }",
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.03s
+$ git checkout -- src/approval/store.rs   # restore
+$ git status --porcelain src
+$ cargo test --test masking_boundary (after restore)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

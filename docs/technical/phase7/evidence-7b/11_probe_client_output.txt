@@ -1,0 +1,15 @@
+$ ../venv/bin/python3 -I docs/technical/phase7/evidence-7a/mysql_probe_client.py 3308
+Cum 04 Ara 2026 18:42:29 UTC
+{"name": "Q01_insert_literal", "sql": "INSERT INTO t7a (id, secret) VALUES (101, 'LEAK_INSERT_7A')", "ok": false, "error": "OperationalError: (1142, 'BLOCKED by AXIS policy: write_blocked (default.block_write)')"}
+{"name": "Q02_backtick", "sql": "INSERT INTO `t7a` (`id`, `secret`) VALUES (102, 'LEAK_BACKTICK_7A')", "ok": false, "error": "OperationalError: (1142, 'BLOCKED by AXIS policy: write_blocked (default.block_write)')"}
+{"name": "Q03_backslash_escape", "sql": "INSERT INTO t7a VALUES (103, 'it\\'s LEAK_ESCAPE_7A')", "ok": false, "error": "OperationalError: (1142, 'BLOCKED by AXIS policy: mysql_effects_unknown (mysql.invariant.effect_set)')"}
+{"name": "Q04_hex_literal", "sql": "SELECT id FROM t7a WHERE secret = 0x4C45414B5F4845585F3741", "ok": true, "rows": []}
+{"name": "Q05_dash_comment", "sql": "SELECT 1 -- LEAK_DASHCOMMENT_7A", "ok": true, "rows": [[1]]}
+{"name": "Q06_hash_comment", "sql": "SELECT 1 # LEAK_HASHCOMMENT_7A", "ok": true, "rows": [[1]]}
+{"name": "Q07_multiline_string", "sql": "INSERT INTO t7a VALUES (107, 'LEAK_ML1_7A\nLEAK_ML2_7A')", "ok": false, "error": "OperationalError: (1142, 'BLOCKED by AXIS policy: write_blocked (default.block_write)')"}
+{"name": "Q08_update_no_where", "sql": "UPDATE t7a SET secret = 'LEAK_UPDATE_NOWHERE_7A'", "ok": false, "error": "OperationalError: (1142, 'BLOCKED by AXIS policy: write_blocked (default.block_write)')"}
+{"name": "Q09_ddl_comment", "sql": "ALTER TABLE t7a COMMENT = 'LEAK_DDL_COMMENT_7A'", "ok": false, "error": "OperationalError: (1142, 'BLOCKED by AXIS policy: mysql_effects_unknown (mysql.invariant.effect_set)')"}
+{"name": "Q10_pin_select", "sql": "SELECT id FROM t7a WHERE id = 4711", "ok": true, "rows": []}
+{"name": "Q11_multi_statement", "sql": "SELECT 1; SELECT 'LEAK_MULTI_7A'", "ok": false, "error": "OperationalError: (1142, 'BLOCKED by AXIS engine safety: engine.multi_statement_hard_deny (engine_safety.hard_deny)')"}
+{"name": "Q12_delete_literal", "sql": "DELETE FROM t7a WHERE secret = 'LEAK_DELETE_7A'", "ok": false, "error": "OperationalError: (1142, 'BLOCKED by AXIS policy: write_blocked (default.block_write)')"}
+EXIT=0

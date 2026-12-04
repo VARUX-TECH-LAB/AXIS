@@ -1,0 +1,1 @@
+tap process exit code (SIGINT shutdown after run_closed_clean written): 1

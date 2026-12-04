@@ -1,0 +1,30 @@
+$ axis-audit-verify --epochs mysql-run/epochs.log mysql-run/audit.wal
+PASS wal=docs/technical/phase7/evidence-7b/mysql-run/audit.wal verified_events=182 last_event_hash=5694a2b9f692c4819d3331f7165ed8f3e4f427eb05e7f9d806003ac8d672d253
+EXIT=0
+
+== distinct signed sql blocks: 7B run vs 7A run
+7B events 182 sql blocks ['{"classifier": "Read", "fingerprint": "a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8", "normalized": "<unparseable>", "operation": "Read", "params": null, "raw": "<unparseable>"}'] fingerprints ['a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8']
+7A events 194 sql blocks ['{"classifier": "Read", "fingerprint": "a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8", "normalized": "<unparseable>", "operation": "Read", "params": null, "raw": "<unparseable>"}'] fingerprints ['a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8']
+SQL_BLOCK_IDENTICAL True
+
+== literal marker counts (grep -ic) in 7B run
+LEAK_INSERT_7A             wal=0 epochs=0 stdout=0 stderr=0
+LEAK_BACKTICK_7A           wal=0 epochs=0 stdout=0 stderr=0
+LEAK_ESCAPE_7A             wal=0 epochs=0 stdout=0 stderr=0
+4C45414B5F4845585F3741     wal=0 epochs=0 stdout=0 stderr=0
+LEAK_HEX_7A                wal=0 epochs=0 stdout=0 stderr=0
+LEAK_DASHCOMMENT_7A        wal=0 epochs=0 stdout=0 stderr=0
+LEAK_HASHCOMMENT_7A        wal=0 epochs=0 stdout=0 stderr=0
+LEAK_ML1_7A                wal=0 epochs=0 stdout=0 stderr=0
+LEAK_ML2_7A                wal=0 epochs=0 stdout=0 stderr=0
+LEAK_UPDATE_NOWHERE_7A     wal=0 epochs=0 stdout=0 stderr=0
+LEAK_DDL_COMMENT_7A        wal=0 epochs=0 stdout=0 stderr=0
+4711                       wal=0 epochs=0 stdout=0 stderr=1
+LEAK_MULTI_7A              wal=0 epochs=0 stdout=0 stderr=0
+LEAK_DELETE_7A             wal=0 epochs=0 stdout=0 stderr=0
+
+== the single '4711' hit in tap.stderr.txt (line 47) is a timestamp, not SQL:
+$ sed -n 47p tap.stderr.txt | cut -c1-80
+2026-12-04T18:42:30.247115Z  INFO axis_mysql_audit: phase_e_audit_event event={"
+$ grep -c 'id = 4711\|=4711\|= 4711' tap.stderr.txt
+0
