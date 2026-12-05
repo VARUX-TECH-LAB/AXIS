@@ -1,0 +1,30 @@
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.85s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/byte_conservation.rs (target/debug/build/protocol-mysql/4be6a57091a68b92/out/byte_conservation-4be6a57091a68b92)
+
+running 2 tests
+R2 multi=false decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1; DROP TABLE t"]
+BYTE_CONSERVATION multi=false sql="SELECT 1" decision=ALLOW reason=read_allowed statements=["SELECT 1"]
+R2 identical_first_statement different_second_statement hashes_equal=false complete_frame=true
+BYTE_CONSERVATION multi=false sql="SELECT 1 trailing garbage" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1 trailing garbage"]
+test residual_multi_statement_drop_is_blocked_without_capability_and_fully_committed ... ok
+BYTE_CONSERVATION multi=false sql="SELECT 1 /*" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1 /*"]
+BYTE_CONSERVATION multi=false sql="SELECT 1\0" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1\0"]
+BYTE_CONSERVATION multi=false sql="SELECT 1; SELECT 2" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1; SELECT 2"]
+BYTE_CONSERVATION multi=false sql="SHOW INDEX FROM t trailing garbage" decision=BLOCK reason=mysql_effects_unknown statements=["SHOW INDEX FROM t trailing garbage"]
+BYTE_CONSERVATION multi=false sql="SET TRANSACTION ISOLATION LEVEL READ COMMITTED trailing garbage" decision=BLOCK reason=mysql_effects_unknown statements=["SET TRANSACTION ISOLATION LEVEL READ COMMITTED trailing garbage"]
+BYTE_CONSERVATION multi=true sql="SELECT 1" decision=ALLOW reason=read_allowed statements=["SELECT 1"]
+BYTE_CONSERVATION multi=true sql="SELECT 1 trailing garbage" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1 trailing garbage"]
+BYTE_CONSERVATION multi=true sql="SELECT 1 /*" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1 /*"]
+BYTE_CONSERVATION multi=true sql="SELECT 1\0" decision=BLOCK reason=mysql_effects_unknown statements=["SELECT 1\0"]
+BYTE_CONSERVATION multi=true sql="SELECT 1; SELECT 2" decision=ALLOW reason=read_allowed statements=["SELECT 1", "SELECT 2"]
+BYTE_CONSERVATION multi=true sql="SHOW INDEX FROM t trailing garbage" decision=BLOCK reason=mysql_effects_unknown statements=["SHOW INDEX FROM t trailing garbage"]
+BYTE_CONSERVATION multi=true sql="SET TRANSACTION ISOLATION LEVEL READ COMMITTED trailing garbage" decision=BLOCK reason=mysql_effects_unknown statements=["SET TRANSACTION ISOLATION LEVEL READ COMMITTED trailing garbage"]
+SHOW INDEX suffix blocked; whitespace and closed comments remain tokenized
+test seven_row_byte_conservation_gate ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

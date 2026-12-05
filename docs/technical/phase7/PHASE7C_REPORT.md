@@ -27,7 +27,15 @@ hepsi EXIT=0. Tarihsel 24 olay doğrulandı; fixed WAL bayt karşılaştırması
 
 ## 7C2 — R2
 
-Bekliyor.
+Mevcut byte-conservation kapısı multi capability kapalıyken batch'i BLOCK eder.
+Açıkken engine-safety ayrıca batch hard-deny uygular; engine-safety açık varsayılandır.
+R2 bu varsayılan profilde teorik eksik bağlamadır; multi açık ve engine-safety kapalı
+profillerde tam-frame digest yine gereklidir. Query/PREPARE/EXECUTE audit statement_digest
+artık tam gelen MySQL frame'inin SHA-256(salt || frame) değeridir; onay payload'ı da aynıdır.
+Aynı ilk statement ve farklı ikinci statement farklı commitment üretir.
+Mevcut alanların adı/sırası/tipi değişmedi; yalnız değerlerin anlamı genişledi.
+Kanıt: `7c2-byte-conservation.txt`; commit kapıları `7c2-*.txt` (hepsi EXIT=0).
+Tarihsel 24 olay ve 5618 bayt fixed WAL değişmeden doğrulandı.
 
 ## 7C3 — R3
 

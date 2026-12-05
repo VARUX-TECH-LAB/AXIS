@@ -1,0 +1,18 @@
+$ cargo test --locked -p axis-audit fixed_wal_bytes -- --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/build/axis-audit/88b26ca733c80537/out/axis_audit-88b26ca733c80537)
+
+running 1 test
+fixed_wal_bytes=5618 last_hash=Some("5c7ae85b4fc22023bc6b2dd489ce4bff2b7ee93b46bb49a98ba8c691bd90a2f9")
+test logger::fixed_wal_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/receipt_ui.rs (target/debug/build/axis-audit/6213f3689909847e/out/receipt_ui-6213f3689909847e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+
+EXIT=0

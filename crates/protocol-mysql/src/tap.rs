@@ -1711,7 +1711,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                     ),
                                                     statement_digest: config
                                                         .audit_salt()
-                                                        .sql(&decision.sql),
+                                                        .digest(&buf[..consumed]),
                                                     active_database: session
                                                         .active_database
                                                         .clone(),
@@ -1810,7 +1810,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                             tx_was_active: session
                                                                 .transaction_active,
                                                             statement_digest:
-                                                                config.audit_salt().sql(&sql),
+                                                                config.audit_salt().digest(&buf[..consumed]),
                                                         },
                                                     );
                                                     info!("SET autocommit=1 inside active tx: implicit commit boundary queued");
@@ -1837,7 +1837,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                             tx_was_active: session
                                                                 .transaction_active,
                                                             statement_digest:
-                                                                config.audit_salt().sql(&sql),
+                                                                config.audit_salt().digest(&buf[..consumed]),
                                                         },
                                                     );
                                                     info!("BEGIN inside active tx: implicit commit boundary queued (prior tx committed, new tx starts)");
@@ -1974,7 +1974,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                             emit_audit(
                                                                 lks,
                                                                 AuditEvent::IntrospectionFailClosedDeny {
-                                                                    statement_digest: config.audit_salt().sql(&sql),
+                                                                    statement_digest: config.audit_salt().digest(&buf[..consumed]),
                                                                     active_database: session
                                                                         .active_database
                                                                         .clone(),
@@ -2031,7 +2031,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                                 pending_queue.push_back(PendingKind::ImplicitCommit {
                                                                     kind,
                                                                     tx_was_active: session.transaction_active,
-                                                                    statement_digest: config.audit_salt().sql(&sql),
+                                                                    statement_digest: config.audit_salt().digest(&buf[..consumed]),
                                                                 });
                                                             } else if decision.category == crate::classifier::MysqlCategory::Write {
                                                                 pending_queue.push_back(PendingKind::EngineTrack { tables });
@@ -2064,7 +2064,6 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                     )
                                                     .with_digest_salt(
                                                         &buf[..consumed],
-                                                        &decision.sql,
                                                         config.audit_salt(),
                                                     );
                                                     let hold = run_approval_hold(
@@ -2142,7 +2141,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                             statement_digest: Some(
                                                                 config
                                                                     .audit_salt()
-                                                                    .sql(&decision.sql),
+                                                                    .digest(&buf[..consumed]),
                                                             ),
                                                             active_database: session
                                                                 .active_database
@@ -2194,7 +2193,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                     statement_count: Some(1),
                                                     statement_digest: config
                                                         .audit_salt()
-                                                        .sql(&dec.sql),
+                                                        .digest(&buf[..consumed]),
                                                     active_database: session
                                                         .active_database
                                                         .clone(),
@@ -2237,7 +2236,9 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                             dec.reason_code
                                                         ),
                                                         statement_digest: Some(
-                                                            config.audit_salt().sql(&dec.sql),
+                                                            config
+                                                                .audit_salt()
+                                                                .digest(&buf[..consumed]),
                                                         ),
                                                         active_database: session
                                                             .active_database
@@ -2315,7 +2316,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                     statement_count: Some(1),
                                                     statement_digest: config
                                                         .audit_salt()
-                                                        .sql(&dec.sql),
+                                                        .digest(&buf[..consumed]),
                                                     active_database: session
                                                         .active_database
                                                         .clone(),
@@ -2377,7 +2378,9 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                                 dec.reason_code
                                                             ),
                                                             statement_digest: Some(
-                                                                config.audit_salt().sql(&dec.sql),
+                                                                config
+                                                                    .audit_salt()
+                                                                    .digest(&buf[..consumed]),
                                                             ),
                                                             active_database: session
                                                                 .active_database
@@ -2413,7 +2416,6 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                 )
                                                 .with_digest_salt(
                                                     &buf[..consumed],
-                                                    &dec.sql,
                                                     config.audit_salt(),
                                                 );
                                                 let hold = run_approval_hold(
