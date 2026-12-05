@@ -192,7 +192,7 @@ async fn real_frames_equal_all_four_permit_classes_and_consumed_sequences() {
         assert_eq!(decision["payload"]["permit_seq"], (i + 1) as u64);
         assert_eq!(
             decision["payload"]["wire_hash"],
-            format!("{:x}", Sha256::digest(bytes))
+            audit.digest_salt().digest(bytes)
         );
         *classes
             .entry(decision["payload"]["permit_class"].as_str().unwrap())

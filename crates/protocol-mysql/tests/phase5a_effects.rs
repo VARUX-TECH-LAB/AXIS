@@ -16,7 +16,6 @@ use protocol_mysql::session::{
 };
 use protocol_mysql::tap::{relay_session, TapConfig};
 use serde_json::json;
-use sha2::{Digest, Sha256};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::mpsc;
@@ -365,6 +364,7 @@ async fn phase5a_closure_approval_wire() {
         .set_default();
     let (tx, mut rx) = mpsc::channel(4);
     let signed_audit = audit_fixture::sink();
+    let digest_salt = signed_audit.digest_salt().clone();
     let config = TapConfig {
         engine_safety: protocol_mysql::engine_metadata::EngineSafetyConfig {
             enabled: false,
@@ -382,10 +382,7 @@ async fn phase5a_closure_approval_wire() {
     let raw_packet = encode_packet(&payload(SQL), 0);
     client.write_all(&raw_packet).await.unwrap();
     let review = timeout(STEP, rx.recv()).await.unwrap().unwrap();
-    assert_eq!(
-        review.payload.wire_hash,
-        format!("{:x}", Sha256::digest(&raw_packet))
-    );
+    assert_eq!(review.payload.wire_hash, digest_salt.digest(&raw_packet));
     assert_eq!(review.payload.statement_count, 1);
     assert_eq!(
         review
@@ -479,6 +476,7 @@ async fn phase5a_live_catalog_keeps_view_dependencies_opaque() {
     let (review_tx, mut review_rx) = mpsc::channel(4);
     let (events, _receiver) = mpsc::channel(64);
     let signed_audit = audit_fixture::sink();
+    let digest_salt = signed_audit.digest_salt().clone();
     let mut config = TapConfig {
         approval_review_tx: Some(review_tx),
         audit_sink: Some(signed_audit.clone()),

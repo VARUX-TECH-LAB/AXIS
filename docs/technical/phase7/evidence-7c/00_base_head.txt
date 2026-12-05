@@ -1,0 +1,7 @@
+$ git rev-parse HEAD origin/main
+f78fa4ed65d4e4972ddcb6add40cd7323c7bfd7b
+f78fa4ed65d4e4972ddcb6add40cd7323c7bfd7b
+$ git log -1 --format='%H %an <%ae> | %cn <%ce> | %s'
+f78fa4ed65d4e4972ddcb6add40cd7323c7bfd7b s3loc <141953055+s3loc@users.noreply.github.com> | GitHub <noreply@github.com> | Merge phase 7: adapter-owned SQL masking (#3)
+$ git branch --show-current
+faz7/audit-residuals

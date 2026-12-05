@@ -270,3 +270,35 @@ fn approved_mint_checks_wire_session_decision_and_epochs_without_advancing_on_fa
     assert_eq!(bytes, [3, 0, 255, 1]);
     assert_eq!(bytes.as_ptr(), ptr);
 }
+
+#[test]
+fn salted_approval_receipt_binds_exact_bytes_and_salt() {
+    use axis_policy::gate::mint_approved_with_salt;
+    let salt = [17; 32];
+    let bytes = b"SELECT 4711".to_vec();
+    let committed = [salt.as_slice(), bytes.as_slice()].concat();
+    let mut session = PermitSession::new("session-a", EPOCHS);
+    for (wire, selected_salt) in [(b"SELECT 4712".to_vec(), salt), (bytes.clone(), [18; 32])] {
+        assert!(matches!(
+            mint_approved_with_salt(
+                evaluate(Decision::RequireApproval),
+                receipt(&committed, "session-a"),
+                wire,
+                &mut session,
+                Some(&selected_salt)
+            ),
+            Err(MintError::WireHashMismatch)
+        ));
+    }
+    let permit = mint_approved_with_salt(
+        evaluate(Decision::RequireApproval),
+        receipt(&committed, "session-a"),
+        bytes.clone(),
+        &mut session,
+        Some(&salt),
+    )
+    .unwrap();
+    assert_eq!(permit.seq(), 1);
+    assert_eq!(permit.into_bytes(), bytes);
+    println!("R1 salted_receipt exact_bytes=true wrong_bytes=rejected wrong_salt=rejected");
+}

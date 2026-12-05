@@ -79,6 +79,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
     let config = TapConfig {
         engine_safety,
+        audit_digest_salt: audit.digest_salt().clone(),
         approval_writer: Some(audit.clone()),
         audit_sink: Some(audit.clone()),
         approval_review_tx,

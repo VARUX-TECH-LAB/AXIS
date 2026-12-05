@@ -167,6 +167,7 @@ pub struct MysqlSignedAudit {
     template: AuditEvent,
     confirmation_timeout: Duration,
     run_id: String,
+    digest_salt: crate::digest::AuditDigestSalt,
 }
 
 impl std::fmt::Debug for MysqlSignedAudit {
@@ -192,7 +193,8 @@ impl MysqlSignedAudit {
         let worker_state = state.clone();
         let mut worker_template = template.clone();
         let run_id = uuid::Uuid::new_v4().to_string();
-        worker_template.payload = serde_json::json!({"run_id": run_id});
+        let digest_salt = crate::digest::AuditDigestSalt::default();
+        worker_template.payload = serde_json::json!({"run_id": run_id, "mysql_digest_salt": digest_salt.hex(), "mysql_digest_algorithm": "sha256(salt||bytes)"});
         let worker_run_id = run_id.clone();
         std::thread::spawn(move || loop {
             match rx.recv_timeout(Duration::from_millis(100)) {
@@ -332,6 +334,7 @@ impl MysqlSignedAudit {
             template,
             confirmation_timeout,
             run_id,
+            digest_salt,
         })
     }
 
@@ -434,6 +437,10 @@ impl MysqlSignedAudit {
         self.state
             .approval_delay_ms
             .store(millis, Ordering::Release);
+    }
+
+    pub fn digest_salt(&self) -> &crate::digest::AuditDigestSalt {
+        &self.digest_salt
     }
 
     pub fn run_id(&self) -> &str {
@@ -662,6 +669,7 @@ mod receipt_channel_tests {
                 template,
                 confirmation_timeout: Duration::from_millis(10),
                 run_id: "unserviced-run".into(),
+                digest_salt: Default::default(),
             },
             rx,
         )

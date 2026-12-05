@@ -275,13 +275,29 @@ pub fn mint_approved(
     bytes: Vec<u8>,
     session: &mut PermitSession,
 ) -> Result<ExecutionPermit, MintError> {
+    mint_approved_with_salt(decision, receipt, bytes, session, None)
+}
+
+/// Salted audit receipts retain the exact-byte approval binding.
+pub fn mint_approved_with_salt(
+    decision: EvaluatedDecision,
+    receipt: ApprovalReceipt,
+    bytes: Vec<u8>,
+    session: &mut PermitSession,
+    salt: Option<&[u8]>,
+) -> Result<ExecutionPermit, MintError> {
     if decision.result.decision != Decision::RequireApproval {
         return Err(MintError::NotApproval(decision.result.decision));
     }
     if receipt.session_id() != session.session_id {
         return Err(MintError::SessionMismatch);
     }
-    if receipt.wire_hash() != format!("{:x}", Sha256::digest(&bytes)) {
+    let mut hash = Sha256::new();
+    if let Some(salt) = salt {
+        hash.update(salt);
+    }
+    hash.update(&bytes);
+    if receipt.wire_hash() != format!("{:x}", hash.finalize()) {
         return Err(MintError::WireHashMismatch);
     }
     mint_evaluated(decision, bytes, session)

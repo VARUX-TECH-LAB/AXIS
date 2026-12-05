@@ -148,6 +148,18 @@ impl ApprovalPayload {
         }
     }
 
+    pub(crate) fn with_digest_salt(
+        mut self,
+        wire: &[u8],
+        sql: &str,
+        salt: &crate::digest::AuditDigestSalt,
+    ) -> Self {
+        self.wire_hash = salt.digest(wire);
+        // R1 keeps the existing statement projection; R2 binds the complete frame.
+        self.statement_digest = salt.sql(sql);
+        self
+    }
+
     pub fn effect_set_hash(&self) -> String {
         hash_json(&self.effect_set)
     }
