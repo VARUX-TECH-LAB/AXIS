@@ -152,6 +152,16 @@ impl std::fmt::Display for EngineTag {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "event_type")]
 pub enum AuditEvent {
+    /// Fail-open statement observation, never an execution authorization.
+    StatementBlocked {
+        session_id: String,
+        command: String,
+        decision: String,
+        reason_code: String,
+        wire_hash: String,
+        sql_masked: String,
+        active_database: Option<String>,
+    },
     PermitDecision {
         session_id: String,
         permit_seq: u64,

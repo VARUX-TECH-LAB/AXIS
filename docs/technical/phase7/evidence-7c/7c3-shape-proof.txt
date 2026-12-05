@@ -1,0 +1,8 @@
+EXISTING_SERDE_BYTES_EQUAL crates/axis-audit/src/logger.rs::AuditEvent sha256=bd64f7d942afbd7e8c598816b0b8a78ca0fd05d6edd0281b8941be27ccdc9178
+EXISTING_SERDE_BYTES_EQUAL crates/axis-audit/src/logger.rs::SqlEvidence sha256=202b175663f2f411d30bf4de89c895c8c1700b3440c94ff155febf336012d85f
+EXISTING_SERDE_BYTES_EQUAL crates/axis-audit/src/logger.rs::AuditEventType sha256=ce36fbd20135bf9dd1d640936fccc09dda16ebbd33370418c47a9e4524885e34
+MYSQL_EXISTING_VARIANTS_BYTES_EQUAL count=20 new_variants=['StatementBlocked']
+FROZEN_FIXTURE_DIFF_EMPTY tests/fixtures/golden-decision-corpus
+FROZEN_FIXTURE_DIFF_EMPTY tests/fixtures/audit-historical-v0
+FROZEN_FIXTURE_DIFF_EMPTY tests/fixtures/audit-serde-v1
+FROZEN_FIXTURE_DIFF_EMPTY crates/axis-audit/tests/fixtures

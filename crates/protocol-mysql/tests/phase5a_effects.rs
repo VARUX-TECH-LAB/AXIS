@@ -476,7 +476,6 @@ async fn phase5a_live_catalog_keeps_view_dependencies_opaque() {
     let (review_tx, mut review_rx) = mpsc::channel(4);
     let (events, _receiver) = mpsc::channel(64);
     let signed_audit = audit_fixture::sink();
-    let digest_salt = signed_audit.digest_salt().clone();
     let mut config = TapConfig {
         approval_review_tx: Some(review_tx),
         audit_sink: Some(signed_audit.clone()),
@@ -532,4 +531,75 @@ async fn phase5a_live_catalog_keeps_view_dependencies_opaque() {
     assert_eq!(rows, [1, 2]);
     println!("LIVE_MYSQL_APPROVED_VIEW_ROWS={rows:?}");
     relay.abort();
+}
+
+#[tokio::test]
+async fn phase7c_block_observation_is_signed_masked_and_fail_open() {
+    use std::sync::Arc;
+    use varux_db_guard::audit::{
+        logger::AuditLogger, mysql_transport::new_signed_audit,
+        verifier::verify_audit_log_with_epochs,
+    };
+    for writer_fault in [false, true] {
+        let dir = std::env::temp_dir().join(format!("axis-7c-block-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let logger = Arc::new(AuditLogger::new(&dir.join("audit.wal")).unwrap());
+        let audit = new_signed_audit(logger.clone(), 128, STEP);
+        audit.start_run().await.unwrap();
+        let config = TapConfig {
+            engine_safety: protocol_mysql::engine_metadata::EngineSafetyConfig {
+                enabled: false,
+                ..Default::default()
+            },
+            mysql_policy: policy(Decision::Block),
+            audit_sink: Some(audit.clone()),
+            approval_writer: Some(audit.clone()),
+            log_events: false,
+            ..Default::default()
+        };
+        let (mut client, server, relay) = mock_relay(config).await;
+        audit.flush().await.unwrap();
+        logger.set_fail_commits(writer_fault);
+        let sql = format!("{SQL} WHERE id = 4711 AND secret = 'LEAK_BLOCK_7C'");
+        let wire = encode_packet(&payload(&sql), 0);
+        client.write_all(&wire).await.unwrap();
+        let error = read_packet(&mut client).await;
+        assert_eq!(error[4], 0xff);
+        assert_no_upstream_bytes(&server).await;
+        if writer_fault {
+            assert!(audit.flush().await.is_err());
+            assert!(audit.snapshot().lost_events >= 1);
+            assert!(audit.snapshot().writer_failures >= 1);
+            assert_eq!(audit.snapshot().critical_failures, 0);
+        }
+        logger.set_fail_commits(false);
+        audit.flush().await.unwrap();
+        let wal = std::fs::read_to_string(dir.join("audit.wal")).unwrap();
+        assert!(!wal.contains("LEAK_BLOCK_7C"));
+        let blocked: Vec<serde_json::Value> = wal
+            .lines()
+            .map(|line| serde_json::from_str::<serde_json::Value>(line).unwrap())
+            .filter(|event| event["payload"]["event_type"] == "StatementBlocked")
+            .collect();
+        assert_eq!(blocked.len(), usize::from(!writer_fault));
+        if !writer_fault {
+            let mut event = blocked[0]["payload"].clone();
+            assert_eq!(event["wire_hash"], audit.digest_salt().digest(&wire));
+            event["session_id"] = json!("<session>");
+            event["run_id"] = json!("<run>");
+            event["wire_hash"] = json!("<salted-complete-frame>");
+            let expected: serde_json::Value = serde_json::from_str(
+                include_str!("../../../tests/fixtures/mysql-blocked-events.jsonl").trim(),
+            )
+            .unwrap();
+            assert_eq!(event, expected, "new BLOCK golden: {event}");
+            println!("R3_NEW_GOLDEN {event}");
+        }
+        let report =
+            verify_audit_log_with_epochs(dir.join("audit.wal"), dir.join("epochs.log")).unwrap();
+        assert!(report.ok, "{report:?}");
+        println!("R3 writer_fault={writer_fault} client=BLOCK upstream_bytes=0 lost={} critical={} signed_block_events={} chain_verified={}", audit.snapshot().lost_events, audit.snapshot().critical_failures, blocked.len(), report.verified_events);
+        relay.abort();
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 }

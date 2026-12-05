@@ -39,7 +39,27 @@ Tarihsel 24 olay ve 5618 bayt fixed WAL değişmeden doğrulandı.
 
 ## 7C3 — R3
 
-Bekliyor.
+Yeni `StatementBlocked` varyantı Query/PREPARE/EXECUTE reddini session, komut,
+BLOCK kararı, reason_code, tam-frame tuzlu wire_hash ve MySQL maskeli SQL ile gözlemler.
+Olay ERR'den önce bounded observe yoluna verilir; await/durable commit zorunluluğu yoktur.
+Yazılamadığında sorgu kararı değişmez; transport lost_events ve gap kaydı üretir.
+Onay-granted'ın mevcut fail-closed durable yazma zorunluluğu korunur.
+
+Mevcut event varyantları ve zarf serde alanları değişmedi; yalnız yeni varyant eklendi.
+Mevcut decision golden korpusu signed-event dizisi içermez; bu yüzden korpus olduğu gibi
+korundu. Yeni signed BLOCK davranışı için `tests/fixtures/mysql-blocked-events.jsonl`
+eklendi (1 yeni olay); dinamik session/run/hash alanları testte açıkça yer tutucuya çevrilir.
+Eski golden satırlarında silme/değiştirme yoktur. Ham diff ve eski serde şekli kanıtı kapanışta.
+
+Kuyruk dolu testi: lost=1, full_observations=1, critical_failures=0.
+Gerçek WAL hata enjeksiyonunda istemci yine BLOCK ve upstream baytları 0;
+kayıp sayılır, WAL düzelince gap yazılır. Normal yolda imzalı BLOCK olayı ve zincir doğrulanır.
+Kanıt: `7c3-block-probes.txt`, `7c3-*.txt` (beş kapı EXIT=0).
+Normal zincir: 7 doğrulanan olay, 1 yeni BLOCK. Arızalı zincir: 6 doğrulanan olay,
+2 kayıp (paket gözlemi + BLOCK), 0 critical failure. `7c3-shape-proof.txt`: mevcut
+serde bildirimleri ve 24 eski MySQL varyantı bayt düzeyinde aynı (sayım ham çıktıda).
+İlk clippy derlemesindeki MaskContext tip hatası `7c3-clippy-initial.txt` içinde saklandı;
+bilinmeyen sql_mode için güvenli default context kullanılarak düzeltildi.
 
 ## 7C4 — R4
 

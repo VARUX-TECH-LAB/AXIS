@@ -682,6 +682,28 @@ mod receipt_channel_tests {
             evidence: None,
         }
     }
+    #[test]
+    fn block_observation_queue_loss_is_noncritical() {
+        let (audit, _rx) = unserviced();
+        let blocked = || {
+            MysqlAuditRecord::Protocol(MysqlEvent::StatementBlocked {
+                session_id: "test".into(),
+                command: "COM_QUERY".into(),
+                decision: "BLOCK".into(),
+                reason_code: "default.block_write".into(),
+                wire_hash: "a".repeat(64),
+                sql_masked: "insert into t values ( ? )".into(),
+                active_database: None,
+            })
+        };
+        assert!(audit.observe(blocked()).is_ok());
+        assert!(audit.observe(blocked()).is_err());
+        assert_eq!(audit.snapshot().lost_events, 1);
+        assert_eq!(audit.snapshot().full_observations, 1);
+        assert_eq!(audit.snapshot().critical_failures, 0);
+        println!("R3 queue_full lost_events=1 full_observations=1 critical_failures=0");
+    }
+
     #[tokio::test]
     async fn queue_full_writer_stopped_and_timeout_return_no_receipt() {
         // Real bounded channels, deliberately without a receiving writer. They

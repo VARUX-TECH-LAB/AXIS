@@ -13,6 +13,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
+use axis_contract::masking::{MaskContext, SqlMasker};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::mpsc;
@@ -1354,6 +1355,8 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                 let mut should_forward: bool;
                 let mut synthesized_err: Option<Vec<u8>> = None;
                 let mut control_reason: Option<String> = None;
+                let mut statement_reason: Option<String> = None;
+                let mut statement_masked: Option<String> = None;
                 let mut event_override: Option<crate::connection_state::ConnectionEvent> = None;
                 // FAZ F (F1): when set, forward this rewritten client payload
                 // instead of the raw bytes (capability stripping).
@@ -1765,6 +1768,12 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                         "mysql statement policy evidence",
                                     );
 
+                                    statement_reason =
+                                        Some(if decision.decision == Decision::RequireApproval {
+                                            "mysql.approval_not_granted".to_owned()
+                                        } else {
+                                            decision.reason_code.clone()
+                                        });
                                     match decision.decision {
                                         Decision::Allow | Decision::RequireApproval => {
                                             let pending_count = pending_queue.len();
@@ -2203,6 +2212,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                         dec.decision = Decision::Block;
                                         dec.reason_code = deny_reason.to_string();
                                     }
+                                    statement_reason = Some(dec.reason_code.clone());
                                     if dec.decision == Decision::Allow {
                                         prepare_admission =
                                             Some(crate::prepare_only::PrepareAdmission::admit(
@@ -2347,6 +2357,18 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                             });
                                         }
                                     }
+                                    statement_reason =
+                                        Some(if dec.decision == Decision::RequireApproval {
+                                            "mysql.approval_not_granted".to_owned()
+                                        } else {
+                                            dec.reason_code.clone()
+                                        });
+                                    statement_masked = Some(
+                                        crate::masking::MYSQL_SQL_MASKER
+                                            .mask(&dec.sql, &MaskContext::default())
+                                            .as_str()
+                                            .to_owned(),
+                                    );
                                     match dec.decision {
                                         Decision::Allow => {
                                             should_forward = true;
@@ -2773,6 +2795,53 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                     synthesized_err = Some(err_pkt);
                 } else {
                     should_forward = true;
+                }
+
+                // This observation uses the bounded fail-open path. Its failure must
+                // never affect the ERR, forwarding decision or connection lifecycle.
+                if is_command_phase
+                    && !should_forward
+                    && matches!(
+                        recognized,
+                        Some(
+                            CommandCode::Query
+                                | CommandCode::StmtPrepare
+                                | CommandCode::StmtExecute
+                        )
+                    )
+                {
+                    let sql_masked = statement_masked.unwrap_or_else(|| {
+                        let sql = if matches!(
+                            recognized,
+                            Some(CommandCode::Query | CommandCode::StmtPrepare)
+                        ) {
+                            crate::charset::decode_sql_bytes(
+                                &packet.payload[1..],
+                                session.charset_client,
+                            )
+                            .ok()
+                        } else {
+                            None
+                        };
+                        crate::masking::MYSQL_SQL_MASKER
+                            .mask(sql.as_deref().unwrap_or(""), &MaskContext::default())
+                            .as_str()
+                            .to_owned()
+                    });
+                    emit_permit_decision(
+                        config,
+                        links,
+                        AuditEvent::StatementBlocked {
+                            session_id: gate_session_id.clone(),
+                            command: recognized.map_or("UNKNOWN", CommandCode::as_str).to_owned(),
+                            decision: "BLOCK".to_owned(),
+                            reason_code: statement_reason
+                                .unwrap_or_else(|| "mysql.command_denied".to_owned()),
+                            wire_hash: config.audit_salt().digest(&buf[..consumed]),
+                            sql_masked,
+                            active_database: session.active_database.clone(),
+                        },
+                    );
                 }
 
                 let mut control_event =
