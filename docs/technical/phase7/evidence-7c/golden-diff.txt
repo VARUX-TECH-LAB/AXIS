@@ -1,0 +1,7 @@
+diff --git a/tests/fixtures/mysql-blocked-events.jsonl b/tests/fixtures/mysql-blocked-events.jsonl
+new file mode 100644
+index 0000000..0ab8c0f
+--- /dev/null
++++ b/tests/fixtures/mysql-blocked-events.jsonl
+@@ -0,0 +1 @@
++{"event_type":"StatementBlocked","session_id":"<session>","command":"COM_QUERY","decision":"BLOCK","reason_code":"payroll_source_restricted","wire_hash":"<salted-complete-frame>","sql_masked":"insert into rapor select * from maas where id = ? and secret = ?","active_database":"testdb","run_id":"<run>"}

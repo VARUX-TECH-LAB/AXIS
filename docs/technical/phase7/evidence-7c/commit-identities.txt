@@ -1,0 +1,18 @@
+$ git log -4 --reverse --format=subject,author,committer (hash omitted so this record survives its own documentation amend)
+fix(mysql): salt audit wire and statement commitments per run (7C1)
+Author: Selman Vural <vuralselman00@gmail.com>
+Committer: Selman Vural <vuralselman00@gmail.com>
+
+fix(mysql): bind audit statement digests to the complete frame (7C2)
+Author: Selman Vural <vuralselman00@gmail.com>
+Committer: Selman Vural <vuralselman00@gmail.com>
+
+fix(mysql): observe blocked statements in the signed audit chain (7C3)
+Author: Selman Vural <vuralselman00@gmail.com>
+Committer: Selman Vural <vuralselman00@gmail.com>
+
+fix(mysql): mask approval review and audit authenticated SQL reveal (7C4)
+Author: Selman Vural <vuralselman00@gmail.com>
+Committer: Selman Vural <vuralselman00@gmail.com>
+
+EXIT=0

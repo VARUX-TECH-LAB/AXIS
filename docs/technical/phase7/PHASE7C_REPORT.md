@@ -2,7 +2,8 @@
 
 Taban HEAD: `f78fa4ed65d4e4972ddcb6add40cd7323c7bfd7b` (PR #3 merge).
 Dal: `faz7/audit-residuals`. Ham taban kanıtı: `evidence-7c/00_base_head.txt`.
-Çalışma sürüyor; tamamlanmamış kapılar için başarı iddiası yok. Push yapılmayacak.
+Durum: **tamamlandı**. R1–R4 ayrı commit; tüm commit kapıları EXIT=0. Push yapılmadı.
+Yazar ve committer: Selman Vural <vuralselman00@gmail.com>.
 
 ## 7C1 — R1: per-run audit tuzu
 
@@ -49,7 +50,8 @@ Mevcut event varyantları ve zarf serde alanları değişmedi; yalnız yeni vary
 Mevcut decision golden korpusu signed-event dizisi içermez; bu yüzden korpus olduğu gibi
 korundu. Yeni signed BLOCK davranışı için `tests/fixtures/mysql-blocked-events.jsonl`
 eklendi (1 yeni olay); dinamik session/run/hash alanları testte açıkça yer tutucuya çevrilir.
-Eski golden satırlarında silme/değiştirme yoktur. Ham diff ve eski serde şekli kanıtı kapanışta.
+Eski golden satırlarında silme/değiştirme yoktur. Ham diff: `evidence-7c/golden-diff.txt`;
+şekil kanıtı: `evidence-7c/7c4-shape-proof.txt`.
 
 Kuyruk dolu testi: lost=1, full_observations=1, critical_failures=0.
 Gerçek WAL hata enjeksiyonunda istemci yine BLOCK ve upstream baytları 0;
@@ -57,15 +59,107 @@ kayıp sayılır, WAL düzelince gap yazılır. Normal yolda imzalı BLOCK olay�
 Kanıt: `7c3-block-probes.txt`, `7c3-*.txt` (beş kapı EXIT=0).
 Normal zincir: 7 doğrulanan olay, 1 yeni BLOCK. Arızalı zincir: 6 doğrulanan olay,
 2 kayıp (paket gözlemi + BLOCK), 0 critical failure. `7c3-shape-proof.txt`: mevcut
-serde bildirimleri ve 24 eski MySQL varyantı bayt düzeyinde aynı (sayım ham çıktıda).
+serde bildirimleri ve 20 eski MySQL varyantı bayt düzeyinde aynı (sayım ham çıktıda).
 İlk clippy derlemesindeki MaskContext tip hatası `7c3-clippy-initial.txt` içinde saklandı;
 bilinmeyen sql_mode için güvenli default context kullanılarak düzeltildi.
 
 ## 7C4 — R4
 
-Bekliyor.
+ApprovalReview DTO/Display artık 7B MySQL masker'ını kullanır; raw SQL özel alanda tutulur.
+Reveal: güncel bound token + pending onay nonce'una bağlı doğrulanmış operator identity
+zorunlu; concrete WAL writer'ın imzalı ApprovalSqlRevealed commit ACK'sinden önce SQL dönmez.
+Yanlış token/audience/identity ve çözülmüş/süresi geçmiş onay SQL açmaz; reddedilen
+istekler ApprovalSqlRevealDenied ile kaydedilir. WAL arızası reveal'i fail-closed tutar.
+TTY approve/reject yanında reveal kabul eder; her işlem taze JWT ister. Reveal sonrası
+ham SQL yalnız açıkça audit'li olarak terminale yazılır; varsayılan görünüm maskelidir.
+
+Tracing'den ham SQL alanları, sql_mode literal değerleri ve ham PREPARE içerebilen
+pending Debug çıktısı kaldırıldı. Yeni reveal varyantları eklemelidir; mevcut serde
+alanlarının adı, sırası ve tipi değişmedi. Bilinmeyen sql_mode güvenli default masking
+context'iyle ele alınır. Golden değişikliği yalnız 7C3'teki yeni BLOCK fixture'ıdır.
+
+`7c4-reveal-probes.txt`: yanlış token, audience, identity, çözülmüş onay ve WAL
+arızasında reveal yok; başarılı reveal'in kaydı dönüşten önce WAL'da; zincir 15 olayla
+doğrulandı. Capture edilen tracing'de literal marker 0. TTY ve gerçek MySQL kanıtı aşağıda.
 
 ## Tarihsel zincir ve fixed WAL
 
-Mevcut serde struct alanları değiştirilmeyecek. Her commit için fmt, CI clippy,
-tam workspace, tarihsel fixture ve fixed WAL ham çıktıları evidence-7c altında tutulur.
+`7c4-shape-proof.txt`: mevcut `axis-audit::{AuditEvent, SqlEvidence, AuditEventType}`
+bildirimleri, MySQL evidence struct'ları ve **20 eski MySQL event varyantının alanları
+bayt düzeyinde aynı**. Eklenen varyantlar yalnız `StatementBlocked`,
+`ApprovalSqlRevealed`, `ApprovalSqlRevealDenied`. RunStarted payload'ına yalnız yeni
+salt/algoritma anahtarları eklendi; mevcut alan adı/tipi/sırası değişmedi.
+Demir kuralın durma koşulu tetiklenmedi.
+
+Her commit'te tarihsel fixture 24 olayı iki signing epoch ile doğruladı; tek bayt
+hash/signature bozması reddedildi. Fixed WAL her seferinde **5618 bayt**, son hash
+`5c7ae85b4fc22023bc6b2dd489ce4bff2b7ee93b46bb49a98ba8c691bd90a2f9`;
+frozen `fixed-before.wal` ile tam bayt eşitliği testi geçti.
+Fixture dosyaları değişmedi. R1/R2 digest anlamını değiştirdi; serde şeklini değiştirmedi.
+
+## Golden diff
+
+`git diff f78fa4e -- tests/fixtures crates/axis-audit/tests/fixtures` yalnız 7C3'ün
+**1 satırlık yeni** `mysql-blocked-events.jsonl` dosyasını gösterir. Mevcut decision
+korpusu, audit-historical-v0, audit-serde-v1 ve fixed WAL diff'i boş.
+Bu golden imzalı WAL'ın tamamı değildir: tek yeni BLOCK payload'ının beklenen şeklini
+sabitler; dinamik run/session/hash değerleri açıkça yer tutucudur. Eski olayların şekli
+ayrı kaynak bayt karşılaştırması ve frozen WAL testleriyle korunur.
+
+## Canlı MySQL lab
+
+MySQL **8.4.11**, yerel imaj; imaj kimliği `lab-image.txt`. Yeni binary:
+`cargo build --locked --bins` EXIT=0 (`7c4-build-bins.txt`). Gerçek PyMySQL + signed
+`axis-mysql-tap` + TTY stdin/proof akışı: `live_probe.py`, `live-probe.txt`.
+
+- `mysql-run/`: **PASS verified_events=310**, 11 imzalı BLOCK olayı; policy write BLOCK
+  mevcut. Multi kapalı `SELECT 1; DROP TABLE t7a` BLOCK. Multi açık batch engine hard-deny;
+  olayın digest'i **tüm orijinal frame** ile eşleşiyor, ilk statement hash'iyle eşleşmiyor.
+- 7A'nın değişmemiş tuzsuz sözlük script'i yeni WAL'da tekrar koştu: **100000 aday,
+  RECOVERED yok** (`mysql-run/dictionary-unsalted.txt`). Beklenen tuzlu PIN frame hash'i
+  WAL'da bulundu; dolayısıyla başarısızlık olayın yokluğundan kaynaklanmıyor.
+- İki run aynı `SELECT id FROM t7a WHERE id = 4711` sorgusunu çalıştırdı; run tuzları ve
+  wire hash'leri farklı. Her WAL'da tuz yalnız bir RunStarted olayında.
+- TTY'de literal'li CREATE TABLE varsayılan olarak maskeli; kimlik proof'u ile reject
+  edildi. Başarılı/başarısız gerçek COM_STMT_PREPARE ve FileIo block yolları çalıştırıldı.
+  WAL/epochs/stdout/tracing'de tüm `LEAK_*` marker'ları ve `4711` token'ları 0.
+- `mysql-reveal-run/`: **PASS verified_events=42**; başlangıç görünümünde marker 0.
+  Taze JWT ile reveal → imzalı ApprovalSqlRevealed WAL'da → ham SQL terminalde görünür.
+  İkinci taze JWT ile approve → sorgu gerçek MySQL'de başarıyla çalıştı; tuzlu makbuzun
+  exact-frame bağı da canlı olarak doğrulandı.
+- Açıkça istenmiş reveal SQL'i `mysql-reveal-run/tap.stderr` içinde **bilerek vardır**;
+  TTY ve tracing aynı stderr'i paylaşır. Tracing sayımında yalnız bu yetkili terminal
+  JSON bloğu çıkarıldı; tracing marker sayısı 0. "Stderr dosyasının tamamında raw yok"
+  iddiası yapılmıyor. WAL, epochs ve stdout reveal'den sonra da literal içermez.
+- Salt öğrenildiğinde aynı PIN hash'inin hesaplanabildiği de doğrulandı:
+  `R1_SALT_DISCLOSED known_salt_recovers_4711=true`. Bu açık kalan tehdit yukarıdaki R1
+  sınırıdır; tam WAL sızıntısına karşı korunma iddiası yoktur.
+- İki tap temiz run_closed_clean ile kapandı, exit 0. Lab konteyneri kaldırıldı
+  (`lab-cleanup.txt`); geçici private signing key'ler silindi, yalnız public key saklandı.
+
+## Commit kapıları ve kimlik
+
+| Commit | fmt | CI clippy | Tam workspace (geçti / hata / ignored) | Tarihsel / fixed WAL |
+|---|---|---|---|---|
+| `dff7e0c` 7C1 | 0 | 0 | 829 / 0 / 94, exit 0 | exit 0 / 0 |
+| `a08e818` 7C2 | 0 | 0 | 830 / 0 / 94, exit 0 | exit 0 / 0 |
+| `88a90a8` 7C3 | 0 | 0 | 832 / 0 / 94, exit 0 | exit 0 / 0 |
+| 7C4 (bu commit) | 0 | 0 | 833 / 0 / 94, exit 0 | exit 0 / 0 |
+
+Komutlar:
+`cargo fmt --all -- --check`, `cargo clippy --locked --workspace -- -D warnings`,
+`cargo test --locked --workspace --no-fail-fast` (release-work/venv PATH'te),
+`cargo test --locked --test audit_historical_fixture -- --nocapture`,
+`cargo test --locked -p axis-audit fixed_wal_bytes -- --nocapture`.
+Ham çıktılar: `evidence-7c/7c{1,2,3,4}-{fmt,clippy,workspace,historical,fixed-wal}.txt`.
+94 ignored test default workspace kapsamının dışında kaldı; tüm ignored lab testlerinin
+çalıştırıldığı iddia edilmiyor. Yukarıdaki canlı probe ayrıca çalıştırıldı.
+Clippy exit 0; Cargo'nun mevcut proc-macro-error2 future-incompatibility notu devam ediyor.
+
+Toplu sayım/çıkış doğrulaması: `final-gates-summary.txt`; serde/frozen dosyalar:
+`shape_proof.py`, `7c4-shape-proof.txt`; gerçek WAL imzaları: her run'ın `verify.txt` dosyası.
+İlk başarısız geliştirme denemeleri silinmedi (`7c1-workspace-initial.txt`,
+`7c3-clippy-initial.txt`); commit edilen son kapıların hepsi yeşildir.
+
+Dört commit'in author+committer ham kaydı `commit-identities.txt`; hepsi
+Selman Vural <vuralselman00@gmail.com>. Push yapılmadı.

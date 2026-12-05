@@ -713,12 +713,14 @@ async fn run_approval_hold(
                         close: true,
                     };
                 };
-                let request = ApprovalReview {
-                    payload: pending_payload,
-                    sql_evidence: sql_evidence.to_vec(),
-                    id: approval_id,
-                    gate: Arc::clone(&links.gate),
-                };
+                let request = ApprovalReview::new(
+                    pending_payload,
+                    sql_evidence.to_vec(),
+                    approval_id,
+                    Arc::clone(&links.gate),
+                    links.approval_writer.clone(),
+                    session_id.to_owned(),
+                );
                 if tx.try_send(request).is_err() {
                     links.gate.cancel(approval_id);
                     return HoldOutcome {
@@ -1802,7 +1804,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                             {
                                                 pending_queue
                                                     .push_back(PendingKind::SqlMode(mode.clone()));
-                                                info!(sql_mode=%mode, "SET sql_mode queued pending");
+                                                info!("SET sql_mode queued pending");
                                             } else if let Some(ac) =
                                                 crate::session::parse_autocommit(&sql)
                                             {
@@ -1990,7 +1992,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                                 },
                                                             );
                                                             info!(
-                                                                sql = %sql,
+
                                                                 "PHASE E.2 (O9): introspection breaker open - write denied fail-closed (no hold, connection alive)"
                                                             );
                                                             let err_seq =
@@ -2162,7 +2164,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                     decision = "BLOCK",
                                                     category = "FILE_IO",
                                                     is_local = is_local,
-                                                    sql = %decision.sql,
+
                                                     "FAZ F: blocked FileIo/LOCAL INFILE upstream (COM_QUERY)"
                                                 );
                                             }
@@ -2259,7 +2261,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                             info!(
                                                 decision = "BLOCK",
                                                 category = "FILE_IO",
-                                                sql = %dec.sql,
+
                                                 "FAZ F: blocked FileIo/LOCAL INFILE at PREPARE (COM_QUERY dışı yol)"
                                             );
                                         }
@@ -2413,7 +2415,6 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                 info!(
                                                     decision = "BLOCK",
                                                     category = "FILE_IO",
-                                                    sql = %dec.sql,
                                                     "FAZ F: blocked FileIo at EXECUTE"
                                                 );
                                             }
@@ -3543,9 +3544,9 @@ async fn drain_server_buffer_active(ctx: DrainServerCtx<'_>) -> std::io::Result<
                                     entry.column_count = num_columns;
                                     entry.parameter_count = num_params;
                                     let _ = registry.insert_authorized(entry);
-                                    info!(stmt_id=%stmt_id, sql=%sql, "PREPARE registry inserted after upstream OK");
+                                    info!(stmt_id=%stmt_id, "PREPARE registry inserted after upstream OK");
                                 } else if is_err {
-                                    info!(sql=%sql, "PREPARE failed upstream, not inserted");
+                                    info!("PREPARE failed upstream, not inserted");
                                 } else {
                                     // Unexpected packet type for Prepare - shouldn't happen
                                     warn!(
@@ -3567,7 +3568,7 @@ async fn drain_server_buffer_active(ctx: DrainServerCtx<'_>) -> std::io::Result<
                                         }
                                         PendingKind::SqlMode(mode) => {
                                             session.apply_sql_mode_update(mode.clone());
-                                            info!(sql_mode=%mode, "sql_mode applied after upstream OK");
+                                            info!("sql_mode applied after upstream OK");
                                         }
                                         PendingKind::Autocommit(ac) => {
                                             session.apply_autocommit_update(ac);
@@ -3746,7 +3747,7 @@ async fn drain_server_buffer_active(ctx: DrainServerCtx<'_>) -> std::io::Result<
                                             info!("PHASE E3: implicit commit marker discarded (upstream ERR, no active tx -> boundary was a no-op, nothing ambiguous)");
                                         }
                                     } else {
-                                        info!(pending=?popped, "pending session change discarded due to upstream ERR (no state advance)");
+                                        info!("pending session change discarded due to upstream ERR (no state advance)");
                                         // For ResetConnection, ERR means no reset
                                         // For InitDb/Database, no scope change
                                     }

@@ -27,6 +27,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use axis_contract::masking::{MaskContext, SqlMasker};
 use axis_identity::VerifiedOperatorIdentity;
 
 use axis_contract::{
@@ -190,12 +191,99 @@ impl ApprovalPayload {
 #[derive(Clone)]
 pub struct ApprovalReview {
     pub payload: ApprovalPayload,
+    /// Masked DTO; raw SQL is accessible only through the durably audited reveal.
     pub sql_evidence: Vec<String>,
+    raw_sql: Vec<String>,
+    session_id: String,
+    audit_writer: Option<Arc<crate::mysql_signed_audit::MysqlSignedAudit>>,
     pub(crate) id: u64,
     pub(crate) gate: Arc<ApprovalGate>,
 }
 
 impl ApprovalReview {
+    pub(crate) fn new(
+        payload: ApprovalPayload,
+        raw_sql: Vec<String>,
+        id: u64,
+        gate: Arc<ApprovalGate>,
+        audit_writer: Option<Arc<crate::mysql_signed_audit::MysqlSignedAudit>>,
+        session_id: String,
+    ) -> Self {
+        let sql_evidence = raw_sql
+            .iter()
+            .map(|sql| {
+                crate::masking::MYSQL_SQL_MASKER
+                    .mask(sql, &MaskContext::default())
+                    .as_str()
+                    .to_owned()
+            })
+            .collect();
+        Self {
+            payload,
+            sql_evidence,
+            raw_sql,
+            session_id,
+            audit_writer,
+            id,
+            gate,
+        }
+    }
+
+    /// Identity must be verified for this approval nonce. Raw SQL is returned
+    /// only after the concrete writer acknowledges the signed reveal commit.
+    pub async fn reveal_sql(
+        &self,
+        token: &ApprovalToken,
+        identity: &str,
+        proof: VerifiedOperatorIdentity,
+    ) -> Result<Vec<String>, String> {
+        let authorized = || {
+            self.gate.pending_payload(self.id).is_some_and(|pending| {
+                unix_millis() < pending.expires_at
+                    && pending.token() == *token
+                    && proof.matches(
+                        identity,
+                        &pending.nonce.to_string(),
+                        (unix_millis() / 1000) as i64,
+                    )
+            })
+        };
+        let writer = self
+            .audit_writer
+            .as_ref()
+            .ok_or("mysql_reveal_audit_unavailable")?;
+        if !authorized() {
+            writer
+                .commit(crate::audit::AuditEvent::ApprovalSqlRevealDenied {
+                    approval_id: self.id,
+                    session_id: self.session_id.clone(),
+                    operator_identity: proof.identity().to_owned(),
+                    jti: proof.jti().to_owned(),
+                    reason_code: "mysql.approval_reveal_denied".into(),
+                })
+                .await?;
+            return Err("mysql_approval_reveal_denied".into());
+        }
+        writer
+            .commit(crate::audit::AuditEvent::ApprovalSqlRevealed {
+                approval_id: self.id,
+                session_id: self.session_id.clone(),
+                operator_identity: proof.identity().to_owned(),
+                jti: proof.jti().to_owned(),
+                wire_hash: self
+                    .gate
+                    .pending_payload(self.id)
+                    .ok_or("mysql_approval_expired")?
+                    .wire_hash,
+            })
+            .await?;
+        // A resolution/expiry while the writer was syncing must not release SQL.
+        if !authorized() {
+            return Err("mysql_approval_expired".into());
+        }
+        Ok(self.raw_sql.clone())
+    }
+
     /// Audience is the existing per-approval nonce, never the identity proof jti.
     pub fn identity_audience(&self) -> String {
         self.payload.nonce.to_string()

@@ -104,53 +104,68 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 async fn review_terminal(review: &ApprovalReview) -> bool {
-    eprintln!("{review}");
-    eprintln!("Identity proof audience: {}", review.identity_audience());
-    eprintln!("Enter decision (approve/reject), operator identity, then identity proof JWT on separate lines.");
-    let Ok(Ok((decision, identity, proof))) = tokio::task::spawn_blocking(|| {
-        let mut values = Vec::new();
-        for _ in 0..3 {
-            let mut line = String::new();
-            if std::io::stdin().read_line(&mut line)? == 0 {
-                return Err(std::io::Error::from(std::io::ErrorKind::UnexpectedEof));
+    loop {
+        eprintln!("{review}");
+        eprintln!("Identity proof audience: {}", review.identity_audience());
+        eprintln!("Enter action (approve/reject/reveal), operator identity, then a fresh identity proof JWT on separate lines.");
+        let Ok(Ok((decision, identity, proof))) = tokio::task::spawn_blocking(|| {
+            let mut values = Vec::new();
+            for _ in 0..3 {
+                let mut line = String::new();
+                if std::io::stdin().read_line(&mut line)? == 0 {
+                    return Err(std::io::Error::from(std::io::ErrorKind::UnexpectedEof));
+                }
+                values.push(line.trim().to_owned());
             }
-            values.push(line.trim().to_owned());
-        }
-        Ok::<_, std::io::Error>((values.remove(0), values.remove(0), values.remove(0)))
-    })
-    .await
-    else {
-        return false;
-    };
-    let secret = std::env::var("AXIS_OPERATOR_IDENTITY_SECRET").ok();
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs() as i64;
-    let verified = match axis_identity::verify_operator_identity_proof(
-        Some(&proof),
-        secret.as_deref(),
-        &review.identity_audience(),
-        now,
-    ) {
-        Ok(proof) => proof,
-        Err(error) => {
-            eprintln!("{}", error.audit_reason());
-            return true;
-        }
-    };
-    let outcome = if decision == "approve" {
-        ApprovalOutcome::Approved
-    } else {
-        ApprovalOutcome::Rejected
-    };
-    if !review
-        .resolve(&review.payload.token(), outcome, &identity, verified)
+            Ok::<_, std::io::Error>((values.remove(0), values.remove(0), values.remove(0)))
+        })
         .await
-    {
-        eprintln!("Approval expired, already resolved, or not durably audited.");
+        else {
+            return false;
+        };
+        let secret = std::env::var("AXIS_OPERATOR_IDENTITY_SECRET").ok();
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs() as i64;
+        let verified = match axis_identity::verify_operator_identity_proof(
+            Some(&proof),
+            secret.as_deref(),
+            &review.identity_audience(),
+            now,
+        ) {
+            Ok(proof) => proof,
+            Err(error) => {
+                eprintln!("{}", error.audit_reason());
+                return true;
+            }
+        };
+        if decision == "reveal" {
+            match review
+                .reveal_sql(&review.payload.token(), &identity, verified)
+                .await
+            {
+                Ok(sql) => eprintln!(
+                    "SQL (audited reveal)\n{}",
+                    serde_json::to_string_pretty(&sql).expect("SQL list serializes")
+                ),
+                Err(_) => eprintln!("SQL reveal denied or not durably audited."),
+            }
+            continue;
+        }
+        let outcome = if decision == "approve" {
+            ApprovalOutcome::Approved
+        } else {
+            ApprovalOutcome::Rejected
+        };
+        if !review
+            .resolve(&review.payload.token(), outcome, &identity, verified)
+            .await
+        {
+            eprintln!("Approval expired, already resolved, or not durably audited.");
+        }
+        return true;
     }
-    true
 }
 
 fn optional_env(name: &str) -> anyhow::Result<Option<String>> {

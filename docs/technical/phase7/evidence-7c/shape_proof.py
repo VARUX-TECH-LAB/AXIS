@@ -32,6 +32,9 @@ for name in ['AuditEvent', 'SqlEvidence', 'AuditEventType']:
     assert before == after, name
     print(f'EXISTING_SERDE_BYTES_EQUAL {path}::{name} sha256={hashlib.sha256(after.encode()).hexdigest()}')
 path = 'crates/protocol-mysql/src/audit.rs'
+for name in ['MysqlAuditEvent', 'ApprovalAuditEvidence', 'ApprovalAuditOutcome']:
+    assert declaration(base(path), name) == declaration(pathlib.Path(path).read_text(), name), name
+    print(f'EXISTING_MYSQL_SERDE_BYTES_EQUAL {name}')
 before = items(declaration(base(path), 'AuditEvent'))
 after = items(declaration(pathlib.Path(path).read_text(), 'AuditEvent'))
 for name, item in before.items():
