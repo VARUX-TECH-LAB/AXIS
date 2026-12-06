@@ -2,7 +2,7 @@
 
 Taban HEAD: `f78fa4ed65d4e4972ddcb6add40cd7323c7bfd7b` (PR #3 merge).
 Dal: `faz7/audit-residuals`. Ham taban kanıtı: `evidence-7c/00_base_head.txt`.
-Durum: **tamamlandı**. R1–R4 ayrı commit; tüm commit kapıları EXIT=0. Push yapılmadı.
+Durum: **tamamlandı**. R1–R4 ayrı commit; tüm commit kapıları EXIT=0. Dal push edildi; PR #4 (main'e) açık, merge Selman'da.
 Yazar ve committer: Selman Vural <vuralselman00@gmail.com>.
 
 ## 7C1 — R1: per-run audit tuzu
@@ -190,4 +190,4 @@ Toplu sayım/çıkış doğrulaması: `final-gates-summary.txt`; serde/frozen do
 `7c3-clippy-initial.txt`); commit edilen son kapıların hepsi yeşildir.
 
 Dört commit'in author+committer ham kaydı `commit-identities.txt`; hepsi
-Selman Vural <vuralselman00@gmail.com>. Push yapılmadı.
+Selman Vural <vuralselman00@gmail.com>. Dal push edildi (PR #4).
