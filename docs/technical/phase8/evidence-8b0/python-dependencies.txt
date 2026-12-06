@@ -1,0 +1,37 @@
+Collecting pytest
+  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting asyncpg
+  Downloading asyncpg-0.32.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (4.4 kB)
+Collecting PyMySQL==1.1.2
+  Using cached pymysql-1.1.2-py3-none-any.whl.metadata (4.3 kB)
+Collecting psycopg[binary]
+  Downloading psycopg-3.3.9-py3-none-any.whl.metadata (4.4 kB)
+Collecting iniconfig>=2 (from pytest)
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=24 (from pytest)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.6 (from pytest)
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest)
+  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting psycopg-binary==3.3.9 (from psycopg[binary])
+  Downloading psycopg_binary-3.3.9-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+Using cached pymysql-1.1.2-py3-none-any.whl (45 kB)
+Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading psycopg-3.3.9-py3-none-any.whl (219 kB)
+Downloading psycopg_binary-3.3.9-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 1.6 MB/s  0:00:02
+Downloading asyncpg-0.32.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (3.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.8/3.8 MB 2.2 MB/s  0:00:01
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 1.9 MB/s  0:00:00
+Installing collected packages: PyMySQL, pygments, psycopg-binary, psycopg, pluggy, packaging, iniconfig, asyncpg, pytest
+
+Successfully installed PyMySQL-1.1.2 asyncpg-0.32.0 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 psycopg-3.3.9 psycopg-binary-3.3.9 pygments-2.21.0 pytest-9.2.0
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /tmp/axis-8b0-python/bin/python -m pip install --upgrade pip
+EXIT_CODE=0

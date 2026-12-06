@@ -1,0 +1,252 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.70s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/phase8b0_inventory.rs (target/debug/build/varux-db-guard/b33a6fc9bfa25d4a/out/phase8b0_inventory-b33a6fc9bfa25d4a)
+
+running 1 test
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"tests/audit_signing.rs:16"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"{\"","source":"tests/audit_signing.rs:64"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"tests/checkpoints.rs:27"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"tests/checkpoints.rs:129"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"tests/checkpoints.rs:192"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"tests/checkpoints.rs:219"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"tests/checkpoints.rs:249"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"tests/checkpoints.rs:274"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"{\"","source":"tests/checkpoints.rs:501"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/evasion_corpus.rs:191"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/evasion_corpus.rs:197"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/evasion_corpus.rs:217"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"WHERE\"","source":"tests/evasion_corpus.rs:218"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"WHERE\"","source":"tests/evasion_corpus.rs:219"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/evasion_corpus.rs:220"}
+PARSE_ERROR {"error":"Invalid statement: unterminated quoted string at or near \"'unterminated\"","source":"tests/evasion_corpus.rs:221"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"1\"","source":"tests/evasion_corpus.rs:264"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"cert\"","source":"tests/mtls.rs:731"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"tests/pg_hba_drift_audit.rs:13"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_catalog"}}},{"node":{"String":{"sval":"pg_read_file"}}}],"source":"tests/phase5a_pg_ir.rs:86"}
+INVENTORY {"call":[{"node":{"String":{"sval":"purge_accounts"}}}],"source":"tests/golden_decision_corpus.rs:282"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_catalog"}}},{"node":{"String":{"sval":"pg_read_file"}}}],"source":"tests/pg_function_gate.rs:74"}
+INVENTORY {"call":[{"node":{"String":{"sval":"lo_export"}}}],"source":"tests/pg_function_gate.rs:75"}
+INVENTORY {"call":[{"node":{"String":{"sval":"dblink"}}}],"source":"tests/pg_function_gate.rs:76"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_terminate_backend"}}}],"source":"tests/pg_function_gate.rs:77"}
+INVENTORY {"call":[{"node":{"String":{"sval":"setval"}}}],"source":"tests/pg_function_gate.rs:78"}
+INVENTORY {"call":[{"node":{"String":{"sval":"purge_accounts"}}}],"source":"tests/pg_function_gate.rs:79"}
+INVENTORY {"call":[{"node":{"String":{"sval":"purge_accounts"}}}],"source":"tests/pg_function_gate.rs:80"}
+INVENTORY {"call":[{"node":{"String":{"sval":"purge_accounts"}}}],"source":"tests/pg_function_gate.rs:81"}
+INVENTORY {"call":[{"node":{"String":{"sval":"purge_accounts"}}}],"source":"tests/pg_function_gate.rs:82"}
+INVENTORY {"call":[{"node":{"String":{"sval":"purge_accounts"}}}],"source":"tests/pg_function_gate.rs:83"}
+INVENTORY {"call":[{"node":{"String":{"sval":"purge_accounts"}}}],"source":"tests/pg_function_gate.rs:84"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/pg_function_gate.rs:85"}
+INVENTORY {"call":[{"node":{"String":{"sval":"purge_accounts"}}}],"source":"tests/pg_function_gate.rs:85"}
+INVENTORY {"call":[{"node":{"String":{"sval":"purge_accounts"}}}],"source":"tests/pg_function_gate.rs:86"}
+INVENTORY {"call":[{"node":{"String":{"sval":"purge_accounts"}}}],"source":"tests/pg_function_gate.rs:87"}
+INVENTORY {"call":[{"node":{"String":{"sval":"purge_accounts"}}}],"source":"tests/pg_function_gate.rs:88"}
+INVENTORY {"call":[{"node":{"String":{"sval":"purge_accounts"}}}],"source":"tests/pg_function_gate.rs:89"}
+INVENTORY {"call":[{"node":{"String":{"sval":"purge_accounts"}}}],"source":"tests/pg_function_gate.rs:89"}
+INVENTORY {"call":[{"node":{"String":{"sval":"public"}}},{"node":{"String":{"sval":"lower"}}}],"source":"tests/pg_function_gate.rs:90"}
+INVENTORY {"call":[{"node":{"String":{"sval":"lower"}}}],"source":"tests/pg_function_gate.rs:91"}
+INVENTORY {"call":[{"node":{"String":{"sval":"LOWER"}}}],"source":"tests/pg_function_gate.rs:92"}
+INVENTORY {"call":[{"node":{"String":{"sval":"count"}}}],"source":"tests/pg_function_gate.rs:93"}
+INVENTORY {"call":[{"node":{"String":{"sval":"now"}}}],"source":"tests/pg_function_gate.rs:94"}
+INVENTORY {"call":[{"node":{"String":{"sval":"nextval"}}}],"source":"tests/pg_function_gate.rs:96"}
+INVENTORY {"call":[{"node":{"String":{"sval":"currval"}}}],"source":"tests/pg_function_gate.rs:97"}
+INVENTORY {"call":[{"node":{"String":{"sval":"lastval"}}}],"source":"tests/pg_function_gate.rs:98"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_catalog"}}},{"node":{"String":{"sval":"lower"}}}],"source":"tests/pg_function_gate.rs:99"}
+INVENTORY {"call":[{"node":{"String":{"sval":"has_table_privilege"}}}],"source":"tests/pg_function_gate.rs:100"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_get_expr"}}}],"source":"tests/pg_function_gate.rs:100"}
+INVENTORY {"call":[{"node":{"String":{"sval":"format_type"}}}],"source":"tests/pg_function_gate.rs:100"}
+INVENTORY {"call":[{"node":{"String":{"sval":"version"}}}],"source":"tests/pg_function_gate.rs:100"}
+INVENTORY {"call":[{"node":{"String":{"sval":"current_schema"}}}],"source":"tests/pg_function_gate.rs:100"}
+INVENTORY {"call":[{"node":{"String":{"sval":"set_config"}}}],"source":"tests/pg_function_gate.rs:101"}
+INVENTORY {"call":[{"node":{"String":{"sval":"set_config"}}}],"source":"tests/pg_function_gate.rs:102"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/pg_function_gate.rs:103"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/pg_function_gate.rs:124"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/pg_function_gate.rs:161"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"{\"","source":"tests/pg_function_gate.rs:194"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_read_file"}}}],"source":"tests/pg_function_gate.rs:199"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_read_file"}}}],"source":"tests/pg_function_gate.rs:199"}
+INVENTORY {"call":[{"node":{"String":{"sval":"set_config"}}}],"source":"tests/pg_function_gate.rs:227"}
+INVENTORY {"call":[{"node":{"String":{"sval":"set_config"}}}],"source":"tests/pg_function_gate.rs:227"}
+INVENTORY {"call":[{"node":{"String":{"sval":"public"}}},{"node":{"String":{"sval":"set_config"}}}],"source":"tests/pg_function_gate.rs:233"}
+INVENTORY {"call":[{"node":{"String":{"sval":"other"}}},{"node":{"String":{"sval":"lower"}}}],"source":"tests/pg_function_gate.rs:234"}
+INVENTORY {"call":[{"node":{"String":{"sval":"PG_CATALOG"}}},{"node":{"String":{"sval":"lower"}}}],"source":"tests/pg_function_gate.rs:235"}
+INVENTORY {"call":[{"node":{"String":{"sval":"new_native_in_future"}}}],"source":"tests/pg_function_gate.rs:236"}
+INVENTORY {"call":[{"node":{"String":{"sval":"purge_accounts"}}}],"source":"tests/pg_function_gate.rs:256"}
+INVENTORY {"call":[{"node":{"String":{"sval":"purge_accounts"}}}],"source":"tests/pg_function_gate.rs:266"}
+INVENTORY {"call":[{"node":{"String":{"sval":"bool_or"}}}],"source":"tests/pg_function_gate.rs:298"}
+INVENTORY {"call":[{"node":{"String":{"sval":"bool_and"}}}],"source":"tests/pg_function_gate.rs:298"}
+INVENTORY {"call":[{"node":{"String":{"sval":"string_agg"}}}],"source":"tests/pg_function_gate.rs:298"}
+INVENTORY {"call":[{"node":{"String":{"sval":"array_agg"}}}],"source":"tests/pg_function_gate.rs:298"}
+INVENTORY {"call":[{"node":{"String":{"sval":"max"}}}],"source":"tests/pg_function_gate.rs:298"}
+INVENTORY {"call":[{"node":{"String":{"sval":"min"}}}],"source":"tests/pg_function_gate.rs:298"}
+INVENTORY {"call":[{"node":{"String":{"sval":"avg"}}}],"source":"tests/pg_function_gate.rs:298"}
+INVENTORY {"call":[{"node":{"String":{"sval":"sum"}}}],"source":"tests/pg_function_gate.rs:298"}
+INVENTORY {"call":[{"node":{"String":{"sval":"right"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"left"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"format"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"strpos"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"split_part"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"replace"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"rtrim"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"ltrim"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"btrim"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"substring"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"substr"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"concat_ws"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"concat"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"octet_length"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"length"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"upper"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"lower"}}}],"source":"tests/pg_function_gate.rs:299"}
+INVENTORY {"call":[{"node":{"String":{"sval":"age"}}}],"source":"tests/pg_function_gate.rs:300"}
+INVENTORY {"call":[{"node":{"String":{"sval":"now"}}}],"source":"tests/pg_function_gate.rs:300"}
+INVENTORY {"call":[{"node":{"String":{"sval":"now"}}}],"source":"tests/pg_function_gate.rs:300"}
+INVENTORY {"call":[{"node":{"String":{"sval":"date_part"}}}],"source":"tests/pg_function_gate.rs:300"}
+INVENTORY {"call":[{"node":{"String":{"sval":"now"}}}],"source":"tests/pg_function_gate.rs:300"}
+INVENTORY {"call":[{"node":{"String":{"sval":"date_trunc"}}}],"source":"tests/pg_function_gate.rs:300"}
+INVENTORY {"call":[{"node":{"String":{"sval":"now"}}}],"source":"tests/pg_function_gate.rs:300"}
+INVENTORY {"call":[{"node":{"String":{"sval":"clock_timestamp"}}}],"source":"tests/pg_function_gate.rs:300"}
+INVENTORY {"call":[{"node":{"String":{"sval":"statement_timestamp"}}}],"source":"tests/pg_function_gate.rs:300"}
+INVENTORY {"call":[{"node":{"String":{"sval":"transaction_timestamp"}}}],"source":"tests/pg_function_gate.rs:300"}
+INVENTORY {"call":[{"node":{"String":{"sval":"now"}}}],"source":"tests/pg_function_gate.rs:300"}
+INVENTORY {"call":[{"node":{"String":{"sval":"format_type"}}}],"source":"tests/pg_function_gate.rs:301"}
+INVENTORY {"call":[{"node":{"String":{"sval":"version"}}}],"source":"tests/pg_function_gate.rs:301"}
+INVENTORY {"call":[{"node":{"String":{"sval":"current_setting"}}}],"source":"tests/pg_function_gate.rs:301"}
+INVENTORY {"call":[{"node":{"String":{"sval":"current_database"}}}],"source":"tests/pg_function_gate.rs:301"}
+INVENTORY {"call":[{"node":{"String":{"sval":"current_schemas"}}}],"source":"tests/pg_function_gate.rs:301"}
+INVENTORY {"call":[{"node":{"String":{"sval":"current_schema"}}}],"source":"tests/pg_function_gate.rs:301"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_function_is_visible"}}}],"source":"tests/pg_function_gate.rs:302"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_type_is_visible"}}}],"source":"tests/pg_function_gate.rs:302"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_table_is_visible"}}}],"source":"tests/pg_function_gate.rs:302"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_get_serial_sequence"}}}],"source":"tests/pg_function_gate.rs:302"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_get_userbyid"}}}],"source":"tests/pg_function_gate.rs:302"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_get_function_result"}}}],"source":"tests/pg_function_gate.rs:302"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_get_function_identity_arguments"}}}],"source":"tests/pg_function_gate.rs:302"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_get_function_arguments"}}}],"source":"tests/pg_function_gate.rs:302"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_get_functiondef"}}}],"source":"tests/pg_function_gate.rs:302"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_get_viewdef"}}}],"source":"tests/pg_function_gate.rs:302"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_get_indexdef"}}}],"source":"tests/pg_function_gate.rs:302"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_get_constraintdef"}}}],"source":"tests/pg_function_gate.rs:302"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_get_expr"}}}],"source":"tests/pg_function_gate.rs:302"}
+INVENTORY {"call":[{"node":{"String":{"sval":"has_any_column_privilege"}}}],"source":"tests/pg_function_gate.rs:303"}
+INVENTORY {"call":[{"node":{"String":{"sval":"has_column_privilege"}}}],"source":"tests/pg_function_gate.rs:303"}
+INVENTORY {"call":[{"node":{"String":{"sval":"has_function_privilege"}}}],"source":"tests/pg_function_gate.rs:303"}
+INVENTORY {"call":[{"node":{"String":{"sval":"has_sequence_privilege"}}}],"source":"tests/pg_function_gate.rs:303"}
+INVENTORY {"call":[{"node":{"String":{"sval":"has_database_privilege"}}}],"source":"tests/pg_function_gate.rs:303"}
+INVENTORY {"call":[{"node":{"String":{"sval":"current_database"}}}],"source":"tests/pg_function_gate.rs:303"}
+INVENTORY {"call":[{"node":{"String":{"sval":"has_schema_privilege"}}}],"source":"tests/pg_function_gate.rs:303"}
+INVENTORY {"call":[{"node":{"String":{"sval":"has_table_privilege"}}}],"source":"tests/pg_function_gate.rs:303"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_sleep"}}}],"source":"tests/pg_function_gate.rs:304"}
+INVENTORY {"call":[{"node":{"String":{"sval":"array_to_string"}}}],"source":"tests/pg_function_gate.rs:304"}
+INVENTORY {"call":[{"node":{"String":{"sval":"cardinality"}}}],"source":"tests/pg_function_gate.rs:304"}
+INVENTORY {"call":[{"node":{"String":{"sval":"array_length"}}}],"source":"tests/pg_function_gate.rs:304"}
+INVENTORY {"call":[{"node":{"String":{"sval":"unnest"}}}],"source":"tests/pg_function_gate.rs:304"}
+INVENTORY {"call":[{"node":{"String":{"sval":"connection_id"}}}],"source":"tests/fixtures/phase6_control_commands.py:68"}
+INVENTORY {"call":[{"node":{"String":{"sval":"version"}}}],"source":"tests/fixtures/phase6_control_commands.py:68"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:558"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:458"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:476"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"1\"","source":"tests/integration/test_pgwire_real_drivers.py:487"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:552"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:579"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"1\"","source":"tests/integration/test_pgwire_real_drivers.py:602"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"1\"","source":"tests/integration/test_pgwire_real_drivers.py:635"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:786"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"1\"","source":"tests/integration/test_pgwire_real_drivers.py:883"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"1\"","source":"tests/integration/test_pgwire_real_drivers.py:951"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"1\"","source":"tests/integration/test_pgwire_real_drivers.py:967"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:483"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:502"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:514"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:586"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:674"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:714"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_sleep"}}}],"source":"tests/integration/test_pgwire_real_drivers.py:423"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:466"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:492"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:794"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:100"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:119"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:133"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:147"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:157"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:170"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:401"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:409"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:519"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:543"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:544"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:643"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:577"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"was\"","source":"tests/prisma-axis-test/test_prisma.js:68"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"was\"","source":"tests/prisma-axis-test/test_prisma.js:141"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:384"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:386"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:413"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:415"}
+INVENTORY {"call":[{"node":{"String":{"sval":"count"}}}],"source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:487"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:2"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:3"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:6"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:24"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:25"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:26"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:28"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:29"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:30"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:31"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:32"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:33"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:34"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:35"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:36"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:40"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:41"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:42"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:46"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:47"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:48"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:51"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:52"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:54"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:55"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:56"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:57"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/fixtures/golden-decision-corpus/decisions.jsonl:58"}
+PARSE_ERROR {"error":"Invalid statement: unterminated quoted string at or near \"'malformed-secret\"","source":"tests/fixtures/masking-conformance/corpus.jsonl:7"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"`\"","source":"tests/fixtures/masking-conformance/corpus.jsonl:33"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"s\"","source":"tests/fixtures/masking-conformance/corpus.jsonl:34"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"s\"","source":"tests/fixtures/masking-conformance/corpus.jsonl:35"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"COMMENT\"","source":"tests/fixtures/masking-conformance/corpus.jsonl:44"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"FOR\"","source":"tests/fixtures/masking-conformance/corpus.jsonl:61"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"'u'\"","source":"tests/fixtures/masking-conformance/corpus.jsonl:62"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"PARTITION\"","source":"tests/fixtures/masking-conformance/corpus.jsonl:64"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"@\"","source":"tests/fixtures/masking-conformance/corpus.jsonl:65"}
+PARSE_ERROR {"error":"Invalid statement: unterminated quoted string at or near \"'\"","source":"tests/fixtures/masking-conformance/corpus.jsonl:66"}
+PARSE_ERROR {"error":"Invalid statement: unterminated /* comment at or near \"/* LEAK_UNTERM_COMMENT_7A\"","source":"tests/fixtures/masking-conformance/corpus.jsonl:68"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"src/pgwire/tests.rs:151"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"src/pgwire/tests.rs:186"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"src/pgwire/tests.rs:310"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"first\"","source":"src/pgwire/tests.rs:438"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"recovery\"","source":"src/pgwire/tests.rs:844"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"src/pgwire/tests.rs:1072"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"src/pgwire/tests.rs:1695"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_sleep"}}}],"source":"src/pgwire/tests.rs:3781"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_sleep"}}}],"source":"src/pgwire/tests.rs:3897"}
+PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"src/pgwire/tests.rs:4381"}
+INVENTORY {"call":[{"node":{"String":{"sval":"purge_accounts"}}}],"source":"src/pgwire/tests.rs:4784"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_catalog"}}},{"node":{"String":{"sval":"pg_read_file"}}}],"source":"src/pgwire/tests.rs:4823"}
+INVENTORY {"call":[{"node":{"String":{"sval":"array_agg"}}}],"source":"asyncpg.introspection.INTRO_LOOKUP_TYPES_13"}
+INVENTORY {"call":[{"node":{"String":{"sval":"array_agg"}}}],"source":"asyncpg.introspection.INTRO_LOOKUP_TYPES_13"}
+INVENTORY {"call":[{"node":{"String":{"sval":"array_agg"}}}],"source":"asyncpg.introspection.INTRO_LOOKUP_TYPES_13"}
+INVENTORY {"call":[{"node":{"String":{"sval":"array_agg"}}}],"source":"asyncpg.introspection.INTRO_LOOKUP_TYPES_13"}
+INVENTORY {"call":[{"node":{"String":{"sval":"array_agg"}}}],"source":"asyncpg.introspection.INTRO_LOOKUP_TYPES"}
+INVENTORY {"call":[{"node":{"String":{"sval":"array_agg"}}}],"source":"asyncpg.introspection.INTRO_LOOKUP_TYPES"}
+INVENTORY {"call":[{"node":{"String":{"sval":"array_agg"}}}],"source":"asyncpg.introspection.INTRO_LOOKUP_TYPES"}
+INVENTORY {"call":[{"node":{"String":{"sval":"array_agg"}}}],"source":"asyncpg.introspection.INTRO_LOOKUP_TYPES"}
+test inventory ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+EXIT_CODE=0

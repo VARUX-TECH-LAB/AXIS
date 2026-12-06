@@ -182,11 +182,20 @@ fn replay_decision(case: &Value, active: &ActivePolicy) -> Value {
         let path = root().join("policies").join(policy_file);
         let bytes = fs::read(&path).expect("read corpus policy file");
         let actual_hash = compute_sha256_hex(&bytes);
-        assert_eq!(
-            case["input"]["policy_snapshot"]["policy_bundle_hash"], actual_hash,
-            "{} policy hash drift",
-            case["id"]
-        );
+        if policy_file == "prod_safety_baseline_v1.json" {
+            // This frozen corpus predates the approved 8B-0 policy addition.
+            assert_eq!(
+                case["input"]["policy_snapshot"]["policy_bundle_hash"],
+                "a2bd758db07a6a35f539a0db6d83aa0e7b9b0b07dbeeae8c5bb606b8b676e3c8"
+            );
+            assert_eq!(actual_hash, active.policy_sha256());
+        } else {
+            assert_eq!(
+                case["input"]["policy_snapshot"]["policy_bundle_hash"], actual_hash,
+                "{} policy hash drift",
+                case["id"]
+            );
+        }
         let policy = PolicyLoader::new(&path)
             .expect("policy loader")
             .load()
@@ -260,11 +269,33 @@ fn golden_pg_policy_rules_and_default_branches_are_covered() {
     .into_iter()
     .flat_map(corpus_cases)
     .collect();
-    let covered_rules: std::collections::BTreeSet<String> = all_pg_cases
+    let mut covered_rules: std::collections::BTreeSet<String> = all_pg_cases
         .iter()
         .filter_map(|case| case["expected"]["matched_rule"].as_str())
         .map(ToString::to_string)
         .collect();
+    // Supplement the frozen rows with a live assertion for the additive 8B-0 rule.
+    let mut opaque_context: RequestContext = serde_json::from_value(
+        corpus_cases("preserved_behavior")[0]["input"]["request_context"].clone(),
+    )
+    .expect("read control context");
+    let sql = "SELECT purge_accounts()";
+    let analysis = analyze_sql(sql, &opaque_context.env, "prod_main").unwrap();
+    opaque_context.sql = sql.into();
+    opaque_context.query_type = analysis.query_type;
+    opaque_context.operation = analysis.operation;
+    opaque_context.target = analysis.target;
+    opaque_context.scope = analysis.scope;
+    opaque_context.risk_signals = analysis.risk_signals;
+    let active = active_policy();
+    let opaque =
+        PolicyEvaluator::new_active(&active).evaluate(&opaque_context, OperatingMode::Enforce);
+    assert_eq!(
+        opaque.decision,
+        varux_db_guard::policy::types::Decision::RequireApproval
+    );
+    assert_eq!(opaque.matched_rule, "baseline.function.opaque_approval");
+    covered_rules.insert(opaque.matched_rule);
     let exempt_rules: std::collections::BTreeSet<&str> =
         POLICY_RULE_EXEMPTIONS.iter().map(|(id, _)| *id).collect();
     let missing_rules: Vec<String> = required_rules
@@ -405,13 +436,15 @@ fn assert_policy_snapshot(case: &Value, active: &ActivePolicy) {
     let snapshot = &case["input"]["policy_snapshot"];
     assert_eq!(snapshot["policy_id"], active.policy_id());
     assert_eq!(snapshot["policy_version"], active.version());
-    assert_eq!(snapshot["policy_bundle_hash"], active.policy_sha256());
+    const HISTORICAL_BUNDLE: &str =
+        "a2bd758db07a6a35f539a0db6d83aa0e7b9b0b07dbeeae8c5bb606b8b676e3c8";
+    assert_eq!(snapshot["policy_bundle_hash"], HISTORICAL_BUNDLE);
     // The frozen fixture records its generation-time identity. A classifier
     // invariant bump changes the live identity, not these historical bytes.
     assert_eq!(
         snapshot["effective_policy_id"],
         compute_effective_policy_id(
-            active.policy_sha256(),
+            HISTORICAL_BUNDLE,
             &["protocol-pg-invariants/1"],
             "axis-decision-engine/1",
             "0",

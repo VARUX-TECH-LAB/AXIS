@@ -3,4 +3,5 @@ pub mod classifier;
 pub mod enforcer;
 pub mod listener;
 pub mod masking;
+mod pg_functions;
 pub mod types;

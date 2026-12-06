@@ -1,0 +1,107 @@
+The files belonging to this database system will be owned by user "vl3".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+creating directory /tmp/axis-8b0-pg-w60b47xj/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... Turkey
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /tmp/axis-8b0-pg-w60b47xj/data -l logfile start
+
+waiting for server to start.... done
+server started
+SELECT version(); SHOW listen_addresses; SHOW search_path;
+                                        version                                        
+---------------------------------------------------------------------------------------
+ PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 16.2.1 20260810, 64-bit
+(1 row)
+
+ listen_addresses 
+------------------
+ 
+(1 row)
+
+   search_path   
+-----------------
+ "$user", public
+(1 row)
+
+CREATE ROLE axis_probe LOGIN;
+CREATE ROLE
+SELECT nspname,nspacl,has_schema_privilege('axis_probe','public','CREATE') AS ordinary_user_can_create FROM pg_namespace WHERE nspname='public';
+ nspname |                            nspacl                             | ordinary_user_can_create 
+---------+---------------------------------------------------------------+--------------------------
+ public  | {pg_database_owner=UC/pg_database_owner,=U/pg_database_owner} | f
+(1 row)
+
+CREATE FUNCTION public.lower(varchar) RETURNS text LANGUAGE sql AS $$ SELECT 'SHADOW:' || $1 $$;
+CREATE FUNCTION
+SET search_path=public;
+SET
+SELECT lower('x'::varchar) AS unqualified_varchar, pg_catalog.lower('X'::varchar) AS qualified_varchar, lower('X'::text) AS unqualified_text;
+ unqualified_varchar | qualified_varchar | unqualified_text 
+---------------------+-------------------+------------------
+ SHADOW:x            | x                 | x
+(1 row)
+
+SET search_path="$user", public;
+SET
+SELECT lower('x'::varchar) AS user_public_varchar;
+ user_public_varchar 
+---------------------
+ SHADOW:x
+(1 row)
+
+CREATE SEQUENCE axis_probe_sequence;
+CREATE SEQUENCE
+CREATE TABLE accounts(id integer);
+CREATE TABLE
+INSERT INTO accounts VALUES(1);
+INSERT 0 1
+BEGIN;
+BEGIN
+SELECT nextval('axis_probe_sequence'),currval('axis_probe_sequence'),lastval();
+ nextval | currval | lastval 
+---------+---------+---------
+       1 |       1 |       1
+(1 row)
+
+ROLLBACK;
+ROLLBACK
+SELECT last_value,is_called FROM axis_probe_sequence;
+ last_value | is_called 
+------------+-----------
+          1 | t
+(1 row)
+
+SELECT count(*) AS table_rows FROM accounts;
+ table_rows 
+------------
+          1
+(1 row)
+
+SELECT currval('axis_probe_sequence'),lastval();
+ currval | lastval 
+---------+---------
+       1 |       1
+(1 row)
+
+
+PSQL_EXIT_CODE=0
+waiting for server to shut down.... done
+server stopped
+EXIT_CODE=0

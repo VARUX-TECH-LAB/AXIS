@@ -1,4 +1,4 @@
-use pg_query::{protobuf, Node, NodeEnum, NodeRef};
+use pg_query::{protobuf, Node, NodeEnum};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -1485,52 +1485,80 @@ pub(crate) fn allowed_session_guc(name: &str) -> bool {
     )
 }
 
-// set_config() mutates session GUCs like SET but arrives read-shaped; without
-// this scan a SELECT could preset search_path and defeat schema-targeted rules.
-// Any function call is also flagged: bodies are opaque and may change session
-// state (search_path) that the static schema assumption relies on.
+// Inspect structural fields, including VALUES and RETURNING omitted by nodes().
+// Inspect only tagged FuncCall payloads; scalar SQL strings are never AST tags.
 fn scan_function_calls(node: &NodeEnum) -> Result<(Vec<String>, bool), ClassificationError> {
+    use super::pg_functions::{classify, FunctionClass};
+    let ast = serde_json::to_value(node)
+        .map_err(|_| ClassificationError::Unsupported("function_ast_serialization".into()))?;
+    let mut pending = vec![&ast];
     let mut signals = Vec::new();
     let mut has_function_call = false;
-    for (child, _depth, _context, _has_filter_columns) in node.nodes() {
-        let NodeRef::FuncCall(call) = child else {
-            continue;
-        };
-        has_function_call = true;
-        if !func_call_is_set_config(call) {
-            continue;
+    while let Some(value) = pending.pop() {
+        match value {
+            serde_json::Value::Object(fields) => {
+                if let Some(payload) = fields.get("FuncCall") {
+                    has_function_call = true;
+                    let parts: Vec<String> = payload["funcname"]
+                        .as_array()
+                        .ok_or_else(|| {
+                            ClassificationError::Unsupported("function_name_shape".into())
+                        })?
+                        .iter()
+                        .map(|part| {
+                            part.pointer("/node/String/sval")
+                                .and_then(|v| v.as_str())
+                                .map(str::to_owned)
+                                .ok_or_else(|| {
+                                    ClassificationError::Unsupported("function_name_shape".into())
+                                })
+                        })
+                        .collect::<Result<_, _>>()?;
+                    let class = classify(&parts);
+                    if class == FunctionClass::Red {
+                        return Err(ClassificationError::Unsupported(format!(
+                            "unsafe_function_call:{}",
+                            parts.join(".")
+                        )));
+                    }
+                    // Preserve the existing validated GUC exception, only for builtin names.
+                    if class == FunctionClass::SessionConfig {
+                        let name = set_config_guc_name(payload)?;
+                        if !allowed_session_guc(&name) {
+                            return Err(ClassificationError::Unsupported(format!(
+                                "disallowed_session_parameter:{name}"
+                            )));
+                        }
+                        signals.push("session_parameter_control".into());
+                        signals.push("session_parameter_set".into());
+                        signals.push(format!("session_parameter:{name}"));
+                    } else if class == FunctionClass::Opaque {
+                        signals.push("opaque_function_call".into());
+                    }
+                }
+                pending.extend(fields.values());
+            }
+            serde_json::Value::Array(items) => pending.extend(items),
+            _ => {}
         }
-        let name = set_config_guc_name(call)?;
-        if !allowed_session_guc(&name) {
-            return Err(ClassificationError::Unsupported(format!(
-                "disallowed_session_parameter:{name}"
-            )));
-        }
-        signals.push("session_parameter_control".to_string());
-        signals.push("session_parameter_set".to_string());
-        signals.push(format!("session_parameter:{name}"));
     }
     Ok((signals, has_function_call))
 }
 
-fn func_call_is_set_config(call: &protobuf::FuncCall) -> bool {
-    call.funcname.last().is_some_and(|node| {
-        matches!(node.node.as_ref(), Some(NodeEnum::String(part)) if part.sval.eq_ignore_ascii_case("set_config"))
-    })
-}
-
-fn set_config_guc_name(call: &protobuf::FuncCall) -> Result<String, ClassificationError> {
-    match call.args.first().and_then(|arg| arg.node.as_ref()) {
-        Some(NodeEnum::AConst(constant)) if !constant.isnull => match constant.val.as_ref() {
-            Some(protobuf::a_const::Val::Sval(text)) => Ok(normalize_guc_name_part(&text.sval)),
-            _ => Err(ClassificationError::Unsupported(
-                "disallowed_session_parameter:set_config_non_string_guc".to_string(),
-            )),
-        },
-        _ => Err(ClassificationError::Unsupported(
-            "disallowed_session_parameter:set_config_dynamic_guc".to_string(),
-        )),
+fn set_config_guc_name(call: &serde_json::Value) -> Result<String, ClassificationError> {
+    let constant = call.pointer("/args/0/node/AConst").ok_or_else(|| {
+        ClassificationError::Unsupported(
+            "disallowed_session_parameter:set_config_dynamic_guc".into(),
+        )
+    })?;
+    if constant["isnull"] == false {
+        if let Some(text) = constant.pointer("/val/Sval/sval").and_then(|v| v.as_str()) {
+            return Ok(normalize_guc_name_part(text));
+        }
     }
+    Err(ClassificationError::Unsupported(
+        "disallowed_session_parameter:set_config_non_string_guc".into(),
+    ))
 }
 
 fn normalize_guc_name_part(raw: &str) -> String {

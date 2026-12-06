@@ -1,0 +1,20 @@
+$ cargo test --test pg_function_gate
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.17s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/pg_function_gate.rs (target/debug/build/varux-db-guard/2aff2d07a4de8b62/out/pg_function_gate-2aff2d07a4de8b62)
+
+running 7 tests
+test pg_function_probe ... ignored, manual before/after evidence
+test policy_without_opaque_rule_can_allow_opaque_calls ... ok
+test red_functions_and_disallowed_set_config_fail_closed ... ok
+test opaque_bind_is_checked_on_first_analysis_and_cache_hit ... ok
+test native_string_date_aggregate_and_catalog_controls ... ok
+test opaque_functions_require_approval_at_every_expression_position ... ok
+test native_controls_and_validated_set_config_remain_allowed ... ok
+
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+EXIT_CODE=0

@@ -4767,3 +4767,81 @@ async fn pg_cte_sql_prepare_execute_rechecks_inner_query() {
         .expect("inner query evaluated");
     println!("PG_CTE_PREPARED_POLICY {denied}");
 }
+
+#[tokio::test]
+async fn pg_function_opaque_bind_blocks_before_backend_dispatch() {
+    let fixture = pg_cte_baseline_fixture();
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+    let sql = "SELECT purge_accounts($1, $2)";
+    for raw in [
+        build_parse_frame("cte", sql, &[25, 23]),
+        build_bind_frame("cte_portal", "cte", &[0], &[Some(b"acme"), Some(b"7")], &[]),
+        build_execute_frame("cte_portal", 0),
+        build_sync_frame(),
+    ] {
+        session
+            .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(raw))
+            .await
+            .expect("protocol step");
+    }
+    assert_eq!(frontend_tags(&backend.written), vec![b'P', b'E', b'S']);
+    let client_bytes = read_available(&mut client_peer).await;
+    let frames = split_frames(&client_bytes);
+    let error = frames
+        .iter()
+        .find(|frame| frame.first() == Some(&b'E'))
+        .expect("policy error frame");
+    let fields = parse_error_response_fields(error);
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    let events = fixture.events();
+    let evaluated = event(&events, "AXIS_POLICY_EVALUATED");
+    println!("PG_FUNCTION_BIND_POLICY {evaluated}");
+    assert_eq!(evaluated["reason_code"], "function_call_requires_approval");
+    assert_no_event(&events, "AXIS_BACKEND_DISPATCHED");
+    let block = event(&events, "AXIS_BLOCK_APPLIED");
+    assert_eq!(block["payload"]["backend_forwarded"], false);
+    assert_eq!(block["payload"]["tcp_bytes_forwarded"], 0);
+}
+
+#[tokio::test]
+async fn pg_function_red_ignores_unconditional_allow_policy() {
+    let mut policy = policy_with_defaults(Some(Decision::Allow), Decision::Allow, Decision::Allow);
+    policy.write_rules=serde_json::from_value(serde_json::json!([{"id":"allow_everything","match":{},"decision":"ALLOW","reason_code":"custom_allow"}])).unwrap();
+    let fixture = Fixture::new(policy);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+    let sql = "SELECT pg_catalog.pg_read_file('/tmp/probe')";
+    let frame = simple_query(sql);
+    session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .unwrap();
+    assert!(backend.written.is_empty());
+    let bytes = read_available(&mut client_peer).await;
+    let frames = split_frames(&bytes);
+    let error = frames
+        .iter()
+        .find(|f| f.first() == Some(&b'E'))
+        .expect("classifier block");
+    assert_eq!(
+        parse_error_response_fields(error).get(&b'C'),
+        Some(&"42501".to_string())
+    );
+    let events = fixture.events();
+    println!("PG_RED_CUSTOM_ALLOW {}", serde_json::json!(events));
+    assert_no_event(&events, "AXIS_BACKEND_DISPATCHED");
+    let rejected = event(&events, "AXIS_POLICY_EVALUATED");
+    assert_eq!(rejected["decision"], "BLOCK");
+    assert_eq!(rejected["matched_rule"], "parser.unsupported_sql_shape");
+    assert_ne!(rejected["matched_rule"], "allow_everything");
+}

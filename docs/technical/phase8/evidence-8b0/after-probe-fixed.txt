@@ -1,0 +1,147 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+warning: unused imports: `decode_bind_payload` and `decode_parse_payload`
+ --> tests/pg_function_gate.rs:7:50
+  |
+7 | use varux_db_guard::pgwire::extended::messages::{decode_bind_payload, decode_parse_payload};
+  |                                                  ^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `ParsedTemplateCache` and `analyze_bind_with_typed_parameters`
+ --> tests/pg_function_gate.rs:9:5
+  |
+9 |     analyze_bind_with_typed_parameters, ParsedTemplateCache,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `varux_db_guard::pgwire::extended::statement::StatementState`
+  --> tests/pg_function_gate.rs:11:5
+   |
+11 | use varux_db_guard::pgwire::extended::statement::StatementState;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `varux_db_guard::policy::types::Decision`
+  --> tests/pg_function_gate.rs:14:5
+   |
+14 | use varux_db_guard::policy::types::Decision;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `varux-db-guard` (test "pg_function_gate") generated 4 warnings (run `cargo fix --test "pg_function_gate" -p varux-db-guard` to apply 4 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.72s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/pg_function_gate.rs (target/debug/build/varux-db-guard/2aff2d07a4de8b62/out/pg_function_gate-2aff2d07a4de8b62)
+
+running 2 tests
+{"case":"red_read","classification_error":"Unsupported(\"unsafe_function_call:pg_catalog.pg_read_file\")","sql":"SELECT pg_catalog.pg_read_file('/tmp/probe')"}
+{"case":"red_lo","classification_error":"Unsupported(\"unsafe_function_call:lo_export\")","sql":"SELECT lo_export(1,'/tmp/probe')"}
+{"case":"red_dblink","classification_error":"Unsupported(\"unsafe_function_call:dblink\")","sql":"SELECT dblink('x','SELECT 1')"}
+{"case":"red_backend","classification_error":"Unsupported(\"unsafe_function_call:pg_terminate_backend\")","sql":"SELECT pg_terminate_backend(42)"}
+{"case":"red_setval","classification_error":"Unsupported(\"unsafe_function_call:setval\")","sql":"SELECT setval('s',1)"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"{\"","source":"golden:pg-unknown-risk-signal-load-rejected"}
+
+thread 'pg_function_probe' (70972) panicked at tests/pg_function_gate.rs:23:6:
+called `Result::unwrap()` on an `Err` value: PolicyValidationFailed { issues: [PolicyValidationIssue { code: "unknown_risk_signal", message: "Rule 'baseline.function.opaque_approval' references unknown risk signal 'opaque_function_call'.", path: "write_rules[15].match.risk_signals[0]", severity: Error }] }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test pg_function_probe ... FAILED
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"tests/audit_signing.rs:16"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"{\"","source":"tests/audit_signing.rs:64"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"tests/checkpoints.rs:27"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"tests/checkpoints.rs:129"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"tests/checkpoints.rs:192"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"tests/checkpoints.rs:219"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"tests/checkpoints.rs:249"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"tests/checkpoints.rs:274"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"{\"","source":"tests/checkpoints.rs:501"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/evasion_corpus.rs:191"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/evasion_corpus.rs:197"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/evasion_corpus.rs:217"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"WHERE\"","source":"tests/evasion_corpus.rs:218"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"WHERE\"","source":"tests/evasion_corpus.rs:219"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/evasion_corpus.rs:220"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: unterminated quoted string at or near \"'unterminated\"","source":"tests/evasion_corpus.rs:221"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"1\"","source":"tests/evasion_corpus.rs:264"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"cert\"","source":"tests/mtls.rs:731"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"tests/pg_hba_drift_audit.rs:13"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_catalog"}}},{"node":{"String":{"sval":"pg_read_file"}}}],"source":"tests/phase5a_pg_ir.rs:86"}
+INVENTORY {"call":[{"node":{"String":{"sval":"connection_id"}}}],"source":"tests/fixtures/phase6_control_commands.py:68"}
+INVENTORY {"call":[{"node":{"String":{"sval":"version"}}}],"source":"tests/fixtures/phase6_control_commands.py:68"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:100"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:119"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:133"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:147"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:157"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:170"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:330"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:334"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:375"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:401"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:409"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_sleep"}}}],"source":"tests/integration/test_pgwire_real_drivers.py:423"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:458"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:466"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:476"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:483"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"1\"","source":"tests/integration/test_pgwire_real_drivers.py:487"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:492"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:502"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:514"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:519"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:543"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:544"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:552"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:558"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:577"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:579"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:586"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"1\"","source":"tests/integration/test_pgwire_real_drivers.py:602"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"1\"","source":"tests/integration/test_pgwire_real_drivers.py:635"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:643"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"{\"","source":"tests/integration/test_pgwire_real_drivers.py:692"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"%\"","source":"tests/integration/test_pgwire_real_drivers.py:714"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:786"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/integration/test_pgwire_real_drivers.py:856"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"1\"","source":"tests/integration/test_pgwire_real_drivers.py:883"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"1\"","source":"tests/integration/test_pgwire_real_drivers.py:951"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"1\"","source":"tests/integration/test_pgwire_real_drivers.py:967"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"AS\"","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:58"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \",\"","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:78"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:121"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \",\"","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:215"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:239"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \",\"","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:267"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \",\"","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:300"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \",\"","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:335"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \",\"","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:367"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:384"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:386"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:413"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:415"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"AS\"","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:440"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:466"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \",\"","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:477"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"AND\"","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:487"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"AND\"","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:500"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"AS\"","source":"tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:542"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"was\"","source":"tests/prisma-axis-test/test_prisma.js:68"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"was\"","source":"tests/prisma-axis-test/test_prisma.js:141"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"src/pgwire/tests.rs:151"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"src/pgwire/tests.rs:186"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"src/pgwire/tests.rs:310"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"first\"","source":"src/pgwire/tests.rs:438"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"recovery\"","source":"src/pgwire/tests.rs:844"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"src/pgwire/tests.rs:1072"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at end of input","source":"src/pgwire/tests.rs:1695"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_sleep"}}}],"source":"src/pgwire/tests.rs:3781"}
+INVENTORY {"call":[{"node":{"String":{"sval":"pg_sleep"}}}],"source":"src/pgwire/tests.rs:3897"}
+INVENTORY_PARSE_ERROR {"error":"Invalid statement: syntax error at or near \"dir\"","source":"src/pgwire/tests.rs:4381"}
+test pg_function_inventory ... ok
+
+failures:
+
+failures:
+    pg_function_probe
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test pg_function_gate`
+EXIT_CODE=101

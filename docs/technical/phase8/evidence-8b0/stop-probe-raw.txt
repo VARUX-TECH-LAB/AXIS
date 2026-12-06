@@ -1,0 +1,48 @@
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+warning: unused imports: `decode_bind_payload` and `decode_parse_payload`
+ --> tests/phase8b0_stop_probe.rs:7:50
+  |
+7 | use varux_db_guard::pgwire::extended::messages::{decode_bind_payload, decode_parse_payload};
+  |                                                  ^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `ParsedTemplateCache` and `analyze_bind_with_typed_parameters`
+ --> tests/phase8b0_stop_probe.rs:9:5
+  |
+9 |     analyze_bind_with_typed_parameters, ParsedTemplateCache,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `varux_db_guard::pgwire::extended::statement::StatementState`
+  --> tests/phase8b0_stop_probe.rs:11:5
+   |
+11 | use varux_db_guard::pgwire::extended::statement::StatementState;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `varux_db_guard::policy::types::Decision`
+  --> tests/phase8b0_stop_probe.rs:14:5
+   |
+14 | use varux_db_guard::policy::types::Decision;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `varux-db-guard` (test "phase8b0_stop_probe") generated 4 warnings (run `cargo fix --test "phase8b0_stop_probe" -p varux-db-guard` to apply 4 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.09s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/phase8b0_stop_probe.rs (target/debug/build/varux-db-guard/8247dbe83931a9bf/out/phase8b0_stop_probe-8247dbe83931a9bf)
+
+running 1 test
+{"analysis":{"command_kind":"Select","operation":"READ","query_type":"READ","risk_signals":["function_call"],"scope":"unknown","sql_fingerprint":"21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","sql_normalized":"select pg_catalog.pg_read_file($1)","target":{"db":"prod_main","schema":null,"table":null}},"case":"actual","evaluation":{"approval":null,"classification":{"actor_type":"human","env":"production","operation":"READ","query_type":"READ","risk_signals":["function_call"],"scope":"unknown","target":{"db":"prod_main","schema":null,"table":null}},"decision":"ALLOW","effective_policy_id":"66d3d7fd9b5ae0b462f8b9fb1c268df47a94c4b9de220d9359a1cdc73e3ca20a","explanation":"Read-only query is allowed.","matched_rule":"default.allow_read","matched_rule_id":null,"operating_mode":"enforce","policy_decision":"ALLOW","policy_id":"prod_safety_baseline","policy_sha256":"a2bd758db07a6a35f539a0db6d83aa0e7b9b0b07dbeeae8c5bb606b8b676e3c8","policy_version":"1.0.0","reason_code":"read_allowed","risk_level":"LOW","risk_tags":["function_call"]},"sql":"SELECT pg_catalog.pg_read_file('/tmp/probe')"}
+{"case":"synthetic_signal_only","evaluation":{"approval":null,"classification":{"actor_type":"human","env":"production","operation":"READ","query_type":"READ","risk_signals":["function_call","function_call_requires_approval"],"scope":"unknown","target":{"db":"prod_main","schema":null,"table":null}},"decision":"ALLOW","effective_policy_id":"66d3d7fd9b5ae0b462f8b9fb1c268df47a94c4b9de220d9359a1cdc73e3ca20a","explanation":"Read-only query is allowed.","matched_rule":"default.allow_read","matched_rule_id":null,"operating_mode":"enforce","policy_decision":"ALLOW","policy_id":"prod_safety_baseline","policy_sha256":"a2bd758db07a6a35f539a0db6d83aa0e7b9b0b07dbeeae8c5bb606b8b676e3c8","policy_version":"1.0.0","reason_code":"read_allowed","risk_level":"LOW","risk_tags":["function_call","function_call_requires_approval"]},"signal":"function_call_requires_approval","sql":"SELECT pg_catalog.pg_read_file('/tmp/probe')"}
+{"case":"synthetic_signal_only","evaluation":{"approval":null,"classification":{"actor_type":"human","env":"production","operation":"READ","query_type":"READ","risk_signals":["function_call","unsafe_function_call"],"scope":"unknown","target":{"db":"prod_main","schema":null,"table":null}},"decision":"ALLOW","effective_policy_id":"66d3d7fd9b5ae0b462f8b9fb1c268df47a94c4b9de220d9359a1cdc73e3ca20a","explanation":"Read-only query is allowed.","matched_rule":"default.allow_read","matched_rule_id":null,"operating_mode":"enforce","policy_decision":"ALLOW","policy_id":"prod_safety_baseline","policy_sha256":"a2bd758db07a6a35f539a0db6d83aa0e7b9b0b07dbeeae8c5bb606b8b676e3c8","policy_version":"1.0.0","reason_code":"read_allowed","risk_level":"LOW","risk_tags":["function_call","unsafe_function_call"]},"signal":"unsafe_function_call","sql":"SELECT pg_catalog.pg_read_file('/tmp/probe')"}
+{"analysis":{"command_kind":"Select","operation":"READ","query_type":"READ","risk_signals":["function_call"],"scope":"unknown","sql_fingerprint":"9faa76c07ab361d99b474ed4bfa414af5f04372c7d6ef2a42989ccfccd9513d2","sql_normalized":"select purge_accounts()","target":{"db":"prod_main","schema":null,"table":null}},"case":"actual","evaluation":{"approval":null,"classification":{"actor_type":"human","env":"production","operation":"READ","query_type":"READ","risk_signals":["function_call"],"scope":"unknown","target":{"db":"prod_main","schema":null,"table":null}},"decision":"ALLOW","effective_policy_id":"66d3d7fd9b5ae0b462f8b9fb1c268df47a94c4b9de220d9359a1cdc73e3ca20a","explanation":"Read-only query is allowed.","matched_rule":"default.allow_read","matched_rule_id":null,"operating_mode":"enforce","policy_decision":"ALLOW","policy_id":"prod_safety_baseline","policy_sha256":"a2bd758db07a6a35f539a0db6d83aa0e7b9b0b07dbeeae8c5bb606b8b676e3c8","policy_version":"1.0.0","reason_code":"read_allowed","risk_level":"LOW","risk_tags":["function_call"]},"sql":"SELECT purge_accounts()"}
+{"case":"synthetic_signal_only","evaluation":{"approval":null,"classification":{"actor_type":"human","env":"production","operation":"READ","query_type":"READ","risk_signals":["function_call","function_call_requires_approval"],"scope":"unknown","target":{"db":"prod_main","schema":null,"table":null}},"decision":"ALLOW","effective_policy_id":"66d3d7fd9b5ae0b462f8b9fb1c268df47a94c4b9de220d9359a1cdc73e3ca20a","explanation":"Read-only query is allowed.","matched_rule":"default.allow_read","matched_rule_id":null,"operating_mode":"enforce","policy_decision":"ALLOW","policy_id":"prod_safety_baseline","policy_sha256":"a2bd758db07a6a35f539a0db6d83aa0e7b9b0b07dbeeae8c5bb606b8b676e3c8","policy_version":"1.0.0","reason_code":"read_allowed","risk_level":"LOW","risk_tags":["function_call","function_call_requires_approval"]},"signal":"function_call_requires_approval","sql":"SELECT purge_accounts()"}
+{"case":"synthetic_signal_only","evaluation":{"approval":null,"classification":{"actor_type":"human","env":"production","operation":"READ","query_type":"READ","risk_signals":["function_call","unsafe_function_call"],"scope":"unknown","target":{"db":"prod_main","schema":null,"table":null}},"decision":"ALLOW","effective_policy_id":"66d3d7fd9b5ae0b462f8b9fb1c268df47a94c4b9de220d9359a1cdc73e3ca20a","explanation":"Read-only query is allowed.","matched_rule":"default.allow_read","matched_rule_id":null,"operating_mode":"enforce","policy_decision":"ALLOW","policy_id":"prod_safety_baseline","policy_sha256":"a2bd758db07a6a35f539a0db6d83aa0e7b9b0b07dbeeae8c5bb606b8b676e3c8","policy_version":"1.0.0","reason_code":"read_allowed","risk_level":"LOW","risk_tags":["function_call","unsafe_function_call"]},"signal":"unsafe_function_call","sql":"SELECT purge_accounts()"}
+test stop_reason_probe ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+EXIT_CODE=0

@@ -1,0 +1,10 @@
+{
+  "golden-after.txt": {
+    "emitted_rows": 9,
+    "changed_emitted_rows": []
+  },
+  "golden-after-complete.txt": {
+    "emitted_rows": 9,
+    "changed_emitted_rows": []
+  }
+}

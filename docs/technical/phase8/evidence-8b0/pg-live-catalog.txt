@@ -1,0 +1,341 @@
+The files belonging to this database system will be owned by user "vl3".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+creating directory /tmp/axis-8b0-pg-vn8kugg4/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... Turkey
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /tmp/axis-8b0-pg-vn8kugg4/data -l logfile start
+
+waiting for server to start.... done
+server started
+SELECT version(); SHOW listen_addresses; SHOW search_path;
+                                        version                                        
+---------------------------------------------------------------------------------------
+ PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 16.2.1 20260810, 64-bit
+(1 row)
+
+ listen_addresses 
+------------------
+ 
+(1 row)
+
+   search_path   
+-----------------
+ "$user", public
+(1 row)
+
+CREATE ROLE axis_probe LOGIN;
+CREATE ROLE
+SELECT nspname,nspacl,has_schema_privilege('axis_probe','public','CREATE') AS ordinary_user_can_create FROM pg_namespace WHERE nspname='public';
+ nspname |                            nspacl                             | ordinary_user_can_create 
+---------+---------------------------------------------------------------+--------------------------
+ public  | {pg_database_owner=UC/pg_database_owner,=U/pg_database_owner} | f
+(1 row)
+
+CREATE FUNCTION public.lower(varchar) RETURNS text LANGUAGE sql AS $$ SELECT 'SHADOW:' || $1 $$;
+CREATE FUNCTION
+SET search_path=public;
+SET
+SELECT lower('x'::varchar) AS unqualified_varchar, pg_catalog.lower('X'::varchar) AS qualified_varchar, lower('X'::text) AS unqualified_text;
+ unqualified_varchar | qualified_varchar | unqualified_text 
+---------------------+-------------------+------------------
+ SHADOW:x            | x                 | x
+(1 row)
+
+SET search_path="$user", public;
+SET
+SELECT lower('x'::varchar) AS user_public_varchar;
+ user_public_varchar 
+---------------------
+ SHADOW:x
+(1 row)
+
+CREATE SEQUENCE axis_probe_sequence;
+CREATE SEQUENCE
+CREATE TABLE accounts(id integer);
+CREATE TABLE
+INSERT INTO accounts VALUES(1);
+INSERT 0 1
+BEGIN;
+BEGIN
+SELECT nextval('axis_probe_sequence'),currval('axis_probe_sequence'),lastval();
+ nextval | currval | lastval 
+---------+---------+---------
+       1 |       1 |       1
+(1 row)
+
+ROLLBACK;
+ROLLBACK
+SELECT last_value,is_called FROM axis_probe_sequence;
+ last_value | is_called 
+------------+-----------
+          1 | t
+(1 row)
+
+SELECT count(*) AS table_rows FROM accounts;
+ table_rows 
+------------
+          1
+(1 row)
+
+SELECT currval('axis_probe_sequence'),lastval();
+ currval | lastval 
+---------+---------
+       1 |       1
+(1 row)
+
+SELECT p.proname, p.oid::regprocedure, l.lanname, p.provolatile, p.prosecdef FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_language l ON l.oid=p.prolang WHERE n.nspname='pg_catalog' AND p.proname IN ('count','sum','avg','min','max','array_agg','string_agg','bool_and','bool_or','lower','upper','length','octet_length','concat','concat_ws','substr','substring','btrim','ltrim','rtrim','replace','split_part','strpos','format','left','right','now','transaction_timestamp','statement_timestamp','clock_timestamp','date_trunc','date_part','age','current_schema','current_schemas','current_database','current_setting','version','format_type','pg_get_expr','pg_get_constraintdef','pg_get_indexdef','pg_get_viewdef','pg_get_functiondef','pg_get_function_arguments','pg_get_function_identity_arguments','pg_get_function_result','pg_get_userbyid','pg_get_serial_sequence','pg_table_is_visible','pg_type_is_visible','pg_function_is_visible','has_table_privilege','has_schema_privilege','has_database_privilege','has_sequence_privilege','has_function_privilege','has_column_privilege','has_any_column_privilege','unnest','array_length','cardinality','array_to_string','pg_sleep','nextval','currval','lastval') ORDER BY p.proname,p.oid;
+              proname               |                             oid                              | lanname  | provolatile | prosecdef 
+------------------------------------+--------------------------------------------------------------+----------+-------------+-----------
+ age                                | age(xid)                                                     | internal | s           | f
+ age                                | age(timestamp with time zone,timestamp with time zone)       | internal | i           | f
+ age                                | age(timestamp with time zone)                                | sql      | s           | f
+ age                                | age(timestamp without time zone,timestamp without time zone) | internal | i           | f
+ age                                | age(timestamp without time zone)                             | sql      | s           | f
+ array_agg                          | array_agg(anynonarray)                                       | internal | i           | f
+ array_agg                          | array_agg(anyarray)                                          | internal | i           | f
+ array_length                       | array_length(anyarray,integer)                               | internal | i           | f
+ array_to_string                    | array_to_string(anyarray,text,text)                          | internal | s           | f
+ array_to_string                    | array_to_string(anyarray,text)                               | internal | s           | f
+ avg                                | avg(bigint)                                                  | internal | i           | f
+ avg                                | avg(integer)                                                 | internal | i           | f
+ avg                                | avg(smallint)                                                | internal | i           | f
+ avg                                | avg(numeric)                                                 | internal | i           | f
+ avg                                | avg(real)                                                    | internal | i           | f
+ avg                                | avg(double precision)                                        | internal | i           | f
+ avg                                | avg(interval)                                                | internal | i           | f
+ bool_and                           | bool_and(boolean)                                            | internal | i           | f
+ bool_or                            | bool_or(boolean)                                             | internal | i           | f
+ btrim                              | btrim(text,text)                                             | internal | i           | f
+ btrim                              | btrim(text)                                                  | internal | i           | f
+ btrim                              | btrim(bytea,bytea)                                           | internal | i           | f
+ cardinality                        | cardinality(anyarray)                                        | internal | i           | f
+ clock_timestamp                    | clock_timestamp()                                            | internal | v           | f
+ concat                             | concat("any")                                                | internal | s           | f
+ concat_ws                          | concat_ws(text,"any")                                        | internal | s           | f
+ count                              | count("any")                                                 | internal | i           | f
+ count                              | count()                                                      | internal | i           | f
+ current_database                   | current_database()                                           | internal | s           | f
+ current_schema                     | "current_schema"()                                           | internal | s           | f
+ current_schemas                    | current_schemas(boolean)                                     | internal | s           | f
+ current_setting                    | current_setting(text)                                        | internal | s           | f
+ current_setting                    | current_setting(text,boolean)                                | internal | s           | f
+ currval                            | currval(regclass)                                            | internal | v           | f
+ date_part                          | date_part(text,timestamp with time zone)                     | internal | s           | f
+ date_part                          | date_part(text,interval)                                     | internal | i           | f
+ date_part                          | date_part(text,time with time zone)                          | internal | i           | f
+ date_part                          | date_part(text,date)                                         | sql      | i           | f
+ date_part                          | date_part(text,time without time zone)                       | internal | i           | f
+ date_part                          | date_part(text,timestamp without time zone)                  | internal | i           | f
+ date_trunc                         | date_trunc(text,timestamp with time zone)                    | internal | s           | f
+ date_trunc                         | date_trunc(text,interval)                                    | internal | i           | f
+ date_trunc                         | date_trunc(text,timestamp with time zone,text)               | internal | i           | f
+ date_trunc                         | date_trunc(text,timestamp without time zone)                 | internal | i           | f
+ format                             | format(text,"any")                                           | internal | s           | f
+ format                             | format(text)                                                 | internal | s           | f
+ format_type                        | format_type(oid,integer)                                     | internal | s           | f
+ has_any_column_privilege           | has_any_column_privilege(name,text,text)                     | internal | s           | f
+ has_any_column_privilege           | has_any_column_privilege(name,oid,text)                      | internal | s           | f
+ has_any_column_privilege           | has_any_column_privilege(oid,text,text)                      | internal | s           | f
+ has_any_column_privilege           | has_any_column_privilege(oid,oid,text)                       | internal | s           | f
+ has_any_column_privilege           | has_any_column_privilege(text,text)                          | internal | s           | f
+ has_any_column_privilege           | has_any_column_privilege(oid,text)                           | internal | s           | f
+ has_column_privilege               | has_column_privilege(name,text,text,text)                    | internal | s           | f
+ has_column_privilege               | has_column_privilege(name,text,smallint,text)                | internal | s           | f
+ has_column_privilege               | has_column_privilege(name,oid,text,text)                     | internal | s           | f
+ has_column_privilege               | has_column_privilege(name,oid,smallint,text)                 | internal | s           | f
+ has_column_privilege               | has_column_privilege(oid,text,text,text)                     | internal | s           | f
+ has_column_privilege               | has_column_privilege(oid,text,smallint,text)                 | internal | s           | f
+ has_column_privilege               | has_column_privilege(oid,oid,text,text)                      | internal | s           | f
+ has_column_privilege               | has_column_privilege(oid,oid,smallint,text)                  | internal | s           | f
+ has_column_privilege               | has_column_privilege(text,text,text)                         | internal | s           | f
+ has_column_privilege               | has_column_privilege(text,smallint,text)                     | internal | s           | f
+ has_column_privilege               | has_column_privilege(oid,text,text)                          | internal | s           | f
+ has_column_privilege               | has_column_privilege(oid,smallint,text)                      | internal | s           | f
+ has_database_privilege             | has_database_privilege(name,text,text)                       | internal | s           | f
+ has_database_privilege             | has_database_privilege(name,oid,text)                        | internal | s           | f
+ has_database_privilege             | has_database_privilege(oid,text,text)                        | internal | s           | f
+ has_database_privilege             | has_database_privilege(oid,oid,text)                         | internal | s           | f
+ has_database_privilege             | has_database_privilege(text,text)                            | internal | s           | f
+ has_database_privilege             | has_database_privilege(oid,text)                             | internal | s           | f
+ has_function_privilege             | has_function_privilege(name,text,text)                       | internal | s           | f
+ has_function_privilege             | has_function_privilege(name,oid,text)                        | internal | s           | f
+ has_function_privilege             | has_function_privilege(oid,text,text)                        | internal | s           | f
+ has_function_privilege             | has_function_privilege(oid,oid,text)                         | internal | s           | f
+ has_function_privilege             | has_function_privilege(text,text)                            | internal | s           | f
+ has_function_privilege             | has_function_privilege(oid,text)                             | internal | s           | f
+ has_schema_privilege               | has_schema_privilege(name,text,text)                         | internal | s           | f
+ has_schema_privilege               | has_schema_privilege(name,oid,text)                          | internal | s           | f
+ has_schema_privilege               | has_schema_privilege(oid,text,text)                          | internal | s           | f
+ has_schema_privilege               | has_schema_privilege(oid,oid,text)                           | internal | s           | f
+ has_schema_privilege               | has_schema_privilege(text,text)                              | internal | s           | f
+ has_schema_privilege               | has_schema_privilege(oid,text)                               | internal | s           | f
+ has_sequence_privilege             | has_sequence_privilege(name,text,text)                       | internal | s           | f
+ has_sequence_privilege             | has_sequence_privilege(name,oid,text)                        | internal | s           | f
+ has_sequence_privilege             | has_sequence_privilege(oid,text,text)                        | internal | s           | f
+ has_sequence_privilege             | has_sequence_privilege(oid,oid,text)                         | internal | s           | f
+ has_sequence_privilege             | has_sequence_privilege(text,text)                            | internal | s           | f
+ has_sequence_privilege             | has_sequence_privilege(oid,text)                             | internal | s           | f
+ has_table_privilege                | has_table_privilege(name,text,text)                          | internal | s           | f
+ has_table_privilege                | has_table_privilege(name,oid,text)                           | internal | s           | f
+ has_table_privilege                | has_table_privilege(oid,text,text)                           | internal | s           | f
+ has_table_privilege                | has_table_privilege(oid,oid,text)                            | internal | s           | f
+ has_table_privilege                | has_table_privilege(text,text)                               | internal | s           | f
+ has_table_privilege                | has_table_privilege(oid,text)                                | internal | s           | f
+ lastval                            | lastval()                                                    | internal | v           | f
+ left                               | "left"(text,integer)                                         | internal | i           | f
+ length                             | length(text)                                                 | internal | i           | f
+ length                             | length(character)                                            | internal | i           | f
+ length                             | length(lseg)                                                 | internal | i           | f
+ length                             | length(path)                                                 | internal | i           | f
+ length                             | length(bit)                                                  | internal | i           | f
+ length                             | length(bytea,name)                                           | internal | s           | f
+ length                             | length(bytea)                                                | internal | i           | f
+ length                             | length(tsvector)                                             | internal | i           | f
+ lower                              | lower(text)                                                  | internal | i           | f
+ lower                              | lower(anyrange)                                              | internal | i           | f
+ lower                              | lower(anymultirange)                                         | internal | i           | f
+ ltrim                              | ltrim(text,text)                                             | internal | i           | f
+ ltrim                              | ltrim(text)                                                  | internal | i           | f
+ ltrim                              | ltrim(bytea,bytea)                                           | internal | i           | f
+ max                                | max(anyarray)                                                | internal | i           | f
+ max                                | max(bigint)                                                  | internal | i           | f
+ max                                | max(integer)                                                 | internal | i           | f
+ max                                | max(smallint)                                                | internal | i           | f
+ max                                | max(oid)                                                     | internal | i           | f
+ max                                | max(real)                                                    | internal | i           | f
+ max                                | max(double precision)                                        | internal | i           | f
+ max                                | max(date)                                                    | internal | i           | f
+ max                                | max(time without time zone)                                  | internal | i           | f
+ max                                | max(time with time zone)                                     | internal | i           | f
+ max                                | max(money)                                                   | internal | i           | f
+ max                                | max(timestamp without time zone)                             | internal | i           | f
+ max                                | max(timestamp with time zone)                                | internal | i           | f
+ max                                | max(interval)                                                | internal | i           | f
+ max                                | max(text)                                                    | internal | i           | f
+ max                                | max(numeric)                                                 | internal | i           | f
+ max                                | max(character)                                               | internal | i           | f
+ max                                | max(tid)                                                     | internal | i           | f
+ max                                | max(anyenum)                                                 | internal | i           | f
+ max                                | max(inet)                                                    | internal | i           | f
+ max                                | max(pg_lsn)                                                  | internal | i           | f
+ max                                | max(xid8)                                                    | internal | i           | f
+ max                                | max(record)                                                  | internal | i           | f
+ max                                | max(bytea)                                                   | internal | i           | f
+ min                                | min(anyarray)                                                | internal | i           | f
+ min                                | min(bigint)                                                  | internal | i           | f
+ min                                | min(integer)                                                 | internal | i           | f
+ min                                | min(smallint)                                                | internal | i           | f
+ min                                | min(oid)                                                     | internal | i           | f
+ min                                | min(real)                                                    | internal | i           | f
+ min                                | min(double precision)                                        | internal | i           | f
+ min                                | min(date)                                                    | internal | i           | f
+ min                                | min(time without time zone)                                  | internal | i           | f
+ min                                | min(time with time zone)                                     | internal | i           | f
+ min                                | min(money)                                                   | internal | i           | f
+ min                                | min(timestamp without time zone)                             | internal | i           | f
+ min                                | min(timestamp with time zone)                                | internal | i           | f
+ min                                | min(interval)                                                | internal | i           | f
+ min                                | min(text)                                                    | internal | i           | f
+ min                                | min(numeric)                                                 | internal | i           | f
+ min                                | min(character)                                               | internal | i           | f
+ min                                | min(tid)                                                     | internal | i           | f
+ min                                | min(anyenum)                                                 | internal | i           | f
+ min                                | min(inet)                                                    | internal | i           | f
+ min                                | min(pg_lsn)                                                  | internal | i           | f
+ min                                | min(xid8)                                                    | internal | i           | f
+ min                                | min(record)                                                  | internal | i           | f
+ min                                | min(bytea)                                                   | internal | i           | f
+ nextval                            | nextval(regclass)                                            | internal | v           | f
+ now                                | now()                                                        | internal | s           | f
+ octet_length                       | octet_length(bytea)                                          | internal | i           | f
+ octet_length                       | octet_length(text)                                           | internal | i           | f
+ octet_length                       | octet_length(character)                                      | internal | i           | f
+ octet_length                       | octet_length(bit)                                            | internal | i           | f
+ pg_function_is_visible             | pg_function_is_visible(oid)                                  | internal | s           | f
+ pg_get_constraintdef               | pg_get_constraintdef(oid)                                    | internal | s           | f
+ pg_get_constraintdef               | pg_get_constraintdef(oid,boolean)                            | internal | s           | f
+ pg_get_expr                        | pg_get_expr(pg_node_tree,oid)                                | internal | s           | f
+ pg_get_expr                        | pg_get_expr(pg_node_tree,oid,boolean)                        | internal | s           | f
+ pg_get_function_arguments          | pg_get_function_arguments(oid)                               | internal | s           | f
+ pg_get_function_identity_arguments | pg_get_function_identity_arguments(oid)                      | internal | s           | f
+ pg_get_function_result             | pg_get_function_result(oid)                                  | internal | s           | f
+ pg_get_functiondef                 | pg_get_functiondef(oid)                                      | internal | s           | f
+ pg_get_indexdef                    | pg_get_indexdef(oid)                                         | internal | s           | f
+ pg_get_indexdef                    | pg_get_indexdef(oid,integer,boolean)                         | internal | s           | f
+ pg_get_serial_sequence             | pg_get_serial_sequence(text,text)                            | internal | s           | f
+ pg_get_userbyid                    | pg_get_userbyid(oid)                                         | internal | s           | f
+ pg_get_viewdef                     | pg_get_viewdef(text)                                         | internal | s           | f
+ pg_get_viewdef                     | pg_get_viewdef(oid)                                          | internal | s           | f
+ pg_get_viewdef                     | pg_get_viewdef(text,boolean)                                 | internal | s           | f
+ pg_get_viewdef                     | pg_get_viewdef(oid,boolean)                                  | internal | s           | f
+ pg_get_viewdef                     | pg_get_viewdef(oid,integer)                                  | internal | s           | f
+ pg_sleep                           | pg_sleep(double precision)                                   | internal | v           | f
+ pg_table_is_visible                | pg_table_is_visible(oid)                                     | internal | s           | f
+ pg_type_is_visible                 | pg_type_is_visible(oid)                                      | internal | s           | f
+ replace                            | replace(text,text,text)                                      | internal | i           | f
+ right                              | "right"(text,integer)                                        | internal | i           | f
+ rtrim                              | rtrim(text,text)                                             | internal | i           | f
+ rtrim                              | rtrim(text)                                                  | internal | i           | f
+ rtrim                              | rtrim(bytea,bytea)                                           | internal | i           | f
+ split_part                         | split_part(text,text,integer)                                | internal | i           | f
+ statement_timestamp                | statement_timestamp()                                        | internal | s           | f
+ string_agg                         | string_agg(text,text)                                        | internal | i           | f
+ string_agg                         | string_agg(bytea,bytea)                                      | internal | i           | f
+ strpos                             | strpos(text,text)                                            | internal | i           | f
+ substr                             | substr(text,integer,integer)                                 | internal | i           | f
+ substr                             | substr(text,integer)                                         | internal | i           | f
+ substr                             | substr(bytea,integer,integer)                                | internal | i           | f
+ substr                             | substr(bytea,integer)                                        | internal | i           | f
+ substring                          | "substring"(text,integer,integer)                            | internal | i           | f
+ substring                          | "substring"(text,integer)                                    | internal | i           | f
+ substring                          | "substring"(bit,integer,integer)                             | internal | i           | f
+ substring                          | "substring"(bit,integer)                                     | internal | i           | f
+ substring                          | "substring"(bytea,integer,integer)                           | internal | i           | f
+ substring                          | "substring"(bytea,integer)                                   | internal | i           | f
+ substring                          | "substring"(text,text)                                       | internal | i           | f
+ substring                          | "substring"(text,text,text)                                  | sql      | i           | f
+ sum                                | sum(bigint)                                                  | internal | i           | f
+ sum                                | sum(integer)                                                 | internal | i           | f
+ sum                                | sum(smallint)                                                | internal | i           | f
+ sum                                | sum(real)                                                    | internal | i           | f
+ sum                                | sum(double precision)                                        | internal | i           | f
+ sum                                | sum(money)                                                   | internal | i           | f
+ sum                                | sum(interval)                                                | internal | i           | f
+ sum                                | sum(numeric)                                                 | internal | i           | f
+ transaction_timestamp              | transaction_timestamp()                                      | internal | s           | f
+ unnest                             | unnest(anymultirange)                                        | internal | i           | f
+ unnest                             | unnest(anyarray)                                             | internal | i           | f
+ unnest                             | unnest(tsvector)                                             | internal | i           | f
+ upper                              | upper(text)                                                  | internal | i           | f
+ upper                              | upper(anyrange)                                              | internal | i           | f
+ upper                              | upper(anymultirange)                                         | internal | i           | f
+ version                            | version()                                                    | internal | s           | f
+(224 rows)
+
+SELECT name AS missing_native FROM unnest(ARRAY['count','sum','avg','min','max','array_agg','string_agg','bool_and','bool_or','lower','upper','length','octet_length','concat','concat_ws','substr','substring','btrim','ltrim','rtrim','replace','split_part','strpos','format','left','right','now','transaction_timestamp','statement_timestamp','clock_timestamp','date_trunc','date_part','age','current_schema','current_schemas','current_database','current_setting','version','format_type','pg_get_expr','pg_get_constraintdef','pg_get_indexdef','pg_get_viewdef','pg_get_functiondef','pg_get_function_arguments','pg_get_function_identity_arguments','pg_get_function_result','pg_get_userbyid','pg_get_serial_sequence','pg_table_is_visible','pg_type_is_visible','pg_function_is_visible','has_table_privilege','has_schema_privilege','has_database_privilege','has_sequence_privilege','has_function_privilege','has_column_privilege','has_any_column_privilege','unnest','array_length','cardinality','array_to_string','pg_sleep','nextval','currval','lastval']) name WHERE NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='pg_catalog' AND p.proname=name);
+ missing_native 
+----------------
+(0 rows)
+
+
+PSQL_EXIT_CODE=0
+waiting for server to shut down.... done
+server stopped
+EXIT_CODE=0

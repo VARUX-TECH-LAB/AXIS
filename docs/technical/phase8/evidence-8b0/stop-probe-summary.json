@@ -1,0 +1,50 @@
+[
+  {
+    "case": "actual",
+    "sql": "SELECT pg_catalog.pg_read_file('/tmp/probe')",
+    "signal": null,
+    "decision": "ALLOW",
+    "reason_code": "read_allowed",
+    "matched_rule": "default.allow_read"
+  },
+  {
+    "case": "synthetic_signal_only",
+    "sql": "SELECT pg_catalog.pg_read_file('/tmp/probe')",
+    "signal": "function_call_requires_approval",
+    "decision": "ALLOW",
+    "reason_code": "read_allowed",
+    "matched_rule": "default.allow_read"
+  },
+  {
+    "case": "synthetic_signal_only",
+    "sql": "SELECT pg_catalog.pg_read_file('/tmp/probe')",
+    "signal": "unsafe_function_call",
+    "decision": "ALLOW",
+    "reason_code": "read_allowed",
+    "matched_rule": "default.allow_read"
+  },
+  {
+    "case": "actual",
+    "sql": "SELECT purge_accounts()",
+    "signal": null,
+    "decision": "ALLOW",
+    "reason_code": "read_allowed",
+    "matched_rule": "default.allow_read"
+  },
+  {
+    "case": "synthetic_signal_only",
+    "sql": "SELECT purge_accounts()",
+    "signal": "function_call_requires_approval",
+    "decision": "ALLOW",
+    "reason_code": "read_allowed",
+    "matched_rule": "default.allow_read"
+  },
+  {
+    "case": "synthetic_signal_only",
+    "sql": "SELECT purge_accounts()",
+    "signal": "unsafe_function_call",
+    "decision": "ALLOW",
+    "reason_code": "read_allowed",
+    "matched_rule": "default.allow_read"
+  }
+]

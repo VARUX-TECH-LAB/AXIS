@@ -1,0 +1,14 @@
+error[E0514]: found crate `serde_json` compiled by an incompatible version of rustc
+ --> docs/technical/phase8/evidence-8b0/inventory.rs:1:5
+  |
+1 | use serde_json::{json,Value};
+  |     ^^^^^^^^^^
+  |
+  = note: the following crate versions were found:
+          crate `serde_json` compiled by <unknown rustc version>: /home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/debug/deps/libserde_json-a2d6948ba36d1242.rlib
+  = help: please recompile that crate using this compiler (rustc 1.100.0 (0ef1bc386 2026-11-09)) (consider running `cargo clean` first)
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0514`.
+EXIT_CODE=1

@@ -1,0 +1,2810 @@
+{
+  "_asyncpg_deny_returns_42501": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_asyncpg_fetch_with_parameters": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_asyncpg_fetchval_with_parameters": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_asyncpg_no_raw_parameter_leakage": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_asyncpg_prepare_and_execute": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_asyncpg_recovery_after_deny": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_asyncpg_repeated_prepared_execution": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_asyncpg_savepoint_recovery_after_policy_deny": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_asyncpg_sql_prepare_execute_delete_denied": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_asyncpg_transaction_abort_semantics_after_policy_deny": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_build_jdbc_project": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_execute_command": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "_java_bin": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_jdbc_classpath": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_jdbc_result": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_jdbc_url_from_dsn": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_mvn_bin": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_node_cmd": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_npm_cmd": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_prisma_result": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_read_packet": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "_run_jdbc_default_connection_test": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_run_jdbc_tests": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_run_prisma_tests": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_setup_prisma_project": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "_write_bytes": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "accept": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs"
+  ],
+  "accounts": [
+    "tests/audit_signing.rs",
+    "tests/fixtures/golden-decision-corpus/decisions.jsonl",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "action": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "active_pg_effective_policy_id": [
+    "tests/audit_serde_fixture.rs"
+  ],
+  "active_policy": [
+    "src/pgwire/tests.rs",
+    "tests/golden_decision_corpus.rs"
+  ],
+  "add": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "addbatch": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "ai_created_records": [
+    "tests/fixtures/golden-decision-corpus/decisions.jsonl"
+  ],
+  "all": [
+    "src/pgwire/tests.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/checkpoints.rs"
+  ],
+  "all_order_statuses": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "analyze_bind_with_typed_parameters": [
+    "tests/evasion_corpus.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "analyze_sql": [
+    "tests/audit_serde_fixture.rs",
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "analyze_sql_statement_batch": [
+    "tests/evasion_corpus.rs"
+  ],
+  "anchor": [
+    "tests/checkpoints.rs"
+  ],
+  "and_then": [
+    "src/pgwire/tests.rs",
+    "tests/golden_decision_corpus.rs"
+  ],
+  "any": [
+    "src/pgwire/tests.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "append": [
+    "src/pgwire/tests.rs",
+    "tests/integration/test_pgwire_real_drivers.py",
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "append_checkpoint_record": [
+    "tests/checkpoints.rs"
+  ],
+  "append_corrupt_wal_tail": [
+    "src/pgwire/tests.rs"
+  ],
+  "approval_required_writes_zero_backend_bytes_and_creates_ticket": [
+    "src/pgwire/tests.rs"
+  ],
+  "archive": [
+    "tests/fixtures/golden-decision-corpus/decisions.jsonl"
+  ],
+  "arg": [
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "as": [
+    "src/pgwire/tests.rs",
+    "tests/fixtures/golden-decision-corpus/decisions.jsonl",
+    "tests/pg_dml_write_cte.rs",
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "as_bytes": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs",
+    "tests/evasion_corpus.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "as_deref": [
+    "tests/approval_receipt.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs"
+  ],
+  "as_object": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "as_object_mut": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "as_slice": [
+    "src/pgwire/tests.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "as_str": [
+    "src/pgwire/tests.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/axis_contract.rs",
+    "tests/checkpoints.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_conformance_pg.rs",
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "as_u64": [
+    "tests/checkpoints.rs"
+  ],
+  "assert": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "assert_event_order": [
+    "src/pgwire/tests.rs"
+  ],
+  "assert_no_event": [
+    "src/pgwire/tests.rs"
+  ],
+  "assert_no_raw_values_in_audit": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "assert_policy_snapshot": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "assert_write_cte": [
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "assertionerror": [
+    "tests/fixtures/phase6_control_commands.py",
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "async": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "attempt_handshake": [
+    "tests/mtls.rs"
+  ],
+  "attempt_native_upstream_tls": [
+    "tests/mtls.rs"
+  ],
+  "attempt_upstream_postgres_tls": [
+    "tests/mtls.rs"
+  ],
+  "audit_corrupt_never_permits_allow_forwarding": [
+    "src/pgwire/tests.rs"
+  ],
+  "audit_text": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "audit_unavailable_blocks_before_backend_write": [
+    "src/pgwire/tests.rs"
+  ],
+  "axis_driver_items": [
+    "tests/integration/test_pgwire_real_drivers.py",
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "backend_error_payload": [
+    "src/pgwire/tests.rs"
+  ],
+  "backend_frame": [
+    "src/pgwire/tests.rs"
+  ],
+  "backend_key_data_is_substituted_and_valid_cancel_reaches_backend": [
+    "src/pgwire/tests.rs"
+  ],
+  "backend_message": [
+    "src/pgwire/tests.rs"
+  ],
+  "backend_tcp_dial_is_centralized_in_upstream_connector": [
+    "src/pgwire/tests.rs"
+  ],
+  "backend_write_failure_does_not_emit_backend_dispatched": [
+    "src/pgwire/tests.rs"
+  ],
+  "bind": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs",
+    "tests/integration/test_pgwire_real_drivers.py",
+    "tests/mtls.rs"
+  ],
+  "bind_payload": [
+    "tests/evasion_corpus.rs"
+  ],
+  "bind_time_value_substitution_classifies_resolved_typed_scope": [
+    "tests/evasion_corpus.rs"
+  ],
+  "bind_uses_fixed_analyzer_including_cache_hit": [
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "block_inside_transaction_poison_closes_and_only_sends_safety_rollback": [
+    "src/pgwire/tests.rs"
+  ],
+  "bool": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "build_bind_frame": [
+    "src/pgwire/tests.rs"
+  ],
+  "build_cancel_request": [
+    "tests/mtls.rs"
+  ],
+  "build_close_portal_frame": [
+    "src/pgwire/tests.rs"
+  ],
+  "build_describe_portal_frame": [
+    "src/pgwire/tests.rs"
+  ],
+  "build_envelope": [
+    "tests/golden_decision_corpus.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "build_envelope_from_analysis": [
+    "tests/evasion_corpus.rs"
+  ],
+  "build_execute_frame": [
+    "src/pgwire/tests.rs"
+  ],
+  "build_flush_frame": [
+    "src/pgwire/tests.rs"
+  ],
+  "build_parse_frame": [
+    "src/pgwire/tests.rs"
+  ],
+  "build_pgwire_server_config": [
+    "tests/mtls.rs"
+  ],
+  "build_simple_query_frame": [
+    "src/pgwire/tests.rs"
+  ],
+  "build_sync_frame": [
+    "src/pgwire/tests.rs"
+  ],
+  "build_upstream_tls_connector": [
+    "tests/mtls.rs"
+  ],
+  "builder": [
+    "tests/mtls.rs"
+  ],
+  "builtin_cases": [
+    "tests/masking_conformance_pg.rs"
+  ],
+  "bytes_contain": [
+    "src/pgwire/tests.rs"
+  ],
+  "bytes_written": [
+    "src/pgwire/tests.rs"
+  ],
+  "ca": [
+    "tests/mtls.rs"
+  ],
+  "cancel": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "cancel_error_is_relayed_to_client_and_session_recovers": [
+    "src/pgwire/tests.rs"
+  ],
+  "cancel_request_is_classified_as_separate_startup_packet": [
+    "src/pgwire/tests.rs"
+  ],
+  "cancel_request_packet": [
+    "src/pgwire/tests.rs"
+  ],
+  "cast": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java",
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "catch": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java",
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "catch_unwind": [
+    "src/pgwire/tests.rs"
+  ],
+  "cfg": [
+    "tests/masking_boundary.rs"
+  ],
+  "check": [
+    "tests/fixtures/masking-conformance/corpus.jsonl",
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "checked_add": [
+    "tests/mtls.rs"
+  ],
+  "checked_sub": [
+    "tests/mtls.rs"
+  ],
+  "checkpoint": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "checkpoint_config": [
+    "tests/checkpoints.rs"
+  ],
+  "checkpoint_failure_counter_resets_only_after_confirmed_success": [
+    "tests/checkpoints.rs"
+  ],
+  "checkpoint_failure_warning_is_not_checkpoint_eligible": [
+    "tests/checkpoints.rs"
+  ],
+  "checkpoint_id": [
+    "tests/checkpoints.rs"
+  ],
+  "checkpoint_webhook_is_not_on_the_synchronous_audit_write_path": [
+    "tests/checkpoints.rs"
+  ],
+  "classification_explain": [
+    "tests/golden_decision_corpus.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "classify_startup": [
+    "src/pgwire/tests.rs"
+  ],
+  "cleanup": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "cleanupbatchproberange": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "cleanupbatchproberows": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "clear": [
+    "src/pgwire/tests.rs"
+  ],
+  "client_config": [
+    "tests/mtls.rs"
+  ],
+  "client_to_proxy_mtls_rejects_missing_expired_and_untrusted_then_accepts_valid": [
+    "tests/mtls.rs"
+  ],
+  "clone": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/mtls.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "clone_paths": [
+    "tests/mtls.rs"
+  ],
+  "cloned": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "close": [
+    "tests/fixtures/phase6_control_commands.py",
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "collect": [
+    "src/pgwire/tests.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs",
+    "tests/masking_conformance_pg.rs",
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "collect_backend_dial_violations": [
+    "src/pgwire/tests.rs"
+  ],
+  "command": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "comment_injection_is_read_not_stacked_statement": [
+    "tests/evasion_corpus.rs"
+  ],
+  "commit": [
+    "tests/approval_receipt.rs",
+    "tests/integration/test_pgwire_real_drivers.py",
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "commit_approved": [
+    "tests/approval_receipt.rs"
+  ],
+  "communicate": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "compute_effective_policy_id": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "compute_sha256_hex": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "connect": [
+    "src/pgwire/tests.rs",
+    "tests/fixtures/phase6_control_commands.py",
+    "tests/integration/test_pgwire_real_drivers.py",
+    "tests/mtls.rs"
+  ],
+  "connection_id": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "connectionusable": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "contains": [
+    "src/pgwire/tests.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java",
+    "tests/masking_boundary.rs",
+    "tests/masking_conformance_pg.rs",
+    "tests/mtls.rs"
+  ],
+  "copied": [
+    "src/pgwire/tests.rs"
+  ],
+  "copy": [
+    "tests/approval_receipt.rs",
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "corpus": [
+    "tests/masking_conformance_pg.rs"
+  ],
+  "corpus_cases": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "corpus_sql": [
+    "tests/evasion_corpus.rs"
+  ],
+  "count": [
+    "tests/audit_historical_fixture.rs",
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "countrowsinrange": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "create": [
+    "src/pgwire/tests.rs",
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "create_connection": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "create_dir": [
+    "tests/approval_receipt.rs"
+  ],
+  "create_dir_all": [
+    "src/pgwire/tests.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs",
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "createstatement": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "current_exe": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "cursor": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "customer_feedback": [
+    "src/pgwire/tests.rs",
+    "tests/fixtures/golden-decision-corpus/decisions.jsonl",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "dangerous_procedure": [
+    "tests/fixtures/golden-decision-corpus/decisions.jsonl"
+  ],
+  "days": [
+    "tests/mtls.rs"
+  ],
+  "dbpool_rustls_connector_rejects_hostname_mismatch": [
+    "tests/mtls.rs"
+  ],
+  "dbpool_rustls_connector_rejects_untrusted_server_certificate": [
+    "tests/mtls.rs"
+  ],
+  "decision_expected": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "decision_floor": [
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "decision_made_event": [
+    "tests/audit_serde_fixture.rs"
+  ],
+  "decision_path_is_deterministic_across_process_hash_seeds": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "decode": [
+    "tests/audit_serde_fixture.rs",
+    "tests/checkpoints.rs"
+  ],
+  "decode_bind_payload": [
+    "tests/evasion_corpus.rs",
+    "tests/pg_dml_write_cte.rs",
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "decode_execute_payload": [
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "decode_parse_payload": [
+    "tests/pg_dml_write_cte.rs",
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "default": [
+    "src/pgwire/tests.rs",
+    "tests/axis_contract.rs",
+    "tests/checkpoints.rs",
+    "tests/evasion_corpus.rs",
+    "tests/mtls.rs",
+    "tests/pg_dml_write_cte.rs",
+    "tests/prisma-axis-test/prisma/schema.prisma"
+  ],
+  "delete": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "deletemany": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "dependency_section": [
+    "tests/masking_boundary.rs"
+  ],
+  "derive": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs"
+  ],
+  "determinism_child_probe": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "dialect": [
+    "tests/masking_conformance_pg.rs"
+  ],
+  "difference": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "digest": [
+    "tests/audit_historical_fixture.rs"
+  ],
+  "directory": [
+    "tests/approval_receipt.rs"
+  ],
+  "disconnect": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "display": [
+    "tests/masking_boundary.rs",
+    "tests/policy_registry.rs"
+  ],
+  "dollar_quote_evasion_is_read_not_stacked_statement": [
+    "tests/evasion_corpus.rs"
+  ],
+  "drop": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs"
+  ],
+  "dsn": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "dumps": [
+    "tests/fixtures/phase6_control_commands.py",
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "duplex": [
+    "src/pgwire/tests.rs"
+  ],
+  "elapsed": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs"
+  ],
+  "emit": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "empty": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "empty_expected": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "enable_checkpoints": [
+    "tests/approval_receipt.rs",
+    "tests/checkpoints.rs"
+  ],
+  "encode": [
+    "tests/checkpoints.rs",
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "ends_with": [
+    "src/pgwire/tests.rs"
+  ],
+  "ensure_rustls_provider": [
+    "tests/mtls.rs"
+  ],
+  "enumerate": [
+    "src/pgwire/tests.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/masking_boundary.rs"
+  ],
+  "env": [
+    "tests/golden_decision_corpus.rs",
+    "tests/prisma-axis-test/prisma/schema.prisma"
+  ],
+  "ephemeral_for_tests": [
+    "tests/checkpoints.rs"
+  ],
+  "epoch_log_path_for_wal": [
+    "tests/approval_receipt.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "equals": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "err": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "error": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "error_response_frame": [
+    "src/pgwire/tests.rs"
+  ],
+  "error_response_has_required_postgresql_fields": [
+    "src/pgwire/tests.rs"
+  ],
+  "escapejson": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "evaluate": [
+    "tests/audit_serde_fixture.rs",
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "event": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "event_hash": [
+    "tests/approval_receipt.rs"
+  ],
+  "events": [
+    "src/pgwire/tests.rs"
+  ],
+  "every_dangerous_wildcard_allow_warning_has_a_security_expectation": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "every_versioned_policy_file_passes_risk_signal_registry_validation": [
+    "tests/policy_registry.rs"
+  ],
+  "evidence_sinks_mask_only_through_adapter_maskers": [
+    "tests/masking_boundary.rs"
+  ],
+  "exceptionchaintext": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "execute": [
+    "tests/fixtures/phase6_control_commands.py",
+    "tests/integration/test_pgwire_real_drivers.py",
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "executebatch": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "executequery": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "executerawunsafe": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "executeupdate": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "exists": [
+    "tests/checkpoints.rs",
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "exit": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java",
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "expanduser": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "expect": [
+    "src/pgwire/tests.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/mtls.rs",
+    "tests/pg_hba_drift_audit.rs",
+    "tests/policy_registry.rs"
+  ],
+  "expect_err": [
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/mtls.rs"
+  ],
+  "expired_cancel_request_is_silently_rejected_without_backend_contact": [
+    "src/pgwire/tests.rs"
+  ],
+  "extend": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "extend_from_slice": [
+    "src/pgwire/tests.rs",
+    "tests/evasion_corpus.rs",
+    "tests/mtls.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "extended_batch_allows_whitelisted_set_mixed_with_dml_before_sync": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_batch_rejects_search_path_mixed_with_dml_and_preserves_item_indexing": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_batch_size_bound_rejects_second_bind_when_limit_is_one": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_execute_row_limit_keeps_portal_for_subsequent_execute": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_lifecycle_rejects_duplicate_portal_and_describe_unknown_portal": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_pipeline_first_item_deny_discards_remaining_and_malformed_until_sync": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_pipeline_last_item_deny_preserves_earlier_successes": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_pipelining_support": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_query_allow_forwards_parse_bind_execute_sync": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_query_allows_bind_execute_bind_execute_before_sync": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_query_allows_multiple_binds_before_sync": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_query_allows_parse_bind_describe_execute_sync_cycle": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_query_allows_second_parse_after_execute_before_sync": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_query_deny_passes_through_failed_transaction_ready_status": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_query_describe_close_and_flush_are_forwarded_when_not_discarding": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_query_oid_less_bind_inferred_text_allowed_and_audited": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_query_oid_less_bind_inferred_text_does_not_bypass_policy_deny": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_query_policy_deny_uses_fake_abort_and_discards_until_sync": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_query_recovers_after_deny_sync_and_ready": [
+    "src/pgwire/tests.rs"
+  ],
+  "extended_query_reuses_prepared_statement_across_sync_cycles": [
+    "src/pgwire/tests.rs"
+  ],
+  "extension": [
+    "src/pgwire/tests.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs"
+  ],
+  "f": [
+    "tests/fixtures/masking-conformance/corpus.jsonl"
+  ],
+  "fail": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "failed": [
+    "tests/masking_conformance_pg.rs"
+  ],
+  "failed_ack_never_produces_receipt": [
+    "tests/approval_receipt.rs"
+  ],
+  "failed_checkpoint_anchor_writes_a_signed_warning_event": [
+    "tests/checkpoints.rs"
+  ],
+  "failing_writes": [
+    "src/pgwire/tests.rs"
+  ],
+  "fetch": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "fetchall": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "fetchone": [
+    "tests/fixtures/phase6_control_commands.py",
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "fetchval": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "file_name": [
+    "src/pgwire/tests.rs",
+    "tests/golden_decision_corpus.rs"
+  ],
+  "file_replica_checkpoint_verifies_and_signed_wrong_hash_fails_precisely": [
+    "tests/checkpoints.rs"
+  ],
+  "filter": [
+    "src/pgwire/tests.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs"
+  ],
+  "filter_map": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs",
+    "tests/golden_decision_corpus.rs"
+  ],
+  "find": [
+    "src/pgwire/tests.rs",
+    "tests/golden_decision_corpus.rs"
+  ],
+  "find_map": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "findmany": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "findunique": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "fingerprint_sql": [
+    "tests/audit_signing.rs",
+    "tests/golden_decision_corpus.rs"
+  ],
+  "first": [
+    "src/pgwire/tests.rs"
+  ],
+  "first_event": [
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "fixture": [
+    "tests/integration/test_pgwire_real_drivers.py",
+    "tests/masking_conformance_pg.rs"
+  ],
+  "fixture_dir": [
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs"
+  ],
+  "flat_map": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "floor": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "flush": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs"
+  ],
+  "fn": [
+    "tests/axis_contract.rs"
+  ],
+  "for": [
+    "src/pgwire/tests.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/evasion_corpus.rs",
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java",
+    "tests/masking_boundary.rs",
+    "tests/mtls.rs",
+    "tests/pg_dml_write_cte.rs",
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "free_port": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "from": [
+    "src/pgwire/tests.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs",
+    "tests/masking_conformance_pg.rs",
+    "tests/mtls.rs",
+    "tests/pg_dml_write_cte.rs",
+    "tests/policy_registry.rs"
+  ],
+  "from_be_bytes": [
+    "src/pgwire/tests.rs"
+  ],
+  "from_config": [
+    "src/pgwire/tests.rs",
+    "tests/mtls.rs"
+  ],
+  "from_millis": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs"
+  ],
+  "from_parts": [
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "from_secs": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs"
+  ],
+  "from_slice": [
+    "tests/golden_decision_corpus.rs",
+    "tests/phase5a_pg_ir.rs",
+    "tests/policy_registry.rs"
+  ],
+  "from_str": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_conformance_pg.rs",
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "from_utf8": [
+    "src/pgwire/tests.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "from_utf8_lossy": [
+    "src/pgwire/tests.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "from_value": [
+    "tests/audit_serde_fixture.rs",
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs"
+  ],
+  "fromentries": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "frontend_frame": [
+    "src/pgwire/tests.rs"
+  ],
+  "frontend_tags": [
+    "src/pgwire/tests.rs"
+  ],
+  "generate": [
+    "tests/mtls.rs"
+  ],
+  "genuine_wal_ack_produces_bound_receipt": [
+    "tests/approval_receipt.rs"
+  ],
+  "get": [
+    "src/pgwire/tests.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/integration/test_pgwire_real_drivers.py",
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java",
+    "tests/masking_boundary.rs"
+  ],
+  "get_all_data": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "getconnection": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "getint": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "getmessage": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "getnextexception": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "getsockname": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "getsqlstate": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "getstring": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "golden_pg_policy_rules_and_default_branches_are_covered": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "golden_pg_preserved_behavior": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "golden_pg_security_expectations": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "golden_pg_unsupported_inputs_fail_closed": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "handle_frontend_frame": [
+    "src/pgwire/tests.rs"
+  ],
+  "handle_simple_query": [
+    "src/pgwire/tests.rs"
+  ],
+  "has_prepared_sql": [
+    "src/pgwire/tests.rs"
+  ],
+  "hassqlstate": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "hex": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "hexdigest": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "historical_v0_from_unmodified_42af561_verifies_across_two_signing_epochs": [
+    "tests/audit_historical_fixture.rs"
+  ],
+  "historical_v0_rejects_one_changed_actor_byte": [
+    "tests/audit_historical_fixture.rs"
+  ],
+  "historical_v0_rejects_one_changed_signature_byte": [
+    "tests/audit_historical_fixture.rs"
+  ],
+  "if": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java",
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "importorskip": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "in": [
+    "tests/integration/test_pgwire_real_drivers.py",
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java",
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "includes": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "insert": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "insert_prepared_sql_for_test": [
+    "src/pgwire/tests.rs"
+  ],
+  "int": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "integrity_snapshot": [
+    "src/pgwire/tests.rs"
+  ],
+  "into": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "into_iter": [
+    "src/pgwire/tests.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_conformance_pg.rs",
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "is_alive": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "is_blocking": [
+    "tests/axis_contract.rs"
+  ],
+  "is_dir": [
+    "src/pgwire/tests.rs",
+    "tests/masking_boundary.rs"
+  ],
+  "is_empty": [
+    "src/pgwire/tests.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs",
+    "tests/masking_conformance_pg.rs"
+  ],
+  "is_err": [
+    "tests/approval_receipt.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs"
+  ],
+  "is_none": [
+    "src/pgwire/tests.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "is_ok": [
+    "tests/mtls.rs"
+  ],
+  "is_ok_and": [
+    "tests/approval_receipt.rs"
+  ],
+  "is_some": [
+    "tests/golden_decision_corpus.rs",
+    "tests/pg_hba_drift_audit.rs",
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "is_some_and": [
+    "src/pgwire/tests.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs"
+  ],
+  "is_string": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "is_write_path": [
+    "tests/axis_contract.rs"
+  ],
+  "isinstance": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "item_counter": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "iter": [
+    "src/pgwire/tests.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/checkpoints.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "iterdir": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "jdbc_default_connection_results": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "jdbc_results": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "join": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/integration/test_pgwire_real_drivers.py",
+    "tests/masking_boundary.rs",
+    "tests/masking_conformance_pg.rs",
+    "tests/mtls.rs",
+    "tests/pg_dml_write_cte.rs",
+    "tests/pg_hba_drift_audit.rs",
+    "tests/policy_registry.rs"
+  ],
+  "keyerror": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "keys": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "kill": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "kind": [
+    "tests/checkpoints.rs"
+  ],
+  "last": [
+    "src/pgwire/tests.rs"
+  ],
+  "legacy_postgres_paths_reexport_the_canonical_types": [
+    "tests/axis_contract.rs"
+  ],
+  "len": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/checkpoints.rs",
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs",
+    "tests/masking_conformance_pg.rs",
+    "tests/mtls.rs",
+    "tests/pg_dml_write_cte.rs",
+    "tests/phase5a_pg_ir.rs",
+    "tests/policy_registry.rs"
+  ],
+  "let": [
+    "src/pgwire/tests.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs"
+  ],
+  "lines": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs",
+    "tests/masking_conformance_pg.rs",
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "list": [
+    "src/pgwire/tests.rs"
+  ],
+  "load": [
+    "tests/checkpoints.rs",
+    "tests/golden_decision_corpus.rs"
+  ],
+  "load_cert_chain": [
+    "tests/mtls.rs"
+  ],
+  "load_checkpoint_records": [
+    "tests/approval_receipt.rs",
+    "tests/checkpoints.rs"
+  ],
+  "load_epoch_log": [
+    "tests/checkpoints.rs"
+  ],
+  "load_private_key": [
+    "tests/mtls.rs"
+  ],
+  "load_root_store": [
+    "tests/mtls.rs"
+  ],
+  "load_validated_active_policy": [
+    "src/pgwire/tests.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/pg_dml_write_cte.rs",
+    "tests/policy_registry.rs"
+  ],
+  "loads": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "local_addr": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs"
+  ],
+  "lock": [
+    "tests/checkpoints.rs"
+  ],
+  "log": [
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/pg_hba_drift_audit.rs",
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "main": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java",
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "malformed_adversarial_inputs_fail_closed_with_exact_reasons": [
+    "tests/evasion_corpus.rs"
+  ],
+  "malformed_extended_query_fails_closed_without_backend_forward": [
+    "src/pgwire/tests.rs"
+  ],
+  "malformed_or_unbound_approval_never_produces_receipt": [
+    "tests/approval_receipt.rs"
+  ],
+  "map": [
+    "src/pgwire/tests.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs",
+    "tests/masking_conformance_pg.rs",
+    "tests/phase5a_pg_ir.rs",
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "marker_select": [
+    "src/pgwire/tests.rs"
+  ],
+  "mask": [
+    "tests/masking_conformance_pg.rs"
+  ],
+  "mask_pg_sql": [
+    "tests/masking_conformance_pg.rs"
+  ],
+  "maven": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "max_execution_time": [
+    "tests/fixtures/masking-conformance/corpus.jsonl"
+  ],
+  "min": [
+    "tests/checkpoints.rs"
+  ],
+  "missing_statement": [
+    "src/pgwire/tests.rs"
+  ],
+  "mkdir": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "modified": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "modules": [
+    "tests/masking_boundary.rs"
+  ],
+  "monotonic": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "mysql_adapter_and_contract_do_not_depend_on_pg_parser": [
+    "tests/masking_boundary.rs"
+  ],
+  "mysql_transport_preserves_optional_checkpoint_notifications": [
+    "tests/approval_receipt.rs"
+  ],
+  "name": [
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "native_default_require_never_forwards_startup_to_plaintext_backend": [
+    "tests/mtls.rs"
+  ],
+  "native_upstream_tls_accepts_trusted_mutual_identity": [
+    "tests/mtls.rs"
+  ],
+  "native_upstream_tls_rejects_hostname_mismatch": [
+    "tests/mtls.rs"
+  ],
+  "native_upstream_tls_rejects_mismatched_client_key_before_dial": [
+    "tests/mtls.rs"
+  ],
+  "native_upstream_tls_rejects_untrusted_client_certificate": [
+    "tests/mtls.rs"
+  ],
+  "native_upstream_tls_rejects_untrusted_server_certificate": [
+    "tests/mtls.rs"
+  ],
+  "native_upstream_tls_requires_client_identity_before_dial": [
+    "tests/mtls.rs"
+  ],
+  "needs_batch_policy_path": [
+    "tests/evasion_corpus.rs"
+  ],
+  "new": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs",
+    "tests/mtls.rs",
+    "tests/pg_dml_write_cte.rs",
+    "tests/pg_hba_drift_audit.rs",
+    "tests/phase5a_pg_ir.rs",
+    "tests/policy_registry.rs"
+  ],
+  "new_active": [
+    "tests/audit_serde_fixture.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "new_ca": [
+    "tests/mtls.rs"
+  ],
+  "new_leaf": [
+    "tests/mtls.rs"
+  ],
+  "new_policy_audit_event_contains_effective_policy_id": [
+    "tests/audit_serde_fixture.rs"
+  ],
+  "new_signed_audit": [
+    "tests/approval_receipt.rs"
+  ],
+  "new_v4": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs",
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "next": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java",
+    "tests/masking_boundary.rs",
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "nextset": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "nil": [
+    "tests/audit_serde_fixture.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "normalize_sql": [
+    "tests/audit_signing.rs",
+    "tests/masking_boundary.rs"
+  ],
+  "normalize_sql_with_status": [
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_conformance_pg.rs"
+  ],
+  "now": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs"
+  ],
+  "now_utc": [
+    "tests/mtls.rs"
+  ],
+  "ok": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/mtls.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "only": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "open": [
+    "src/pgwire/tests.rs"
+  ],
+  "options": [
+    "tests/fixtures/masking-conformance/corpus.jsonl"
+  ],
+  "order_statuses": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "orders": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "output": [
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_conformance_pg.rs",
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "overlong_utf8_is_rejected_at_byte_boundary": [
+    "tests/evasion_corpus.rs"
+  ],
+  "p": [
+    "tests/fixtures/masking-conformance/corpus.jsonl"
+  ],
+  "pack": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "pair": [
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "pair_ext": [
+    "src/pgwire/tests.rs"
+  ],
+  "panicking": [
+    "tests/checkpoints.rs"
+  ],
+  "parse": [
+    "src/pgwire/tests.rs",
+    "tests/evasion_corpus.rs",
+    "tests/mtls.rs",
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "parse_corpus": [
+    "tests/masking_conformance_pg.rs"
+  ],
+  "parse_error_response_fields": [
+    "src/pgwire/tests.rs"
+  ],
+  "parse_qs": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "path": [
+    "src/pgwire/tests.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/integration/test_pgwire_real_drivers.py",
+    "tests/masking_boundary.rs"
+  ],
+  "payments": [
+    "tests/fixtures/golden-decision-corpus/decisions.jsonl"
+  ],
+  "pem": [
+    "tests/mtls.rs"
+  ],
+  "pg_cte_baseline_fixture": [
+    "src/pgwire/tests.rs"
+  ],
+  "pg_cte_bind_blocks_before_backend_dispatch": [
+    "src/pgwire/tests.rs"
+  ],
+  "pg_cte_sql_prepare_execute_rechecks_inner_query": [
+    "src/pgwire/tests.rs"
+  ],
+  "pg_error": [
+    "src/pgwire/tests.rs"
+  ],
+  "pg_hba_drift_detected_event": [
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "pg_hba_drift_event_is_signed_and_verifiable_by_standalone_verifier": [
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "pg_masker_is_byte_identical_to_pre_7b_normalizer": [
+    "tests/masking_conformance_pg.rs"
+  ],
+  "pg_masker_on_mysql_dialect_is_unsafe_by_design": [
+    "tests/masking_conformance_pg.rs"
+  ],
+  "pg_masker_passes_shared_conformance_suite": [
+    "tests/masking_conformance_pg.rs"
+  ],
+  "pg_read_file": [
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "pg_relation": [
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "pg_sleep": [
+    "src/pgwire/tests.rs",
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "pg_write_cte_probe": [
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "pgwire_listener_preparation_accepts_valid_frontend_pki": [
+    "tests/mtls.rs"
+  ],
+  "pgwire_listener_preparation_rejects_missing_and_unreadable_frontend_pki": [
+    "tests/mtls.rs"
+  ],
+  "pgwire_savepoint_stack_tracks_extended_successful_commands": [
+    "src/pgwire/tests.rs"
+  ],
+  "pgwire_savepoint_stack_tracks_simple_successful_commands": [
+    "src/pgwire/tests.rs"
+  ],
+  "phase5a_pg_ir_distinguishes_parse_bind_execute": [
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "phase5a_pg_ir_preserves_pg_shapes": [
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "pin": [
+    "src/pgwire/tests.rs"
+  ],
+  "plaintext_startup_message": [
+    "tests/mtls.rs"
+  ],
+  "plaintext_upstream_connector": [
+    "src/pgwire/tests.rs",
+    "tests/mtls.rs"
+  ],
+  "policy_id": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "policy_loaded_event": [
+    "tests/audit_serde_fixture.rs"
+  ],
+  "policy_sha256": [
+    "tests/audit_serde_fixture.rs",
+    "tests/golden_decision_corpus.rs"
+  ],
+  "policy_unavailable_blocks_before_backend_write": [
+    "src/pgwire/tests.rs"
+  ],
+  "policy_with_defaults": [
+    "src/pgwire/tests.rs"
+  ],
+  "poll": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "pop_front": [
+    "src/pgwire/tests.rs"
+  ],
+  "popen": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "port": [
+    "tests/mtls.rs"
+  ],
+  "position": [
+    "tests/audit_historical_fixture.rs"
+  ],
+  "postgresql_parser_rejection_has_no_old_parser_fallback": [
+    "tests/evasion_corpus.rs"
+  ],
+  "prepare": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "prepare_listener": [
+    "tests/mtls.rs"
+  ],
+  "prepared_sql_count": [
+    "src/pgwire/tests.rs"
+  ],
+  "prepared_sql_parameter_count": [
+    "src/pgwire/tests.rs"
+  ],
+  "preparestatement": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "print": [
+    "tests/fixtures/phase6_control_commands.py",
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "printablestring": [
+    "tests/mtls.rs"
+  ],
+  "println": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "printresults": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "prisma_results": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "prismaclient": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "probe": [
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "prod_archive": [
+    "tests/fixtures/golden-decision-corpus/decisions.jsonl"
+  ],
+  "production_part": [
+    "tests/masking_boundary.rs"
+  ],
+  "properties": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "proxy_to_db_upstream_mtls_presents_configured_client_certificate": [
+    "tests/mtls.rs"
+  ],
+  "pub": [
+    "tests/masking_boundary.rs"
+  ],
+  "push": [
+    "src/pgwire/tests.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs",
+    "tests/masking_conformance_pg.rs",
+    "tests/mtls.rs",
+    "tests/pg_dml_write_cte.rs",
+    "tests/policy_registry.rs",
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "push_str": [
+    "src/pgwire/tests.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/masking_boundary.rs"
+  ],
+  "query_message": [
+    "src/pgwire/tests.rs"
+  ],
+  "query_one": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "raises": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "random": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java",
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "range": [
+    "tests/fixtures/masking-conformance/corpus.jsonl",
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "raw_utf8_boundary_rejects_invalid_truncated_and_surrogate_bytes": [
+    "tests/evasion_corpus.rs"
+  ],
+  "read": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/mtls.rs",
+    "tests/policy_registry.rs"
+  ],
+  "read_available": [
+    "src/pgwire/tests.rs"
+  ],
+  "read_backend_frame": [
+    "src/pgwire/tests.rs"
+  ],
+  "read_cte_controls": [
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "read_dir": [
+    "src/pgwire/tests.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs"
+  ],
+  "read_events": [
+    "tests/audit_signing.rs"
+  ],
+  "read_exact": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs"
+  ],
+  "read_http_request": [
+    "tests/checkpoints.rs"
+  ],
+  "read_line": [
+    "tests/checkpoints.rs"
+  ],
+  "read_startup_packet_bytes": [
+    "src/pgwire/tests.rs"
+  ],
+  "read_text": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "read_to_end": [
+    "src/pgwire/tests.rs"
+  ],
+  "read_to_string": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs",
+    "tests/masking_conformance_pg.rs",
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "readline": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "real_pgwire": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "real_session_rejects_direct_plaintext_cancel_request_when_mtls_is_configured": [
+    "tests/mtls.rs"
+  ],
+  "real_session_rejects_direct_plaintext_startup_when_mtls_is_configured": [
+    "tests/mtls.rs"
+  ],
+  "real_session_rejects_plaintext_startup_until_tls_handshake_completes": [
+    "tests/mtls.rs"
+  ],
+  "reason_code": [
+    "tests/evasion_corpus.rs"
+  ],
+  "register": [
+    "src/pgwire/tests.rs",
+    "tests/mtls.rs"
+  ],
+  "remove": [
+    "tests/checkpoints.rs"
+  ],
+  "remove_dir_all": [
+    "src/pgwire/tests.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs",
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "remove_file": [
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/checkpoints.rs"
+  ],
+  "repeat": [
+    "tests/approval_receipt.rs",
+    "tests/mtls.rs"
+  ],
+  "replace": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "replacen": [
+    "tests/audit_serde_fixture.rs"
+  ],
+  "replay_classification_failure": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "replay_decision": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "replay_policy_validation": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "replay_privacy_normalization": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "repr": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "request_context": [
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs"
+  ],
+  "request_received_event": [
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs"
+  ],
+  "requests": [
+    "tests/checkpoints.rs"
+  ],
+  "require": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "required_client_tls_acceptor": [
+    "tests/mtls.rs"
+  ],
+  "required_native_pgwire_config": [
+    "tests/mtls.rs"
+  ],
+  "reset_orders": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "resetorders": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "resize": [
+    "src/pgwire/tests.rs"
+  ],
+  "resolve": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "restore_orders": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "resume_unwind": [
+    "tests/checkpoints.rs"
+  ],
+  "returning": [
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "review_queue": [
+    "tests/fixtures/golden-decision-corpus/decisions.jsonl"
+  ],
+  "risky_delete": [
+    "src/pgwire/tests.rs",
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "risky_ext": [
+    "src/pgwire/tests.rs"
+  ],
+  "rollback": [
+    "tests/integration/test_pgwire_real_drivers.py",
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "root": [
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs"
+  ],
+  "rotate_accounts": [
+    "tests/fixtures/golden-decision-corpus/decisions.jsonl"
+  ],
+  "rowexists": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "rs": [
+    "tests/fixtures/masking-conformance/corpus.jsonl"
+  ],
+  "run": [
+    "src/pgwire/tests.rs",
+    "tests/integration/test_pgwire_real_drivers.py",
+    "tests/masking_conformance_pg.rs",
+    "tests/mtls.rs"
+  ],
+  "run_long_query": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "run_section": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "runbatchdenieddelete": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "runbatchexceedssizebound": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "runbatchinsertallsuccess": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "rundefaultconnectionprobe": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "rundenieddelete": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "runemptybatch": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "runparameterizedinsert": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "runparameterizedselect": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "runparameterizedupdate": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "runpreparedbatchautocommitsizeboundpersistence": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "runpreparedbatchexplicittransactionsizeboundrollback": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "runsavepointrecovery": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "runstatementbatchautocommitdeniedseconditem": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "runstatementbatchexplicittransactiondeniedseconditem": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "runtransactionabort": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "rust_files": [
+    "tests/masking_boundary.rs"
+  ],
+  "saturating_sub": [
+    "src/pgwire/tests.rs"
+  ],
+  "savepoint_count": [
+    "src/pgwire/tests.rs"
+  ],
+  "savepoint_names": [
+    "src/pgwire/tests.rs"
+  ],
+  "self_signed": [
+    "tests/mtls.rs"
+  ],
+  "serialize_pem": [
+    "tests/mtls.rs"
+  ],
+  "server_tls_config": [
+    "tests/mtls.rs"
+  ],
+  "session": [
+    "src/pgwire/tests.rs"
+  ],
+  "session_id": [
+    "tests/approval_receipt.rs"
+  ],
+  "set": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "set_fail_commits": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs"
+  ],
+  "set_hook": [
+    "src/pgwire/tests.rs"
+  ],
+  "set_nonblocking": [
+    "tests/checkpoints.rs"
+  ],
+  "set_read_timeout": [
+    "tests/checkpoints.rs"
+  ],
+  "setautocommit": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "setint": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "setproperty": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "setstring": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "sha256": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "sign_checkpoint": [
+    "tests/checkpoints.rs"
+  ],
+  "signed_by": [
+    "tests/mtls.rs"
+  ],
+  "simple_commit_in_failed_transaction_is_forwarded_to_backend": [
+    "src/pgwire/tests.rs"
+  ],
+  "simple_commit_with_semicolon_is_forwarded_to_backend": [
+    "src/pgwire/tests.rs"
+  ],
+  "simple_query": [
+    "src/pgwire/tests.rs"
+  ],
+  "simple_query_allow_forwards_original_bytes_and_audits_order": [
+    "src/pgwire/tests.rs"
+  ],
+  "simple_query_block_writes_zero_backend_bytes": [
+    "src/pgwire/tests.rs"
+  ],
+  "simple_transaction_control_is_forwarded_and_tracks_ready_status": [
+    "src/pgwire/tests.rs"
+  ],
+  "sinks": [
+    "tests/masking_boundary.rs"
+  ],
+  "size": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "skip": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "sleep": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/checkpoints.rs",
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "slice": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "socket": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "some": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_conformance_pg.rs",
+    "tests/mtls.rs",
+    "tests/pg_dml_write_cte.rs",
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "sort": [
+    "tests/masking_boundary.rs"
+  ],
+  "spawn": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs"
+  ],
+  "split": [
+    "tests/masking_boundary.rs"
+  ],
+  "split_frames": [
+    "src/pgwire/tests.rs"
+  ],
+  "split_once": [
+    "tests/audit_historical_fixture.rs",
+    "tests/checkpoints.rs"
+  ],
+  "stacked_statement_hidden_by_comment_is_rejected": [
+    "tests/evasion_corpus.rs"
+  ],
+  "standalone_audit_verifier_passes_without_private_key_and_fails_after_tamper": [
+    "tests/audit_signing.rs"
+  ],
+  "start": [
+    "tests/checkpoints.rs",
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "start_axis": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "start_postgres": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "starts_with": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs",
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs"
+  ],
+  "startswith": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "startup_audit_corrupt_fails_closed_with_actionable_error": [
+    "src/pgwire/tests.rs"
+  ],
+  "startup_packet": [
+    "src/pgwire/tests.rs"
+  ],
+  "stop_axis": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "stop_postgres": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "store": [
+    "tests/checkpoints.rs"
+  ],
+  "str": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "strict_utf8_to_string": [
+    "tests/evasion_corpus.rs"
+  ],
+  "stringbuilder": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "stringify": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "strip": [
+    "tests/fixtures/phase6_control_commands.py"
+  ],
+  "strip_prefix": [
+    "tests/checkpoints.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs"
+  ],
+  "strip_suffix": [
+    "tests/golden_decision_corpus.rs"
+  ],
+  "success": [
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "successafter": [
+    "tests/checkpoints.rs"
+  ],
+  "synthetic_v1_changed_payload_bytes_fail_even_when_json_values_are_equal": [
+    "tests/audit_serde_fixture.rs"
+  ],
+  "synthetic_v1_forward_fixture_keeps_hash_and_signature_chain_verifiable": [
+    "tests/audit_serde_fixture.rs"
+  ],
+  "t": [
+    "tests/fixtures/masking-conformance/corpus.jsonl"
+  ],
+  "t7a": [
+    "tests/fixtures/masking-conformance/corpus.jsonl"
+  ],
+  "t_check": [
+    "tests/fixtures/masking-conformance/corpus.jsonl"
+  ],
+  "t_default": [
+    "tests/fixtures/masking-conformance/corpus.jsonl"
+  ],
+  "take": [
+    "tests/checkpoints.rs"
+  ],
+  "take_hook": [
+    "src/pgwire/tests.rs"
+  ],
+  "temp_dir": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs",
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "temporarydirectory": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "terminate": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_asyncpg_deny_returns_42501": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_asyncpg_fetch_with_parameters": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_asyncpg_fetchval_with_parameters": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_asyncpg_no_raw_parameter_leakage": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_asyncpg_prepare_and_execute": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_asyncpg_recovery_after_deny": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_asyncpg_repeated_prepared_execution": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_asyncpg_savepoint_recovery_after_policy_deny": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_asyncpg_sql_prepare_execute_delete_denied": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_asyncpg_transaction_abort_semantics_after_policy_deny": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_connection_remains_usable_after_copy_rejection": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_copy_from_stdin_is_rejected_or_explicitly_blocked": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_copy_to_stdout_is_rejected_or_explicitly_blocked": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_deallocate_all_clears_prepared_statement_store": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_deallocate_named_removes_only_one_prepared_statement": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_execute_prepared_multi_param_position_mapping_extended_query": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_execute_prepared_uses_inner_sql_template_for_policy": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_execute_unknown_prepared_does_not_bypass_policy": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_extended_query_execute_prepared_uses_bind_parameters_redacted": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_function_call_body_is_opaque_to_policy_documented_limitation": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_jdbc_batch_denied_delete_fails_closed_and_recovers": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_jdbc_batch_exceeding_size_bound_is_rejected": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_jdbc_batch_insert_all_success": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_jdbc_default_connection_without_assume_min_server_version_succeeds": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_jdbc_denied_delete_returns_42501": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_jdbc_empty_batch_succeeds": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_jdbc_parameterized_insert": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_jdbc_parameterized_select": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_jdbc_parameterized_update": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_jdbc_prepared_batch_autocommit_size_bound_persistence": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_jdbc_prepared_batch_explicit_transaction_size_bound_rollback": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_jdbc_savepoint_recovery_after_policy_deny": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_jdbc_statement_batch_autocommit_denied_second_item_persistence": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_jdbc_statement_batch_explicit_transaction_denied_second_item_rollback": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_jdbc_transaction_abort_semantics": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_pgwire_multistatement_set_application_name_then_set_role_denies_before_backend_forward": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_pgwire_multistatement_set_role_then_set_application_name_denies_both_before_backend_forward": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_pgwire_services": [
+    "tests/mtls.rs"
+  ],
+  "test_policy_deny_with_savepoint_allows_rollback_to_savepoint_recovery": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_policy_deny_without_savepoint_requires_full_rollback": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_prepare_execute_raw_args_never_logged": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_prepare_via_extended_query_has_zero_wire_parameters": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_prisma_denied_delete_returns_42501": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_prisma_parameterized_select": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_prisma_savepoint_recovery_after_policy_deny": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_prisma_single_insert": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_prisma_single_update": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_prisma_transaction_abort_semantics": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_psycopg3_deny_delete_returns_42501": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_psycopg3_mid_query_cancel_reaches_backend_and_connection_recovers": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_psycopg3_no_raw_parameter_leakage": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_psycopg3_parameterized_insert_through_proxy": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_psycopg3_parameterized_select_through_proxy": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_psycopg3_parameterized_update_through_proxy": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_psycopg3_repeated_prepared_execution": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_psycopg3_rollback_recovery_after_deny": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_psycopg3_savepoint_recovery_after_policy_deny": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_psycopg3_simple_query_multistatement_delete_denied_and_connection_recovers": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_psycopg3_sql_prepare_execute_delete_denied": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_psycopg3_transaction_abort_semantics_after_policy_deny": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_psycopg3_unnamed_statement": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "test_ready_for_query_status_remains_authoritative": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_rollback_to_savepoint_not_blocked_in_failed_transaction": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_rollback_to_savepoint_not_discarded_by_stale_wire_cycle_flag": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_simple_query_comment_between_statements_does_not_hide_second_statement": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_simple_query_empty_statements_between_semicolons_not_misclassified": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_simple_query_first_statement_denied_second_never_reaches_backend": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_simple_query_hidden_delete_after_select_is_denied": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_simple_query_hidden_drop_after_harmless_select_is_denied": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_simple_query_multistatement_all_statements_classified_separately": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_simple_query_multistatement_allow_all_executes_all": [
+    "src/pgwire/tests.rs"
+  ],
+  "test_simple_query_multistatement_deny_recovers_connection_after_sync_equivalent": [
+    "src/pgwire/tests.rs"
+  ],
+  "tests": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "than": [
+    "tests/fixtures/masking-conformance/corpus.jsonl"
+  ],
+  "this": [
+    "tests/fixtures/masking-conformance/corpus.jsonl"
+  ],
+  "thread": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "timeout": [
+    "src/pgwire/tests.rs",
+    "tests/approval_receipt.rs",
+    "tests/mtls.rs"
+  ],
+  "timeouterror": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "to_ascii_lowercase": [
+    "tests/checkpoints.rs"
+  ],
+  "to_be_bytes": [
+    "src/pgwire/tests.rs",
+    "tests/evasion_corpus.rs",
+    "tests/mtls.rs",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "to_bytes": [
+    "src/pgwire/tests.rs"
+  ],
+  "to_rfc3339": [
+    "tests/checkpoints.rs"
+  ],
+  "to_str": [
+    "src/pgwire/tests.rs",
+    "tests/golden_decision_corpus.rs"
+  ],
+  "to_string": [
+    "src/pgwire/tests.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/audit_signing.rs",
+    "tests/axis_contract.rs",
+    "tests/checkpoints.rs",
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_conformance_pg.rs",
+    "tests/mtls.rs",
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "to_value": [
+    "tests/audit_serde_fixture.rs"
+  ],
+  "to_vec": [
+    "src/pgwire/tests.rs",
+    "tests/pg_dml_write_cte.rs",
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "tostring": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "transaction": [
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "transaction_state": [
+    "src/pgwire/tests.rs"
+  ],
+  "trim": [
+    "src/pgwire/tests.rs",
+    "tests/audit_signing.rs",
+    "tests/evasion_corpus.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs",
+    "tests/masking_conformance_pg.rs"
+  ],
+  "trim_start": [
+    "tests/evasion_corpus.rs",
+    "tests/masking_boundary.rs"
+  ],
+  "truncate": [
+    "src/pgwire/tests.rs"
+  ],
+  "try": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "try_clone": [
+    "tests/checkpoints.rs"
+  ],
+  "try_from": [
+    "tests/mtls.rs"
+  ],
+  "try_into": [
+    "src/pgwire/tests.rs",
+    "tests/mtls.rs"
+  ],
+  "unicode_homoglyph_is_rejected_before_policy_classification": [
+    "tests/evasion_corpus.rs"
+  ],
+  "unique_id": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "unique_temp_dir": [
+    "tests/checkpoints.rs",
+    "tests/mtls.rs",
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "unknown_cancel_request_is_silently_rejected_and_audited": [
+    "src/pgwire/tests.rs"
+  ],
+  "unsafe_e2e": [
+    "tests/fixtures/golden-decision-corpus/decisions.jsonl"
+  ],
+  "unsupported": [
+    "tests/evasion_corpus.rs"
+  ],
+  "unsupported_sources_and_merge_stay_closed": [
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "unwrap": [
+    "tests/approval_receipt.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/axis_contract.rs",
+    "tests/checkpoints.rs",
+    "tests/masking_boundary.rs",
+    "tests/masking_conformance_pg.rs",
+    "tests/mtls.rs",
+    "tests/pg_dml_write_cte.rs",
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "unwrap_err": [
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "unwrap_or": [
+    "tests/checkpoints.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/masking_boundary.rs"
+  ],
+  "unwrap_or_default": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs"
+  ],
+  "unwrap_or_else": [
+    "src/pgwire/tests.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/golden_decision_corpus.rs",
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "update": [
+    "tests/integration/test_pgwire_real_drivers.py",
+    "tests/prisma-axis-test/test_prisma.js"
+  ],
+  "upstream_tls_config": [
+    "tests/mtls.rs"
+  ],
+  "url": [
+    "tests/checkpoints.rs"
+  ],
+  "urlparse": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "using": [
+    "tests/fixtures/masking-conformance/corpus.jsonl",
+    "tests/pg_dml_write_cte.rs"
+  ],
+  "uuid4": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "validate_policy_value": [
+    "tests/golden_decision_corpus.rs",
+    "tests/policy_registry.rs"
+  ],
+  "validity_window": [
+    "tests/mtls.rs"
+  ],
+  "values": [
+    "src/pgwire/tests.rs",
+    "tests/audit_signing.rs",
+    "tests/evasion_corpus.rs",
+    "tests/fixtures/golden-decision-corpus/decisions.jsonl",
+    "tests/fixtures/masking-conformance/corpus.jsonl",
+    "tests/integration/test_pgwire_real_drivers.py",
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java",
+    "tests/pg_dml_write_cte.rs",
+    "tests/phase5a_pg_ir.rs"
+  ],
+  "var": [
+    "tests/audit_signing.rs",
+    "tests/checkpoints.rs",
+    "tests/pg_hba_drift_audit.rs"
+  ],
+  "var_os": [
+    "tests/approval_receipt.rs",
+    "tests/golden_decision_corpus.rs"
+  ],
+  "verify_audit_log": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs"
+  ],
+  "verify_audit_log_with_epochs": [
+    "tests/approval_receipt.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs"
+  ],
+  "verify_checkpoint_record_signature": [
+    "tests/checkpoints.rs"
+  ],
+  "verify_one_byte_change": [
+    "tests/audit_historical_fixture.rs"
+  ],
+  "version": [
+    "tests/fixtures/phase6_control_commands.py",
+    "tests/golden_decision_corpus.rs"
+  ],
+  "wait": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "wait_for_checkpoint_count": [
+    "tests/checkpoints.rs"
+  ],
+  "wait_for_postgres": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "wait_for_requests": [
+    "tests/checkpoints.rs"
+  ],
+  "wait_for_tcp": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "wait_for_warning_events": [
+    "tests/checkpoints.rs"
+  ],
+  "webhook_anchor_posts_signed_checkpoint_and_validates_receipt": [
+    "tests/checkpoints.rs"
+  ],
+  "when": [
+    "tests/fixtures/masking-conformance/corpus.jsonl"
+  ],
+  "while": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java"
+  ],
+  "windows": [
+    "src/pgwire/tests.rs",
+    "tests/audit_historical_fixture.rs"
+  ],
+  "wire_hash": [
+    "tests/approval_receipt.rs"
+  ],
+  "with_capacity": [
+    "src/pgwire/tests.rs"
+  ],
+  "with_client_auth_cert": [
+    "tests/mtls.rs"
+  ],
+  "with_frames": [
+    "src/pgwire/tests.rs"
+  ],
+  "with_limits": [
+    "src/pgwire/tests.rs"
+  ],
+  "with_max_batch_items": [
+    "src/pgwire/tests.rs"
+  ],
+  "with_name": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "with_no_client_auth": [
+    "tests/mtls.rs"
+  ],
+  "with_root_certificates": [
+    "tests/mtls.rs"
+  ],
+  "with_sql_mode": [
+    "tests/masking_conformance_pg.rs"
+  ],
+  "write": [
+    "src/pgwire/tests.rs",
+    "tests/audit_historical_fixture.rs",
+    "tests/audit_serde_fixture.rs",
+    "tests/audit_signing.rs",
+    "tests/mtls.rs"
+  ],
+  "write_all": [
+    "src/pgwire/tests.rs",
+    "tests/checkpoints.rs",
+    "tests/mtls.rs"
+  ],
+  "write_bytes": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "write_cert": [
+    "tests/mtls.rs"
+  ],
+  "write_events": [
+    "tests/audit_signing.rs"
+  ],
+  "write_policy": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "write_text": [
+    "tests/integration/test_pgwire_real_drivers.py"
+  ],
+  "zip": [
+    "tests/audit_historical_fixture.rs"
+  ]
+}

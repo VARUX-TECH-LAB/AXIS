@@ -1,0 +1,14 @@
+{
+  "test_bundle": {
+    "input": "bundle",
+    "old": "b6c39c77d14767d93aa202ce501d968df161d856dec97cb7823bea89ebdc71e5",
+    "new": "b99e86aca20c7b3bd78e6565b60301c7a599277000e76fa6a994c9eeca62270d"
+  },
+  "active_baseline": {
+    "old_bundle": "a2bd758db07a6a35f539a0db6d83aa0e7b9b0b07dbeeae8c5bb606b8b676e3c8",
+    "new_bundle": "b9040611f11c45bc038c0d1b3a29dc2e45d18d6aa0d8319c6abcc29ba2c91800",
+    "old": "66d3d7fd9b5ae0b462f8b9fb1c268df47a94c4b9de220d9359a1cdc73e3ca20a",
+    "new": "ded817ca9d6cb86e1e0e6c1646107e8e3ece4f0e01721bbc9b81b5784e069b0f"
+  },
+  "same_old_baseline_with_new_invariant": "dcbe2f4d4b5c948d246e1f2e50f5fa2ce26771482a377e9b1035714dec82dabc"
+}

@@ -1,0 +1,42 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.04s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/golden_decision_corpus.rs (target/debug/build/varux-db-guard/bc4cc81bd32f31ac/out/golden_decision_corpus-bc4cc81bd32f31ac)
+
+running 4 tests
+GOLDEN_PG id=pg-unknown-risk-signal-load-rejected section=security_expectation comparison=exact actual={"decision":null,"load_error_code":"unknown_risk_signal","load_error_path":"write_rules[0].match.risk_signals[0]","matched_rule":null,"policy_decision":null,"policy_version":null,"raw_sql_redacted":null,"reason_code":null,"risk_level":null,"risk_signals":[],"sql_fingerprint":null,"sql_normalized":null}
+GOLDEN_PG id=pg-multi-statement-fail-closed section=unsupported_fail_closed comparison=exact actual={"decision":"BLOCK","load_error_code":null,"load_error_path":null,"matched_rule":"parser.multi_statement_rejected","policy_decision":"BLOCK","policy_version":"1.0.0","raw_sql_redacted":"<unparseable>","reason_code":"multi_statement_rejected","risk_level":"CRITICAL","risk_signals":["unsupported_sql_shape"],"sql_fingerprint":"a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8","sql_normalized":"<unparseable>"}
+GOLDEN_PG id=pg-read-default-allow section=preserved_behavior comparison=exact actual={"decision":"ALLOW","load_error_code":null,"load_error_path":null,"matched_rule":"default.allow_read","policy_decision":"ALLOW","policy_version":"1.0.0","raw_sql_redacted":"select id from accounts where tenant_id = $1","reason_code":"read_allowed","risk_level":"LOW","risk_signals":[],"sql_fingerprint":"e9c1390a98ceac0de7950cf06b6624b4bbd9b7db5570522d8ef2eb4b84e537f1","sql_normalized":"select id from accounts where tenant_id = $1"}
+
+thread 'golden_pg_security_expectations' (87594) panicked at tests/golden_decision_corpus.rs:441:5:
+assertion `left == right` failed
+  left: Null
+ right: "67c5c353263984e412b964cc7334c20bfbf4cb879abb2d9da85e120a8b31cfd9"
+GOLDEN_PG id=pg-unsupported-call-fail-closed section=unsupported_fail_closed comparison=exact actual={"decision":"BLOCK","load_error_code":null,"load_error_path":null,"matched_rule":"parser.unsupported_sql_shape","policy_decision":"BLOCK","policy_version":"1.0.0","raw_sql_redacted":"<unparseable>","reason_code":"unsupported_sql_shape","risk_level":"CRITICAL","risk_signals":["unsupported_sql_shape"],"sql_fingerprint":"a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8","sql_normalized":"<unparseable>"}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test golden_pg_unsupported_inputs_fail_closed ... ok
+test golden_pg_security_expectations ... FAILED
+GOLDEN_PG id=pg-scoped-update-allow section=preserved_behavior comparison=exact actual={"decision":"ALLOW","load_error_code":null,"load_error_path":null,"matched_rule":"baseline.update.scoped_allow","policy_decision":"ALLOW","policy_version":"1.0.0","raw_sql_redacted":"update accounts set status = $1 where tenant_id = $2 and id = $3","reason_code":"write_allowed","risk_level":"MEDIUM","risk_signals":["prod_write","scope_has_id","scope_has_tenant_id"],"sql_fingerprint":"882540f130e703c623eba2ece4515ccf87f92e35fa478e4ebfb48e114031149e","sql_normalized":"update accounts set status = $1 where tenant_id = $2 and id = $3"}
+GOLDEN_PG id=pg-delete-without-where-block section=preserved_behavior comparison=exact actual={"decision":"BLOCK","load_error_code":null,"load_error_path":null,"matched_rule":"baseline.delete.without_where_block","policy_decision":"BLOCK","policy_version":"1.0.0","raw_sql_redacted":"delete from accounts","reason_code":"delete_without_where","risk_level":"CRITICAL","risk_signals":["broad_delete","bulk_operation","delete_without_where","missing_id","missing_scope_for_write","missing_tenant_id","prod_write"],"sql_fingerprint":"088482ddcd9c21a9935d1ed7f56718c06871f481d44ca994c968e49fcf37bfaf","sql_normalized":"delete from accounts"}
+GOLDEN_PG id=pg-drop-block section=preserved_behavior comparison=exact actual={"decision":"BLOCK","load_error_code":null,"load_error_path":null,"matched_rule":"baseline.ddl.drop_block","policy_decision":"BLOCK","policy_version":"1.0.0","raw_sql_redacted":"<unparseable>","reason_code":"drop_blocked","risk_level":"CRITICAL","risk_signals":["ddl_drop","ddl_operation","prod_write","unknown_scope"],"sql_fingerprint":"a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8","sql_normalized":"<unparseable>"}
+GOLDEN_PG id=pg-select-for-update-approval section=preserved_behavior comparison=exact actual={"decision":"REQUIRE_APPROVAL","load_error_code":null,"load_error_path":null,"matched_rule":"baseline.read.select_for_update_approval","policy_decision":"REQUIRE_APPROVAL","policy_version":"1.0.0","raw_sql_redacted":"select id from accounts for update","reason_code":"select_for_update_requires_approval","risk_level":"HIGH","risk_signals":["select_for_update"],"sql_fingerprint":"19b7501cc1c444153688f2a6aedb0eeb179faf79689c3e378dc9b64e24809afd","sql_normalized":"select id from accounts for update"}
+GOLDEN_PG id=pg-low-risk-insert-allow section=preserved_behavior comparison=exact actual={"decision":"ALLOW","load_error_code":null,"load_error_path":null,"matched_rule":"baseline.insert.low_risk_allow","policy_decision":"ALLOW","policy_version":"1.0.0","raw_sql_redacted":"insert into customer_feedback(tenant_id, user_id, message) values ($1, $2, $3)","reason_code":"write_allowed","risk_level":"MEDIUM","risk_signals":["insert_values","low_risk_table","prod_write","scope_has_actor_or_user_id","scope_has_tenant_id"],"sql_fingerprint":"cfc24584433ec2c4ddfa641bd910325c4b8a2e7f43bbce75df53b3cdc0637cbf","sql_normalized":"insert into customer_feedback(tenant_id, user_id, message) values ($1, $2, $3)"}
+
+thread 'golden_pg_preserved_behavior' (87593) panicked at tests/golden_decision_corpus.rs:441:5:
+assertion `left == right` failed
+  left: Null
+ right: "67c5c353263984e412b964cc7334c20bfbf4cb879abb2d9da85e120a8b31cfd9"
+test golden_pg_preserved_behavior ... FAILED
+test golden_pg_policy_rules_and_default_branches_are_covered ... ok
+
+failures:
+
+failures:
+    golden_pg_preserved_behavior
+    golden_pg_security_expectations
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test golden_decision_corpus`
+EXIT_CODE=101

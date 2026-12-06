@@ -23,7 +23,7 @@ const PG_IR_VERSION: &str = "0";
 pub const AXIS_DECISION_ENGINE_VERSION: &str = "axis-decision-engine/1";
 
 /// Manually bumped when PostgreSQL invariant or hard-deny behavior changes.
-pub const AXIS_PG_INVARIANT_VERSION: &str = "protocol-pg-invariants/2";
+pub const AXIS_PG_INVARIANT_VERSION: &str = "protocol-pg-invariants/3";
 
 /// Manually bumped when MySQL invariant or hard-deny behavior changes.
 pub const AXIS_MYSQL_INVARIANT_VERSION: &str = "protocol-mysql-invariants/10";

@@ -1,0 +1,6 @@
+{
+  "url": "https://github.com/hibernate/hibernate-orm/blob/6.6/hibernate-core/src/main/java/org/hibernate/dialect/sequence/PostgreSQLSequenceSupport.java",
+  "sha256": "c6961e2ba16ca10f5086d8ab55e3a35bcb46b79ac41d4e3e88cb5f3ef5dc4ba7",
+  "next_value_expression": "nextval('sequenceName')",
+  "previous_value_expression": "currval('sequenceName')"
+}
