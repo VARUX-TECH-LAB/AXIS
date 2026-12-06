@@ -4,9 +4,9 @@ use axis_policy::effective_policy::{
 };
 
 #[test]
-fn phase5a3_protocol_identity_changes_only_for_mysql() {
+fn protocol_identity_tracks_mysql_history_and_pg_cte_fix() {
     assert_eq!(AXIS_DECISION_ENGINE_VERSION, "axis-decision-engine/1");
-    assert_eq!(AXIS_PG_INVARIANT_VERSION, "protocol-pg-invariants/1");
+    assert_eq!(AXIS_PG_INVARIANT_VERSION, "protocol-pg-invariants/2");
     assert_eq!(AXIS_MYSQL_INVARIANT_VERSION, "protocol-mysql-invariants/10");
     assert_eq!(axis_contract::IR_VERSION, "2");
     let pg_before = compute_effective_policy_id(
@@ -24,7 +24,16 @@ fn phase5a3_protocol_identity_changes_only_for_mysql() {
     let pg_after = active_pg_effective_policy_id("bundle");
     let mysql_after = active_mysql_effective_policy_id("bundle");
     println!("pg_before={pg_before} pg_after={pg_after} mysql_before={mysql_before} mysql_after={mysql_after}");
-    assert_eq!(pg_before, pg_after);
+    assert_ne!(pg_before, pg_after);
+    assert_eq!(
+        pg_after,
+        compute_effective_policy_id(
+            "bundle",
+            &["protocol-pg-invariants/2"],
+            "axis-decision-engine/1",
+            "0"
+        )
+    );
     assert_ne!(mysql_before, mysql_after);
     let mysql_before_transport = compute_effective_policy_id(
         "bundle",
@@ -33,7 +42,7 @@ fn phase5a3_protocol_identity_changes_only_for_mysql() {
         "2",
     );
     assert_ne!(mysql_before_transport, mysql_after);
-    println!("phase6_transport mysql_before={mysql_before_transport} mysql_after={mysql_after} pg_unchanged=true");
+    println!("phase6_transport mysql_before={mysql_before_transport} mysql_after={mysql_after} historical_pg_version=protocol-pg-invariants/1");
     let mysql_before_fields = compute_effective_policy_id(
         "bundle",
         &["protocol-mysql-invariants/6"],
@@ -41,5 +50,5 @@ fn phase5a3_protocol_identity_changes_only_for_mysql() {
         "2",
     );
     assert_ne!(mysql_before_fields, mysql_after);
-    println!("phase5b3_fields mysql_before={mysql_before_fields} mysql_after={mysql_after} pg_unchanged=true");
+    println!("phase5b3_fields mysql_before={mysql_before_fields} mysql_after={mysql_after} historical_pg_version=protocol-pg-invariants/1");
 }

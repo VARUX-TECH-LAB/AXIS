@@ -1,0 +1,12 @@
+[
+  {
+    "bundle": "bundle",
+    "old": "4bd4ea7b30669830f50a06c92dad67ed87f419f900c1821e473e77b4cfdca21b",
+    "new": "b6c39c77d14767d93aa202ce501d968df161d856dec97cb7823bea89ebdc71e5"
+  },
+  {
+    "bundle": "a2bd758db07a6a35f539a0db6d83aa0e7b9b0b07dbeeae8c5bb606b8b676e3c8",
+    "old": "67c5c353263984e412b964cc7334c20bfbf4cb879abb2d9da85e120a8b31cfd9",
+    "new": "66d3d7fd9b5ae0b462f8b9fb1c268df47a94c4b9de220d9359a1cdc73e3ca20a"
+  }
+]

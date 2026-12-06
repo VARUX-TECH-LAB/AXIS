@@ -1,0 +1,14 @@
+{
+  "tests/fixtures/audit-historical-v0/NOTICE": "e8f16af78fa0f5581aaaba7e15be902bdfc6669a5b142bd6c0050918d19ea20b",
+  "tests/fixtures/audit-historical-v0/SHA256SUMS": "53adf70ee2eaa9e8566eb42a94dc2971d7e7d2cf49e173e20834a3c1a945c280",
+  "tests/fixtures/audit-historical-v0/TEST-KEY-1.private.json": "5f3c9abe9c8d1d40842227780f1f8a5ec4c126f8191275a865e42689f7ce9d24",
+  "tests/fixtures/audit-historical-v0/TEST-KEY-1.public.json": "b8e9e39695546755d16eb7d3e953f470db5f3e1d1ea34a15ca8fa8df8a2de1fc",
+  "tests/fixtures/audit-historical-v0/TEST-KEY-2.private.json": "da8e941ad37d51a8b705e60b1ec645bb614be1ba9f2e33feb4bcf20e9355557f",
+  "tests/fixtures/audit-historical-v0/TEST-KEY-2.public.json": "a9e6f6c5f407e64330863f18af9021f6bf813b022c6a2d48037019868d2c52da",
+  "tests/fixtures/audit-historical-v0/audit.log": "e89561222cf75a2cc1d71d86aa5baffa30ce85fa9cf51ee773efa77689182a8b",
+  "tests/fixtures/audit-historical-v0/epochs.log": "958ade1e06b1b9535e3a334bd90a4b826a2dd1e59288e0a5f15e455d328068fe",
+  "tests/fixtures/audit-serde-v1/audit.log": "c09c8c701a45226d0a79241ce053b4fdc625a337855cb73f573660687f0acc5e",
+  "tests/fixtures/audit-serde-v1/epochs.log": "3926c4ae1044c10062d74db855253b36ea854c14fb529e89429561a7f7f7d664",
+  "tests/fixtures/golden-decision-corpus/decisions.jsonl": "b2dc67db64e8e62610ab596f37e761d79687af34f2acf4fcd4ccb975f379673b",
+  "PG_CANONICAL_50": "c0ec99fbcb2a5f0881b4ba4c17a18ea8b55733e05860187651a49a7849381dd1"
+}

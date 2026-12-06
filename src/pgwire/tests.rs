@@ -4665,3 +4665,105 @@ async fn read_startup_packet_bytes(stream: &mut TcpStream) -> Vec<u8> {
     packet.extend_from_slice(&payload);
     packet
 }
+
+fn pg_cte_baseline_fixture() -> Fixture {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let active = crate::policy::manifest::load_validated_active_policy(
+        &root.join("policies"),
+        &root.join("policies/policy_manifest.json"),
+        "prod_main",
+    )
+    .expect("baseline policy");
+    Fixture::new(active.policy)
+}
+
+#[tokio::test]
+async fn pg_cte_bind_blocks_before_backend_dispatch() {
+    let fixture = pg_cte_baseline_fixture();
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("34000", "portal does not exist"),
+        ),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+    let sql = "WITH d AS (DELETE FROM accounts RETURNING id) UPDATE accounts SET status='ok' WHERE tenant_id=$1 AND id=$2";
+    for raw in [
+        build_parse_frame("cte", sql, &[25, 23]),
+        build_bind_frame("cte_portal", "cte", &[0], &[Some(b"acme"), Some(b"7")], &[]),
+        build_execute_frame("cte_portal", 0),
+        build_sync_frame(),
+    ] {
+        session
+            .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(raw))
+            .await
+            .expect("protocol step");
+    }
+    assert_eq!(frontend_tags(&backend.written), vec![b'P', b'E', b'S']);
+    let client_bytes = read_available(&mut client_peer).await;
+    let frames = split_frames(&client_bytes);
+    let error = frames
+        .iter()
+        .find(|frame| frame.first() == Some(&b'E'))
+        .expect("policy error frame");
+    let fields = parse_error_response_fields(error);
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    let events = fixture.events();
+    let evaluated = event(&events, "AXIS_POLICY_EVALUATED");
+    println!("PG_CTE_BIND_POLICY {evaluated}");
+    assert_eq!(evaluated["reason_code"], "cte_write_blocked");
+    assert_no_event(&events, "AXIS_BACKEND_DISPATCHED");
+    let block = event(&events, "AXIS_BLOCK_APPLIED");
+    assert_eq!(block["payload"]["backend_forwarded"], false);
+    assert_eq!(block["payload"]["tcp_bytes_forwarded"], 0);
+}
+
+#[tokio::test]
+async fn pg_cte_sql_prepare_execute_rechecks_inner_query() {
+    let fixture = pg_cte_baseline_fixture();
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"PREPARE\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+    let prepare = "PREPARE cte AS WITH d AS (DELETE FROM accounts RETURNING id) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7";
+    let frame = simple_query(prepare);
+    session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(prepare, &frame),
+        )
+        .await
+        .expect("prepare only");
+    let _ = read_available(&mut client_peer).await;
+    assert!(session.has_prepared_sql("cte"));
+    backend.frames.clear();
+    backend.written.clear();
+    let execute = "EXECUTE cte";
+    let frame = simple_query(execute);
+    session
+        .handle_simple_query(
+            &mut axis_client,
+            &mut backend,
+            query_message(execute, &frame),
+        )
+        .await
+        .expect("execute denied");
+    assert!(backend.written.is_empty());
+    let fields = parse_error_response_fields(&read_available(&mut client_peer).await);
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    let events = fixture.events();
+    let denied = events
+        .iter()
+        .find(|event| {
+            event["event_type"] == "AXIS_POLICY_EVALUATED"
+                && event["reason_code"] == "cte_write_blocked"
+        })
+        .expect("inner query evaluated");
+    println!("PG_CTE_PREPARED_POLICY {denied}");
+}

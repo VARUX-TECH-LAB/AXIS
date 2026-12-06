@@ -1,0 +1,233 @@
+The files belonging to this database system will be owned by user "vl3".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+creating directory /tmp/axis-cte-pg-2xohxrz3/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... Turkey
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /tmp/axis-cte-pg-2xohxrz3/data -l logfile start
+
+waiting for server to start.... done
+server started
+CREATE TABLE
+CREATE TABLE
+INSERT 0 2
+
+CASE=insert_top_with
+SQL=WITH d AS (DELETE FROM accounts RETURNING id) INSERT INTO customer_feedback (tenant_id, user_id, message) VALUES ('acme', 7, 'ok')
+BEGIN
+INSERT 0 1
+ remaining_accounts 
+--------------------
+                  0
+(1 row)
+
+ feedback_rows 
+---------------
+             1
+(1 row)
+
+ROLLBACK
+EXIT_CODE=0
+
+CASE=update_top_with
+SQL=WITH d AS (DELETE FROM accounts RETURNING id) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7
+BEGIN
+UPDATE 1
+ remaining_accounts 
+--------------------
+                  1
+(1 row)
+
+ feedback_rows 
+---------------
+             0
+(1 row)
+
+ROLLBACK
+EXIT_CODE=0
+
+CASE=delete_top_with
+SQL=WITH d AS (DELETE FROM accounts RETURNING id) DELETE FROM accounts WHERE tenant_id='acme' AND id=7
+BEGIN
+DELETE 1
+ remaining_accounts 
+--------------------
+                  0
+(1 row)
+
+ feedback_rows 
+---------------
+             0
+(1 row)
+
+ROLLBACK
+EXIT_CODE=0
+
+CASE=nested_cte
+SQL=WITH outer_cte AS (WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7
+BEGIN
+ERROR:  WITH clause containing a data-modifying statement must be at the top level
+LINE 1: WITH outer_cte AS (WITH d AS (DELETE FROM accounts RETURNING...
+                                ^
+EXIT_CODE=3
+
+CASE=recursive_cte
+SQL=WITH RECURSIVE outer_cte AS (WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7
+BEGIN
+ERROR:  WITH clause containing a data-modifying statement must be at the top level
+LINE 1: WITH RECURSIVE outer_cte AS (WITH d AS (DELETE FROM accounts...
+                                          ^
+EXIT_CODE=3
+
+CASE=select_subquery
+SQL=SELECT * FROM (WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d) s
+BEGIN
+ERROR:  WITH clause containing a data-modifying statement must be at the top level
+LINE 1: SELECT * FROM (WITH d AS (DELETE FROM accounts RETURNING id)...
+                            ^
+EXIT_CODE=3
+
+CASE=update_from
+SQL=UPDATE accounts SET status='ok' FROM (WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d) s WHERE tenant_id='acme' AND accounts.id=7
+BEGIN
+ERROR:  WITH clause containing a data-modifying statement must be at the top level
+LINE 1: UPDATE accounts SET status='ok' FROM (WITH d AS (DELETE FROM...
+                                                   ^
+EXIT_CODE=3
+
+CASE=delete_using
+SQL=DELETE FROM accounts USING (WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d) s WHERE tenant_id='acme' AND accounts.id=7
+BEGIN
+ERROR:  WITH clause containing a data-modifying statement must be at the top level
+LINE 1: DELETE FROM accounts USING (WITH d AS (DELETE FROM accounts ...
+                                         ^
+EXIT_CODE=3
+
+CASE=update_scalar
+SQL=UPDATE accounts SET status=(WITH d AS (DELETE FROM accounts RETURNING id) SELECT 'ok' FROM d) WHERE tenant_id='acme' AND id=7
+BEGIN
+ERROR:  WITH clause containing a data-modifying statement must be at the top level
+LINE 1: UPDATE accounts SET status=(WITH d AS (DELETE FROM accounts ...
+                                         ^
+EXIT_CODE=3
+
+CASE=insert_values_subquery
+SQL=INSERT INTO customer_feedback (tenant_id,user_id,message) VALUES ('acme',7,(WITH d AS (DELETE FROM accounts RETURNING id) SELECT 'ok' FROM d))
+BEGIN
+ERROR:  WITH clause containing a data-modifying statement must be at the top level
+LINE 1: ...tenant_id,user_id,message) VALUES ('acme',7,(WITH d AS (DELE...
+                                                             ^
+EXIT_CODE=3
+
+CASE=update_returning
+SQL=UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7 RETURNING (WITH d AS (DELETE FROM accounts RETURNING id) SELECT id FROM d)
+BEGIN
+ERROR:  WITH clause containing a data-modifying statement must be at the top level
+LINE 1: ...' WHERE tenant_id='acme' AND id=7 RETURNING (WITH d AS (DELE...
+                                                             ^
+EXIT_CODE=3
+
+CASE=select_insert_cte
+SQL=WITH d AS (INSERT INTO accounts (id) VALUES (7) RETURNING id) SELECT * FROM d
+BEGIN
+ id 
+----
+  7
+(1 row)
+
+ remaining_accounts 
+--------------------
+                  3
+(1 row)
+
+ feedback_rows 
+---------------
+             0
+(1 row)
+
+ROLLBACK
+EXIT_CODE=0
+
+CASE=select_update_cte
+SQL=WITH d AS (UPDATE accounts SET status='ok' RETURNING id) SELECT * FROM d
+BEGIN
+ id 
+----
+  7
+  8
+(2 rows)
+
+ remaining_accounts 
+--------------------
+                  2
+(1 row)
+
+ feedback_rows 
+---------------
+             0
+(1 row)
+
+ROLLBACK
+EXIT_CODE=0
+
+CASE=cte_dml_nested_with
+SQL=WITH d AS (WITH r AS (SELECT 1) UPDATE accounts SET status='ok' RETURNING id) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7
+BEGIN
+UPDATE 1
+ remaining_accounts 
+--------------------
+                  2
+(1 row)
+
+ feedback_rows 
+---------------
+             0
+(1 row)
+
+ROLLBACK
+EXIT_CODE=0
+
+CASE=select_reference
+SQL=WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d
+BEGIN
+ id 
+----
+  7
+  8
+(2 rows)
+
+ remaining_accounts 
+--------------------
+                  0
+(1 row)
+
+ feedback_rows 
+---------------
+             0
+(1 row)
+
+ROLLBACK
+EXIT_CODE=0
+                                        version                                        
+---------------------------------------------------------------------------------------
+ PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 16.2.1 20260810, 64-bit
+(1 row)
+
+waiting for server to shut down.... done
+server stopped

@@ -219,7 +219,17 @@ fn analyze_pg_node(
     normalized_sql: &str,
 ) -> Result<SqlAnalysis, ClassificationError> {
     let (set_config_signals, has_function_call) = scan_function_calls(node)?;
-    let (query_type, operation, target, scope, mut risk_signals, command_kind) = match node {
+    // Keep the write-CTE decision shared by all four statement paths. Scan the
+    // complete AST, including sources/expressions, before shape-specific analysis.
+    let has_write_cte = matches!(
+        node,
+        NodeEnum::SelectStmt(_)
+            | NodeEnum::InsertStmt(_)
+            | NodeEnum::UpdateStmt(_)
+            | NodeEnum::DeleteStmt(_)
+    ) && pg_has_write_cte(node)?;
+    let (mut query_type, mut operation, target, scope, mut risk_signals, command_kind) = match node
+    {
         NodeEnum::SelectStmt(select) => {
             let (query_type, operation, target, scope, signals) =
                 analyze_pg_select(select, default_db)?;
@@ -337,6 +347,15 @@ fn analyze_pg_node(
         other => return Err(ClassificationError::Unsupported(pg_node_name(other))),
     };
 
+    if has_write_cte {
+        risk_signals.push("cte_write".to_string());
+        query_type = QueryType::Write;
+        // SELECT INTO retains its existing DDL precedence. Every other write
+        // CTE uses the existing SELECT write-CTE DML policy path.
+        if operation != Operation::Ddl {
+            operation = Operation::Dml;
+        }
+    }
     risk_signals.extend(set_config_signals);
     if has_function_call {
         risk_signals.push("function_call".to_string());
@@ -466,15 +485,8 @@ fn analyze_pg_select(
     if has_into {
         signals.push("select_into".to_string());
     }
-    let has_write_cte = pg_select_has_write_cte(select);
-    if has_write_cte {
-        signals.push("cte_write".to_string());
-    }
-
     let (query_type, operation) = if has_into {
         (QueryType::Write, Operation::Ddl)
-    } else if has_write_cte {
-        (QueryType::Write, Operation::Dml)
     } else {
         (QueryType::Read, Operation::Read)
     };
@@ -736,28 +748,38 @@ fn pg_select_is_supported_read(select: &protobuf::SelectStmt) -> bool {
     }
 }
 
-fn pg_select_has_write_cte(select: &protobuf::SelectStmt) -> bool {
-    select.with_clause.as_ref().is_some_and(|with| {
-        with.ctes
-            .iter()
-            .any(|cte| node_contains_write_or_ddl(cte.node.as_ref()))
-    })
-}
-
-fn node_contains_write_or_ddl(node: Option<&NodeEnum>) -> bool {
-    match node {
-        Some(NodeEnum::InsertStmt(_))
-        | Some(NodeEnum::UpdateStmt(_))
-        | Some(NodeEnum::DeleteStmt(_)) => true,
-        Some(NodeEnum::SelectStmt(select)) => pg_select_has_write_cte(select),
-        Some(node) if pg_ddl_kind(node).is_some() => true,
-        Some(NodeEnum::CommonTableExpr(cte)) => cte
-            .ctequery
-            .as_ref()
-            .and_then(|node| node.node.as_ref())
-            .is_some_and(|node| node_contains_write_or_ddl(Some(node))),
-        _ => false,
+/// Inspect every CTE query in the complete protobuf AST. The pg_query `nodes()`
+/// walker omits some fields (including VALUES and RETURNING), so use its derived
+/// structural serialization rather than an incomplete list of expression forms.
+/// SQL text and identifiers are scalar values and cannot create AST node tags.
+fn pg_has_write_cte(node: &NodeEnum) -> Result<bool, ClassificationError> {
+    let ast = serde_json::to_value(node)
+        .map_err(|_| ClassificationError::Unsupported("cte_ast_serialization".to_string()))?;
+    let mut pending = vec![&ast];
+    while let Some(value) = pending.pop() {
+        match value {
+            serde_json::Value::Object(fields) => {
+                if let Some(serde_json::Value::Object(query)) =
+                    fields.get("ctequery").and_then(|query| query.get("node"))
+                {
+                    // PostgreSQL's CTE grammar permits SELECT or these DML
+                    // statements. DDL cannot occur as a parsed CTE query.
+                    if query.keys().any(|kind| {
+                        matches!(
+                            kind.as_str(),
+                            "InsertStmt" | "UpdateStmt" | "DeleteStmt" | "MergeStmt"
+                        )
+                    }) {
+                        return Ok(true);
+                    }
+                }
+                pending.extend(fields.values());
+            }
+            serde_json::Value::Array(items) => pending.extend(items),
+            _ => {}
+        }
     }
+    Ok(false)
 }
 
 fn pg_select_target(select: &protobuf::SelectStmt, default_db: &str) -> SqlTarget {

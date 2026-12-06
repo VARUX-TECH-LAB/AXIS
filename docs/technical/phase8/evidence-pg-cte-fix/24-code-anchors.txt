@@ -1,0 +1,247 @@
+origin/main:src/gate/classifier.rs
+450: }
+451: 
+452: fn analyze_pg_select(
+453:     select: &protobuf::SelectStmt,
+454:     default_db: &str,
+455: ) -> Result<(QueryType, Operation, SqlTarget, ScopeEstimate, Vec<String>), ClassificationError> {
+456:     if !pg_select_is_supported_read(select) {
+457:         return Err(ClassificationError::Unsupported(
+458:             "unsupported_read_shape".to_string(),
+459:         ));
+460:     }
+461:     let mut signals = Vec::new();
+462:     if !select.locking_clause.is_empty() {
+463:         signals.push("select_for_update".to_string());
+464:     }
+465:     let has_into = select.into_clause.is_some();
+466:     if has_into {
+467:         signals.push("select_into".to_string());
+468:     }
+469:     let has_write_cte = pg_select_has_write_cte(select);
+470:     if has_write_cte {
+471:         signals.push("cte_write".to_string());
+472:     }
+473: 
+474:     let (query_type, operation) = if has_into {
+475:         (QueryType::Write, Operation::Ddl)
+476:     } else if has_write_cte {
+477:         (QueryType::Write, Operation::Dml)
+478:     } else {
+479:         (QueryType::Read, Operation::Read)
+480:     };
+481: 
+482:     Ok((
+483:         query_type,
+484:         operation,
+485:         pg_select_target(select, default_db),
+486:         ScopeEstimate::Unknown,
+487:         signals,
+488:     ))
+489: }
+490: 
+491: fn analyze_pg_insert(
+492:     insert: &protobuf::InsertStmt,
+493:     default_db: &str,
+494: ) -> Result<(QueryType, Operation, SqlTarget, ScopeEstimate, Vec<String>), ClassificationError> {
+495:     let mut signals = Vec::new();
+496:     let target = insert
+497:         .relation
+498:         .as_ref()
+499:         .map(|relation| range_var_to_target(relation, default_db))
+500:         .ok_or_else(|| ClassificationError::Ambiguous("insert_target".to_string()))?;
+501:     add_table_classification_signals(&target, &mut signals);
+502: 
+503:     let rows = insert_values_row_count(insert)?;
+504:     signals.push("insert_values".to_string());
+505: 
+506:     let columns: Vec<String> = insert
+507:         .cols
+508:         .iter()
+509:         .filter_map(res_target_name)
+510:         .map(clean_identifier)
+511:         .collect();
+512:     if columns.iter().any(|column| is_tenant_scope_column(column)) {
+513:         signals.push("scope_has_tenant_id".to_string());
+514:     } else {
+515:         signals.push("missing_tenant_id".to_string());
+516:         signals.push("missing_scope_for_write".to_string());
+517:     }
+518:     if columns.iter().any(|column| is_actor_scope_column(column)) {
+519:         signals.push("scope_has_actor_or_user_id".to_string());
+520:     } else if target
+521:         .table
+522:         .as_deref()
+523:         .is_some_and(is_low_risk_insert_table)
+524:     {
+525:         signals.push("missing_actor_or_user_id".to_string());
+526:         signals.push("missing_scope_for_write".to_string());
+527:     }
+528: 
+529:     let scope = if rows == 1 {
+530:         ScopeEstimate::Single
+531:     } else {
+532:         signals.push("bulk_operation".to_string());
+533:         ScopeEstimate::Batch
+534:     };
+535: 
+536:     Ok((QueryType::Write, Operation::Insert, target, scope, signals))
+537: }
+538: 
+539: fn analyze_pg_update(
+540:     update: &protobuf::UpdateStmt,
+541:     default_db: &str,
+542: ) -> Result<(QueryType, Operation, SqlTarget, ScopeEstimate, Vec<String>), ClassificationError> {
+543:     let mut signals = Vec::new();
+544:     let target = update
+545:         .relation
+546:         .as_ref()
+547:         .map(|relation| range_var_to_target(relation, default_db))
+548:         .ok_or_else(|| ClassificationError::Ambiguous("update_target".to_string()))?;
+549:     add_table_classification_signals(&target, &mut signals);
+550: 
+551:     let constraints = PgScopeConstraints::from_node(update.where_clause.as_deref());
+552:     pg_scope_constraint_signals(&constraints, &mut signals);
+553:     if !constraints.has_where {
+554:         signals.push("missing_where_clause".to_string());
+555:         signals.push("broad_update".to_string());
+556:     }
+557:     if constraints.broad {
+558:         signals.push("broad_update".to_string());
+559:     }
+560:     let scope = if constraints.is_scoped() {
+561:         ScopeEstimate::Single
+562:     } else {
+563:         signals.push("missing_scope_for_write".to_string());
+564:         ScopeEstimate::Batch
+565:     };
+566:     Ok((QueryType::Write, Operation::Update, target, scope, signals))
+567: }
+568: 
+569: fn analyze_pg_delete(
+570:     delete: &protobuf::DeleteStmt,
+571:     default_db: &str,
+572: ) -> Result<(QueryType, Operation, SqlTarget, ScopeEstimate, Vec<String>), ClassificationError> {
+573:     let mut signals = Vec::new();
+574:     let target = delete
+575:         .relation
+576:         .as_ref()
+577:         .map(|relation| range_var_to_target(relation, default_db))
+578:         .ok_or_else(|| ClassificationError::Ambiguous("delete_target".to_string()))?;
+579:     add_table_classification_signals(&target, &mut signals);
+580: 
+581:     let constraints = PgScopeConstraints::from_node(delete.where_clause.as_deref());
+582:     pg_scope_constraint_signals(&constraints, &mut signals);
+583:     if !constraints.has_where {
+584:         signals.push("delete_without_where".to_string());
+585:         signals.push("broad_delete".to_string());
+586:     }
+587:     if constraints.broad {
+588:         signals.push("broad_delete".to_string());
+589:     }
+590:     let scope = if constraints.is_scoped() {
+591:         ScopeEstimate::Single
+592:     } else {
+593:         signals.push("missing_scope_for_write".to_string());
+594:         ScopeEstimate::Batch
+595:     };
+596:     Ok((QueryType::Write, Operation::Delete, target, scope, signals))
+597: }
+598: 
+599: fn analyze_pg_transaction(
+600:     tx: &protobuf::TransactionStmt,
+601:     sql: &str,
+602:     default_db: &str,
+739: fn pg_select_has_write_cte(select: &protobuf::SelectStmt) -> bool {
+740:     select.with_clause.as_ref().is_some_and(|with| {
+741:         with.ctes
+742:             .iter()
+743:             .any(|cte| node_contains_write_or_ddl(cte.node.as_ref()))
+744:     })
+745: }
+746: 
+747: fn node_contains_write_or_ddl(node: Option<&NodeEnum>) -> bool {
+748:     match node {
+749:         Some(NodeEnum::InsertStmt(_))
+750:         | Some(NodeEnum::UpdateStmt(_))
+751:         | Some(NodeEnum::DeleteStmt(_)) => true,
+752:         Some(NodeEnum::SelectStmt(select)) => pg_select_has_write_cte(select),
+753:         Some(node) if pg_ddl_kind(node).is_some() => true,
+754:         Some(NodeEnum::CommonTableExpr(cte)) => cte
+755:             .ctequery
+756:             .as_ref()
+757:             .and_then(|node| node.node.as_ref())
+758:             .is_some_and(|node| node_contains_write_or_ddl(Some(node))),
+759:         _ => false,
+760:     }
+761: }
+762: 
+763: fn pg_select_target(select: &protobuf::SelectStmt, default_db: &str) -> SqlTarget {
+764:     select
+765:         .from_clause
+766:         .first()
+767:         .and_then(|node| pg_table_target_from_node(node.node.as_ref(), default_db))
+768:         .unwrap_or_else(|| default_target(default_db))
+769: }
+origin/main:crates/axis-policy/src/effective_policy.rs
+19: 
+20: const PG_IR_VERSION: &str = "0";
+21: 
+22: /// Manually bumped only under the rule above.
+23: pub const AXIS_DECISION_ENGINE_VERSION: &str = "axis-decision-engine/1";
+24: 
+25: /// Manually bumped when PostgreSQL invariant or hard-deny behavior changes.
+26: pub const AXIS_PG_INVARIANT_VERSION: &str = "protocol-pg-invariants/1";
+27: 
+28: /// Manually bumped when MySQL invariant or hard-deny behavior changes.
+29: pub const AXIS_MYSQL_INVARIANT_VERSION: &str = "protocol-mysql-invariants/10";
+30: 
+31: const DOMAIN: &[u8] = b"axis-effective-policy-id-v1";
+32: 
+33: /// Computes SHA-256 over a domain-separated, length-prefixed byte sequence.
+34: /// Invariant identities are sorted by UTF-8 byte order before hashing, so the
+35: /// result never depends on HashMap/HashSet iteration order.
+36: pub fn compute_effective_policy_id(
+37:     policy_bundle_hash: &str,
+38:     invariant_manifest_hashes: &[&str],
+39:     engine_version: &str,
+40:     ir_version: &str,
+41: ) -> String {
+42:     let mut invariants = invariant_manifest_hashes.to_vec();
+43:     invariants.sort_unstable();
+44: 
+45:     let mut hasher = Sha256::new();
+46:     update_component(&mut hasher, DOMAIN);
+47:     update_component(&mut hasher, policy_bundle_hash.as_bytes());
+48:     update_component(&mut hasher, &(invariants.len() as u64).to_be_bytes());
+49:     for invariant in invariants {
+50:         update_component(&mut hasher, invariant.as_bytes());
+51:     }
+52:     update_component(&mut hasher, engine_version.as_bytes());
+53:     update_component(&mut hasher, ir_version.as_bytes());
+54:     format!("{:x}", hasher.finalize())
+55: }
+56: 
+57: pub fn active_pg_effective_policy_id(policy_bundle_hash: &str) -> String {
+58:     compute_effective_policy_id(
+59:         policy_bundle_hash,
+60:         &[AXIS_PG_INVARIANT_VERSION],
+61:         AXIS_DECISION_ENGINE_VERSION,
+62:         PG_IR_VERSION,
+63:     )
+64: }
+65: 
+66: pub fn active_mysql_effective_policy_id(policy_bundle_hash: &str) -> String {
+67:     compute_effective_policy_id(
+68:         policy_bundle_hash,
+69:         &[AXIS_MYSQL_INVARIANT_VERSION],
+70:         AXIS_DECISION_ENGINE_VERSION,
+71:         IR_VERSION,
+72:     )
+73: }
+74: 
+75: fn update_component(hasher: &mut Sha256, bytes: &[u8]) {
+76:     hasher.update((bytes.len() as u64).to_be_bytes());
+77:     hasher.update(bytes);
+78: }
+79: 

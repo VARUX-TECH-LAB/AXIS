@@ -1,0 +1,1 @@
+6e23cb1 | Selman Vural <vuralselman00@gmail.com> | Selman Vural <vuralselman00@gmail.com> | fix(pg): detect write CTEs across DML statement trees

@@ -1,0 +1,10 @@
+{
+  "base": "5b39d47a5aa9aae4ea40571478c07459970c8028",
+  "working_golden_matches_origin_main_bytes": true,
+  "pg_rows": 50,
+  "canonicalization": "PG rows in file order; join with LF; no trailing newline",
+  "expected_pg_sha256": "f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9",
+  "actual_pg_sha256": "c0ec99fbcb2a5f0881b4ba4c17a18ea8b55733e05860187651a49a7849381dd1",
+  "whole_fixture_sha256": "b2dc67db64e8e62610ab596f37e761d79687af34f2acf4fcd4ccb975f379673b",
+  "git_diff_fixture": ""
+}
