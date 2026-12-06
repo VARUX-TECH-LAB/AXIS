@@ -20,6 +20,8 @@ PR #4 başlığı `fd0e5287bd302b2f7ee656b8e719301ec76d72e7` (`refs/pull/4/head`
 edilmiş son gerçek main'dir. (`git ls-remote origin 'refs/pull/*'` çıktısı:
 `refs/pull/4/head = fd0e528…`, `origin/main = f78fa4e`.)
 
+> **Düzeltme (6 Ara 2026):** Bu gözlem yerel `origin/main`in fetch edilmemiş olmasından kaynaklanıyordu. PR #4 aynı gün `5b39d47` ile merge edilmişti. 8A bulguları yalnız PG yolunu ilgilendirdiği ve PR #4 yalnız MySQL audit kodunu değiştirdiği için etkilenmedi. Dal sonradan main üzerine taşındı.
+
 ### Ortam sınırı
 
 Bu ortamda Docker/Podman, `psql`/`postgres`/`initdb` ve C bağlayıcı (`cc`/`gcc`/`ld`)
