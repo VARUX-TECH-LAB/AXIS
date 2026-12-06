@@ -1,0 +1,53 @@
+# Q6: PostgreSQL catalog resolver equivalents (raw grep)
+$ grep -rn 'pg_class\|pg_trigger\|pg_constraint\|pg_rewrite\|relkind' src crates --include=*.rs
+(no matches)
+
+# MySQL resolver files that do exist
+crates/protocol-mysql/src/catalog_effects.rs
+crates/protocol-mysql/src/engine_metadata.rs
+
+# O8 freshness / O9 breaker anchors
+crates/protocol-mysql/src/engine_metadata.rs:119:    pub breaker_failure_threshold: u32,
+crates/protocol-mysql/src/engine_metadata.rs:122:    pub breaker_cooldown_seconds: u64,
+crates/protocol-mysql/src/engine_metadata.rs:135:            breaker_failure_threshold: 3,
+crates/protocol-mysql/src/engine_metadata.rs:136:            breaker_cooldown_seconds: 30,
+crates/protocol-mysql/src/engine_metadata.rs:176:pub enum BreakerState {
+crates/protocol-mysql/src/engine_metadata.rs:189:impl BreakerState {
+crates/protocol-mysql/src/engine_metadata.rs:201:    state: BreakerState,
+crates/protocol-mysql/src/engine_metadata.rs:210:            state: BreakerState::Closed,
+crates/protocol-mysql/src/engine_metadata.rs:309:    breaker_failure_threshold: u32,
+crates/protocol-mysql/src/engine_metadata.rs:353:            breaker_failure_threshold: config.breaker_failure_threshold.max(1),
+crates/protocol-mysql/src/engine_metadata.rs:354:            breaker_cooldown: Duration::from_secs(config.breaker_cooldown_seconds),
+crates/protocol-mysql/src/engine_metadata.rs:389:    pub fn breaker_state(&self) -> BreakerState {
+crates/protocol-mysql/src/engine_metadata.rs:393:            .unwrap_or(BreakerState::Closed)
+crates/protocol-mysql/src/engine_metadata.rs:400:        self.breaker_state() != BreakerState::Closed
+crates/protocol-mysql/src/engine_metadata.rs:434:        previous: BreakerState,
+crates/protocol-mysql/src/engine_metadata.rs:435:        new: BreakerState,
+crates/protocol-mysql/src/engine_metadata.rs:525:        let bypass = bypass_success_cache && self.breaker_state() == BreakerState::Closed;
+crates/protocol-mysql/src/engine_metadata.rs:574:            let mut transitions: Vec<(BreakerState, BreakerState, u32, &'static str)> = Vec::new();
+crates/protocol-mysql/src/engine_metadata.rs:575:            let action = if b.state == BreakerState::Open {
+crates/protocol-mysql/src/engine_metadata.rs:583:                        BreakerState::HalfOpen,
+crates/protocol-mysql/src/engine_metadata.rs:587:                    b.state = BreakerState::HalfOpen;
+crates/protocol-mysql/src/engine_metadata.rs:592:            } else if b.state == BreakerState::HalfOpen {
+crates/protocol-mysql/src/engine_metadata.rs:597:                if b.consecutive_failures >= self.breaker_failure_threshold {
+crates/protocol-mysql/src/engine_metadata.rs:600:                        BreakerState::Open,
+crates/protocol-mysql/src/engine_metadata.rs:604:                    b.state = BreakerState::Open;
+crates/protocol-mysql/src/engine_metadata.rs:640:                    let was_halfopen = b.state == BreakerState::HalfOpen;
+crates/protocol-mysql/src/engine_metadata.rs:643:                        b.state = BreakerState::Closed;
+crates/protocol-mysql/src/engine_metadata.rs:647:                            BreakerState::HalfOpen,
+crates/protocol-mysql/src/engine_metadata.rs:648:                            BreakerState::Closed,
+crates/protocol-mysql/src/engine_metadata.rs:662:                    b.state = BreakerState::Open;
+
+# src/db/topology.rs is control-plane reachability, not per-statement resolution
+37:        probe_postgres(profile),
+64:async fn probe_postgres(profile: RuntimeProfile) -> Value {
+133:    let databases = query_databases(&client).await;
+144:        "SELECT count(*)::text FROM information_schema.tables \
+145:         WHERE table_schema NOT IN ('pg_catalog','information_schema')",
+148:    let activity = query_activity(&client).await;
+200:async fn query_databases(client: &tokio_postgres::Client) -> Value {
+224:async fn query_activity(client: &tokio_postgres::Client) -> Value {
+302:                    "SELECT SCHEMA_NAME FROM information_schema.schemata \
+303:                     WHERE SCHEMA_NAME NOT IN ('information_schema','performance_schema') \
+311:                     FROM information_schema.tables \
+312:                     WHERE TABLE_SCHEMA NOT IN ('mysql','sys','information_schema','performance_schema') \

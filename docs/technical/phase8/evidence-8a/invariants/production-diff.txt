@@ -1,0 +1,5 @@
+# Production diff vs base f78fa4e (src/ and crates/)
+$ git diff --stat f78fa4e -- src crates
+# exit=0
+$ git status --short
+?? docs/technical/phase8/

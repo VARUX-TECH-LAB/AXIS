@@ -1,0 +1,52 @@
+# Q8: upstream write points
+# Authoritative inventory: docs/technical/phase6/PHASE6_1_INVENTORY.md
+# P01-P18 = 18 semantic dispatch points; 15 client-origin; 13 functions;
+# startup-after = 12 points / 12 functions; MySQL = 3 physical write_all / 1 function.
+
+$ grep -rn '\.write_all(' src/pgwire/ --include=*.rs | grep -v /tests | wc -l
+34
+
+$ grep -rn '\.write_all(' src/pgwire/ --include=*.rs | grep -v /tests | sed 's/:.*//' | sort | uniq -c
+      1 src/pgwire/cancel.rs
+      2 src/pgwire/forwarder.rs
+      2 src/pgwire/responder.rs
+     28 src/pgwire/session.rs
+      1 src/pgwire/upstream.rs
+
+# Inventory excerpt
+**15 çağrı noktası / 13 fonksiyon**, yalnız startup sonrasında bile
+**12 nokta / 12 fonksiyon** var. Üstelik CancelRequest farklı socket/sink kullanıyor.
+MySQL'de istemci paketleri **3 fiziksel `write_all` / 1 fonksiyon** içinde birleşiyor;
+üçüncüsü karar kontrolü dışındaki decoder hata yoludur. Bu sayılar kapının bugün
+var olduğunu göstermez; 6.2'de kapsanacak yüzeyi gösterir.
+
+### Sayım birimi
+
+- **Çağrı noktası:** byte kaynağı ve önceki kararı belli bir dispatch satırı.
+  `flush` aynı satır grubunda belirtilir, ikinci payload noktası sayılmaz.
+- **Sink:** `write_all` işlemini gerçek stream'e uygulayan alt katman.
+  PG `backend.write_all` çağrıları ile `forwarder.rs:55` tekrar toplanmaz.
+- **Kaynak (a):** istemci byte'ları; capability rewrite sonrası paket de (a)'dır.
+  **Kaynak (b):** AXIS'in ürettiği byte'lar. Cancel paketi istemci tarafından
+  tetiklenir fakat gerçek backend anahtarıyla yeniden üretilir; (b) sayılır.
+| P07 | `src/pgwire/session.rs:2462` — `handle_extended_execute` | B / session task | (a) `E`, portal/max_rows | Yeni evaluator çağrısı yok; `extended.portal_allowed(name)` → portalın `allowed_by_policy` alanı. Alan yalnız Allow Bind yollarında oluşturulur. Bilinmeyen/reserved portal abort'a gider. Önceki karara bağlı, her Execute için yeni permit yok. | FORWARD_AFTER_DECISION |
+| P08 | `src/pgwire/session.rs:2515` — `handle_extended_describe` | B / session task | (a) `D` | Decode, reserved portal ve `describe_target_exists` kontrolü; Statement Parse ile var olabilir, Bind/Allow gerekmiyor. | FORWARD_NO_DECISION |
+| P09 | `src/pgwire/session.rs:2555` — `handle_extended_close` | B / session task | (a) `C` statement/portal Close | Decode/reserved kontrolü ve yerel remove; policy yok, hedefin var olması da şart değil. | TEARDOWN |
+| P10 | `src/pgwire/session.rs:2571` — `handle_extended_flush` | B / session task | (a) `H` protokol frame'i | Policy yok. Discard modunda dispatcher bunu yutar; normal durumda direkt write, sonra response drain. Bu bir stream `flush()` çağrısı değil. | FORWARD_NO_DECISION |
+| P11 | `src/pgwire/session.rs:2593` — `handle_extended_sync` | B / session task | (a) `S` protokol frame'i | Policy yok. Discard modunda da write edilir, ReadyForQuery'ye kadar drain, sonra state reset. | FORWARD_NO_DECISION |
+| P12 | `src/pgwire/session.rs:2911` — `startup_passthrough` | BackendForwarder / startup→run | (a) `startup.raw` → `write_startup_packet` | TLS/startup parametre doğrulaması ve audit var; SQL kararı yok. Replication/options retleri bağlantı yazmasından önce. | HANDSHAKE |
+| P13 | `src/pgwire/session.rs:2964` — `startup_passthrough` | B / startup task | (a) `p` Password/SASL `frame.raw` | Yalnız tag ve audit; evaluator yok. Auth loop'ta tekrarlanabilir. | HANDSHAKE |
+| P14 | `src/pgwire/session.rs:2966` — `startup_passthrough` | B / startup task | (a) auth sırasında `X` | Karar yok; best effort write ardından bail. | TEARDOWN |
+| P15 | `src/pgwire/session.rs:3238` — `forward_allowed_query` | B / session task | (a) Simple Query'nin tam original frame'i; SQL prepared lifecycle/execute dahil | Çağıranlar `evaluation.decision == Allow` dalında; batch bütün statement'ları değerlendirir, biri ret/approval ise forward'a gelmez. Helper kendi başına Allow doğrulamaz; `evaluation` referansı ve dispatch-intent audit var. Mevcut okunan çağrı grafiğinde kararsız çağıranı yok. | FORWARD_AFTER_DECISION |
+| P16 | `src/pgwire/session.rs:2641` — `start_extended_synthetic_abort` | B / session task | (b) `build_execute_frame(fake_portal, 0)` | Bind deny/approval, unresolved statement/portal, batch sınırı vb. için üretilir. Allow gerektirmez; bilinmeyen hedef hata yolundan da upstream'e gider. | AXIS_ORIGINATED |
+| P17 | `src/pgwire/session.rs:3719` — `attempt_safety_rollback` | B / session task | (b) `build_simple_query_frame("ROLLBACK")` | `emit_policy_reject` güvenli devam edilemeyen transaction'da çağırır; önceki karar Block/RequireApproval olabilir. Ayrı Allow yok; `policy_exempt` audit'i başarılı olmalı. | AXIS_ORIGINATED |
+| P18 | `src/pgwire/cancel.rs:379` — `forward_cancel_to_backend` | Yeni BoxedBackendStream / bu fonksiyon | (b) `build_cancel_request(target.backend_key)`, 16 byte | `handle_cancel_request` → registry `CancelResolution::Forward(target)`, audit ve tekrar `is_active` kontrolü. Yetki cancel-key possession; SQL Allow/ExecutionPermit yok. Ayrı bağlantı, B sink'ini atlar. | AXIS_ORIGINATED |
+
+**Ham tablodan sayım:** P01–P18 = 18 semantik dispatch noktası; 15 istemci,
+3 AXIS üretimi. İstemci sınıfları: 5 FORWARD_AFTER_DECISION (P04–P07, P15),
+5 FORWARD_NO_DECISION (P02, P03, P08, P10, P11), 2 HANDSHAKE (P12, P13),
+3 TEARDOWN (P01, P09, P14). Toplam: 5 + 5 + 2 + 3 = **15**.
+
+### PG gerçek sink, TLS ve transport teardown (P tablosuna eklenmez)
+
+| ID | Dosya:satır — fonksiyon | Stream / sahibi | Byte / karar | Sınıf |
