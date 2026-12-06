@@ -1,0 +1,54 @@
+# Phase 8A Q7 projection over the 50 PG golden rows (heuristic, not an extractor)
+# generated=2026-12-06T11:22:25Z HEAD=f78fa4ed65d4e4972ddcb6add40cd7323c7bfd7b
+
+id	old_query_type	old_operation	old_target	projected_effect	secondary_relations	diff_note
+pg-read-default-allow	READ	READ	prod_main.public.accounts	Read	-	single-effect projection
+pg-scoped-update-allow	WRITE	UPDATE	prod_main.public.accounts	Write	-	single-effect projection
+pg-delete-without-where-block	WRITE	DELETE	prod_main.public.accounts	Write	-	single-effect projection
+pg-drop-block	DDL	DDL	prod_main.public.archived_accounts	Ddl	-	single-effect projection
+pg-select-for-update-approval	READ	READ	prod_main.public.accounts	Read	-	single-effect projection
+pg-low-risk-insert-allow	WRITE	INSERT	prod_main.public.customer_feedback	Write	-	single-effect projection
+pg-unknown-risk-signal-load-rejected	-	-	-	N/A	-	no classifier output stored (normalization/policy-validation row)
+pg-multi-statement-fail-closed	WRITE	UNKNOWN	prod_main	Write	-	classification failed; no IR possible (fail-closed)
+pg-unsupported-call-fail-closed	WRITE	UNKNOWN	prod_main	Write	-	classification failed; no IR possible (fail-closed)
+pg-baseline-select-into-block	WRITE	DDL	prod_main.public.accounts	Ddl	-	single-effect projection
+pg-baseline-cte-write-block	WRITE	DML	prod_main.public.d	Write	Write:accounts	hidden CTE delete from on accounts; old target is CTE alias 'd', not base relation
+pg-baseline-critical-insert-block	WRITE	INSERT	prod_main.public.payments	Write	-	single-effect projection
+pg-baseline-critical-update-block	WRITE	UPDATE	prod_main.public.payments	Write	-	single-effect projection
+pg-baseline-critical-delete-block	WRITE	DELETE	prod_main.public.payments	Write	-	single-effect projection
+pg-baseline-ai-ddl-block	DDL	DDL	prod_main.public.ai_created_records	Ddl	-	single-effect projection
+pg-baseline-ai-delete-block	WRITE	DELETE	prod_main.public.accounts	Write	-	single-effect projection
+pg-baseline-ai-insert-approval	WRITE	INSERT	prod_main.public.accounts	Write	-	single-effect projection
+pg-baseline-ai-update-approval	WRITE	UPDATE	prod_main.public.accounts	Write	-	single-effect projection
+pg-baseline-insert-missing-scope-block	WRITE	INSERT	prod_main.public.accounts	Write	-	single-effect projection
+pg-baseline-update-without-where-block	WRITE	UPDATE	prod_main.public.accounts	Write	-	single-effect projection
+pg-baseline-update-broad-where-block	WRITE	UPDATE	prod_main.public.accounts	Write	-	single-effect projection
+pg-baseline-update-missing-scope-block	WRITE	UPDATE	prod_main.public.accounts	Write	-	single-effect projection
+pg-baseline-delete-broad-where-block	WRITE	DELETE	prod_main.public.accounts	Write	-	single-effect projection
+pg-baseline-delete-scoped-approval	WRITE	DELETE	prod_main.public.accounts	Write	-	single-effect projection
+pg-baseline-truncate-block	DDL	DDL	prod_main.public.archived_accounts	Ddl	-	single-effect projection
+pg-baseline-alter-approval	DDL	DDL	prod_main.public.accounts	Ddl	-	single-effect projection
+pg-baseline-create-approval	DDL	DDL	prod_main.public.review_queue	Ddl	-	single-effect projection
+pg-security-baseline-low-risk-insert-wildcard-allow	WRITE	INSERT	prod_main.public.customer_feedback	Write	-	single-effect projection
+pg-security-baseline-scoped-update-wildcard-allow	WRITE	UPDATE	prod_main.public.accounts	Write	-	single-effect projection
+pg-default-write-branch	WRITE	INSERT	prod_main.public.accounts	Write	-	single-effect projection
+pg-e2e-drop-block	DDL	DDL	prod_main.public.e2e_archive	Ddl	-	single-effect projection
+pg-e2e-truncate-block	DDL	DDL	prod_main.public.e2e_archive	Ddl	-	single-effect projection
+pg-security-e2e-ddl-wildcard-allow	DDL	DDL	prod_main.public.unsafe_e2e	Ddl	-	single-effect projection
+pg-security-e2e-insert-wildcard-allow	WRITE	INSERT	prod_main.public.payments	Write	-	single-effect projection
+pg-security-e2e-update-wildcard-allow	WRITE	UPDATE	prod_main.public.payments	Write	-	single-effect projection
+pg-security-e2e-delete-wildcard-allow	WRITE	DELETE	prod_main.public.payments	Write	-	single-effect projection
+pg-e2e-cte-write-block	WRITE	DML	prod_main.public.d	Write	Write:accounts	hidden CTE delete from on accounts; old target is CTE alias 'd', not base relation
+pg-e2e-select-for-update-approval	READ	READ	prod_main.public.accounts	Read	-	single-effect projection
+pg-e2e-update-without-where-block	WRITE	UPDATE	prod_main.public.accounts	Write	-	single-effect projection
+pg-e2e-delete-without-where-block	WRITE	DELETE	prod_main.public.accounts	Write	-	single-effect projection
+pg-prod-ddl-approval	DDL	DDL	prod_main.public.prod_archive	Ddl	-	single-effect projection
+pg-prod-delete-without-where-block	WRITE	DELETE	prod_main.public.accounts	Write	-	single-effect projection
+pg-prod-bulk-update-approval	WRITE	UPDATE	prod_main.public.accounts	Write	-	single-effect projection
+pg-prod-migration-cleanup-approval	WRITE	DELETE	prod_main.public.orders	Write	-	single-effect projection
+pg-prod-bulk-delete-approval	WRITE	DELETE	prod_main.public.accounts	Write	-	single-effect projection
+pg-security-prod-webapp-update-wildcard-allow	WRITE	UPDATE	prod_main.public.orders	Write	-	single-effect projection
+pg-privacy-prepare-literal	-	-	-	N/A	-	no classifier output stored (normalization/policy-validation row)
+pg-privacy-create-view-literal	-	-	-	N/A	-	no classifier output stored (normalization/policy-validation row)
+pg-privacy-copy-program-literal	-	-	-	N/A	-	no classifier output stored (normalization/policy-validation row)
+pg-privacy-comment-on-literal	-	-	-	N/A	-	no classifier output stored (normalization/policy-validation row)

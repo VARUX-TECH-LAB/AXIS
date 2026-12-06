@@ -1,0 +1,32 @@
+# Q3 unit-test evidence (prebuilt lib test binary)
+# binary=target/debug/build/varux-db-guard/04c9d1fb4177e79c/out/varux_db_guard-04c9d1fb4177e79c
+# HEAD=f78fa4ed65d4e4972ddcb6add40cd7323c7bfd7b
+# run_at=2026-12-06T11:23:01Z
+
+## gate::classifier::tests::test_set_search_path_is_denied
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 420 filtered out; finished in 0.01s
+
+## gate::classifier::tests::test_select_set_config_search_path_is_denied
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 420 filtered out; finished in 0.00s
+
+## gate::classifier::tests::test_set_role_is_denied
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 420 filtered out; finished in 0.00s
+
+## gate::classifier::tests::test_reset_all_is_always_allowed
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 420 filtered out; finished in 0.00s
+
+## pgwire::session::startup_options_tests::startup_options_search_path_is_rejected
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 420 filtered out; finished in 0.00s
+
+## pgwire::session::search_path_invariant_tests::unsafe_search_path_values_fail_closed
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 420 filtered out; finished in 0.00s
+
+## pgwire::session::search_path_invariant_tests::safe_search_path_values_match_public_assumption
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 420 filtered out; finished in 0.00s

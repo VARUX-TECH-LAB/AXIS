@@ -1,0 +1,136 @@
+# Phase 8A code anchors (raw grep -n)
+# HEAD=f78fa4ed65d4e4972ddcb6add40cd7323c7bfd7b
+
+## Q1 simple path
+340:    pub async fn handle_frontend_frame<W, B>(
+391:    pub async fn handle_simple_query<W, B>(
+513:        let built = match build_envelope(
+609:        let evaluator = PolicyEvaluator::new_active(&active_policy);
+633:        match decision {
+784:        let evaluator = PolicyEvaluator::new_active(&active_policy);
+1124:        let evaluator = PolicyEvaluator::new_active(&active_policy);
+1261:        let evaluator = PolicyEvaluator::new_active(&active_policy);
+1944:        let evaluator = PolicyEvaluator::new_active(&active_policy);
+2233:        let evaluator = PolicyEvaluator::new_active(&active_policy);
+2352:        let evaluator = PolicyEvaluator::new_active(&active_policy);
+3203:    async fn forward_allowed_query<W, B>(
+4818:    match decision {
+57:pub fn build_envelope(
+70:pub fn build_envelope_for_mode(
+82:    match analyze_sql(
+142:pub fn build_envelope_from_analysis(
+30:pub struct SqlAnalysis {
+34:    pub target: SqlTarget,
+113:pub fn analyze_sql(
+122:pub fn analyze_sql_statement_batch(
+183:pub fn classify_frontend(frame: &FrontendFrame) -> FrontendMessageKind {
+
+## Q2 multi-target analysis
+452:fn analyze_pg_select(
+491:fn analyze_pg_insert(
+539:fn analyze_pg_update(
+569:fn analyze_pg_delete(
+647:fn analyze_pg_variable_set(
+739:fn pg_select_has_write_cte(select: &protobuf::SelectStmt) -> bool {
+763:fn pg_select_target(select: &protobuf::SelectStmt, default_db: &str) -> SqlTarget {
+814:fn insert_values_row_count(insert: &protobuf::InsertStmt) -> Result<usize, ClassificationError> {
+1005:fn pg_ddl_kind(node: &NodeEnum) -> Option<&'static str> {
+78:        if context.query_type == QueryType::Read
+82:                .any(|signal| signal == "select_into" || signal == "cte_write")
+408:                | "cte_write_blocked"
+435:        "read_allowed" | "policy_allow" if context.query_type == QueryType::Read => {
+478:        "cte_write_blocked" => {
+606:    fn read_with_cte_write_signal_is_override_to_block() {
+608:            &context(QueryType::Read, Operation::Read, vec!["cte_write"]),
+
+## Q3 session state
+654:        protobuf::VariableSetKind::VarResetAll => SessionParameterControl::ResetAll,
+1437:        SessionParameterControl::Set { name } | SessionParameterControl::Reset { name } => {
+1446:        SessionParameterControl::ResetAll | SessionParameterControl::Show { .. } => Ok(()),
+1450:pub(crate) fn allowed_session_guc(name: &str) -> bool {
+1470:fn scan_function_calls(node: &NodeEnum) -> Result<(Vec<String>, bool), ClassificationError> {
+1563:        SessionParameterControl::ResetAll => {
+4401:    fn observe_backend_parameter_status(&mut self, frame: &BackendFrame) {
+4407:    fn search_path_unsafe(&self) -> bool {
+4413:    async fn close_unsafe_search_path<W>(&mut self, client: &mut W) -> anyhow::Result<()>
+4596:fn validate_startup_params(params: &StartupParams) -> anyhow::Result<()> {
+4612:fn ensure_startup_options_allowed(options: &str) -> anyhow::Result<()> {
+4638:fn search_path_matches_public_assumption(value: &str) -> bool {
+
+## Q4 extended protocol
+609:        let evaluator = PolicyEvaluator::new_active(&active_policy);
+784:        let evaluator = PolicyEvaluator::new_active(&active_policy);
+1124:        let evaluator = PolicyEvaluator::new_active(&active_policy);
+1261:        let evaluator = PolicyEvaluator::new_active(&active_policy);
+1667:    async fn handle_extended_parse<W, B>(
+1719:    async fn handle_extended_bind<W, B>(
+1944:        let evaluator = PolicyEvaluator::new_active(&active_policy);
+2002:        self.store_allowed_extended_portal(&statement, &bind, None);
+2233:        let evaluator = PolicyEvaluator::new_active(&active_policy);
+2352:        let evaluator = PolicyEvaluator::new_active(&active_policy);
+2418:    async fn handle_extended_execute<W, B>(
+2449:            || !self.extended.portal_allowed(&execute.portal_name)
+2474:    async fn handle_extended_describe<W, B>(
+2521:    async fn handle_extended_close<W, B>(
+2583:    async fn handle_extended_sync<W, B>(
+166:    pub fn portal_allowed(&self, portal_name: &str) -> bool {
+12:    pub allowed_by_policy: bool,
+
+## Q5 contract
+9:pub const IR_VERSION: &str = "2";
+13:pub enum TargetKind {
+30:pub struct Target {
+68:pub enum Effect {
+91:pub enum UnknownReason {
+111:pub enum UnknownSeverity {
+125:pub enum EffectSource {
+52:pub struct SqlTarget {
+3:// Version bump rule:
+20:const PG_IR_VERSION: &str = "0";
+57:pub fn active_pg_effective_policy_id(policy_bundle_hash: &str) -> String {
+
+## Q6 catalog
+20:pub fn extract_effects(sql: &str, database: &str) -> EffectSet {
+crates/protocol-mysql/src/catalog_effects.rs:1://! Refine parse-tree dependencies using the existing O8/O9 resolver.
+crates/protocol-mysql/src/catalog_effects.rs:44:        let was_closed = resolver.breaker_state() == BreakerState::Closed;
+crates/protocol-mysql/src/catalog_effects.rs:95:        snapshot.fresh = was_closed && resolver.breaker_state() == BreakerState::Closed;
+crates/protocol-mysql/src/catalog_effects.rs:366:    fn snapshot(fresh: bool, rows: Vec<((String, String), EngineResolution)>) -> CatalogSnapshot {
+crates/protocol-mysql/src/engine_metadata.rs:119:    pub breaker_failure_threshold: u32,
+crates/protocol-mysql/src/engine_metadata.rs:135:            breaker_failure_threshold: 3,
+crates/protocol-mysql/src/engine_metadata.rs:176:pub enum BreakerState {
+crates/protocol-mysql/src/engine_metadata.rs:309:    breaker_failure_threshold: u32,
+crates/protocol-mysql/src/engine_metadata.rs:326:        let breaker_state = self
+crates/protocol-mysql/src/engine_metadata.rs:339:            .field("breaker", &breaker_state)
+crates/protocol-mysql/src/engine_metadata.rs:353:            breaker_failure_threshold: config.breaker_failure_threshold.max(1),
+crates/protocol-mysql/src/engine_metadata.rs:389:    pub fn breaker_state(&self) -> BreakerState {
+crates/protocol-mysql/src/engine_metadata.rs:400:        self.breaker_state() != BreakerState::Closed
+crates/protocol-mysql/src/engine_metadata.rs:525:        let bypass = bypass_success_cache && self.breaker_state() == BreakerState::Closed;
+crates/protocol-mysql/src/engine_metadata.rs:597:                if b.consecutive_failures >= self.breaker_failure_threshold {
+crates/protocol-mysql/src/engine_metadata.rs:702:                    if b.consecutive_failures >= self.breaker_failure_threshold {
+crates/protocol-mysql/src/engine_metadata.rs:1182:            breaker_failure_threshold: threshold,
+crates/protocol-mysql/src/engine_metadata.rs:1196:            breaker_failure_threshold: threshold,
+crates/protocol-mysql/src/engine_metadata.rs:1208:        assert_eq!(resolver.breaker_state(), BreakerState::Closed);
+crates/protocol-mysql/src/engine_metadata.rs:1213:        assert_eq!(resolver.breaker_state(), BreakerState::Closed);
+
+## Q7 PG IR extractor absence
+crates/protocol-mysql/src/effects.rs:20:pub fn extract_effects(sql: &str, database: &str) -> EffectSet {
+
+## Q8 write points / 6.3 pattern
+crates/protocol-mysql/src/prepare_only.rs:1://! Faz 6.3B: PrepareOnly capability for COM_STMT_PREPARE.
+crates/protocol-mysql/src/prepare_only.rs:7://! COM_STMT_EXECUTE is evaluated afresh and mints its own `ExecutionPermit`.
+crates/protocol-mysql/src/prepare_only.rs:60:pub struct PrepareOnlyPermit {
+crates/protocol-mysql/src/prepare_only.rs:67:impl PrepareOnlyPermit {
+crates/protocol-mysql/src/prepare_only.rs:89:) -> io::Result<PrepareOnlyPermit> {
+crates/protocol-mysql/src/prepare_only.rs:97:    Ok(PrepareOnlyPermit {
+crates/protocol-mysql/src/prepared_enforce.rs:66:/// `Decision::Allow` here means *PrepareOnly*: the server may parse and
+crates/protocol-mysql/src/execution_gate.rs:22:    PrepareOnly,
+crates/protocol-mysql/src/execution_gate.rs:35:        Some(StmtPrepare) => CommandClass::PrepareOnly,
+crates/protocol-mysql/src/execution_gate.rs:172:        // PREPARE is admitted as PrepareOnly and never held for approval.
+275:pub(crate) enum CommandPermit {
+277:    PrepareOnly(PrepareOnlyPermit),
+281:impl CommandPermit {
+342:    pub(crate) async fn send_permitted(&mut self, permit: CommandPermit) -> io::Result<()> {
+350:            CommandPermit::Execution(p) => channel.send_permitted(p).await,
+351:            CommandPermit::PrepareOnly(p) => channel.send_prepare_only(p).await,
+352:            CommandPermit::Lifecycle(p) => channel.send_protocol(p).await,
+353:            CommandPermit::LongData(p) => channel.send_long_data(p).await,
