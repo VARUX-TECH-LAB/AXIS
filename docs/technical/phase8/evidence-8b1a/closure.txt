@@ -1,0 +1,7 @@
+== git log origin/main..HEAD (rapor commit'i bu dosyadan sonra oluşacak) ==
+8a1a458 | Selman Vural <vuralselman00@gmail.com> | Selman Vural <vuralselman00@gmail.com> | ci: cache cargo builds in offline and postgres-drivers jobs
+06fda8b | Selman Vural <vuralselman00@gmail.com> | Selman Vural <vuralselman00@gmail.com> | feat(pg): add shadow-mode effect extractor and comparison harness (8B-1a)
+
+== git status --short (rapor+kanıt staged öncesi) ==
+?? docs/technical/phase8/PHASE8B1A_REPORT.md
+?? docs/technical/phase8/evidence-8b1a/

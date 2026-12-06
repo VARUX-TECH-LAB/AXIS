@@ -1,0 +1,29 @@
+== NEGATIVE CONTROL B: CTE Write extraction temporarily removed ==
+
+== harness run ==
+SHADOW_COUNT both_unsupported=123
+SHADOW_COUNT ir_adds=291
+SHADOW_COUNT superset=20
+SHADOW_COUNT ir_missing_total=0
+SHADOW_COUNT live_open_total=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+harness_exit=0
+
+== cte row content change (select_reference) ==
+SHADOW_ROW id=cte:select_reference | old=prod_main.public.d op=Dml | ir=[Server:expression=Read] U[] floor=Allow | class=ir_adds | notes=old_target_is_cte_alias,adds:{Server:expression=Read} | src=tests/pg_dml_write_cte.rs
+SHADOW_ROW id=cte:select_insert_cte | old=prod_main.public.d op=Dml | ir=[Server:expression=Read] U[] floor=Allow | class=ir_adds | notes=old_target_is_cte_alias,adds:{Server:expression=Read} | src=tests/pg_dml_write_cte.rs
+
+== extractor unit tests ==
+test gate::pg_effects::tests::data_modifying_ctes_each_get_write_pairs ... FAILED
+test gate::pg_effects::tests::write_cte_targets_base_table_not_alias ... FAILED
+---- gate::pg_effects::tests::data_modifying_ctes_each_get_write_pairs stdout ----
+thread 'gate::pg_effects::tests::data_modifying_ctes_each_get_write_pairs' (34886) panicked at src/gate/pg_effects.rs:992:9:
+assertion failed: has(&set,
+---- gate::pg_effects::tests::write_cte_targets_base_table_not_alias stdout ----
+thread 'gate::pg_effects::tests::write_cte_targets_base_table_not_alias' (34904) panicked at src/gate/pg_effects.rs:980:9:
+assertion failed: has(&set, relation("accounts", Effect::Write))
+    gate::pg_effects::tests::data_modifying_ctes_each_get_write_pairs
+    gate::pg_effects::tests::write_cte_targets_base_table_not_alias
+test result: FAILED. 17 passed; 2 failed; 0 ignored; 0 measured; 425 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--lib`
+unit_exit=0
