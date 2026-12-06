@@ -44,6 +44,11 @@ macro_rules! exact {
 /// Source-derived registry. Names deliberately retain their Phase 1 spelling;
 /// protocol namespaces are deferred to the later decision-engine phase.
 pub const RISK_SIGNAL_REGISTRY: &[RiskSignalDefinition] = &[
+    exact!(
+        Postgres,
+        "opaque_function_call",
+        "src/gate/classifier.rs:scan_function_calls"
+    ),
     exact!(Postgres, "select_for_update", "src/gate/classifier.rs:500"),
     exact!(Postgres, "select_into", "src/gate/classifier.rs:504"),
     exact!(Postgres, "cte_write", "src/gate/classifier.rs:508"),

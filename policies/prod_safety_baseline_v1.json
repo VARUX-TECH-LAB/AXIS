@@ -32,22 +32,6 @@
       "reason_code": "cte_write_blocked"
     },
     {
-      "id": "baseline.read.select_for_update_approval",
-      "enabled": true,
-      "match": {
-        "env": ["prod", "production"],
-        "operation": ["READ"],
-        "risk_signals": ["select_for_update"]
-      },
-      "decision": "REQUIRE_APPROVAL",
-      "reason_code": "select_for_update_requires_approval",
-      "approval": {
-        "approver_group": "dba_oncall",
-        "timeout_sec": 900,
-        "quorum": 1
-      }
-    },
-    {
       "id": "baseline.critical.insert_block",
       "enabled": true,
       "match": {
@@ -103,6 +87,122 @@
       "reason_code": "ai_agent_delete_blocked"
     },
     {
+      "id": "baseline.insert.missing_scope_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["INSERT"],
+        "risk_signals": ["missing_scope_for_write"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "missing_scope_for_write"
+    },
+    {
+      "id": "baseline.update.without_where_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["UPDATE"],
+        "risk_signals": ["missing_where_clause"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "update_without_where"
+    },
+    {
+      "id": "baseline.update.broad_where_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["UPDATE"],
+        "risk_signals": ["broad_update"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "broad_update_blocked"
+    },
+    {
+      "id": "baseline.update.missing_scope_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["UPDATE"],
+        "risk_signals": ["missing_scope_for_write"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "missing_scope_constraints"
+    },
+    {
+      "id": "baseline.delete.without_where_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DELETE"],
+        "risk_signals": ["delete_without_where"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "delete_without_where"
+    },
+    {
+      "id": "baseline.delete.broad_where_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DELETE"],
+        "risk_signals": ["missing_scope_for_write"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "broad_delete_blocked"
+    },
+    {
+      "id": "baseline.ddl.drop_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DDL"],
+        "risk_signals": ["ddl_drop"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "drop_blocked"
+    },
+    {
+      "id": "baseline.ddl.truncate_block",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["DDL"],
+        "risk_signals": ["ddl_truncate"]
+      },
+      "decision": "BLOCK",
+      "reason_code": "truncate_blocked"
+    },
+    {
+      "id": "baseline.function.opaque_approval",
+      "enabled": true,
+      "match": { "risk_signals": ["opaque_function_call"] },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "function_call_requires_approval",
+      "approval": {
+        "approver_group": "dba_oncall",
+        "timeout_sec": 900,
+        "quorum": 1
+      }
+    },
+    {
+      "id": "baseline.read.select_for_update_approval",
+      "enabled": true,
+      "match": {
+        "env": ["prod", "production"],
+        "operation": ["READ"],
+        "risk_signals": ["select_for_update"]
+      },
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "select_for_update_requires_approval",
+      "approval": {
+        "approver_group": "dba_oncall",
+        "timeout_sec": 900,
+        "quorum": 1
+      }
+    },
+    {
       "id": "baseline.ai_agent.scoped_insert_approval",
       "enabled": true,
       "match": {
@@ -139,17 +239,6 @@
       }
     },
     {
-      "id": "baseline.insert.missing_scope_block",
-      "enabled": true,
-      "match": {
-        "env": ["prod", "production"],
-        "operation": ["INSERT"],
-        "risk_signals": ["missing_scope_for_write"]
-      },
-      "decision": "BLOCK",
-      "reason_code": "missing_scope_for_write"
-    },
-    {
       "id": "baseline.insert.low_risk_allow",
       "enabled": true,
       "match": {
@@ -167,39 +256,6 @@
       "reason_code": "write_allowed"
     },
     {
-      "id": "baseline.update.without_where_block",
-      "enabled": true,
-      "match": {
-        "env": ["prod", "production"],
-        "operation": ["UPDATE"],
-        "risk_signals": ["missing_where_clause"]
-      },
-      "decision": "BLOCK",
-      "reason_code": "update_without_where"
-    },
-    {
-      "id": "baseline.update.broad_where_block",
-      "enabled": true,
-      "match": {
-        "env": ["prod", "production"],
-        "operation": ["UPDATE"],
-        "risk_signals": ["broad_update"]
-      },
-      "decision": "BLOCK",
-      "reason_code": "broad_update_blocked"
-    },
-    {
-      "id": "baseline.update.missing_scope_block",
-      "enabled": true,
-      "match": {
-        "env": ["prod", "production"],
-        "operation": ["UPDATE"],
-        "risk_signals": ["missing_scope_for_write"]
-      },
-      "decision": "BLOCK",
-      "reason_code": "missing_scope_constraints"
-    },
-    {
       "id": "baseline.update.scoped_allow",
       "enabled": true,
       "match": {
@@ -210,28 +266,6 @@
       },
       "decision": "ALLOW",
       "reason_code": "write_allowed"
-    },
-    {
-      "id": "baseline.delete.without_where_block",
-      "enabled": true,
-      "match": {
-        "env": ["prod", "production"],
-        "operation": ["DELETE"],
-        "risk_signals": ["delete_without_where"]
-      },
-      "decision": "BLOCK",
-      "reason_code": "delete_without_where"
-    },
-    {
-      "id": "baseline.delete.broad_where_block",
-      "enabled": true,
-      "match": {
-        "env": ["prod", "production"],
-        "operation": ["DELETE"],
-        "risk_signals": ["missing_scope_for_write"]
-      },
-      "decision": "BLOCK",
-      "reason_code": "broad_delete_blocked"
     },
     {
       "id": "baseline.delete.scoped_approval",
@@ -249,28 +283,6 @@
         "timeout_sec": 900,
         "quorum": 1
       }
-    },
-    {
-      "id": "baseline.ddl.drop_block",
-      "enabled": true,
-      "match": {
-        "env": ["prod", "production"],
-        "operation": ["DDL"],
-        "risk_signals": ["ddl_drop"]
-      },
-      "decision": "BLOCK",
-      "reason_code": "drop_blocked"
-    },
-    {
-      "id": "baseline.ddl.truncate_block",
-      "enabled": true,
-      "match": {
-        "env": ["prod", "production"],
-        "operation": ["DDL"],
-        "risk_signals": ["ddl_truncate"]
-      },
-      "decision": "BLOCK",
-      "reason_code": "truncate_blocked"
     },
     {
       "id": "baseline.ddl.alter_approval",
