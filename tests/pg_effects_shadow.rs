@@ -584,3 +584,406 @@ fn pg_effects_shadow_harness() {
         missing.join("\n")
     );
 }
+
+// ---------------------------------------------------------------------------
+// Phase 8B-1b: the same corpus re-run through the live catalog resolver, with
+// two extra per-row columns (`ir_floor_with_catalog`, `legacy_decision`).
+//
+// Ignored because it needs the temporary fixture cluster from
+// docs/technical/phase8/evidence-8b1b/fixture-schema.sql (Unix socket only)
+// and a read-only catalog account. CI has no PostgreSQL, so this stays
+// `#[ignore]`; the evidence directory carries the raw run output. Set:
+//   AXIS_PG_CATALOG_SOCKET (socket dir), AXIS_PG_CATALOG_DB,
+//   AXIS_PG_CATALOG_USER, optional AXIS_PG_CATALOG_PASSWORD.
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+enum CatalogClass {
+    /// IR+catalog floor is stricter than the legacy decision.
+    IrStricter,
+    /// IR+catalog floor is looser than the legacy decision.
+    IrLooser,
+    /// Catalog cleared at least one unknown but the decision is unchanged.
+    CatalogResolved,
+    /// No catalog change and identical decision.
+    Equal,
+    /// Catalog unavailable (account/cluster absent): fail-closed, all
+    /// unknowns kept, `CatalogUnavailable` added.
+    CatalogUnavailable,
+}
+
+impl CatalogClass {
+    fn label(self) -> &'static str {
+        match self {
+            CatalogClass::IrStricter => "ir_stricter",
+            CatalogClass::IrLooser => "ir_looser",
+            CatalogClass::CatalogResolved => "catalog_resolved",
+            CatalogClass::Equal => "equal",
+            CatalogClass::CatalogUnavailable => "catalog_unavailable",
+        }
+    }
+}
+
+fn severity(d: Decision) -> u8 {
+    match d {
+        Decision::Allow => 0,
+        Decision::RequireApproval => 1,
+        Decision::Block => 2,
+    }
+}
+
+fn live_catalog() -> Option<varux_db_guard::gate::pg_catalog::CatalogResolver> {
+    use varux_db_guard::gate::pg_catalog::{CatalogConfig, CatalogResolver, PgIntrospectionClient};
+    let socket = std::env::var("AXIS_PG_CATALOG_SOCKET").ok()?;
+    let db = std::env::var("AXIS_PG_CATALOG_DB").ok()?;
+    let user = std::env::var("AXIS_PG_CATALOG_USER").ok()?;
+    let port = std::env::var("AXIS_PG_CATALOG_PORT").unwrap_or_else(|_| "5499".to_string());
+    let mut conninfo =
+        format!("host={socket} port={port} dbname={db} user={user} connect_timeout=2");
+    if let Ok(password) = std::env::var("AXIS_PG_CATALOG_PASSWORD") {
+        conninfo.push_str(&format!(" password={password}"));
+    }
+    let client = Box::new(PgIntrospectionClient::new(conninfo));
+    let config = CatalogConfig {
+        // The harness measures per-statement catalog facts; write statements
+        // bypass the cache anyway (O8-FRESH).
+        ..Default::default()
+    };
+    Some(CatalogResolver::new(Some(client), config))
+}
+
+fn legacy_decision_of(row: &Row) -> (Decision, String) {
+    match analyze_sql(&row.sql, &row.env, "prod_main") {
+        Ok(analysis) => {
+            let decision = evaluate_legacy_policy(&row.sql, &analysis, &row.env);
+            (decision, format!("{decision:?}"))
+        }
+        Err(error) => (Decision::Block, format!("ERR:{error}")),
+    }
+}
+
+fn fixture_extra_rows() -> Vec<Row> {
+    const CASES: &[(&str, &str)] = &[
+        ("view_read", "SELECT id FROM v_accounts"),
+        (
+            "trigger_write",
+            "INSERT INTO audit_log (action) VALUES ('x')",
+        ),
+        ("rule_write", "INSERT INTO rule_target (id) VALUES (1)"),
+        ("fk_cascade_delete", "DELETE FROM order_head WHERE id = 1"),
+        (
+            "fk_setnull_delete",
+            "DELETE FROM setnull_parent WHERE id = 1",
+        ),
+        (
+            "fk_restrict_delete",
+            "DELETE FROM restrict_parent WHERE id = 1",
+        ),
+        (
+            "partition_write",
+            "UPDATE part_parent SET region = 'north' WHERE id = 1",
+        ),
+        ("inherit_write", "DELETE FROM inherit_parent WHERE id = 1"),
+        ("rls_read", "SELECT id FROM rls_table WHERE id = 1"),
+        ("shadowed_lower", "SELECT lower('x'::varchar)"),
+        ("qualified_catalog_lower", "SELECT pg_catalog.lower('X')"),
+        ("security_definer_call", "SELECT purge_accounts()"),
+    ];
+    CASES
+        .iter()
+        .map(|(label, sql)| Row {
+            source: "evidence-8b1b/fixture-schema.sql".to_string(),
+            ..row(format!("cat:{label}"), sql)
+        })
+        .collect()
+}
+
+#[test]
+#[ignore = "requires the temporary PG 18 catalog fixture cluster (see evidence-8b1b/fixture-schema.sql); CI has no PostgreSQL"]
+fn pg_effects_shadow_harness_with_live_catalog() {
+    let Some(resolver) = live_catalog() else {
+        panic!("AXIS_PG_CATALOG_SOCKET/DB/USER not set: start the fixture cluster first");
+    };
+
+    let mut corpus = golden_rows();
+    assert_eq!(corpus.len(), 50, "PG golden corpus must stay 50 rows");
+    corpus.extend(cte_rows());
+    corpus.extend(function_gate_rows());
+    corpus.extend(fixture_rows());
+    corpus.extend(fixture_extra_rows());
+
+    let mut counts = std::collections::BTreeMap::new();
+    let mut cleared_by_reason: std::collections::BTreeMap<String, usize> =
+        std::collections::BTreeMap::new();
+    let mut stricter: Vec<String> = Vec::new();
+    let mut looser: Vec<String> = Vec::new();
+    let mut missing: Vec<String> = Vec::new();
+    let mut unavailable = 0usize;
+
+    println!("CATALOG_TABLE_BEGIN");
+    for row in &corpus {
+        let (class1a, old_display, ir_display, notes1a) = classify(row);
+        if class1a == Class::IrMissing {
+            missing.push(format!("{}: old={} ir={}", row.id, old_display, ir_display));
+        }
+        let (legacy_decision, legacy_display) = legacy_decision_of(row);
+        let ir = extract_effects(&row.sql, "prod_main");
+        let resolution = resolver.resolve(&row.sql, &ir);
+        let catalog_floor = resolution.effects.decision_floor();
+        let catalog_display = format_ir(&resolution.effects);
+
+        let catalog_class = if resolution.catalog_failed {
+            unavailable += 1;
+            CatalogClass::CatalogUnavailable
+        } else if severity(catalog_floor) > severity(legacy_decision) {
+            CatalogClass::IrStricter
+        } else if severity(catalog_floor) < severity(legacy_decision) {
+            CatalogClass::IrLooser
+        } else if !resolution.cleared.is_empty() || !resolution.added.is_empty() {
+            CatalogClass::CatalogResolved
+        } else {
+            CatalogClass::Equal
+        };
+        for (reason, n) in &resolution.cleared {
+            *cleared_by_reason.entry((*reason).to_string()).or_default() += *n;
+        }
+        if catalog_class == CatalogClass::IrStricter {
+            stricter.push(format!(
+                "{}: legacy={} ir_no_catalog={} ir_with_catalog={}",
+                row.id,
+                legacy_display,
+                format!("{:?}", ir.decision_floor()),
+                format!("{catalog_floor:?}")
+            ));
+        }
+        if catalog_class == CatalogClass::IrLooser {
+            looser.push(format!(
+                "{}: sql={} legacy={} ir_with_catalog={} cleared={:?} added={:?}",
+                row.id,
+                row.sql,
+                legacy_display,
+                format!("{catalog_floor:?}"),
+                resolution.cleared,
+                resolution.added
+            ));
+        }
+        *counts.entry(catalog_class.label()).or_insert(0usize) += 1;
+        println!(
+            "CATALOG_ROW id={} | old={} | ir={} | ir_floor_with_catalog={catalog_display} | legacy_decision={legacy_display} | class8b1a={} | catalog_class={}{}",
+            row.id,
+            old_display,
+            ir_display,
+            class1a.label(),
+            catalog_class.label(),
+            if resolution.evidence.is_empty() {
+                String::new()
+            } else {
+                format!(" | evidence={}", resolution.evidence.join(";"))
+            }
+        );
+        if !notes1a.is_empty() {
+            println!("CATALOG_ROW id={} notes8b1a={}", row.id, notes1a.join(","));
+        }
+    }
+    println!("CATALOG_TABLE_END");
+
+    println!("CATALOG_SUMMARY_BEGIN");
+    for (label, count) in &counts {
+        println!("CATALOG_COUNT {label}={count}");
+    }
+    println!("CATALOG_COUNT ir_missing_total={}", missing.len());
+    println!("CATALOG_COUNT catalog_unavailable_total={unavailable}");
+    for (reason, count) in &cleared_by_reason {
+        println!("CATALOG_CLEARED {reason}={count}");
+    }
+    println!("CATALOG_COUNT ir_stricter_total={}", stricter.len());
+    for entry in &stricter {
+        println!("CATALOG_STRICTER {entry}");
+    }
+    println!("CATALOG_COUNT ir_looser_total={}", looser.len());
+    for entry in &looser {
+        println!("CATALOG_LOOSER {entry}");
+    }
+    println!("CATALOG_SUMMARY_END");
+
+    // The catalog path must never introduce an IR-missing row.
+    assert!(
+        missing.is_empty(),
+        "monotonicity violated with live catalog:\n{}",
+        missing.join("\n")
+    );
+    if std::env::var("AXIS_SHADOW_EXPECT_CATALOG_DOWN").is_ok() {
+        // Negative control 1 (full corpus): with the catalog connection cut,
+        // no unknown may clear and every catalog-dependent row must show
+        // CatalogUnavailable. The rows that never needed the catalog are
+        // exempt (they resolve without it).
+        assert!(
+            cleared_by_reason.is_empty(),
+            "catalog down run cleared unknowns: {cleared_by_reason:?}"
+        );
+        assert!(
+            unavailable > 0,
+            "catalog down run marked nothing unavailable"
+        );
+        println!("CATALOG_NEG mode=catalog_down unavailable={unavailable} cleared=0");
+        return;
+    }
+    // Every catalog-dependent golden/fixture row must have been resolvable;
+    // a fully unavailable catalog here means the cluster is not the fixture.
+    assert!(
+        unavailable == 0,
+        "live catalog run reported {unavailable} unavailable rows; fixture cluster misconfigured"
+    );
+}
+
+// Negative controls (section 7). Each is a separate ignored test so a
+// broken switch is reported as its own failure.
+#[test]
+#[ignore = "requires the temporary PG 18 catalog fixture cluster; CI has no PostgreSQL"]
+fn negative_control_missing_catalog_account_keeps_all_unknowns() {
+    use varux_db_guard::gate::pg_catalog::{CatalogConfig, CatalogResolver, PgIntrospectionClient};
+    // A socket path that cannot exist: the resolver must fail closed.
+    let client = Box::new(PgIntrospectionClient::new(
+        "host=/nonexistent-socket-dir dbname=none user=none connect_timeout=1".to_string(),
+    ));
+    let resolver = CatalogResolver::new(Some(client), CatalogConfig::default());
+    let sql = "UPDATE accounts SET status='x' WHERE id=1";
+    let ir = extract_effects(sql, "prod_main");
+    let resolution = resolver.resolve(sql, &ir);
+    assert!(resolution.catalog_failed);
+    assert_eq!(
+        resolution.effects.decision_floor(),
+        FloorDecision::RequireApproval,
+        "catalog failure must never relax toward Allow"
+    );
+    for reason in [
+        axis_contract::UnknownReason::ViewResolutionRequired,
+        axis_contract::UnknownReason::TriggerDependency,
+        axis_contract::UnknownReason::DependencyClosureNotQueried,
+        axis_contract::UnknownReason::CatalogUnavailable,
+    ] {
+        assert!(
+            resolution
+                .effects
+                .unknown()
+                .iter()
+                .any(|u| u.reason == reason),
+            "unknown {reason:?} was dropped by an unavailable catalog"
+        );
+    }
+    assert!(
+        resolution.cleared.is_empty(),
+        "nothing may clear without a catalog"
+    );
+}
+
+#[test]
+#[ignore = "requires the temporary PG 18 catalog fixture cluster; CI has no PostgreSQL"]
+fn negative_control_shadowing_switch_off_breaks_the_shadow_case() {
+    use varux_db_guard::gate::pg_catalog::{CatalogConfig, CatalogResolver, PgIntrospectionClient};
+    let (socket, db, user) = fixture_env();
+    let port = std::env::var("AXIS_PG_CATALOG_PORT").unwrap_or_else(|_| "5499".to_string());
+    let mut conninfo =
+        format!("host={socket} port={port} dbname={db} user={user} connect_timeout=2");
+    if let Ok(password) = std::env::var("AXIS_PG_CATALOG_PASSWORD") {
+        conninfo.push_str(&format!(" password={password}"));
+    }
+    let sql = "SELECT lower('x'::varchar)";
+    let ir = extract_effects(sql, "prod_main");
+
+    let on = CatalogResolver::new(
+        Some(Box::new(PgIntrospectionClient::new(conninfo.clone()))),
+        CatalogConfig::default(),
+    );
+    let resolution = on.resolve(sql, &ir);
+    assert!(resolution
+        .effects
+        .unknown()
+        .iter()
+        .any(|u| u.reason == axis_contract::UnknownReason::RoutineShadowing));
+
+    // Switch OFF: the very same statement must lose the shadowing unknown,
+    // proving the control is the thing doing the work.
+    let off = CatalogResolver::new(
+        Some(Box::new(PgIntrospectionClient::new(conninfo))),
+        CatalogConfig {
+            shadow_check: false,
+            ..Default::default()
+        },
+    );
+    let resolution_off = off.resolve(sql, &ir);
+    assert!(!resolution_off
+        .effects
+        .unknown()
+        .iter()
+        .any(|u| u.reason == axis_contract::UnknownReason::RoutineShadowing));
+}
+
+#[test]
+#[ignore = "requires the temporary PG 18 catalog fixture cluster; CI has no PostgreSQL"]
+fn negative_control_fk_closure_switch_off_breaks_cascade_case() {
+    use varux_db_guard::gate::pg_catalog::{CatalogConfig, CatalogResolver, PgIntrospectionClient};
+    let (socket, db, user) = fixture_env();
+    let port = std::env::var("AXIS_PG_CATALOG_PORT").unwrap_or_else(|_| "5499".to_string());
+    let mut conninfo =
+        format!("host={socket} port={port} dbname={db} user={user} connect_timeout=2");
+    if let Ok(password) = std::env::var("AXIS_PG_CATALOG_PASSWORD") {
+        conninfo.push_str(&format!(" password={password}"));
+    }
+    let sql = "DELETE FROM order_head WHERE id = 1";
+    let ir = extract_effects(sql, "prod_main");
+
+    let on = CatalogResolver::new(
+        Some(Box::new(PgIntrospectionClient::new(conninfo.clone()))),
+        CatalogConfig::default(),
+    );
+    let with_closure = on.resolve(sql, &ir);
+    let reached: Vec<String> = with_closure
+        .effects
+        .effects()
+        .iter()
+        .filter(|p| p.effect == Effect::Write)
+        .map(|p| p.target.name.clone().unwrap_or_default())
+        .collect();
+    assert!(
+        reached.contains(&"order_line".to_string()) && reached.contains(&"order_note".to_string()),
+        "FK closure missing with the switch on: {reached:?}"
+    );
+    assert!(with_closure
+        .effects
+        .unknown()
+        .iter()
+        .all(|u| u.reason != axis_contract::UnknownReason::DependencyClosureNotQueried));
+
+    // Switch OFF: the closure is unproven again, so the dependency unknown
+    // must come back and the child write pairs must disappear.
+    let off = CatalogResolver::new(
+        Some(Box::new(PgIntrospectionClient::new(conninfo))),
+        CatalogConfig {
+            fk_closure: false,
+            ..Default::default()
+        },
+    );
+    let without = off.resolve(sql, &ir);
+    let reached_off: Vec<String> = without
+        .effects
+        .effects()
+        .iter()
+        .filter(|p| p.effect == Effect::Write)
+        .map(|p| p.target.name.clone().unwrap_or_default())
+        .collect();
+    assert_eq!(reached_off, vec!["order_head".to_string()]);
+    assert!(without
+        .effects
+        .unknown()
+        .iter()
+        .any(|u| u.reason == axis_contract::UnknownReason::DependencyClosureNotQueried));
+}
+
+fn fixture_env() -> (String, String, String) {
+    (
+        std::env::var("AXIS_PG_CATALOG_SOCKET").expect("AXIS_PG_CATALOG_SOCKET"),
+        std::env::var("AXIS_PG_CATALOG_DB").expect("AXIS_PG_CATALOG_DB"),
+        std::env::var("AXIS_PG_CATALOG_USER").expect("AXIS_PG_CATALOG_USER"),
+    )
+}
