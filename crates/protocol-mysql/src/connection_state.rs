@@ -22,9 +22,8 @@ impl HandshakePermit {
     pub(crate) fn byte_len(&self) -> usize {
         self.bytes.len()
     }
-    pub(crate) fn wire_hash(&self) -> String {
-        use sha2::Digest;
-        format!("{:x}", sha2::Sha256::digest(&self.bytes))
+    pub(crate) fn wire_hash(&self, salt: &crate::digest::AuditDigestSalt) -> String {
+        salt.digest(&self.bytes)
     }
     pub(crate) fn into_bytes(self) -> Vec<u8> {
         self.bytes

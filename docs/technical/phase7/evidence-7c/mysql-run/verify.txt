@@ -1,0 +1,2 @@
+PASS wal=/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/docs/technical/phase7/evidence-7c/mysql-run/audit.wal verified_events=310 last_event_hash=1a84e6cdad6b574205224915ea4d1bc1dce059d05b63b479c560a4ae5d095730
+EXIT=0

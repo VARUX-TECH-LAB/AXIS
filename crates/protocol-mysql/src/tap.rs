@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
-use sha2::{Digest, Sha256};
+use axis_contract::masking::{MaskContext, SqlMasker};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::mpsc;
@@ -40,7 +40,7 @@ use crate::implicit_commit::{is_implicit_commit_statement, ImplicitCommitKind};
 use crate::observed_event::{build_observed_event_with_plugins, ObservedEvent};
 use crate::policy_bridge::{MysqlDecisionPhase, MysqlPolicyOptions, MysqlPolicyRuntime};
 use crate::prepared_enforce::{
-    admit_prepare, decide_execute_with_policy, evaluate_prepared_catalog, fingerprint_sql,
+    admit_prepare, decide_execute_with_policy, evaluate_prepared_catalog,
 };
 use crate::prepared_registry::PreparedRegistry;
 use crate::session::{charset_id_to_name, parse_handshake_response, MySqlSessionState};
@@ -48,7 +48,7 @@ use crate::tls_stream::ClientStream;
 use crate::upstream_channel::{
     CommandPermit, Handshake, RelayChannel, UpstreamChannel, UpstreamReadHalf,
 };
-use axis_policy::gate::{mint, mint_approved, mint_lifecycle};
+use axis_policy::gate::{mint, mint_lifecycle};
 
 // ---- Phase D pending session changes ----
 #[derive(Debug, Clone)]
@@ -173,8 +173,17 @@ pub struct TapConfig {
     /// Trusted in-process recipient for held approvals and secondary SQL evidence.
     pub approval_review_tx: Option<mpsc::Sender<ApprovalReview>>,
     /// Signed WAL transport installed by the hosting application.
+    pub audit_digest_salt: crate::digest::AuditDigestSalt,
     pub audit_sink: Option<Arc<dyn MysqlAuditSink>>,
     pub approval_writer: Option<Arc<crate::mysql_signed_audit::MysqlSignedAudit>>,
+}
+
+impl TapConfig {
+    fn audit_salt(&self) -> &crate::digest::AuditDigestSalt {
+        self.approval_writer
+            .as_ref()
+            .map_or(&self.audit_digest_salt, |writer| writer.digest_salt())
+    }
 }
 
 impl Default for TapConfig {
@@ -196,6 +205,7 @@ impl Default for TapConfig {
             tls: None,
             mysql_policy: MysqlPolicyRuntime::default(),
             approval_review_tx: None,
+            audit_digest_salt: Default::default(),
             audit_sink: None,
             approval_writer: None,
         }
@@ -703,12 +713,14 @@ async fn run_approval_hold(
                         close: true,
                     };
                 };
-                let request = ApprovalReview {
-                    payload: pending_payload,
-                    sql_evidence: sql_evidence.to_vec(),
-                    id: approval_id,
-                    gate: Arc::clone(&links.gate),
-                };
+                let request = ApprovalReview::new(
+                    pending_payload,
+                    sql_evidence.to_vec(),
+                    approval_id,
+                    Arc::clone(&links.gate),
+                    links.approval_writer.clone(),
+                    session_id.to_owned(),
+                );
                 if tx.try_send(request).is_err() {
                     links.gate.cancel(approval_id);
                     return HoldOutcome {
@@ -1345,6 +1357,8 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                 let mut should_forward: bool;
                 let mut synthesized_err: Option<Vec<u8>> = None;
                 let mut control_reason: Option<String> = None;
+                let mut statement_reason: Option<String> = None;
+                let mut statement_masked: Option<String> = None;
                 let mut event_override: Option<crate::connection_state::ConnectionEvent> = None;
                 // FAZ F (F1): when set, forward this rewritten client payload
                 // instead of the raw bytes (capability stripping).
@@ -1700,9 +1714,9 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                     statement_count: Some(
                                                         decision.statements.len(),
                                                     ),
-                                                    statement_digest: fingerprint_sql(
-                                                        &decision.sql,
-                                                    ),
+                                                    statement_digest: config
+                                                        .audit_salt()
+                                                        .digest(&buf[..consumed]),
                                                     active_database: session
                                                         .active_database
                                                         .clone(),
@@ -1749,13 +1763,19 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                     info!(
                                         target: "axis_mysql_policy_evidence",
                                         ir_version = axis_contract::IR_VERSION,
-                                        wire_hash = %format!("{:x}", Sha256::digest(&buf[..consumed])),
+                                        wire_hash = %config.audit_salt().digest(&buf[..consumed]),
                                         packet_decision = decision.decision.as_str(),
                                         packet_rule = %decision.matched_rule,
                                         statement_decisions = %serde_json::to_string(&decision.statement_decisions).expect("serialize statement decisions"),
                                         "mysql statement policy evidence",
                                     );
 
+                                    statement_reason =
+                                        Some(if decision.decision == Decision::RequireApproval {
+                                            "mysql.approval_not_granted".to_owned()
+                                        } else {
+                                            decision.reason_code.clone()
+                                        });
                                     match decision.decision {
                                         Decision::Allow | Decision::RequireApproval => {
                                             let pending_count = pending_queue.len();
@@ -1784,7 +1804,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                             {
                                                 pending_queue
                                                     .push_back(PendingKind::SqlMode(mode.clone()));
-                                                info!(sql_mode=%mode, "SET sql_mode queued pending");
+                                                info!("SET sql_mode queued pending");
                                             } else if let Some(ac) =
                                                 crate::session::parse_autocommit(&sql)
                                             {
@@ -1801,7 +1821,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                             tx_was_active: session
                                                                 .transaction_active,
                                                             statement_digest:
-                                                                fingerprint_sql(&sql),
+                                                                config.audit_salt().digest(&buf[..consumed]),
                                                         },
                                                     );
                                                     info!("SET autocommit=1 inside active tx: implicit commit boundary queued");
@@ -1828,7 +1848,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                             tx_was_active: session
                                                                 .transaction_active,
                                                             statement_digest:
-                                                                fingerprint_sql(&sql),
+                                                                config.audit_salt().digest(&buf[..consumed]),
                                                         },
                                                     );
                                                     info!("BEGIN inside active tx: implicit commit boundary queued (prior tx committed, new tx starts)");
@@ -1965,14 +1985,14 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                             emit_audit(
                                                                 lks,
                                                                 AuditEvent::IntrospectionFailClosedDeny {
-                                                                    statement_digest: fingerprint_sql(&sql),
+                                                                    statement_digest: config.audit_salt().digest(&buf[..consumed]),
                                                                     active_database: session
                                                                         .active_database
                                                                         .clone(),
                                                                 },
                                                             );
                                                             info!(
-                                                                sql = %sql,
+
                                                                 "PHASE E.2 (O9): introspection breaker open - write denied fail-closed (no hold, connection alive)"
                                                             );
                                                             let err_seq =
@@ -2022,7 +2042,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                                 pending_queue.push_back(PendingKind::ImplicitCommit {
                                                                     kind,
                                                                     tx_was_active: session.transaction_active,
-                                                                    statement_digest: fingerprint_sql(&sql),
+                                                                    statement_digest: config.audit_salt().digest(&buf[..consumed]),
                                                                 });
                                                             } else if decision.category == crate::classifier::MysqlCategory::Write {
                                                                 pending_queue.push_back(PendingKind::EngineTrack { tables });
@@ -2052,6 +2072,10 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                         policy_id,
                                                         ApprovalScope::QueryPacket,
                                                         lks.config.approval_timeout,
+                                                    )
+                                                    .with_digest_salt(
+                                                        &buf[..consumed],
+                                                        config.audit_salt(),
                                                     );
                                                     let hold = run_approval_hold(
                                                         lks,
@@ -2126,7 +2150,9 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                             },
                                                             detail: decision.reason_code.clone(),
                                                             statement_digest: Some(
-                                                                fingerprint_sql(&decision.sql),
+                                                                config
+                                                                    .audit_salt()
+                                                                    .digest(&buf[..consumed]),
                                                             ),
                                                             active_database: session
                                                                 .active_database
@@ -2138,7 +2164,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                     decision = "BLOCK",
                                                     category = "FILE_IO",
                                                     is_local = is_local,
-                                                    sql = %decision.sql,
+
                                                     "FAZ F: blocked FileIo/LOCAL INFILE upstream (COM_QUERY)"
                                                 );
                                             }
@@ -2176,7 +2202,9 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                 AuditEvent::EngineSafetyHardDeny {
                                                     kind: "unsupported_statement".to_string(),
                                                     statement_count: Some(1),
-                                                    statement_digest: fingerprint_sql(&dec.sql),
+                                                    statement_digest: config
+                                                        .audit_salt()
+                                                        .digest(&buf[..consumed]),
                                                     active_database: session
                                                         .active_database
                                                         .clone(),
@@ -2186,6 +2214,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                         dec.decision = Decision::Block;
                                         dec.reason_code = deny_reason.to_string();
                                     }
+                                    statement_reason = Some(dec.reason_code.clone());
                                     if dec.decision == Decision::Allow {
                                         prepare_admission =
                                             Some(crate::prepare_only::PrepareAdmission::admit(
@@ -2218,9 +2247,11 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                             "prepare denied: {}",
                                                             dec.reason_code
                                                         ),
-                                                        statement_digest: Some(fingerprint_sql(
-                                                            &dec.sql,
-                                                        )),
+                                                        statement_digest: Some(
+                                                            config
+                                                                .audit_salt()
+                                                                .digest(&buf[..consumed]),
+                                                        ),
                                                         active_database: session
                                                             .active_database
                                                             .clone(),
@@ -2230,7 +2261,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                             info!(
                                                 decision = "BLOCK",
                                                 category = "FILE_IO",
-                                                sql = %dec.sql,
+
                                                 "FAZ F: blocked FileIo/LOCAL INFILE at PREPARE (COM_QUERY dışı yol)"
                                             );
                                         }
@@ -2295,7 +2326,9 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                 AuditEvent::EngineSafetyHardDeny {
                                                     kind: "unsupported_statement".to_string(),
                                                     statement_count: Some(1),
-                                                    statement_digest: fingerprint_sql(&dec.sql),
+                                                    statement_digest: config
+                                                        .audit_salt()
+                                                        .digest(&buf[..consumed]),
                                                     active_database: session
                                                         .active_database
                                                         .clone(),
@@ -2326,6 +2359,18 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                             });
                                         }
                                     }
+                                    statement_reason =
+                                        Some(if dec.decision == Decision::RequireApproval {
+                                            "mysql.approval_not_granted".to_owned()
+                                        } else {
+                                            dec.reason_code.clone()
+                                        });
+                                    statement_masked = Some(
+                                        crate::masking::MYSQL_SQL_MASKER
+                                            .mask(&dec.sql, &MaskContext::default())
+                                            .as_str()
+                                            .to_owned(),
+                                    );
                                     match dec.decision {
                                         Decision::Allow => {
                                             should_forward = true;
@@ -2357,7 +2402,9 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                                 dec.reason_code
                                                             ),
                                                             statement_digest: Some(
-                                                                fingerprint_sql(&dec.sql),
+                                                                config
+                                                                    .audit_salt()
+                                                                    .digest(&buf[..consumed]),
                                                             ),
                                                             active_database: session
                                                                 .active_database
@@ -2368,7 +2415,6 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                 info!(
                                                     decision = "BLOCK",
                                                     category = "FILE_IO",
-                                                    sql = %dec.sql,
                                                     "FAZ F: blocked FileIo at EXECUTE"
                                                 );
                                             }
@@ -2390,6 +2436,10 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                                     )?,
                                                     ApprovalScope::Execute,
                                                     lks.config.approval_timeout,
+                                                )
+                                                .with_digest_salt(
+                                                    &buf[..consumed],
+                                                    config.audit_salt(),
                                                 );
                                                 let hold = run_approval_hold(
                                                     lks,
@@ -2748,6 +2798,53 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                     should_forward = true;
                 }
 
+                // This observation uses the bounded fail-open path. Its failure must
+                // never affect the ERR, forwarding decision or connection lifecycle.
+                if is_command_phase
+                    && !should_forward
+                    && matches!(
+                        recognized,
+                        Some(
+                            CommandCode::Query
+                                | CommandCode::StmtPrepare
+                                | CommandCode::StmtExecute
+                        )
+                    )
+                {
+                    let sql_masked = statement_masked.unwrap_or_else(|| {
+                        let sql = if matches!(
+                            recognized,
+                            Some(CommandCode::Query | CommandCode::StmtPrepare)
+                        ) {
+                            crate::charset::decode_sql_bytes(
+                                &packet.payload[1..],
+                                session.charset_client,
+                            )
+                            .ok()
+                        } else {
+                            None
+                        };
+                        crate::masking::MYSQL_SQL_MASKER
+                            .mask(sql.as_deref().unwrap_or(""), &MaskContext::default())
+                            .as_str()
+                            .to_owned()
+                    });
+                    emit_permit_decision(
+                        config,
+                        links,
+                        AuditEvent::StatementBlocked {
+                            session_id: gate_session_id.clone(),
+                            command: recognized.map_or("UNKNOWN", CommandCode::as_str).to_owned(),
+                            decision: "BLOCK".to_owned(),
+                            reason_code: statement_reason
+                                .unwrap_or_else(|| "mysql.command_denied".to_owned()),
+                            wire_hash: config.audit_salt().digest(&buf[..consumed]),
+                            sql_masked,
+                            active_database: session.active_database.clone(),
+                        },
+                    );
+                }
+
                 let mut control_event =
                     control_reason.map(|reason_code| AuditEvent::ControlCommandDecision {
                         session_id: Some(gate_session_id.clone()),
@@ -2790,7 +2887,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                             permit_seq: permit.seq(),
                             permit_class: "Handshake".into(),
                             command: "AUTH".into(),
-                            wire_hash: permit.wire_hash(),
+                            wire_hash: permit.wire_hash(config.audit_salt()),
                             decision_digest: None,
                         },
                     );
@@ -2920,7 +3017,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                     } else {
                         let bytes = buf[..consumed].to_vec();
                         byte_count = bytes.len() as u64;
-                        let wire_hash = format!("{:x}", Sha256::digest(&bytes));
+                        let wire_hash = config.audit_salt().digest(&bytes);
                         use crate::execution_gate::{classify, CommandClass};
                         let permit = match classify(recognized) {
                             CommandClass::Execution => {
@@ -2983,11 +3080,12 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                                             "approval receipt already consumed",
                                         )
                                     })?;
-                                    let minted = mint_approved(
+                                    let minted = axis_policy::gate::mint_approved_with_salt(
                                         d,
                                         receipt,
                                         bytes,
                                         upstream_writer.permits()?,
+                                        Some(config.audit_salt().bytes()),
                                     );
                                     if minted.is_ok() {
                                         approval.phase = "permit minted; execution not attempted";
@@ -3446,9 +3544,9 @@ async fn drain_server_buffer_active(ctx: DrainServerCtx<'_>) -> std::io::Result<
                                     entry.column_count = num_columns;
                                     entry.parameter_count = num_params;
                                     let _ = registry.insert_authorized(entry);
-                                    info!(stmt_id=%stmt_id, sql=%sql, "PREPARE registry inserted after upstream OK");
+                                    info!(stmt_id=%stmt_id, "PREPARE registry inserted after upstream OK");
                                 } else if is_err {
-                                    info!(sql=%sql, "PREPARE failed upstream, not inserted");
+                                    info!("PREPARE failed upstream, not inserted");
                                 } else {
                                     // Unexpected packet type for Prepare - shouldn't happen
                                     warn!(
@@ -3470,7 +3568,7 @@ async fn drain_server_buffer_active(ctx: DrainServerCtx<'_>) -> std::io::Result<
                                         }
                                         PendingKind::SqlMode(mode) => {
                                             session.apply_sql_mode_update(mode.clone());
-                                            info!(sql_mode=%mode, "sql_mode applied after upstream OK");
+                                            info!("sql_mode applied after upstream OK");
                                         }
                                         PendingKind::Autocommit(ac) => {
                                             session.apply_autocommit_update(ac);
@@ -3649,7 +3747,7 @@ async fn drain_server_buffer_active(ctx: DrainServerCtx<'_>) -> std::io::Result<
                                             info!("PHASE E3: implicit commit marker discarded (upstream ERR, no active tx -> boundary was a no-op, nothing ambiguous)");
                                         }
                                     } else {
-                                        info!(pending=?popped, "pending session change discarded due to upstream ERR (no state advance)");
+                                        info!("pending session change discarded due to upstream ERR (no state advance)");
                                         // For ResetConnection, ERR means no reset
                                         // For InitDb/Database, no scope change
                                     }

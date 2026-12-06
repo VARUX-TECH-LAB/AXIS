@@ -1,0 +1,3 @@
+== which digest construction matches each probe SQL exactly
+== offline dictionary attack on PIN query 'SELECT id FROM t7a WHERE id = <n>' n in 0..99999
+== offline confirmation of multi-statement literal

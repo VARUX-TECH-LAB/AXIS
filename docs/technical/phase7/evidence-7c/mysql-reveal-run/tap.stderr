@@ -1,0 +1,108 @@
+MYSQL_AUDIT_HEALTH {"lost_events":0,"critical_failures":0,"full_observations":0,"full_approvals":0,"writer_failures":0,"persisted_events":0,"persisted_gaps":0,"pending_gap":false}
+MYSQL-SIGNED-TAP listening on 127.0.0.1:3309 -> 127.0.0.1:3307
+2026-12-05T12:29:31.850799Z  INFO protocol_mysql::tap: MySQL tap listener started listen_addr=127.0.0.1:3309 upstream_addr=127.0.0.1:3307
+2026-12-05T12:29:31.865604Z  INFO protocol_mysql::tap: accepted client peer=127.0.0.1:49650
+2026-12-05T12:29:31.866178Z  INFO protocol_mysql::tap: building MySQL session links upstream=127.0.0.1:3307 engine_safety_enabled=true
+2026-12-05T12:29:31.866656Z  INFO protocol_mysql::tap: downstream greeting capability strip (upstream untouched) cleared=CLIENT_LOCAL_FILES
+2026-12-05T12:29:31.866703Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"SecurityBlocked","kind":"capability_stripped","detail":"downstream greeting cleared: CLIENT_LOCAL_FILES","statement_digest":null,"active_database":null}
+2026-12-05T12:29:31.866790Z  INFO protocol_mysql::tap: observed server_to_client event={"direction":"server_to_client","connection_phase":"TcpAccepted","sequence_id":0,"raw_command_byte":null,"recognized_command":null,"payload_len":74,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"is_continuation":false}
+2026-12-05T12:29:31.867015Z  INFO protocol_mysql::tap: handshake response parsed caps=3908109 charset=45 db=Some("testdb")
+2026-12-05T12:29:31.867055Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"PermitDecision","session_id":"59d61767-bb92-46f7-aada-d67cc0a52e46","permit_seq":1,"permit_class":"Handshake","command":"AUTH","wire_hash":"d5f3de488f51c3d2d8148c176af8f3282ce4bb7709ea19fc954103cb43f5f24e","decision_digest":null}
+2026-12-05T12:29:31.867100Z  INFO protocol_mysql::tap: observed client_to_server event={"direction":"client_to_server","connection_phase":"ServerHandshakeSent","sequence_id":1,"raw_command_byte":null,"recognized_command":null,"payload_len":158,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"factor_attempt_count":1,"auth_plugin_per_factor":["caching_sha2_password"],"is_continuation":false}
+2026-12-05T12:29:31.867204Z  INFO protocol_mysql::tap: observed server_to_client event={"direction":"server_to_client","connection_phase":"AuthInProgress","sequence_id":2,"raw_command_byte":null,"recognized_command":null,"payload_len":2,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"factor_attempt_count":1,"auth_plugin_per_factor":["caching_sha2_password"],"is_continuation":false}
+2026-12-05T12:29:31.867305Z  INFO protocol_mysql::tap: observed server_to_client event={"direction":"server_to_client","connection_phase":"AuthInProgress","sequence_id":3,"raw_command_byte":null,"recognized_command":null,"payload_len":7,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"factor_attempt_count":1,"auth_plugin_per_factor":["caching_sha2_password"],"is_continuation":false}
+2026-12-05T12:29:31.908499Z  INFO axis_mysql_policy_evidence: mysql statement policy evidence ir_version="2" wire_hash=98e890f68347f7e1c1e6fd3de7062eba0647b7598bbe031ebf961efddaee47f0 packet_decision="ALLOW" packet_rule=default.allow_session statement_decisions=[{"statement_index":0,"decision":"ALLOW","reason_code":"session_allowed","matched_rule":"default.allow_session","effects":{"effects":[{"target":{"kind":"session","db":null,"schema":null,"name":"utf8mb4"},"effect":"session_state"}],"unknown":[],"source":"parse_tree"}}]
+2026-12-05T12:29:31.908544Z  INFO protocol_mysql::tap: SET NAMES queued pending charset=utf8mb4 id=45
+2026-12-05T12:29:31.908575Z  INFO protocol_mysql::tap: observed client_to_server event={"direction":"client_to_server","connection_phase":"CommandReady","sequence_id":0,"raw_command_byte":3,"recognized_command":"COM_QUERY","payload_len":18,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"factor_attempt_count":1,"auth_plugin_per_factor":["caching_sha2_password"],"is_continuation":false}
+2026-12-05T12:29:31.908688Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"PermitDecision","session_id":"59d61767-bb92-46f7-aada-d67cc0a52e46","permit_seq":2,"permit_class":"Execution","command":"COM_QUERY","wire_hash":"98e890f68347f7e1c1e6fd3de7062eba0647b7598bbe031ebf961efddaee47f0","decision_digest":"f28379ee16c7b912c0b6197d4a28cf78691638acbcf5fa3e7461a926b80cd478"}
+2026-12-05T12:29:31.908747Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"PermitConsumed","session_id":"59d61767-bb92-46f7-aada-d67cc0a52e46","permit_seq":2,"command":"COM_QUERY","forwarded":true}
+2026-12-05T12:29:31.909068Z  INFO protocol_mysql::tap: charset applied after upstream OK charset=utf8mb4 id=45
+2026-12-05T12:29:31.909103Z  INFO protocol_mysql::tap: observed server_to_client event={"direction":"server_to_client","connection_phase":"CommandReady","sequence_id":1,"raw_command_byte":null,"recognized_command":null,"payload_len":7,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"is_continuation":false}
+2026-12-05T12:29:31.918527Z  INFO axis_mysql_policy_evidence: mysql statement policy evidence ir_version="2" wire_hash=bea427d8d380ad5f9c036ca5269b6817deaa49c4d84e35d10c51660849be5ab3 packet_decision="ALLOW" packet_rule=default.allow_read statement_decisions=[{"statement_index":0,"decision":"ALLOW","reason_code":"read_allowed","matched_rule":"default.allow_read","effects":{"effects":[{"target":{"kind":"table","db":"testdb","schema":null,"name":"t7a"},"effect":"read"}],"unknown":[],"source":"parse_tree"}}]
+2026-12-05T12:29:31.918662Z  INFO protocol_mysql::tap: observed client_to_server event={"direction":"client_to_server","connection_phase":"CommandReady","sequence_id":0,"raw_command_byte":3,"recognized_command":"COM_QUERY","payload_len":35,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"factor_attempt_count":1,"auth_plugin_per_factor":["caching_sha2_password"],"is_continuation":false}
+2026-12-05T12:29:31.918897Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"PermitDecision","session_id":"59d61767-bb92-46f7-aada-d67cc0a52e46","permit_seq":3,"permit_class":"Execution","command":"COM_QUERY","wire_hash":"bea427d8d380ad5f9c036ca5269b6817deaa49c4d84e35d10c51660849be5ab3","decision_digest":"d0c37082d2033785de7cc20f1405198ae65bf20931a72596ac06a080cb08c705"}
+2026-12-05T12:29:31.919006Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"PermitConsumed","session_id":"59d61767-bb92-46f7-aada-d67cc0a52e46","permit_seq":3,"command":"COM_QUERY","forwarded":true}
+2026-12-05T12:29:31.919876Z  INFO protocol_mysql::tap: observed server_to_client event={"direction":"server_to_client","connection_phase":"CommandReady","sequence_id":1,"raw_command_byte":null,"recognized_command":null,"payload_len":1,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"is_continuation":false}
+2026-12-05T12:29:31.920063Z  INFO protocol_mysql::tap: observed server_to_client event={"direction":"server_to_client","connection_phase":"CommandReady","sequence_id":2,"raw_command_byte":null,"recognized_command":null,"payload_len":38,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"is_continuation":false}
+2026-12-05T12:29:31.920172Z  INFO protocol_mysql::tap: observed server_to_client event={"direction":"server_to_client","connection_phase":"CommandReady","sequence_id":3,"raw_command_byte":null,"recognized_command":null,"payload_len":5,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"is_continuation":false}
+2026-12-05T12:29:31.920227Z  INFO protocol_mysql::tap: observed server_to_client event={"direction":"server_to_client","connection_phase":"CommandReady","sequence_id":4,"raw_command_byte":null,"recognized_command":null,"payload_len":5,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"is_continuation":false}
+2026-12-05T12:29:31.962239Z  INFO protocol_mysql::tap: observed client_to_server event={"direction":"client_to_server","connection_phase":"CommandReady","sequence_id":0,"raw_command_byte":1,"recognized_command":"COM_QUIT","payload_len":1,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"is_continuation":false}
+2026-12-05T12:29:31.962507Z  WARN protocol_mysql::tap: client buffer drain error error=client closed before dispatch
+2026-12-05T12:29:31.962569Z  INFO protocol_mysql::tap: E4: close requested (approval timeout) - terminating relay loop
+2026-12-05T12:29:31.963265Z  INFO protocol_mysql::tap: accepted client peer=127.0.0.1:49654
+2026-12-05T12:29:31.963640Z  INFO protocol_mysql::tap: building MySQL session links upstream=127.0.0.1:3307 engine_safety_enabled=true
+2026-12-05T12:29:31.963802Z  INFO protocol_mysql::tap: downstream greeting capability strip (upstream untouched) cleared=CLIENT_LOCAL_FILES
+2026-12-05T12:29:31.963840Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"SecurityBlocked","kind":"capability_stripped","detail":"downstream greeting cleared: CLIENT_LOCAL_FILES","statement_digest":null,"active_database":null}
+2026-12-05T12:29:31.963899Z  INFO protocol_mysql::tap: observed server_to_client event={"direction":"server_to_client","connection_phase":"TcpAccepted","sequence_id":0,"raw_command_byte":null,"recognized_command":null,"payload_len":74,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"is_continuation":false}
+2026-12-05T12:29:31.964265Z  INFO protocol_mysql::tap: handshake response parsed caps=3908109 charset=45 db=Some("testdb")
+2026-12-05T12:29:31.964347Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"PermitDecision","session_id":"3f3e7624-ad8b-4553-b8bd-1ebcb5482be9","permit_seq":1,"permit_class":"Handshake","command":"AUTH","wire_hash":"dedd3bcf5ac821b6928494c6320a9689847cf4951fb44ea0d434d10a6eb2a33f","decision_digest":null}
+2026-12-05T12:29:31.964422Z  INFO protocol_mysql::tap: observed client_to_server event={"direction":"client_to_server","connection_phase":"ServerHandshakeSent","sequence_id":1,"raw_command_byte":null,"recognized_command":null,"payload_len":158,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"factor_attempt_count":1,"auth_plugin_per_factor":["caching_sha2_password"],"is_continuation":false}
+2026-12-05T12:29:31.964960Z  INFO protocol_mysql::tap: observed server_to_client event={"direction":"server_to_client","connection_phase":"AuthInProgress","sequence_id":2,"raw_command_byte":null,"recognized_command":null,"payload_len":2,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"factor_attempt_count":1,"auth_plugin_per_factor":["caching_sha2_password"],"is_continuation":false}
+2026-12-05T12:29:31.965040Z  INFO protocol_mysql::tap: observed server_to_client event={"direction":"server_to_client","connection_phase":"AuthInProgress","sequence_id":3,"raw_command_byte":null,"recognized_command":null,"payload_len":7,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"factor_attempt_count":1,"auth_plugin_per_factor":["caching_sha2_password"],"is_continuation":false}
+2026-12-05T12:29:32.006049Z  INFO axis_mysql_policy_evidence: mysql statement policy evidence ir_version="2" wire_hash=98e890f68347f7e1c1e6fd3de7062eba0647b7598bbe031ebf961efddaee47f0 packet_decision="ALLOW" packet_rule=default.allow_session statement_decisions=[{"statement_index":0,"decision":"ALLOW","reason_code":"session_allowed","matched_rule":"default.allow_session","effects":{"effects":[{"target":{"kind":"session","db":null,"schema":null,"name":"utf8mb4"},"effect":"session_state"}],"unknown":[],"source":"parse_tree"}}]
+2026-12-05T12:29:32.006104Z  INFO protocol_mysql::tap: SET NAMES queued pending charset=utf8mb4 id=45
+2026-12-05T12:29:32.006147Z  INFO protocol_mysql::tap: observed client_to_server event={"direction":"client_to_server","connection_phase":"CommandReady","sequence_id":0,"raw_command_byte":3,"recognized_command":"COM_QUERY","payload_len":18,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"factor_attempt_count":1,"auth_plugin_per_factor":["caching_sha2_password"],"is_continuation":false}
+2026-12-05T12:29:32.006320Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"PermitDecision","session_id":"3f3e7624-ad8b-4553-b8bd-1ebcb5482be9","permit_seq":2,"permit_class":"Execution","command":"COM_QUERY","wire_hash":"98e890f68347f7e1c1e6fd3de7062eba0647b7598bbe031ebf961efddaee47f0","decision_digest":"f28379ee16c7b912c0b6197d4a28cf78691638acbcf5fa3e7461a926b80cd478"}
+2026-12-05T12:29:32.006447Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"PermitConsumed","session_id":"3f3e7624-ad8b-4553-b8bd-1ebcb5482be9","permit_seq":2,"command":"COM_QUERY","forwarded":true}
+2026-12-05T12:29:32.006688Z  INFO protocol_mysql::tap: charset applied after upstream OK charset=utf8mb4 id=45
+2026-12-05T12:29:32.006717Z  INFO protocol_mysql::tap: observed server_to_client event={"direction":"server_to_client","connection_phase":"CommandReady","sequence_id":1,"raw_command_byte":null,"recognized_command":null,"payload_len":7,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"is_continuation":false}
+2026-12-05T12:29:32.007443Z  INFO axis_mysql_policy_evidence: mysql statement policy evidence ir_version="2" wire_hash=8b4d6aaa41ee495e418dacb4e1243c7d7fb217d336f7f0a94aa13b977bd916c4 packet_decision="REQUIRE_APPROVAL" packet_rule=default.ddl_approval statement_decisions=[{"statement_index":0,"decision":"REQUIRE_APPROVAL","reason_code":"ddl_requires_approval","matched_rule":"default.ddl_approval","effects":{"effects":[{"target":{"kind":"table","db":"testdb","schema":null,"name":"reveal7c"},"effect":"ddl"}],"unknown":[],"source":"parse_tree"}}]
+2026-12-05T12:29:32.011541Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"EngineResolved","schema":"testdb","table":"reveal7c","engine":null,"category":"unknown","source":"introspection","elapsed_ms":3}
+2026-12-05T12:29:32.011644Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"EngineCacheInvalidated","schema":"testdb","table":"reveal7c"}
+2026-12-05T12:29:32.011662Z  INFO protocol_mysql::tap: PHASE E1(c): engine cache invalidated by DDL before forward db=testdb table=reveal7c
+2026-12-05T12:29:32.011813Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"ApprovalRequested","approval_id":1,"reason_code":"engine.unknown_engine_write","statement_digest":"8b4d6aaa41ee495e418dacb4e1243c7d7fb217d336f7f0a94aa13b977bd916c4","active_database":"testdb","transaction_active":false}
+Effects
+[
+  {
+    "statement_index": 0,
+    "target": {
+      "kind": "table",
+      "db": "testdb",
+      "schema": null,
+      "name": "reveal7c"
+    },
+    "effect": "ddl",
+    "source": "parse_tree"
+  }
+]
+Unknown effects
+[]
+SQL evidence
+[
+  "create table reveal7c (secret varchar(?) default ?, id int default ?)"
+]
+Identity proof audience: ed245997-9d72-4785-af37-cd5133d41353
+Enter action (approve/reject/reveal), operator identity, then a fresh identity proof JWT on separate lines.
+SQL (audited reveal)
+[
+  "CREATE TABLE reveal7c (secret VARCHAR(50) DEFAULT 'LEAK_REVEAL_7C', id INT DEFAULT 4711)"
+]
+Effects
+[
+  {
+    "statement_index": 0,
+    "target": {
+      "kind": "table",
+      "db": "testdb",
+      "schema": null,
+      "name": "reveal7c"
+    },
+    "effect": "ddl",
+    "source": "parse_tree"
+  }
+]
+Unknown effects
+[]
+SQL evidence
+[
+  "create table reveal7c (secret varchar(?) default ?, id int default ?)"
+]
+Identity proof audience: ed245997-9d72-4785-af37-cd5133d41353
+Enter action (approve/reject/reveal), operator identity, then a fresh identity proof JWT on separate lines.
+2026-12-05T12:29:32.058242Z  INFO protocol_mysql::tap: observed client_to_server event={"direction":"client_to_server","connection_phase":"CommandReady","sequence_id":0,"raw_command_byte":3,"recognized_command":"COM_QUERY","payload_len":89,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"factor_attempt_count":1,"auth_plugin_per_factor":["caching_sha2_password"],"is_continuation":false}
+2026-12-05T12:29:32.061753Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"PermitDecision","session_id":"3f3e7624-ad8b-4553-b8bd-1ebcb5482be9","permit_seq":3,"permit_class":"Execution","command":"COM_QUERY","wire_hash":"8b4d6aaa41ee495e418dacb4e1243c7d7fb217d336f7f0a94aa13b977bd916c4","decision_digest":"e0eb5c1a83dfebf5411d83dd9683a5fefacebfd734973722ab153b80851fe2af"}
+2026-12-05T12:29:32.061834Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"PermitConsumed","session_id":"3f3e7624-ad8b-4553-b8bd-1ebcb5482be9","permit_seq":3,"command":"COM_QUERY","forwarded":true}
+2026-12-05T12:29:32.067621Z  INFO protocol_mysql::tap: observed server_to_client event={"direction":"server_to_client","connection_phase":"CommandReady","sequence_id":1,"raw_command_byte":null,"recognized_command":null,"payload_len":7,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"is_continuation":false}
+2026-12-05T12:29:32.067988Z  INFO protocol_mysql::tap: observed client_to_server event={"direction":"client_to_server","connection_phase":"CommandReady","sequence_id":0,"raw_command_byte":1,"recognized_command":"COM_QUIT","payload_len":1,"payload_len_raw":null,"phase_violation":false,"unknown_command":false,"is_continuation":false}
+2026-12-05T12:29:32.068057Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"ControlCommandDecision","session_id":"3f3e7624-ad8b-4553-b8bd-1ebcb5482be9","permit_seq":4,"permit_class":"Lifecycle","wire_hash":"98d4ef2a9c35b0e1bbf7d22c83a5c0f118b4dad052405233fe333b43b039c2f0","command":"COM_QUIT","decision":"ALLOW","reason_code":"mysql.quit","active_database":"testdb"}
+2026-12-05T12:29:32.068098Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"PermitConsumed","session_id":"3f3e7624-ad8b-4553-b8bd-1ebcb5482be9","permit_seq":4,"command":"COM_QUIT","forwarded":true}

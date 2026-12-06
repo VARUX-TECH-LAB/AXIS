@@ -1,0 +1,681 @@
+warning: unused import: `protocol_mysql::session::CLIENT_LOCAL_FILES`
+  --> crates/protocol-mysql/tests/phase_h_tls.rs:35:5
+   |
+35 | use protocol_mysql::session::CLIENT_LOCAL_FILES;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `dir`, `sni_cert`, `sni_key`, `client_cert`, and `client_key` are never read
+  --> crates/protocol-mysql/tests/common/mod.rs:19:9
+   |
+18 | pub struct TestPki {
+   |            ------- fields in this struct
+19 |     pub dir: PathBuf,
+   |         ^^^
+...
+23 |     pub sni_cert: PathBuf,
+   |         ^^^^^^^^
+24 |     pub sni_key: PathBuf,
+   |         ^^^^^^^
+25 |     pub client_cert: PathBuf,
+   |         ^^^^^^^^^^^
+26 |     pub client_key: PathBuf,
+   |         ^^^^^^^^^^
+   |
+   = note: `TestPki` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/phase_d_closing.rs:412:14
+    |
+412 |     let (tx, mut rx) = mpsc::channel(4096);
+    |              ----^^
+    |              |
+    |              help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `rx`
+   --> crates/protocol-mysql/tests/phase_d_closing.rs:412:14
+    |
+412 |     let (tx, mut rx) = mpsc::channel(4096);
+    |              ^^^^^^ help: if this is intentional, prefix it with an underscore: `_rx`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: named argument `port` is not used by name
+   --> crates/protocol-mysql/tests/phase_g1_fixes.rs:760:9
+    |
+756 |     print("PY NOTE: connected (mock completed auth?) secure={}", conn._secure, flush=True)
+    |                                                             -- this formatting argument uses named argument `port` by position
+...
+760 |         port = tap_addr.port()
+    |         ^^^^ this named argument is referred to by position in formatting string
+    |
+    = note: `#[warn(named_arguments_used_positionally)]` on by default
+help: use the named argument by name to avoid ambiguity
+    |
+756 |     print("PY NOTE: connected (mock completed auth?) secure={port}", conn._secure, flush=True)
+    |                                                              ++++
+
+warning: `protocol-mysql` (test "phase_h_tls") generated 2 warnings (run `cargo fix --test "phase_h_tls" -p protocol-mysql` to apply 1 suggestion)
+warning: `protocol-mysql` (test "phase_d_closing") generated 2 warnings (run `cargo fix --test "phase_d_closing" -p protocol-mysql` to apply 2 suggestions)
+warning: `protocol-mysql` (test "phase_g1_fixes") generated 1 warning
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/prepared_lifecycle.rs:411:9
+    |
+411 |     let mut entry = PreparedStatementEntry {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Value`
+ --> crates/protocol-mysql/tests/prepared_e2e.rs:7:30
+  |
+7 | use mysql_async::{Pool, Row, Value};
+  |                              ^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `protocol_mysql::framing::encode_packet`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:156:13
+    |
+156 |         use protocol_mysql::framing::encode_packet;
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `AsyncReadExt` and `AsyncWriteExt`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:157:25
+    |
+157 |         use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    |                         ^^^^^^^^^^^^  ^^^^^^^^^^^^^
+
+warning: unused import: `protocol_mysql::framing::encode_packet`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:352:9
+    |
+352 |     use protocol_mysql::framing::encode_packet;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `AsyncWriteExt`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:353:35
+    |
+353 |     use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    |                                   ^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:152:13
+    |
+152 |         let mut conn = pool.get_conn().await.unwrap();
+    |             ----^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:159:13
+    |
+159 |         let mut raw = TcpStream::connect(tap_addr).await.unwrap();
+    |             ----^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: unused variable: `raw`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:159:13
+    |
+159 |         let mut raw = TcpStream::connect(tap_addr).await.unwrap();
+    |             ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_raw`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:202:13
+    |
+202 |         let mut conn = pool.get_conn().await.unwrap();
+    |             ----^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: unused variable: `e`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:258:9
+    |
+258 |     let e = reg.get_mut(99).unwrap();
+    |         ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+warning: unused variable: `tap_addr`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:376:9
+    |
+376 |     let tap_addr = tap_listener.local_addr().unwrap();
+    |         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_tap_addr`
+
+warning: `protocol-mysql` (test "prepared_lifecycle") generated 1 warning (run `cargo fix --test "prepared_lifecycle" -p protocol-mysql` to apply 1 suggestion)
+warning: `protocol-mysql` (test "prepared_e2e") generated 11 warnings (run `cargo fix --test "prepared_e2e" -p protocol-mysql` to apply 11 suggestions)
+warning: fields `client_cert`, `client_key`, `client_untrusted_cert`, and `client_untrusted_key` are never read
+  --> crates/protocol-mysql/src/test_pki.rs:24:9
+   |
+17 | pub struct TestPki {
+   |            ------- fields in this struct
+...
+24 |     pub client_cert: PathBuf,
+   |         ^^^^^^^^^^^
+25 |     pub client_key: PathBuf,
+   |         ^^^^^^^^^^
+26 |     /// Client leaf signed by a DIFFERENT (untrusted) CA - mTLS reject case.
+27 |     pub client_untrusted_cert: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+28 |     pub client_untrusted_key: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `protocol_mysql::observed_event::ObservedEvent`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:18:5
+   |
+18 | use protocol_mysql::observed_event::ObservedEvent;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> crates/protocol-mysql/tests/framing_vectors.rs:32:9
+   |
+32 |     let mut consumed_total = 0;
+   |         ----^^^^^^^^^^^^^^
+   |         |
+   |         help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> crates/protocol-mysql/tests/framing_vectors.rs:33:9
+   |
+33 |     let mut result: Option<MySqlPacket> = None;
+   |         ----^^^^^^
+   |         |
+   |         help: remove this `mut`
+
+warning: unused variable: `consumed_total`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:32:9
+   |
+32 |     let mut consumed_total = 0;
+   |         ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_consumed_total`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `result`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:33:9
+   |
+33 |     let mut result: Option<MySqlPacket> = None;
+   |         ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_result`
+
+warning: variable does not need to be mutable
+  --> crates/protocol-mysql/tests/framing_vectors.rs:60:9
+   |
+60 |     let mut decoder = FrameDecoder::new(MAX_PAYLOAD_PER_PACKET);
+   |         ----^^^^^^^
+   |         |
+   |         help: remove this `mut`
+
+warning: unused variable: `decoder`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:60:9
+   |
+60 |     let mut decoder = FrameDecoder::new(MAX_PAYLOAD_PER_PACKET);
+   |         ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_decoder`
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/framing_vectors.rs:102:9
+    |
+102 |     let mut buf = header_claim_50.clone();
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/framing_vectors.rs:119:9
+    |
+119 |     let mut buf2 = large_header.clone();
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: `protocol-mysql` (lib test) generated 1 warning
+warning: `protocol-mysql` (test "framing_vectors") generated 9 warnings (run `cargo fix --test "framing_vectors" -p protocol-mysql` to apply 9 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.44s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/axis-audit/94df8a3b4c4751c2/out/axis_audit-94df8a3b4c4751c2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/receipt_ui.rs (target/debug/build/axis-audit/229bd5d1126f4d92/out/receipt_ui-229bd5d1126f4d92)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/axis-contract/3c8ed81c66af69ed/out/axis_contract-3c8ed81c66af69ed)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/axis-identity/66be87ace1e09348/out/axis_identity-66be87ace1e09348)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/axis-policy/11c460d8e23a7b1a/out/axis_policy-11c460d8e23a7b1a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+
+     Running tests/gate.rs (target/debug/build/axis-policy/8df959cb0796be3e/out/gate-8df959cb0796be3e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/gate_ui.rs (target/debug/build/axis-policy/65931eba921f4b23/out/gate_ui-65931eba921f4b23)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/phase5a3_identity.rs (target/debug/build/axis-policy/b72c8b87736ca0e3/out/phase5a3_identity-b72c8b87736ca0e3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/protocol-mysql/523dc58b5693de29/out/protocol_mysql-523dc58b5693de29)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 180 filtered out; finished in 0.00s
+
+     Running unittests src/bin/mysql-generate-golden-corpus.rs (target/debug/build/protocol-mysql/315d1f2980a531cb/out/mysql_generate_golden_corpus-315d1f2980a531cb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/approval_receipt_boundary.rs (target/debug/build/protocol-mysql/e73db79185cf18e4/out/approval_receipt_boundary-e73db79185cf18e4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/axis_contract.rs (target/debug/build/protocol-mysql/9efbac77179c7978/out/axis_contract-9efbac77179c7978)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/byte_conservation.rs (target/debug/build/protocol-mysql/09364e50e76f0743/out/byte_conservation-09364e50e76f0743)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/e2e_mysql_tap.rs (target/debug/build/protocol-mysql/8c0b4b4c312aaec4/out/e2e_mysql_tap-8c0b4b4c312aaec4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/execution_evidence.rs (target/debug/build/protocol-mysql/124cd06b04a189a7/out/execution_evidence-124cd06b04a189a7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/framing_vectors.rs (target/debug/build/protocol-mysql/eac90bf19f395657/out/framing_vectors-eac90bf19f395657)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests/gate_ui.rs (target/debug/build/protocol-mysql/dd6efc41d341da8b/out/gate_ui-dd6efc41d341da8b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/golden_decision_corpus.rs (target/debug/build/protocol-mysql/73251fd6496a7753/out/golden_decision_corpus-73251fd6496a7753)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/masking_conformance_mysql.rs (target/debug/build/protocol-mysql/ba9a9ed5aa8a3c8c/out/masking_conformance_mysql-ba9a9ed5aa8a3c8c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/part1_factor_gate.rs (target/debug/build/protocol-mysql/8be8625520e6f8f5/out/part1_factor_gate-8be8625520e6f8f5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/part2_com_query.rs (target/debug/build/protocol-mysql/e114598a2c162a07/out/part2_com_query-e114598a2c162a07)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/phase5a1_catalog.rs (target/debug/build/protocol-mysql/b6d1275e1e1d1ac5/out/phase5a1_catalog-b6d1275e1e1d1ac5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/phase5a2_catalog.rs (target/debug/build/protocol-mysql/3d17b796b43928cd/out/phase5a2_catalog-3d17b796b43928cd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/phase5a3_explain.rs (target/debug/build/protocol-mysql/864d01e410b3584a/out/phase5a3_explain-864d01e410b3584a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/phase5a3_functions.rs (target/debug/build/protocol-mysql/94459141281d0709/out/phase5a3_functions-94459141281d0709)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+     Running tests/phase5a_effects.rs (target/debug/build/protocol-mysql/79eaff426e35d2d5/out/phase5a_effects-79eaff426e35d2d5)
+
+running 1 test
+R4 masked_DTO=Effects
+[
+  {
+    "statement_index": 0,
+    "target": {
+      "kind": "relation",
+      "db": "testdb",
+      "schema": null,
+      "name": "maas"
+    },
+    "effect": "read",
+    "source": "parse_tree"
+  },
+  {
+    "statement_index": 0,
+    "target": {
+      "kind": "relation",
+      "db": "testdb",
+      "schema": null,
+      "name": "rapor"
+    },
+    "effect": "write",
+    "source": "parse_tree"
+  }
+]
+Unknown effects
+[
+  {
+    "statement_index": 0,
+    "reason": "trigger_dependency",
+    "severity": "approval"
+  },
+  {
+    "statement_index": 0,
+    "reason": "view_resolution_required",
+    "severity": "approval"
+  },
+  {
+    "statement_index": 0,
+    "reason": "dependency_closure_not_queried",
+    "severity": "approval"
+  }
+]
+SQL evidence
+[
+  "insert into rapor select * from maas where secret = ? and id = ?"
+]
+R4 wrong_token=denied wrong_audience=denied wrong_identity=denied wal_fault=no_reveal resolved=no_reveal durable_reveal=true signed_events=15 tracing_marker_count=0
+test phase7c_masked_review_requires_identity_and_durable_reveal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.23s
+
+     Running tests/phase6_control_commands.rs (target/debug/build/protocol-mysql/88fcb01b002ec193/out/phase6_control_commands-88fcb01b002ec193)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/phase_d_closing.rs (target/debug/build/protocol-mysql/66ca472e92e3789a/out/phase_d_closing-66ca472e92e3789a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/phase_d_session.rs (target/debug/build/protocol-mysql/75e5c295c1158251/out/phase_d_session-75e5c295c1158251)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/phase_e_e2e.rs (target/debug/build/protocol-mysql/ff1b583439013965/out/phase_e_e2e-ff1b583439013965)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.00s
+
+     Running tests/phase_e_engine.rs (target/debug/build/protocol-mysql/cc567ed61528d871/out/phase_e_engine-cc567ed61528d871)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/phase_f_hardening.rs (target/debug/build/protocol-mysql/abf7860e95f8f39f/out/phase_f_hardening-abf7860e95f8f39f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+     Running tests/phase_g1_fixes.rs (target/debug/build/protocol-mysql/6c6d593ead889474/out/phase_g1_fixes-6c6d593ead889474)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests/phase_g_compat.rs (target/debug/build/protocol-mysql/2fdd8301598e1423/out/phase_g_compat-2fdd8301598e1423)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+     Running tests/phase_h_tls.rs (target/debug/build/protocol-mysql/14900de9a16f3d3f/out/phase_h_tls-14900de9a16f3d3f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/prepared_e2e.rs (target/debug/build/protocol-mysql/9c46d537a7db4812/out/prepared_e2e-9c46d537a7db4812)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/prepared_lifecycle.rs (target/debug/build/protocol-mysql/d44a082c12a73b90/out/prepared_lifecycle-d44a082c12a73b90)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+     Running tests/prepared_mutation.rs (target/debug/build/protocol-mysql/82503d258ffd8f4e/out/prepared_mutation-82503d258ffd8f4e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/run_boundaries.rs (target/debug/build/protocol-mysql/15b500fa9da968ea/out/run_boundaries-15b500fa9da968ea)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/varux-db-guard/04c9d1fb4177e79c/out/varux_db_guard-04c9d1fb4177e79c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 421 filtered out; finished in 0.00s
+
+     Running unittests src/bin/axis-audit-verify.rs (target/debug/build/varux-db-guard/424ade1742fcc248/out/axis_audit_verify-424ade1742fcc248)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/axis-evidence-export.rs (target/debug/build/varux-db-guard/23d6c584a2823afa/out/axis_evidence_export-23d6c584a2823afa)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/axis-evidence-keygen.rs (target/debug/build/varux-db-guard/d7b82080d3c3e036/out/axis_evidence_keygen-d7b82080d3c3e036)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/axis-generate-golden-pg.rs (target/debug/build/varux-db-guard/1359eeb500fab708/out/axis_generate_golden_pg-1359eeb500fab708)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/axis-generate-pg-hba.rs (target/debug/build/varux-db-guard/6d845b3dc72fafa1/out/axis_generate_pg_hba-6d845b3dc72fafa1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/axis-mysql-tap.rs (target/debug/build/varux-db-guard/dd759210a742bf97/out/axis_mysql_tap-dd759210a742bf97)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running unittests src/bin/axis-phase1-policy-report.rs (target/debug/build/varux-db-guard/4390eec74691b7e2/out/axis_phase1_policy_report-4390eec74691b7e2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/varux-db-guard/309535dec4e7dc13/out/varux_db_guard-309535dec4e7dc13)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/approval_receipt.rs (target/debug/build/varux-db-guard/f0bb27a891decc48/out/approval_receipt-f0bb27a891decc48)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/audit_historical_fixture.rs (target/debug/build/varux-db-guard/b954d4a31d6b7504/out/audit_historical_fixture-b954d4a31d6b7504)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/audit_serde_fixture.rs (target/debug/build/varux-db-guard/6bd97d3bf0dee314/out/audit_serde_fixture-6bd97d3bf0dee314)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/audit_signing.rs (target/debug/build/varux-db-guard/f5ba7643f273b7b4/out/audit_signing-f5ba7643f273b7b4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/axis_contract.rs (target/debug/build/varux-db-guard/34a93b2e844c53ab/out/axis_contract-34a93b2e844c53ab)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/checkpoints.rs (target/debug/build/varux-db-guard/dcab19c2efac635b/out/checkpoints-dcab19c2efac635b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/evasion_corpus.rs (target/debug/build/varux-db-guard/a05412c0524311cd/out/evasion_corpus-a05412c0524311cd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/golden_decision_corpus.rs (target/debug/build/varux-db-guard/cc29752de0918388/out/golden_decision_corpus-cc29752de0918388)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/masking_boundary.rs (target/debug/build/varux-db-guard/7e9ee2dec17cb731/out/masking_boundary-7e9ee2dec17cb731)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/masking_conformance_pg.rs (target/debug/build/varux-db-guard/0d2eeb7015d50a37/out/masking_conformance_pg-0d2eeb7015d50a37)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/mtls.rs (target/debug/build/varux-db-guard/79540fb5a883bf88/out/mtls-79540fb5a883bf88)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+     Running tests/mysql_engine_safety_startup.rs (target/debug/build/varux-db-guard/d23d366b31447f64/out/mysql_engine_safety_startup-d23d366b31447f64)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/mysql_evidence_transport.rs (target/debug/build/varux-db-guard/794656d16576659a/out/mysql_evidence_transport-794656d16576659a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/pg_hba_drift_audit.rs (target/debug/build/varux-db-guard/451db61e0eb5eb26/out/pg_hba_drift_audit-451db61e0eb5eb26)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/phase5a_pg_ir.rs (target/debug/build/varux-db-guard/6c72170ddc992b3a/out/phase5a_pg_ir-6c72170ddc992b3a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/policy_registry.rs (target/debug/build/varux-db-guard/f4b91aa6f66e6fb5/out/policy_registry-f4b91aa6f66e6fb5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+EXIT=0

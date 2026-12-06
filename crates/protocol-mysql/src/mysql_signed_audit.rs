@@ -167,6 +167,7 @@ pub struct MysqlSignedAudit {
     template: AuditEvent,
     confirmation_timeout: Duration,
     run_id: String,
+    digest_salt: crate::digest::AuditDigestSalt,
 }
 
 impl std::fmt::Debug for MysqlSignedAudit {
@@ -192,7 +193,8 @@ impl MysqlSignedAudit {
         let worker_state = state.clone();
         let mut worker_template = template.clone();
         let run_id = uuid::Uuid::new_v4().to_string();
-        worker_template.payload = serde_json::json!({"run_id": run_id});
+        let digest_salt = crate::digest::AuditDigestSalt::default();
+        worker_template.payload = serde_json::json!({"run_id": run_id, "mysql_digest_salt": digest_salt.hex(), "mysql_digest_algorithm": "sha256(salt||bytes)"});
         let worker_run_id = run_id.clone();
         std::thread::spawn(move || loop {
             match rx.recv_timeout(Duration::from_millis(100)) {
@@ -332,6 +334,7 @@ impl MysqlSignedAudit {
             template,
             confirmation_timeout,
             run_id,
+            digest_salt,
         })
     }
 
@@ -434,6 +437,10 @@ impl MysqlSignedAudit {
         self.state
             .approval_delay_ms
             .store(millis, Ordering::Release);
+    }
+
+    pub fn digest_salt(&self) -> &crate::digest::AuditDigestSalt {
+        &self.digest_salt
     }
 
     pub fn run_id(&self) -> &str {
@@ -662,6 +669,7 @@ mod receipt_channel_tests {
                 template,
                 confirmation_timeout: Duration::from_millis(10),
                 run_id: "unserviced-run".into(),
+                digest_salt: Default::default(),
             },
             rx,
         )
@@ -674,6 +682,28 @@ mod receipt_channel_tests {
             evidence: None,
         }
     }
+    #[test]
+    fn block_observation_queue_loss_is_noncritical() {
+        let (audit, _rx) = unserviced();
+        let blocked = || {
+            MysqlAuditRecord::Protocol(MysqlEvent::StatementBlocked {
+                session_id: "test".into(),
+                command: "COM_QUERY".into(),
+                decision: "BLOCK".into(),
+                reason_code: "default.block_write".into(),
+                wire_hash: "a".repeat(64),
+                sql_masked: "insert into t values ( ? )".into(),
+                active_database: None,
+            })
+        };
+        assert!(audit.observe(blocked()).is_ok());
+        assert!(audit.observe(blocked()).is_err());
+        assert_eq!(audit.snapshot().lost_events, 1);
+        assert_eq!(audit.snapshot().full_observations, 1);
+        assert_eq!(audit.snapshot().critical_failures, 0);
+        println!("R3 queue_full lost_events=1 full_observations=1 critical_failures=0");
+    }
+
     #[tokio::test]
     async fn queue_full_writer_stopped_and_timeout_return_no_receipt() {
         // Real bounded channels, deliberately without a receiving writer. They

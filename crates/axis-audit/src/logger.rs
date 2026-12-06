@@ -1173,11 +1173,14 @@ impl AuditLogger {
             event.payload["lost_events"] = Value::String("unknown".into());
             committed.push(self.commit_internal(event)?);
         }
-        committed.push(self.commit_internal(run_event(
-            template,
-            AuditEventType::RunStarted,
-            run_id,
-        ))?);
+        let mut started = run_event(template, AuditEventType::RunStarted, run_id);
+        // Additive MySQL run metadata; historical envelope serialization is unchanged.
+        for key in ["mysql_digest_salt", "mysql_digest_algorithm"] {
+            if let Some(value) = template.payload.get(key) {
+                started.payload[key] = value.clone();
+            }
+        }
+        committed.push(self.commit_internal(started)?);
         Ok(committed)
     }
 

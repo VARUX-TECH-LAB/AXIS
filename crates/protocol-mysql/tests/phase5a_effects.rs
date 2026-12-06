@@ -16,7 +16,6 @@ use protocol_mysql::session::{
 };
 use protocol_mysql::tap::{relay_session, TapConfig};
 use serde_json::json;
-use sha2::{Digest, Sha256};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::mpsc;
@@ -365,6 +364,7 @@ async fn phase5a_closure_approval_wire() {
         .set_default();
     let (tx, mut rx) = mpsc::channel(4);
     let signed_audit = audit_fixture::sink();
+    let digest_salt = signed_audit.digest_salt().clone();
     let config = TapConfig {
         engine_safety: protocol_mysql::engine_metadata::EngineSafetyConfig {
             enabled: false,
@@ -382,10 +382,7 @@ async fn phase5a_closure_approval_wire() {
     let raw_packet = encode_packet(&payload(SQL), 0);
     client.write_all(&raw_packet).await.unwrap();
     let review = timeout(STEP, rx.recv()).await.unwrap().unwrap();
-    assert_eq!(
-        review.payload.wire_hash,
-        format!("{:x}", Sha256::digest(&raw_packet))
-    );
+    assert_eq!(review.payload.wire_hash, digest_salt.digest(&raw_packet));
     assert_eq!(review.payload.statement_count, 1);
     assert_eq!(
         review
@@ -402,7 +399,10 @@ async fn phase5a_closure_approval_wire() {
             .collect::<BTreeSet<_>>(),
         [("rapor", Effect::Write, 0), ("maas", Effect::Read, 0)].into()
     );
-    assert_eq!(review.sql_evidence, [SQL]);
+    assert_eq!(
+        review.sql_evidence,
+        ["insert into rapor select * from maas"]
+    );
     assert_no_upstream_bytes(&server).await;
     let token = review.payload.token();
     let mut changed = review.payload.clone();
@@ -534,4 +534,212 @@ async fn phase5a_live_catalog_keeps_view_dependencies_opaque() {
     assert_eq!(rows, [1, 2]);
     println!("LIVE_MYSQL_APPROVED_VIEW_ROWS={rows:?}");
     relay.abort();
+}
+
+#[tokio::test]
+async fn phase7c_block_observation_is_signed_masked_and_fail_open() {
+    use std::sync::Arc;
+    use varux_db_guard::audit::{
+        logger::AuditLogger, mysql_transport::new_signed_audit,
+        verifier::verify_audit_log_with_epochs,
+    };
+    for writer_fault in [false, true] {
+        let dir = std::env::temp_dir().join(format!("axis-7c-block-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let logger = Arc::new(AuditLogger::new(&dir.join("audit.wal")).unwrap());
+        let audit = new_signed_audit(logger.clone(), 128, STEP);
+        audit.start_run().await.unwrap();
+        let config = TapConfig {
+            engine_safety: protocol_mysql::engine_metadata::EngineSafetyConfig {
+                enabled: false,
+                ..Default::default()
+            },
+            mysql_policy: policy(Decision::Block),
+            audit_sink: Some(audit.clone()),
+            approval_writer: Some(audit.clone()),
+            log_events: false,
+            ..Default::default()
+        };
+        let (mut client, server, relay) = mock_relay(config).await;
+        audit.flush().await.unwrap();
+        logger.set_fail_commits(writer_fault);
+        let sql = format!("{SQL} WHERE id = 4711 AND secret = 'LEAK_BLOCK_7C'");
+        let wire = encode_packet(&payload(&sql), 0);
+        client.write_all(&wire).await.unwrap();
+        let error = read_packet(&mut client).await;
+        assert_eq!(error[4], 0xff);
+        assert_no_upstream_bytes(&server).await;
+        if writer_fault {
+            assert!(audit.flush().await.is_err());
+            assert!(audit.snapshot().lost_events >= 1);
+            assert!(audit.snapshot().writer_failures >= 1);
+            assert_eq!(audit.snapshot().critical_failures, 0);
+        }
+        logger.set_fail_commits(false);
+        audit.flush().await.unwrap();
+        let wal = std::fs::read_to_string(dir.join("audit.wal")).unwrap();
+        assert!(!wal.contains("LEAK_BLOCK_7C"));
+        let blocked: Vec<serde_json::Value> = wal
+            .lines()
+            .map(|line| serde_json::from_str::<serde_json::Value>(line).unwrap())
+            .filter(|event| event["payload"]["event_type"] == "StatementBlocked")
+            .collect();
+        assert_eq!(blocked.len(), usize::from(!writer_fault));
+        if !writer_fault {
+            let mut event = blocked[0]["payload"].clone();
+            assert_eq!(event["wire_hash"], audit.digest_salt().digest(&wire));
+            event["session_id"] = json!("<session>");
+            event["run_id"] = json!("<run>");
+            event["wire_hash"] = json!("<salted-complete-frame>");
+            let expected: serde_json::Value = serde_json::from_str(
+                include_str!("../../../tests/fixtures/mysql-blocked-events.jsonl").trim(),
+            )
+            .unwrap();
+            assert_eq!(event, expected, "new BLOCK golden: {event}");
+            println!("R3_NEW_GOLDEN {event}");
+        }
+        let report =
+            verify_audit_log_with_epochs(dir.join("audit.wal"), dir.join("epochs.log")).unwrap();
+        assert!(report.ok, "{report:?}");
+        println!("R3 writer_fault={writer_fault} client=BLOCK upstream_bytes=0 lost={} critical={} signed_block_events={} chain_verified={}", audit.snapshot().lost_events, audit.snapshot().critical_failures, blocked.len(), report.verified_events);
+        relay.abort();
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+#[derive(Clone)]
+struct TraceCapture(std::sync::Arc<std::sync::Mutex<Vec<u8>>>);
+impl std::io::Write for TraceCapture {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        self.0.lock().unwrap().extend_from_slice(bytes);
+        Ok(bytes.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+#[tokio::test]
+async fn phase7c_masked_review_requires_identity_and_durable_reveal() {
+    use std::sync::Arc;
+    use varux_db_guard::audit::{
+        logger::AuditLogger, mysql_transport::new_signed_audit,
+        verifier::verify_audit_log_with_epochs,
+    };
+    let traces = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let capture = TraceCapture(traces.clone());
+    let _tracing = tracing_subscriber::fmt()
+        .without_time()
+        .with_ansi(false)
+        .with_writer(move || capture.clone())
+        .set_default();
+    let dir = std::env::temp_dir().join(format!("axis-7c-reveal-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let logger = Arc::new(AuditLogger::new(&dir.join("audit.wal")).unwrap());
+    let audit = new_signed_audit(logger.clone(), 128, STEP);
+    audit.start_run().await.unwrap();
+    let (tx, mut rx) = mpsc::channel(4);
+    let config = TapConfig {
+        engine_safety: protocol_mysql::engine_metadata::EngineSafetyConfig {
+            enabled: false,
+            ..Default::default()
+        },
+        mysql_policy: policy(Decision::RequireApproval),
+        approval_review_tx: Some(tx),
+        audit_sink: Some(audit.clone()),
+        approval_writer: Some(audit.clone()),
+        log_events: false,
+        ..Default::default()
+    };
+    let (mut client, server, relay) = mock_relay(config).await;
+    let sql = format!("{SQL} WHERE secret = 'LEAK_REVIEW_7C' AND id = 4711");
+    client
+        .write_all(&encode_packet(&payload(&sql), 0))
+        .await
+        .unwrap();
+    let review = timeout(STEP, rx.recv()).await.unwrap().unwrap();
+    let display = review.to_string();
+    assert!(!display.contains("LEAK_REVIEW_7C"));
+    assert!(!display.contains("4711"));
+    assert!(display.contains("secret = ?"));
+    let mut changed = review.payload.clone();
+    changed.wire_hash.push('0');
+    assert!(review
+        .reveal_sql(
+            &changed.token(),
+            "fixture.operator",
+            identity_fixture::verified(&review.payload)
+        )
+        .await
+        .is_err());
+    let mut other = review.payload.clone();
+    other.nonce = uuid::Uuid::new_v4();
+    assert!(review
+        .reveal_sql(
+            &review.payload.token(),
+            "fixture.operator",
+            identity_fixture::verified(&other)
+        )
+        .await
+        .is_err());
+    assert!(review
+        .reveal_sql(
+            &review.payload.token(),
+            "wrong.operator",
+            identity_fixture::verified(&review.payload)
+        )
+        .await
+        .is_err());
+    logger.set_fail_commits(true);
+    assert!(review
+        .reveal_sql(
+            &review.payload.token(),
+            "fixture.operator",
+            identity_fixture::verified(&review.payload)
+        )
+        .await
+        .is_err());
+    logger.set_fail_commits(false);
+    let revealed = review
+        .reveal_sql(
+            &review.payload.token(),
+            "fixture.operator",
+            identity_fixture::verified(&review.payload),
+        )
+        .await
+        .unwrap();
+    assert_eq!(revealed, [sql]);
+    let wal = std::fs::read_to_string(dir.join("audit.wal")).unwrap();
+    assert!(wal.contains("ApprovalSqlRevealed"));
+    assert!(wal.contains("ApprovalSqlRevealDenied"));
+    assert!(!wal.contains("LEAK_REVIEW_7C"));
+    assert_no_upstream_bytes(&server).await;
+    assert!(
+        review
+            .resolve(
+                &review.payload.token(),
+                protocol_mysql::ApprovalOutcome::Rejected,
+                "fixture.operator",
+                identity_fixture::verified(&review.payload)
+            )
+            .await
+    );
+    assert_eq!(read_packet(&mut client).await[4], 0xff);
+    assert!(review
+        .reveal_sql(
+            &review.payload.token(),
+            "fixture.operator",
+            identity_fixture::verified(&review.payload)
+        )
+        .await
+        .is_err());
+    audit.flush().await.unwrap();
+    let report =
+        verify_audit_log_with_epochs(dir.join("audit.wal"), dir.join("epochs.log")).unwrap();
+    assert!(report.ok, "{report:?}");
+    let tracing = String::from_utf8(traces.lock().unwrap().clone()).unwrap();
+    assert!(!tracing.contains("LEAK_REVIEW_7C"), "{tracing}");
+    println!("R4 masked_DTO={display}\nR4 wrong_token=denied wrong_audience=denied wrong_identity=denied wal_fault=no_reveal resolved=no_reveal durable_reveal=true signed_events={} tracing_marker_count=0", report.verified_events);
+    relay.abort();
+    std::fs::remove_dir_all(dir).unwrap();
 }

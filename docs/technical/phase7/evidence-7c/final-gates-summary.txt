@@ -1,0 +1,45 @@
+R4 scan scope: mysql-reveal-run/tap.stderr excludes exactly one explicitly audited terminal SQL JSON block; the full raw file intentionally contains authorized revealed synthetic SQL.
+7C1 fmt EXIT=0
+7C1 clippy EXIT=0
+7C1 workspace EXIT=0
+7C1 historical EXIT=0
+7C1 fixed-wal EXIT=0
+7C1 workspace totals passed=829 failed=0 ignored=94
+7C2 fmt EXIT=0
+7C2 clippy EXIT=0
+7C2 workspace EXIT=0
+7C2 historical EXIT=0
+7C2 fixed-wal EXIT=0
+7C2 workspace totals passed=830 failed=0 ignored=94
+7C3 fmt EXIT=0
+7C3 clippy EXIT=0
+7C3 workspace EXIT=0
+7C3 historical EXIT=0
+7C3 fixed-wal EXIT=0
+7C3 workspace totals passed=832 failed=0 ignored=94
+7C4 fmt EXIT=0
+7C4 clippy EXIT=0
+7C4 workspace EXIT=0
+7C4 historical EXIT=0
+7C4 fixed-wal EXIT=0
+7C4 workspace totals passed=833 failed=0 ignored=94
+R4 mysql-run/audit.wal tracing_or_unrevealed_raw_markers=0 literal_4711_tokens=0
+R4 mysql-run/epochs.log tracing_or_unrevealed_raw_markers=0 literal_4711_tokens=0
+R4 mysql-run/tap.stdout tracing_or_unrevealed_raw_markers=0 literal_4711_tokens=0
+R4 mysql-run/tap.stderr tracing_or_unrevealed_raw_markers=0 literal_4711_tokens=0
+PASS wal=/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/docs/technical/phase7/evidence-7c/mysql-run/audit.wal verified_events=310 last_event_hash=1a84e6cdad6b574205224915ea4d1bc1dce059d05b63b479c560a4ae5d095730
+EXIT=0
+mysql-run final_event run_closed_clean
+R4 mysql-reveal-run/audit.wal tracing_or_unrevealed_raw_markers=0 literal_4711_tokens=0
+R4 mysql-reveal-run/epochs.log tracing_or_unrevealed_raw_markers=0 literal_4711_tokens=0
+R4 mysql-reveal-run/tap.stdout tracing_or_unrevealed_raw_markers=0 literal_4711_tokens=0
+R4 mysql-reveal-run/tap.stderr tracing_or_unrevealed_raw_markers=0 literal_4711_tokens=0
+PASS wal=/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/docs/technical/phase7/evidence-7c/mysql-reveal-run/audit.wal verified_events=42 last_event_hash=9f686d7da9bf224af11c47dcdf2fccbfab27ca471019dec6f3a77224fc5d6cbf
+EXIT=0
+mysql-reveal-run final_event run_closed_clean
+$ git diff --check
+EXIT=0
+$ git diff --numstat f78fa4ed65d4e4972ddcb6add40cd7323c7bfd7b -- tests/fixtures crates/axis-audit/tests/fixtures
+1	0	tests/fixtures/mysql-blocked-events.jsonl
+EXIT=0
+PRIVATE_SIGNING_KEY_FILES_IN_EVIDENCE=0

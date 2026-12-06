@@ -86,3 +86,5 @@ pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");
 mod test_support;
 
 pub mod mysql_signed_audit;
+
+pub mod digest;
