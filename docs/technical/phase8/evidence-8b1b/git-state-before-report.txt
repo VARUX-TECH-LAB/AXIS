@@ -1,0 +1,36 @@
+== git diff --stat origin/main..HEAD (tracked) ==
+ crates/axis-contract/src/effects.rs                |   44 +
+ .../phase8/evidence-8b1b/fixture-schema.sql        |   85 +
+ docs/technical/phase8/evidence-8b1b/pg-live.sh     |   53 +
+ src/gate/mod.rs                                    |    1 +
+ src/gate/pg_catalog.rs                             | 2212 ++++++++++++++++++++
+ tests/pg_effects_shadow.rs                         |  403 ++++
+ 6 files changed, 2798 insertions(+)
+
+== uncommitted at this point ==
+git: /tmp/appimage_extracted_c86da5b440a6cc7669b1098d93c2e672/usr/lib/libpcre2-8.so.0: no version information available (required by git)
+ M src/gate/pg_catalog.rs
+?? docs/technical/phase8/evidence-8b1b/catalog-classes-analysis.txt
+?? docs/technical/phase8/evidence-8b1b/clippy.txt
+?? docs/technical/phase8/evidence-8b1b/fmt-check.txt
+?? docs/technical/phase8/evidence-8b1b/git-state-before-report.txt
+?? docs/technical/phase8/evidence-8b1b/golden-after-raw.txt
+?? docs/technical/phase8/evidence-8b1b/golden-before-raw.txt
+?? docs/technical/phase8/evidence-8b1b/golden-canonical-hashes.json
+?? docs/technical/phase8/evidence-8b1b/identity-after.txt
+?? docs/technical/phase8/evidence-8b1b/identity-before.txt
+?? docs/technical/phase8/evidence-8b1b/looser-stricter-rows.md
+?? docs/technical/phase8/evidence-8b1b/negative-control-catalog-down.txt
+?? docs/technical/phase8/evidence-8b1b/negative-controls-2-3.txt
+?? docs/technical/phase8/evidence-8b1b/pg-fixture-verify.txt
+?? docs/technical/phase8/evidence-8b1b/postgres-drivers.txt
+?? docs/technical/phase8/evidence-8b1b/protected-constants-and-hashes.txt
+?? docs/technical/phase8/evidence-8b1b/shadow-live-run-1.txt
+?? docs/technical/phase8/evidence-8b1b/shadow-live-run-2-final.txt
+?? docs/technical/phase8/evidence-8b1b/workspace-test-run-1.txt
+?? docs/technical/phase8/evidence-8b1b/workspace-test-run-2.txt
+
+== HEAD chain ==
+7cc4708 | Selman Vural <vuralselman00@gmail.com> | Selman Vural <vuralselman00@gmail.com> | tests: live-catalog shadow harness extension and 8B-1b fixture
+181a30d | Selman Vural <vuralselman00@gmail.com> | Selman Vural <vuralselman00@gmail.com> | pg_catalog: shadow-mode catalog resolver with O8 freshness and O9 breaker
+c506611 | Selman Vural <vuralselman00@gmail.com> | Selman Vural <vuralselman00@gmail.com> | contract: add PG catalog resolver unknown reasons (additive, shadow-only)

@@ -1,0 +1,12 @@
+[
+  {
+    "file": "docs/technical/phase8/evidence-8b1b/golden-before-raw.txt",
+    "count": 50,
+    "sha256": "f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9"
+  },
+  {
+    "file": "docs/technical/phase8/evidence-8b1b/golden-after-raw.txt",
+    "count": 50,
+    "sha256": "f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9"
+  }
+]

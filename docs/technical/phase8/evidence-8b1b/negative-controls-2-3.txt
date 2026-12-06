@@ -1,0 +1,12 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/pg_effects_shadow.rs (target/debug/build/varux-db-guard/11360e80d5d02a5c/out/pg_effects_shadow-11360e80d5d02a5c)
+
+running 3 tests
+test negative_control_missing_catalog_account_keeps_all_unknowns ... ok
+test negative_control_shadowing_switch_off_breaks_the_shadow_case ... ok
+test negative_control_fk_closure_switch_off_breaks_cascade_case ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.02s
+

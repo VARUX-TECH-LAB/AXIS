@@ -1,0 +1,30 @@
+public.accounts r
+public.audit_log r
+public.customer_feedback r
+public.inherit_child r
+public.inherit_parent r
+public.mv_accounts m
+public.order_head r
+public.order_line r
+public.order_note r
+public.part_parent p
+public.part_q1 r
+public.part_q2 r
+public.restrict_child r
+public.restrict_parent r
+public.rls_table r
+public.rule_shadow r
+public.rule_target r
+public.setnull_child r
+public.setnull_parent r
+public.v_accounts v
+audit_log trigger=trg_audit fn=audit_fn
+pg_settings rule=pg_settings_n
+pg_settings rule=pg_settings_u
+rule_target rule=r_ins
+public.order_head <- public.order_line del=c upd=a
+public.order_line <- public.order_note del=c upd=c
+public.restrict_parent <- public.restrict_child del=r upd=a
+public.setnull_parent <- public.setnull_child del=n upd=a
+-- axis_catalog SELECT accounts:
+ERROR:  permission denied for table accounts
