@@ -1,0 +1,12 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running tests/phase5a3_identity.rs (target/debug/build/axis-policy/afd7c4990facc83c/out/phase5a3_identity-afd7c4990facc83c)
+
+running 1 test
+pg_before=b6c39c77d14767d93aa202ce501d968df161d856dec97cb7823bea89ebdc71e5 pg_after=b99e86aca20c7b3bd78e6565b60301c7a599277000e76fa6a994c9eeca62270d mysql_before=1fe515b3a37fcb4630f174ecf654af6c98d48cf8b3b32bf08c3a1e46d4ab06cb mysql_after=cb1602695afa60b5cb582b411200b7c3ec5338c6d26ab49cfedb1c9a0418cd48
+phase6_transport mysql_before=d13c4f70074e2b91e9dd7396425467117205f95ca3f77e084e65277053cfc2ab mysql_after=cb1602695afa60b5cb582b411200b7c3ec5338c6d26ab49cfedb1c9a0418cd48 historical_pg_version=protocol-pg-invariants/1
+phase5b3_fields mysql_before=6529bdb0aeae97d564368633214e798117bc985284ea88a2fc16de4fc2de935d mysql_after=cb1602695afa60b5cb582b411200b7c3ec5338c6d26ab49cfedb1c9a0418cd48 historical_pg_version=protocol-pg-invariants/1
+test protocol_identity_tracks_mysql_history_and_pg_function_gate ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
