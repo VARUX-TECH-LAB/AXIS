@@ -1,0 +1,112 @@
+ir_looser pattern (legacy, ir_floor_without_catalog, ir_floor_with_catalog):
+   ('Block', 'Allow', 'Allow') 2
+   ('Block', 'RequireApproval', 'Allow') 64
+   ('Block', 'RequireApproval', 'RequireApproval') 49
+   ('ERR', 'RequireApproval', 'Allow') 2
+   ('ERR', 'RequireApproval', 'RequireApproval') 1
+   ('RequireApproval', 'Allow', 'Allow') 20
+   ('RequireApproval', 'RequireApproval', 'Allow') 16
+
+catalog-caused loosening rows (unknown clear turned floor to Allow; N=82):
+   golden:pg-delete-without-where-block
+   golden:pg-select-for-update-approval
+   golden:pg-baseline-cte-write-block
+   golden:pg-baseline-ai-delete-block
+   golden:pg-baseline-ai-insert-approval
+   golden:pg-baseline-insert-missing-scope-block
+   golden:pg-baseline-update-without-where-block
+   golden:pg-baseline-update-broad-where-block
+   golden:pg-baseline-update-missing-scope-block
+   golden:pg-baseline-delete-broad-where-block
+   golden:pg-baseline-delete-scoped-approval
+   golden:pg-default-write-branch
+   golden:pg-e2e-cte-write-block
+   golden:pg-e2e-select-for-update-approval
+   golden:pg-e2e-update-without-where-block
+   golden:pg-e2e-delete-without-where-block
+   golden:pg-prod-delete-without-where-block
+   golden:pg-prod-bulk-update-approval
+   golden:pg-prod-bulk-delete-approval
+   cte:select_reference
+   cte:insert_top_with
+   cte:update_top_with
+   cte:delete_top_with
+   cte:nested_cte
+   cte:recursive_cte
+   cte:select_subquery
+   cte:update_from
+   cte:delete_using
+   cte:update_scalar
+   cte:insert_values_subquery
+   cte:update_returning
+   cte:select_insert_cte
+   cte:select_update_cte
+   cte:cte_dml_nested_with
+   cte:unsupported_insert_select
+   fixture:028
+   fixture:029
+   fixture:030
+   fixture:031
+   fixture:032
+   fixture:033
+   fixture:034
+   fixture:035
+   fixture:036
+   fixture:037
+   fixture:038
+   fixture:039
+   fixture:040
+   fixture:041
+   fixture:042
+   fixture:047
+   fixture:050
+   fixture:157
+   fixture:158
+   fixture:159
+   fixture:160
+   fixture:166
+   fixture:167
+   fixture:175
+   fixture:176
+   fixture:177
+   fixture:178
+   fixture:179
+   fixture:180
+   fixture:181
+   fixture:182
+   fixture:183
+   fixture:184
+   fixture:185
+   fixture:186
+   fixture:187
+   fixture:188
+   fixture:193
+   fixture:194
+   fixture:198
+   fixture:199
+   fixture:277
+   cat:fk_cascade_delete
+   cat:fk_setnull_delete
+   cat:fk_restrict_delete
+   cat:partition_write
+   cat:inherit_write
+
+KEY FACTS:
+- every ir_looser row keeps a legacy policy decision that is stricter than
+  the IR decision FLOOR; floor=Allow means 'effect extraction complete',
+  NOT 'policy ALLOW'. No row shows a dangerous effect pair vanishing.
+- 82 rows loosened by catalog clearing catalog-derived unknowns on proven
+  base tables (accounts/orders/etc.): these are exactly the 8B-1a rows that
+  REQUIRE_APPROVAL-ed only because of ViewResolutionRequired/Trigger/
+  DependencyClosure unknowns; policy layer still governs the decision.
+
+ir_stricter patterns:
+   ('Allow', 'Allow', 'RequireApproval') 5
+   ('Allow', 'RequireApproval', 'RequireApproval') 30
+
+rows newly stricter BECAUSE of catalog (ir0==Allow -> RequireApproval):
+   fn:quoted ('Allow', 'Allow', 'RequireApproval')
+   fnnative:1 ('Allow', 'Allow', 'RequireApproval')
+   fixture:068 ('Allow', 'Allow', 'RequireApproval')
+   fixture:093 ('Allow', 'Allow', 'RequireApproval')
+   cat:shadowed_lower ('Allow', 'Allow', 'RequireApproval')
