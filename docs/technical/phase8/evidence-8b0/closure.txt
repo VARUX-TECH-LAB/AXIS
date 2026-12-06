@@ -1,0 +1,184 @@
+Report commit cannot embed its own final hash; final two-commit log/status is returned to the user after commit.
+$ git diff --stat origin/main..HEAD
+ crates/axis-policy/src/effective_policy.rs    |   2 +-
+ crates/axis-policy/src/risk_signals.rs        |   5 +
+ crates/axis-policy/tests/phase5a3_identity.rs |   8 +-
+ policies/policy_manifest.json                 |   2 +-
+ policies/prod_safety_baseline_v1.json         | 200 +++++++------
+ src/gate/classifier.rs                        | 104 ++++---
+ src/gate/mod.rs                               |   1 +
+ src/gate/pg_functions.rs                      | 411 ++++++++++++++++++++++++++
+ src/pgwire/tests.rs                           |  78 +++++
+ tests/golden_decision_corpus.rs               |  49 ++-
+ tests/pg_function_gate.rs                     | 308 +++++++++++++++++++
+ 11 files changed, 1022 insertions(+), 146 deletions(-)
+
+EXIT_CODE=0
+$ git diff --stat origin/main
+ crates/axis-policy/src/effective_policy.rs         |    2 +-
+ crates/axis-policy/src/risk_signals.rs             |    5 +
+ crates/axis-policy/tests/phase5a3_identity.rs      |    8 +-
+ docs/technical/phase8/PHASE8B0_REPORT.md           |  568 ++++
+ .../phase8/evidence-8b0/after-and-inventory.txt    |  162 ++
+ .../phase8/evidence-8b0/after-probe-fixed.txt      |  147 +
+ docs/technical/phase8/evidence-8b0/after-probe.txt |   40 +
+ .../phase8/evidence-8b0/all-run-summaries.txt      |  255 ++
+ .../phase8/evidence-8b0/before-and-inventory.txt   |  162 ++
+ .../phase8/evidence-8b0/canonical-hashes.txt       |   12 +
+ docs/technical/phase8/evidence-8b0/cases.json      |  122 +
+ docs/technical/phase8/evidence-8b0/checks.py       |   31 +
+ docs/technical/phase8/evidence-8b0/clippy.txt      |   10 +
+ .../phase8/evidence-8b0/draft-script-error.txt     |    1 +
+ .../phase8/evidence-8b0/drivers-build.txt          |    8 +
+ .../evidence-8b0/drivers-gate-plugin-first.py      |   26 +
+ .../phase8/evidence-8b0/drivers-gate-plugin.py     |   26 +
+ .../phase8/evidence-8b0/fixtures-after.json        |   21 +
+ docs/technical/phase8/evidence-8b0/fmt.txt         |    3 +
+ .../evidence-8b0/function-inventory-complete.json  |  284 ++
+ .../phase8/evidence-8b0/function-inventory.json    |   16 +
+ .../evidence-8b0/function-source-candidates.json   | 2810 ++++++++++++++++++++
+ docs/technical/phase8/evidence-8b0/gate-final.txt  |   95 +
+ .../phase8/evidence-8b0/gate-positive.txt          |   89 +
+ .../phase8/evidence-8b0/gate-restored.txt          |   20 +
+ .../phase8/evidence-8b0/golden-after-complete.txt  |   42 +
+ .../phase8/evidence-8b0/golden-after-final.txt     |   65 +
+ .../technical/phase8/evidence-8b0/golden-after.txt |   50 +
+ .../phase8/evidence-8b0/golden-before.txt          |   65 +
+ .../phase8/evidence-8b0/golden-canonical-after.txt |   50 +
+ .../evidence-8b0/golden-canonical-before.txt       |   50 +
+ .../technical/phase8/evidence-8b0/golden-mysql.txt |   30 +
+ .../phase8/evidence-8b0/golden-verification.json   |    7 +
+ docs/technical/phase8/evidence-8b0/hash_golden.py  |    8 +
+ .../phase8/evidence-8b0/hibernate-fetch-6.6.txt    |    1 +
+ .../phase8/evidence-8b0/hibernate-fetch.txt        |    1 +
+ .../phase8/evidence-8b0/hibernate-source.json      |    6 +
+ docs/technical/phase8/evidence-8b0/identities.json |   14 +
+ docs/technical/phase8/evidence-8b0/identity.txt    |   16 +
+ .../evidence-8b0/incomplete-golden-checks.json     |   10 +
+ .../phase8/evidence-8b0/initial-stop-report.md     |  100 +
+ .../phase8/evidence-8b0/inventory-cargo.rs.txt     |   19 +
+ .../phase8/evidence-8b0/inventory-cargo.txt        |  252 ++
+ .../phase8/evidence-8b0/inventory-collection.txt   |    3 +
+ .../phase8/evidence-8b0/inventory-compile.txt      |   14 +
+ .../phase8/evidence-8b0/inventory-complete.txt     |    2 +
+ .../phase8/evidence-8b0/inventory-harness.rs.txt   |  116 +
+ docs/technical/phase8/evidence-8b0/inventory.py    |   45 +
+ docs/technical/phase8/evidence-8b0/inventory.rs    |   18 +
+ .../technical/phase8/evidence-8b0/native-list.json |  270 ++
+ .../phase8/evidence-8b0/negative-gate.txt          |  107 +
+ .../phase8/evidence-8b0/negative-restored.json     |    4 +
+ .../phase8/evidence-8b0/negative-wire.txt          |   70 +
+ .../phase8/evidence-8b0/pg-live-catalog.txt        |  341 +++
+ .../phase8/evidence-8b0/pg-live-final.txt          |  374 +++
+ docs/technical/phase8/evidence-8b0/pg-live.py      |   49 +
+ docs/technical/phase8/evidence-8b0/pg-live.txt     |  107 +
+ .../postgres-drivers-with-gate-corrected.txt       |    3 +
+ .../evidence-8b0/postgres-drivers-with-gate.txt    |  240 ++
+ .../phase8/evidence-8b0/postgres-drivers.txt       |    3 +
+ .../phase8/evidence-8b0/precommit-scope.txt        |   22 +
+ .../phase8/evidence-8b0/protected-hashes.json      |   26 +
+ .../evidence-8b0/protected-verification.json       |    5 +
+ .../phase8/evidence-8b0/python-dependencies.txt    |   37 +
+ .../sql-source-candidates-complete.json            | 2306 ++++++++++++++++
+ .../phase8/evidence-8b0/sql-source-candidates.json | 1162 ++++++++
+ .../phase8/evidence-8b0/stop-probe-raw.txt         |   48 +
+ .../phase8/evidence-8b0/stop-probe-summary.json    |   50 +
+ .../phase8/evidence-8b0/stop-probe.rs.txt          |   82 +
+ .../phase8/evidence-8b0/stop-static-evidence.txt   |  658 +++++
+ docs/technical/phase8/evidence-8b0/wire-final.txt  |   17 +
+ .../phase8/evidence-8b0/wire-restored.txt          |   17 +
+ .../technical/phase8/evidence-8b0/workspace-01.txt | 1472 ++++++++++
+ .../technical/phase8/evidence-8b0/workspace-02.txt | 1732 ++++++++++++
+ policies/policy_manifest.json                      |    2 +-
+ policies/prod_safety_baseline_v1.json              |  200 +-
+ src/gate/classifier.rs                             |  104 +-
+ src/gate/mod.rs                                    |    1 +
+ src/gate/pg_functions.rs                           |  411 +++
+ src/pgwire/tests.rs                                |   78 +
+ tests/golden_decision_corpus.rs                    |   49 +-
+ tests/pg_function_gate.rs                          |  308 +++
+ 82 files changed, 16116 insertions(+), 146 deletions(-)
+
+EXIT_CODE=0
+$ git diff origin/main -- tests/fixtures
+
+EXIT_CODE=0
+$ git log --format=%h | %an <%ae> | %cn <%ce> | %s origin/main..HEAD
+a519e26 | Selman Vural <vuralselman00@gmail.com> | Selman Vural <vuralselman00@gmail.com> | fix(pg): gate opaque and unsafe function calls across the full AST
+
+EXIT_CODE=0
+$ git status --short
+A  docs/technical/phase8/PHASE8B0_REPORT.md
+A  docs/technical/phase8/evidence-8b0/after-and-inventory.txt
+A  docs/technical/phase8/evidence-8b0/after-probe-fixed.txt
+A  docs/technical/phase8/evidence-8b0/after-probe.txt
+A  docs/technical/phase8/evidence-8b0/all-run-summaries.txt
+A  docs/technical/phase8/evidence-8b0/before-and-inventory.txt
+A  docs/technical/phase8/evidence-8b0/canonical-hashes.txt
+A  docs/technical/phase8/evidence-8b0/cases.json
+A  docs/technical/phase8/evidence-8b0/checks.py
+A  docs/technical/phase8/evidence-8b0/clippy.txt
+A  docs/technical/phase8/evidence-8b0/draft-script-error.txt
+A  docs/technical/phase8/evidence-8b0/drivers-build.txt
+A  docs/technical/phase8/evidence-8b0/drivers-gate-plugin-first.py
+A  docs/technical/phase8/evidence-8b0/drivers-gate-plugin.py
+A  docs/technical/phase8/evidence-8b0/fixtures-after.json
+A  docs/technical/phase8/evidence-8b0/fmt.txt
+A  docs/technical/phase8/evidence-8b0/function-inventory-complete.json
+A  docs/technical/phase8/evidence-8b0/function-inventory.json
+A  docs/technical/phase8/evidence-8b0/function-source-candidates.json
+A  docs/technical/phase8/evidence-8b0/gate-final.txt
+A  docs/technical/phase8/evidence-8b0/gate-positive.txt
+A  docs/technical/phase8/evidence-8b0/gate-restored.txt
+A  docs/technical/phase8/evidence-8b0/golden-after-complete.txt
+A  docs/technical/phase8/evidence-8b0/golden-after-final.txt
+A  docs/technical/phase8/evidence-8b0/golden-after.txt
+A  docs/technical/phase8/evidence-8b0/golden-before.txt
+A  docs/technical/phase8/evidence-8b0/golden-canonical-after.txt
+A  docs/technical/phase8/evidence-8b0/golden-canonical-before.txt
+A  docs/technical/phase8/evidence-8b0/golden-mysql.txt
+A  docs/technical/phase8/evidence-8b0/golden-verification.json
+A  docs/technical/phase8/evidence-8b0/hash_golden.py
+A  docs/technical/phase8/evidence-8b0/hibernate-fetch-6.6.txt
+A  docs/technical/phase8/evidence-8b0/hibernate-fetch.txt
+A  docs/technical/phase8/evidence-8b0/hibernate-source.json
+A  docs/technical/phase8/evidence-8b0/identities.json
+A  docs/technical/phase8/evidence-8b0/identity.txt
+A  docs/technical/phase8/evidence-8b0/incomplete-golden-checks.json
+A  docs/technical/phase8/evidence-8b0/initial-stop-report.md
+A  docs/technical/phase8/evidence-8b0/inventory-cargo.rs.txt
+A  docs/technical/phase8/evidence-8b0/inventory-cargo.txt
+A  docs/technical/phase8/evidence-8b0/inventory-collection.txt
+A  docs/technical/phase8/evidence-8b0/inventory-compile.txt
+A  docs/technical/phase8/evidence-8b0/inventory-complete.txt
+A  docs/technical/phase8/evidence-8b0/inventory-harness.rs.txt
+A  docs/technical/phase8/evidence-8b0/inventory.py
+A  docs/technical/phase8/evidence-8b0/inventory.rs
+A  docs/technical/phase8/evidence-8b0/native-list.json
+A  docs/technical/phase8/evidence-8b0/negative-gate.txt
+A  docs/technical/phase8/evidence-8b0/negative-restored.json
+A  docs/technical/phase8/evidence-8b0/negative-wire.txt
+A  docs/technical/phase8/evidence-8b0/pg-live-catalog.txt
+A  docs/technical/phase8/evidence-8b0/pg-live-final.txt
+A  docs/technical/phase8/evidence-8b0/pg-live.py
+A  docs/technical/phase8/evidence-8b0/pg-live.txt
+A  docs/technical/phase8/evidence-8b0/postgres-drivers-with-gate-corrected.txt
+A  docs/technical/phase8/evidence-8b0/postgres-drivers-with-gate.txt
+A  docs/technical/phase8/evidence-8b0/postgres-drivers.txt
+A  docs/technical/phase8/evidence-8b0/precommit-scope.txt
+A  docs/technical/phase8/evidence-8b0/protected-hashes.json
+A  docs/technical/phase8/evidence-8b0/protected-verification.json
+A  docs/technical/phase8/evidence-8b0/python-dependencies.txt
+A  docs/technical/phase8/evidence-8b0/sql-source-candidates-complete.json
+A  docs/technical/phase8/evidence-8b0/sql-source-candidates.json
+A  docs/technical/phase8/evidence-8b0/stop-probe-raw.txt
+A  docs/technical/phase8/evidence-8b0/stop-probe-summary.json
+A  docs/technical/phase8/evidence-8b0/stop-probe.rs.txt
+A  docs/technical/phase8/evidence-8b0/stop-static-evidence.txt
+A  docs/technical/phase8/evidence-8b0/wire-final.txt
+A  docs/technical/phase8/evidence-8b0/wire-restored.txt
+A  docs/technical/phase8/evidence-8b0/workspace-01.txt
+A  docs/technical/phase8/evidence-8b0/workspace-02.txt
+?? docs/technical/phase8/evidence-8b0/closure.txt
+
+EXIT_CODE=0

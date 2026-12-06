@@ -1,0 +1,2 @@
+zsh:72: no such file or directory: /tmp/axis-8b0-inventory
+EXIT_CODE=127

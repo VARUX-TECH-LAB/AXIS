@@ -1,0 +1,22 @@
+$ git diff --stat origin/main
+ crates/axis-policy/src/effective_policy.rs    |   2 +-
+ crates/axis-policy/src/risk_signals.rs        |   5 +
+ crates/axis-policy/tests/phase5a3_identity.rs |   8 +-
+ policies/policy_manifest.json                 |   2 +-
+ policies/prod_safety_baseline_v1.json         | 200 ++++++++++++++------------
+ src/gate/classifier.rs                        | 104 +++++++++-----
+ src/gate/mod.rs                               |   1 +
+ src/pgwire/tests.rs                           |  78 ++++++++++
+ tests/golden_decision_corpus.rs               |  49 +++++--
+ 9 files changed, 303 insertions(+), 146 deletions(-)
+
+EXIT_CODE=0
+$ git diff origin/main -- tests/fixtures
+
+EXIT_CODE=0
+$ git diff --check -- src crates tests policies
+
+EXIT_CODE=0
+$ git log --format=fuller origin/main..HEAD
+
+EXIT_CODE=0

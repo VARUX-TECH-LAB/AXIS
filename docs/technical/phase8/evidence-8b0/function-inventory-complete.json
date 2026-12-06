@@ -1,0 +1,284 @@
+{
+  "LOWER": [
+    "tests/pg_function_gate.rs:92"
+  ],
+  "PG_CATALOG.lower": [
+    "tests/pg_function_gate.rs:235"
+  ],
+  "age": [
+    "tests/pg_function_gate.rs:300"
+  ],
+  "array_agg": [
+    "asyncpg.introspection.INTRO_LOOKUP_TYPES",
+    "asyncpg.introspection.INTRO_LOOKUP_TYPES_13",
+    "tests/pg_function_gate.rs:298"
+  ],
+  "array_length": [
+    "tests/pg_function_gate.rs:304"
+  ],
+  "array_to_string": [
+    "tests/pg_function_gate.rs:304"
+  ],
+  "avg": [
+    "tests/pg_function_gate.rs:298"
+  ],
+  "bool_and": [
+    "tests/pg_function_gate.rs:298"
+  ],
+  "bool_or": [
+    "tests/pg_function_gate.rs:298"
+  ],
+  "btrim": [
+    "tests/pg_function_gate.rs:299"
+  ],
+  "cardinality": [
+    "tests/pg_function_gate.rs:304"
+  ],
+  "clock_timestamp": [
+    "tests/pg_function_gate.rs:300"
+  ],
+  "concat": [
+    "tests/pg_function_gate.rs:299"
+  ],
+  "concat_ws": [
+    "tests/pg_function_gate.rs:299"
+  ],
+  "connection_id": [
+    "tests/fixtures/phase6_control_commands.py:68"
+  ],
+  "count": [
+    "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:487",
+    "tests/pg_function_gate.rs:93"
+  ],
+  "current_database": [
+    "tests/pg_function_gate.rs:301",
+    "tests/pg_function_gate.rs:303"
+  ],
+  "current_schema": [
+    "tests/pg_function_gate.rs:100",
+    "tests/pg_function_gate.rs:301"
+  ],
+  "current_schemas": [
+    "tests/pg_function_gate.rs:301"
+  ],
+  "current_setting": [
+    "tests/pg_function_gate.rs:301"
+  ],
+  "currval": [
+    "tests/pg_function_gate.rs:97"
+  ],
+  "date_part": [
+    "tests/pg_function_gate.rs:300"
+  ],
+  "date_trunc": [
+    "tests/pg_function_gate.rs:300"
+  ],
+  "dblink": [
+    "tests/pg_function_gate.rs:76"
+  ],
+  "format": [
+    "tests/pg_function_gate.rs:299"
+  ],
+  "format_type": [
+    "tests/pg_function_gate.rs:100",
+    "tests/pg_function_gate.rs:301"
+  ],
+  "has_any_column_privilege": [
+    "tests/pg_function_gate.rs:303"
+  ],
+  "has_column_privilege": [
+    "tests/pg_function_gate.rs:303"
+  ],
+  "has_database_privilege": [
+    "tests/pg_function_gate.rs:303"
+  ],
+  "has_function_privilege": [
+    "tests/pg_function_gate.rs:303"
+  ],
+  "has_schema_privilege": [
+    "tests/pg_function_gate.rs:303"
+  ],
+  "has_sequence_privilege": [
+    "tests/pg_function_gate.rs:303"
+  ],
+  "has_table_privilege": [
+    "tests/pg_function_gate.rs:100",
+    "tests/pg_function_gate.rs:303"
+  ],
+  "lastval": [
+    "tests/pg_function_gate.rs:98"
+  ],
+  "left": [
+    "tests/pg_function_gate.rs:299"
+  ],
+  "length": [
+    "tests/pg_function_gate.rs:299"
+  ],
+  "lo_export": [
+    "tests/pg_function_gate.rs:75"
+  ],
+  "lower": [
+    "tests/pg_function_gate.rs:299",
+    "tests/pg_function_gate.rs:91"
+  ],
+  "ltrim": [
+    "tests/pg_function_gate.rs:299"
+  ],
+  "max": [
+    "tests/pg_function_gate.rs:298"
+  ],
+  "min": [
+    "tests/pg_function_gate.rs:298"
+  ],
+  "new_native_in_future": [
+    "tests/pg_function_gate.rs:236"
+  ],
+  "nextval": [
+    "tests/pg_function_gate.rs:96"
+  ],
+  "now": [
+    "tests/pg_function_gate.rs:300",
+    "tests/pg_function_gate.rs:94"
+  ],
+  "octet_length": [
+    "tests/pg_function_gate.rs:299"
+  ],
+  "other.lower": [
+    "tests/pg_function_gate.rs:234"
+  ],
+  "pg_catalog.lower": [
+    "tests/pg_function_gate.rs:99"
+  ],
+  "pg_catalog.pg_read_file": [
+    "src/pgwire/tests.rs:4823",
+    "tests/pg_function_gate.rs:74",
+    "tests/phase5a_pg_ir.rs:86"
+  ],
+  "pg_function_is_visible": [
+    "tests/pg_function_gate.rs:302"
+  ],
+  "pg_get_constraintdef": [
+    "tests/pg_function_gate.rs:302"
+  ],
+  "pg_get_expr": [
+    "tests/pg_function_gate.rs:100",
+    "tests/pg_function_gate.rs:302"
+  ],
+  "pg_get_function_arguments": [
+    "tests/pg_function_gate.rs:302"
+  ],
+  "pg_get_function_identity_arguments": [
+    "tests/pg_function_gate.rs:302"
+  ],
+  "pg_get_function_result": [
+    "tests/pg_function_gate.rs:302"
+  ],
+  "pg_get_functiondef": [
+    "tests/pg_function_gate.rs:302"
+  ],
+  "pg_get_indexdef": [
+    "tests/pg_function_gate.rs:302"
+  ],
+  "pg_get_serial_sequence": [
+    "tests/pg_function_gate.rs:302"
+  ],
+  "pg_get_userbyid": [
+    "tests/pg_function_gate.rs:302"
+  ],
+  "pg_get_viewdef": [
+    "tests/pg_function_gate.rs:302"
+  ],
+  "pg_read_file": [
+    "tests/pg_function_gate.rs:199"
+  ],
+  "pg_sleep": [
+    "src/pgwire/tests.rs:3781",
+    "src/pgwire/tests.rs:3897",
+    "tests/integration/test_pgwire_real_drivers.py:423",
+    "tests/pg_function_gate.rs:304"
+  ],
+  "pg_table_is_visible": [
+    "tests/pg_function_gate.rs:302"
+  ],
+  "pg_terminate_backend": [
+    "tests/pg_function_gate.rs:77"
+  ],
+  "pg_type_is_visible": [
+    "tests/pg_function_gate.rs:302"
+  ],
+  "public.lower": [
+    "tests/pg_function_gate.rs:90"
+  ],
+  "public.set_config": [
+    "tests/pg_function_gate.rs:233"
+  ],
+  "purge_accounts": [
+    "src/pgwire/tests.rs:4784",
+    "tests/golden_decision_corpus.rs:282",
+    "tests/pg_function_gate.rs:256",
+    "tests/pg_function_gate.rs:266",
+    "tests/pg_function_gate.rs:79",
+    "tests/pg_function_gate.rs:80",
+    "tests/pg_function_gate.rs:81",
+    "tests/pg_function_gate.rs:82",
+    "tests/pg_function_gate.rs:83",
+    "tests/pg_function_gate.rs:84",
+    "tests/pg_function_gate.rs:85",
+    "tests/pg_function_gate.rs:86",
+    "tests/pg_function_gate.rs:87",
+    "tests/pg_function_gate.rs:88",
+    "tests/pg_function_gate.rs:89"
+  ],
+  "replace": [
+    "tests/pg_function_gate.rs:299"
+  ],
+  "right": [
+    "tests/pg_function_gate.rs:299"
+  ],
+  "rtrim": [
+    "tests/pg_function_gate.rs:299"
+  ],
+  "set_config": [
+    "tests/pg_function_gate.rs:101",
+    "tests/pg_function_gate.rs:102",
+    "tests/pg_function_gate.rs:227"
+  ],
+  "setval": [
+    "tests/pg_function_gate.rs:78"
+  ],
+  "split_part": [
+    "tests/pg_function_gate.rs:299"
+  ],
+  "statement_timestamp": [
+    "tests/pg_function_gate.rs:300"
+  ],
+  "string_agg": [
+    "tests/pg_function_gate.rs:298"
+  ],
+  "strpos": [
+    "tests/pg_function_gate.rs:299"
+  ],
+  "substr": [
+    "tests/pg_function_gate.rs:299"
+  ],
+  "substring": [
+    "tests/pg_function_gate.rs:299"
+  ],
+  "sum": [
+    "tests/pg_function_gate.rs:298"
+  ],
+  "transaction_timestamp": [
+    "tests/pg_function_gate.rs:300"
+  ],
+  "unnest": [
+    "tests/pg_function_gate.rs:304"
+  ],
+  "upper": [
+    "tests/pg_function_gate.rs:299"
+  ],
+  "version": [
+    "tests/fixtures/phase6_control_commands.py:68",
+    "tests/pg_function_gate.rs:100",
+    "tests/pg_function_gate.rs:301"
+  ]
+}

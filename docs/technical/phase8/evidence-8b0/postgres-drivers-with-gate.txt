@@ -1,0 +1,240 @@
+..........F.FF.......F.F                                                 [100%]
+=================================== FAILURES ===================================
+_________ test_psycopg3_transaction_abort_semantics_after_policy_deny __________
+
+real_pgwire = {'backend_dsn': 'postgresql://axis_real_driver:axis_real_driver_pw@127.0.0.1:50965/axis_real_driver', 'proxy_dsn': 'po...is_real_driver?application_name=pgwire-lab-client', 'audit_wal': PosixPath('/tmp/axis-pgwire-real-1dchzz_s/audit.wal')}
+
+    def test_psycopg3_transaction_abort_semantics_after_policy_deny(real_pgwire):
+        reset_orders(real_pgwire)
+        with psycopg.connect(real_pgwire["proxy_dsn"], autocommit=True) as conn:
+            conn.execute("BEGIN")
+>           first = conn.execute(
+                "UPDATE orders SET status = 'shipped' WHERE id = 1",
+                prepare=True,
+            )
+
+tests/integration/test_pgwire_real_drivers.py:598: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Connection [BAD] at 0x7f840033cf50>
+query = "UPDATE orders SET status = 'shipped' WHERE id = 1", params = None
+prepare = True, binary = False
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool = False,
+    ) -> Cursor[Row]:
+        """Execute a query and return a cursor to read its results."""
+        try:
+            cur = self.cursor()
+            if binary:
+                cur.format = BINARY
+    
+            if isinstance(query, Template):
+                if params is not None:
+                    raise TypeError(
+                        "'execute()' with string template query doesn't support parameters"
+                    )
+                return cur.execute(query, prepare=prepare)
+            else:
+                return cur.execute(query, params, prepare=prepare)
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.InsufficientPrivilege: query blocked by policy
+E           DETAIL:  axis_request_id=f0d925bc-1f29-4093-ac42-1fb311806e2b; batch_item_index=1; source=pgwire; query_mode=extended; decision=BLOCK; reason=real_driver_batch_update_blocked; deny_semantics=postgres_abort
+E           HINT:  AXIS MVP uses PostgreSQL-native error semantics. If this occurred inside a transaction, roll back before continuing.
+
+/tmp/axis-8b0-python/lib/python3.14/site-packages/psycopg/connection.py:304: InsufficientPrivilege
+______ test_function_call_body_is_opaque_to_policy_documented_limitation _______
+
+real_pgwire = {'backend_dsn': 'postgresql://axis_real_driver:axis_real_driver_pw@127.0.0.1:50965/axis_real_driver', 'proxy_dsn': 'po...is_real_driver?application_name=pgwire-lab-client', 'audit_wal': PosixPath('/tmp/axis-pgwire-real-1dchzz_s/audit.wal')}
+
+    def test_function_call_body_is_opaque_to_policy_documented_limitation(real_pgwire):
+        restore_orders(real_pgwire)
+        function_name = f"axis_opaque_delete_{unique_id()}"
+        with psycopg.connect(real_pgwire["backend_dsn"]) as conn:
+            conn.execute(
+                f"""
+                CREATE OR REPLACE FUNCTION {function_name}()
+                RETURNS integer
+                LANGUAGE plpgsql
+                AS $$
+                DECLARE
+                    deleted_count integer;
+                BEGIN
+                    DELETE FROM orders WHERE amount > 50000;
+                    GET DIAGNOSTICS deleted_count = ROW_COUNT;
+                    RETURN deleted_count;
+                END;
+                $$;
+                """
+            )
+    
+        try:
+            with psycopg.connect(real_pgwire["proxy_dsn"], autocommit=True) as conn:
+>               deleted = conn.execute(f"SELECT {function_name}()").fetchone()[0]
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_pgwire_real_drivers.py:692: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Connection [BAD] at 0x7f84002af890>
+query = 'SELECT axis_opaque_delete_92682520()', params = None, prepare = None
+binary = False
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool = False,
+    ) -> Cursor[Row]:
+        """Execute a query and return a cursor to read its results."""
+        try:
+            cur = self.cursor()
+            if binary:
+                cur.format = BINARY
+    
+            if isinstance(query, Template):
+                if params is not None:
+                    raise TypeError(
+                        "'execute()' with string template query doesn't support parameters"
+                    )
+                return cur.execute(query, prepare=prepare)
+            else:
+                return cur.execute(query, params, prepare=prepare)
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.RaiseException: AXIS policy requires approval before execution
+E           DETAIL:  axis_request_id=2db72c5e-5bde-4805-8708-7cc35876e178; source=pgwire; query_mode=simple; decision=REQUIRE_APPROVAL; reason=function_call_requires_approval; approval_ticket_id=cff26fcb-347b-4bb3-8901-398a6d555f8a
+E           HINT:  Submit approval out-of-band and retry after approval is granted.
+
+/tmp/axis-8b0-python/lib/python3.14/site-packages/psycopg/connection.py:304: RaiseException
+______________ test_psycopg3_savepoint_recovery_after_policy_deny ______________
+
+real_pgwire = {'backend_dsn': 'postgresql://axis_real_driver:axis_real_driver_pw@127.0.0.1:50965/axis_real_driver', 'proxy_dsn': 'po...is_real_driver?application_name=pgwire-lab-client', 'audit_wal': PosixPath('/tmp/axis-pgwire-real-1dchzz_s/audit.wal')}
+
+    def test_psycopg3_savepoint_recovery_after_policy_deny(real_pgwire):
+        reset_orders(real_pgwire)
+        marker = f"AXIS_SECRET_PSYCOPG_SAVEPOINT_{unique_id()}"
+        with psycopg.connect(real_pgwire["proxy_dsn"], autocommit=True) as conn:
+            conn.execute("BEGIN")
+>           conn.execute("UPDATE orders SET status = 'pre_savepoint' WHERE id = 1")
+
+tests/integration/test_pgwire_real_drivers.py:711: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Connection [BAD] at 0x7f84002afe30>
+query = "UPDATE orders SET status = 'pre_savepoint' WHERE id = 1", params = None
+prepare = None, binary = False
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool = False,
+    ) -> Cursor[Row]:
+        """Execute a query and return a cursor to read its results."""
+        try:
+            cur = self.cursor()
+            if binary:
+                cur.format = BINARY
+    
+            if isinstance(query, Template):
+                if params is not None:
+                    raise TypeError(
+                        "'execute()' with string template query doesn't support parameters"
+                    )
+                return cur.execute(query, prepare=prepare)
+            else:
+                return cur.execute(query, params, prepare=prepare)
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.InsufficientPrivilege: query blocked by policy
+E           DETAIL:  axis_request_id=88c3daa8-7a5c-49cb-9423-e2d15e85327b; source=pgwire; query_mode=simple; decision=BLOCK; reason=real_driver_batch_update_blocked
+E           HINT:  Review AXIS audit evidence for the request id.
+
+/tmp/axis-8b0-python/lib/python3.14/site-packages/psycopg/connection.py:304: InsufficientPrivilege
+__________ test_asyncpg_transaction_abort_semantics_after_policy_deny __________
+asyncpg.exceptions.InsufficientPrivilegeError: query blocked by policy
+DETAIL:  axis_request_id=292ad45f-19e7-41e0-a266-f854e80c2415; source=pgwire; query_mode=simple; decision=BLOCK; reason=real_driver_batch_update_blocked
+HINT:  Review AXIS audit evidence for the request id.
+
+The above exception was the direct cause of the following exception:
+
+real_pgwire = {'backend_dsn': 'postgresql://axis_real_driver:axis_real_driver_pw@127.0.0.1:50965/axis_real_driver', 'proxy_dsn': 'po...is_real_driver?application_name=pgwire-lab-client', 'audit_wal': PosixPath('/tmp/axis-pgwire-real-1dchzz_s/audit.wal')}
+
+    def test_asyncpg_transaction_abort_semantics_after_policy_deny(real_pgwire):
+>       asyncio.run(_asyncpg_transaction_abort_semantics_after_policy_deny(real_pgwire))
+
+tests/integration/test_pgwire_real_drivers.py:873: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/test_pgwire_real_drivers.py:882: in _asyncpg_transaction_abort_semantics_after_policy_deny
+    await conn.execute("UPDATE orders SET status = 'shipped' WHERE id = 1")
+/tmp/axis-8b0-python/lib/python3.14/site-packages/asyncpg/connection.py:377: in execute
+    result = await self._protocol.query(query, timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   return await waiter
+E   asyncpg.exceptions.ConnectionDoesNotExistError: connection was closed in the middle of operation: query blocked by policy
+
+asyncpg/protocol/protocol.pyx:341: ConnectionDoesNotExistError
+______________ test_asyncpg_savepoint_recovery_after_policy_deny _______________
+asyncpg.exceptions.InsufficientPrivilegeError: query blocked by policy
+DETAIL:  axis_request_id=37de6660-e70b-4865-a889-af75cc297d68; source=pgwire; query_mode=simple; decision=BLOCK; reason=real_driver_batch_update_blocked
+HINT:  Review AXIS audit evidence for the request id.
+
+The above exception was the direct cause of the following exception:
+
+real_pgwire = {'backend_dsn': 'postgresql://axis_real_driver:axis_real_driver_pw@127.0.0.1:50965/axis_real_driver', 'proxy_dsn': 'po...is_real_driver?application_name=pgwire-lab-client', 'audit_wal': PosixPath('/tmp/axis-pgwire-real-1dchzz_s/audit.wal')}
+
+    def test_asyncpg_savepoint_recovery_after_policy_deny(real_pgwire):
+>       asyncio.run(_asyncpg_savepoint_recovery_after_policy_deny(real_pgwire))
+
+tests/integration/test_pgwire_real_drivers.py:940: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/test_pgwire_real_drivers.py:950: in _asyncpg_savepoint_recovery_after_policy_deny
+    await conn.execute("UPDATE orders SET status = 'pre_savepoint' WHERE id = 1")
+/tmp/axis-8b0-python/lib/python3.14/site-packages/asyncpg/connection.py:377: in execute
+    result = await self._protocol.query(query, timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   return await waiter
+E   asyncpg.exceptions.ConnectionDoesNotExistError: connection was closed in the middle of operation: query blocked by policy
+
+asyncpg/protocol/protocol.pyx:341: ConnectionDoesNotExistError
+=========================== short test summary info ============================
+FAILED tests/integration/test_pgwire_real_drivers.py::test_psycopg3_transaction_abort_semantics_after_policy_deny
+FAILED tests/integration/test_pgwire_real_drivers.py::test_function_call_body_is_opaque_to_policy_documented_limitation
+FAILED tests/integration/test_pgwire_real_drivers.py::test_psycopg3_savepoint_recovery_after_policy_deny
+FAILED tests/integration/test_pgwire_real_drivers.py::test_asyncpg_transaction_abort_semantics_after_policy_deny
+FAILED tests/integration/test_pgwire_real_drivers.py::test_asyncpg_savepoint_recovery_after_policy_deny
+5 failed, 19 passed, 21 deselected in 13.81s
+EXIT_CODE=1

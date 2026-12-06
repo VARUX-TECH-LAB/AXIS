@@ -1,0 +1,122 @@
+[
+  [
+    "red_read",
+    "SELECT pg_catalog.pg_read_file('/tmp/probe')"
+  ],
+  [
+    "red_lo",
+    "SELECT lo_export(1,'/tmp/probe')"
+  ],
+  [
+    "red_dblink",
+    "SELECT dblink('x','SELECT 1')"
+  ],
+  [
+    "red_backend",
+    "SELECT pg_terminate_backend(42)"
+  ],
+  [
+    "red_setval",
+    "SELECT setval('s',1)"
+  ],
+  [
+    "opaque",
+    "SELECT purge_accounts()"
+  ],
+  [
+    "from",
+    "SELECT * FROM purge_accounts()"
+  ],
+  [
+    "where",
+    "SELECT id FROM accounts WHERE purge_accounts()"
+  ],
+  [
+    "join",
+    "SELECT a.id FROM accounts a JOIN accounts b ON purge_accounts()"
+  ],
+  [
+    "subquery",
+    "SELECT (SELECT purge_accounts())"
+  ],
+  [
+    "values",
+    "INSERT INTO customer_feedback (tenant_id,user_id,message) VALUES ('acme',7,purge_accounts())"
+  ],
+  [
+    "update",
+    "UPDATE accounts SET status=purge_accounts() WHERE tenant_id='acme' AND id=7"
+  ],
+  [
+    "returning",
+    "UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7 RETURNING purge_accounts()"
+  ],
+  [
+    "cte",
+    "WITH r AS (SELECT purge_accounts()) SELECT * FROM r"
+  ],
+  [
+    "order",
+    "SELECT id FROM accounts ORDER BY purge_accounts()"
+  ],
+  [
+    "group",
+    "SELECT purge_accounts() FROM accounts GROUP BY purge_accounts()"
+  ],
+  [
+    "public",
+    "SELECT public.lower('X')"
+  ],
+  [
+    "quoted",
+    "SELECT \"lower\"('X')"
+  ],
+  [
+    "quoted_case",
+    "SELECT \"LOWER\"('X')"
+  ],
+  [
+    "count",
+    "SELECT count(*) FROM accounts"
+  ],
+  [
+    "now",
+    "SELECT now()"
+  ],
+  [
+    "coalesce",
+    "SELECT coalesce(NULL,1), nullif(1,2), current_timestamp"
+  ],
+  [
+    "nextval",
+    "SELECT nextval('s')"
+  ],
+  [
+    "currval",
+    "SELECT currval('s')"
+  ],
+  [
+    "lastval",
+    "SELECT lastval()"
+  ],
+  [
+    "catalog",
+    "SELECT pg_catalog.lower('X')"
+  ],
+  [
+    "introspection",
+    "SELECT current_schema(), version(), format_type(23,NULL), pg_get_expr(NULL,0), has_table_privilege('accounts','SELECT')"
+  ],
+  [
+    "set_values",
+    "INSERT INTO customer_feedback (tenant_id,user_id,message) VALUES ('acme',7,set_config('search_path','private',false))"
+  ],
+  [
+    "set_returning",
+    "UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7 RETURNING set_config('search_path','private',false)"
+  ],
+  [
+    "do",
+    "DO $$ BEGIN NULL; END $$"
+  ]
+]

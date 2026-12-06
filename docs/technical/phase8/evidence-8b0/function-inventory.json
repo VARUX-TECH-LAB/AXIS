@@ -1,0 +1,16 @@
+{
+  "connection_id": [
+    "tests/fixtures/phase6_control_commands.py:68"
+  ],
+  "pg_catalog.pg_read_file": [
+    "tests/phase5a_pg_ir.rs:86"
+  ],
+  "pg_sleep": [
+    "src/pgwire/tests.rs:3781",
+    "src/pgwire/tests.rs:3897",
+    "tests/integration/test_pgwire_real_drivers.py:423"
+  ],
+  "version": [
+    "tests/fixtures/phase6_control_commands.py:68"
+  ]
+}

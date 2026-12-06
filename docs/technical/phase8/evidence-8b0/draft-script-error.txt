@@ -1,0 +1,1 @@
+First implementation generator did not execute: SyntaxError: unmatched ] at /tmp/axis8b0-implement.py:106; exit 1. Fixed generator before any production mutation. The following probe invocation therefore still used old production code; retained as after-and-inventory.txt, not treated as after proof.

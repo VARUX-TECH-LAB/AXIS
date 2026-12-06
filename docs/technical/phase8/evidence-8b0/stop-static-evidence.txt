@@ -1,0 +1,658 @@
+$ git merge-base --is-ancestor 6e23cb1 origin/main
+
+EXIT_CODE=0
+$ git log -1 --format=fuller origin/main
+commit 1a1af1c2562b873599fbcdf5292f8aeb0eaf912c
+Merge: 5b39d47 a9e565e
+Author:     s3loc <141953055+s3loc@users.noreply.github.com>
+AuthorDate: Sun Dec 6 15:10:12 2026 +0300
+Commit:     GitHub <noreply@github.com>
+CommitDate: Sun Dec 6 15:10:12 2026 +0300
+
+    Merge pull request #5 from VARUX-TECH-LAB/fix/pg-dml-write-cte
+    
+    fix/pg dml write cte
+
+EXIT_CODE=0
+$ git status --short
+?? docs/technical/phase8/evidence-8b0/
+
+EXIT_CODE=0
+$ rg -n function_call_requires_approval\|unsafe_function_call crates/axis-policy/src/evaluator.rs
+402:                | "function_call_requires_approval"
+403:                | "unsafe_function_call"
+519:        "function_call_requires_approval" | "unsafe_function_call" => {
+
+EXIT_CODE=0
+$ rg -n function_call\|unsafe_function_call\|function_call_requires_approval policies
+
+EXIT_CODE=1
+$ nl -ba crates/axis-policy/src/evaluator.rs
+     1	use crate::effective_policy::active_pg_effective_policy_id;
+     2	use crate::loader::{ApprovalPolicy, Policy, TargetMatch, WriteRule};
+     3	pub use crate::types::Decision;
+     4	use crate::types::{DecisionClassification, DecisionExplain, RiskLevel};
+     5	use crate::ActivePolicy;
+     6	use axis_contract::{
+     7	    ActorType, LegacyRequestContext as RequestContext, OperatingMode, Operation, QueryType,
+     8	    ScopeEstimate, SqlTarget,
+     9	};
+    10	
+    11	#[derive(Debug, Clone, serde::Serialize)]
+    12	pub struct EvaluationResult {
+    13	    pub decision: Decision,
+    14	    pub policy_decision: Decision,
+    15	    pub reason_code: String,
+    16	    pub policy_version: String,
+    17	    pub policy_id: Option<String>,
+    18	    pub policy_sha256: Option<String>,
+    19	    pub effective_policy_id: Option<String>,
+    20	    pub matched_rule: String,
+    21	    pub risk_level: RiskLevel,
+    22	    pub explanation: String,
+    23	    pub classification: DecisionClassification,
+    24	    pub risk_tags: Vec<String>,
+    25	    pub matched_rule_id: Option<String>,
+    26	    pub approval: Option<ApprovalPolicy>,
+    27	    pub operating_mode: OperatingMode,
+    28	}
+    29	
+    30	impl EvaluationResult {
+    31	    pub fn explain(&self) -> DecisionExplain {
+    32	        let mut explain = DecisionExplain::new(
+    33	            self.decision,
+    34	            self.reason_code.clone(),
+    35	            self.matched_rule.clone(),
+    36	            self.policy_version.clone(),
+    37	            self.risk_level,
+    38	            self.explanation.clone(),
+    39	            self.classification.clone(),
+    40	        );
+    41	        explain.policy_id = self.policy_id.clone();
+    42	        explain.policy_sha256 = self.policy_sha256.clone();
+    43	        explain.effective_policy_id = self.effective_policy_id.clone();
+    44	        explain
+    45	    }
+    46	}
+    47	
+    48	pub struct PolicyEvaluator<'a> {
+    49	    policy: &'a Policy,
+    50	    policy_id: Option<&'a str>,
+    51	    policy_sha256: Option<&'a str>,
+    52	    effective_policy_id: Option<String>,
+    53	}
+    54	
+    55	impl<'a> PolicyEvaluator<'a> {
+    56	    pub fn new(policy: &'a Policy) -> Self {
+    57	        Self {
+    58	            policy,
+    59	            policy_id: None,
+    60	            policy_sha256: None,
+    61	            effective_policy_id: None,
+    62	        }
+    63	    }
+    64	
+    65	    pub fn new_active(active_policy: &'a ActivePolicy) -> Self {
+    66	        Self {
+    67	            policy: &active_policy.policy,
+    68	            policy_id: Some(active_policy.policy_id()),
+    69	            policy_sha256: Some(active_policy.policy_sha256()),
+    70	            effective_policy_id: Some(active_pg_effective_policy_id(active_policy.policy_sha256())),
+    71	        }
+    72	    }
+    73	
+    74	    pub fn evaluate(&self, context: &RequestContext, mode: OperatingMode) -> EvaluationResult {
+    75	        let mut base = self.evaluate_policy(context);
+    76	        base.operating_mode = mode;
+    77	
+    78	        if context.query_type == QueryType::Read
+    79	            && context
+    80	                .risk_signals
+    81	                .iter()
+    82	                .any(|signal| signal == "select_into" || signal == "cte_write")
+    83	        {
+    84	            base = EvaluationResult {
+    85	                decision: Decision::Block,
+    86	                policy_decision: Decision::Block,
+    87	                reason_code: "classifier_override_blocked".to_string(),
+    88	                policy_version: base.policy_version,
+    89	                policy_id: base.policy_id,
+    90	                policy_sha256: base.policy_sha256,
+    91	                effective_policy_id: base.effective_policy_id,
+    92	                matched_rule: "fallback.classifier_override".to_string(),
+    93	                risk_level: RiskLevel::Critical,
+    94	                explanation:
+    95	                    "Read query carried a write risk signal; blocked by classifier override."
+    96	                        .to_string(),
+    97	                classification: base.classification,
+    98	                risk_tags: base.risk_tags,
+    99	                matched_rule_id: Some("fallback.classifier_override".to_string()),
+   100	                approval: None,
+   101	                operating_mode: mode,
+   102	            };
+   103	        }
+   104	
+   105	        match mode {
+   106	            OperatingMode::Enforce => base,
+   107	            OperatingMode::Shadow => {
+   108	                if base.decision.is_blocking() {
+   109	                    base.reason_code = match base.decision {
+   110	                        Decision::Block => "shadow_would_block".to_string(),
+   111	                        Decision::RequireApproval => "shadow_would_require_approval".to_string(),
+   112	                        Decision::Allow => base.reason_code,
+   113	                    };
+   114	                    base.matched_rule = "mode.shadow".to_string();
+   115	                    base.explanation =
+   116	                        "Shadow mode allowed the request while recording the policy decision."
+   117	                            .to_string();
+   118	                    base.policy_decision = base.decision;
+   119	                    base.decision = Decision::Allow;
+   120	                    base.approval = None;
+   121	                    base.risk_tags.push(self.risk_tag("shadow_mode"));
+   122	                }
+   123	                base
+   124	            }
+   125	            OperatingMode::ApprovalFirst => {
+   126	                if base.decision == Decision::Allow && high_risk_write(context) {
+   127	                    base.policy_decision = base.decision;
+   128	                    base.decision = Decision::RequireApproval;
+   129	                    base.reason_code = "approval_first_requires_approval".to_string();
+   130	                    base.matched_rule = "mode.approval_first".to_string();
+   131	                    base.risk_level = RiskLevel::High;
+   132	                    base.explanation =
+   133	                        "Approval-first mode requires explicit approval for this write."
+   134	                            .to_string();
+   135	                    base.approval = Some(ApprovalPolicy::default());
+   136	                    base.risk_tags.push(self.risk_tag("requires_approval"));
+   137	                }
+   138	                base
+   139	            }
+   140	            OperatingMode::EmergencyBypass => {
+   141	                if context.operation.is_write_path() && base.decision.is_blocking() {
+   142	                    base.policy_decision = base.decision;
+   143	                    base.decision = Decision::Allow;
+   144	                    base.reason_code = "emergency_bypass_allow".to_string();
+   145	                    base.matched_rule = "mode.emergency_bypass".to_string();
+   146	                    base.explanation =
+   147	                        "Emergency bypass allowed a policy-blocked write path request.".to_string();
+   148	                    base.approval = None;
+   149	                    base.risk_tags.push(self.risk_tag("emergency_bypass"));
+   150	                }
+   151	                base
+   152	            }
+   153	        }
+   154	    }
+   155	
+   156	    fn evaluate_policy(&self, context: &RequestContext) -> EvaluationResult {
+   157	        for rule in self.policy.write_rules.iter().filter(|rule| rule.enabled) {
+   158	            if !self.rule_matches(rule, context) {
+   159	                continue;
+   160	            }
+   161	
+   162	            let reason_code = rule.reason_code.clone();
+   163	            return EvaluationResult {
+   164	                decision: rule.decision,
+   165	                policy_decision: rule.decision,
+   166	                reason_code: reason_code.clone(),
+   167	                policy_version: self.policy.version().to_string(),
+   168	                policy_id: self.policy_id.map(ToString::to_string),
+   169	                policy_sha256: self.policy_sha256.map(ToString::to_string),
+   170	                effective_policy_id: self.effective_policy_id.clone(),
+   171	                matched_rule: rule.id.clone(),
+   172	                risk_level: risk_level_for_context(context, rule.decision, &reason_code),
+   173	                explanation: explanation_for_context(context, rule.decision, &reason_code),
+   174	                classification: context.classification_summary(),
+   175	                risk_tags: self.context_risk_tags(context),
+   176	                matched_rule_id: Some(rule.id.clone()),
+   177	                approval: rule.approval.clone(),
+   178	                operating_mode: OperatingMode::Enforce,
+   179	            };
+   180	        }
+   181	
+   182	        let (decision, reason_code, matched_rule, approval) = match context.query_type {
+   183	            QueryType::Read => (
+   184	                self.policy.defaults.read.unwrap_or(Decision::Allow),
+   185	                "read_allowed".to_string(),
+   186	                "default.allow_read".to_string(),
+   187	                None,
+   188	            ),
+   189	            QueryType::Write => (
+   190	                self.policy.defaults.write,
+   191	                default_reason(self.policy.defaults.write, "write"),
+   192	                default_matched_rule(self.policy.defaults.write, "write"),
+   193	                default_approval(self.policy.defaults.write),
+   194	            ),
+   195	            QueryType::Ddl => (
+   196	                self.policy.defaults.ddl,
+   197	                default_reason(self.policy.defaults.ddl, "ddl"),
+   198	                default_matched_rule(self.policy.defaults.ddl, "ddl"),
+   199	                default_approval(self.policy.defaults.ddl),
+   200	            ),
+   201	        };
+   202	
+   203	        EvaluationResult {
+   204	            decision,
+   205	            policy_decision: decision,
+   206	            reason_code: reason_code.clone(),
+   207	            policy_version: self.policy.version().to_string(),
+   208	            policy_id: self.policy_id.map(ToString::to_string),
+   209	            policy_sha256: self.policy_sha256.map(ToString::to_string),
+   210	            effective_policy_id: self.effective_policy_id.clone(),
+   211	            matched_rule,
+   212	            risk_level: risk_level_for_context(context, decision, &reason_code),
+   213	            explanation: explanation_for_context(context, decision, &reason_code),
+   214	            classification: context.classification_summary(),
+   215	            risk_tags: self.context_risk_tags(context),
+   216	            matched_rule_id: None,
+   217	            approval,
+   218	            operating_mode: OperatingMode::Enforce,
+   219	        }
+   220	    }
+   221	
+   222	    fn rule_matches(&self, rule: &WriteRule, context: &RequestContext) -> bool {
+   223	        let match_rule = &rule.match_rule;
+   224	        matches_string(&match_rule.actor, &context.actor)
+   225	            && matches_actor_type(&match_rule.actor_type, context.actor_type)
+   226	            && matches_string(&match_rule.app, &context.app)
+   227	            && matches_string(&match_rule.tenant, &context.tenant)
+   228	            && matches_string(&match_rule.role, &context.role)
+   229	            && matches_string(&match_rule.env, &context.env)
+   230	            && matches_operation(&match_rule.operation, context.operation)
+   231	            && matches_scope(&match_rule.scope, context.scope)
+   232	            && matches_target(&match_rule.target, &context.target)
+   233	            && matches_risk_signals(&match_rule.risk_signals, &context.risk_signals)
+   234	    }
+   235	
+   236	    fn context_risk_tags(&self, context: &RequestContext) -> Vec<String> {
+   237	        context
+   238	            .risk_signals
+   239	            .iter()
+   240	            .map(|signal| self.risk_tag(signal))
+   241	            .collect()
+   242	    }
+   243	
+   244	    fn risk_tag(&self, tag: &str) -> String {
+   245	        self.policy
+   246	            .risk_tags
+   247	            .iter()
+   248	            .find(|rt| rt.tag == tag)
+   249	            .map(|rt| format!("{}: {}", rt.tag, rt.description))
+   250	            .unwrap_or_else(|| tag.to_string())
+   251	    }
+   252	}
+   253	
+   254	fn matches_string(allowed: &Option<Vec<String>>, actual: &str) -> bool {
+   255	    allowed.as_ref().is_none_or(|values| {
+   256	        values
+   257	            .iter()
+   258	            .any(|value| value == "*" || value.eq_ignore_ascii_case(actual))
+   259	    })
+   260	}
+   261	
+   262	fn matches_actor_type(allowed: &Option<Vec<ActorType>>, actual: Option<ActorType>) -> bool {
+   263	    allowed
+   264	        .as_ref()
+   265	        .is_none_or(|values| actual.is_some_and(|actual| values.contains(&actual)))
+   266	}
+   267	
+   268	fn matches_operation(allowed: &Option<Vec<Operation>>, actual: Operation) -> bool {
+   269	    allowed
+   270	        .as_ref()
+   271	        .is_none_or(|values| values.contains(&actual))
+   272	}
+   273	
+   274	fn matches_scope(allowed: &Option<Vec<ScopeEstimate>>, actual: ScopeEstimate) -> bool {
+   275	    allowed
+   276	        .as_ref()
+   277	        .is_none_or(|values| values.contains(&actual))
+   278	}
+   279	
+   280	fn matches_target(match_rule: &Option<TargetMatch>, target: &SqlTarget) -> bool {
+   281	    match_rule.as_ref().is_none_or(|rule| {
+   282	        matches_optional_string(&rule.db, target.db.as_deref())
+   283	            && matches_optional_string(&rule.schema, target.schema.as_deref())
+   284	            && matches_optional_string(&rule.table, target.table.as_deref())
+   285	    })
+   286	}
+   287	
+   288	fn matches_optional_string(allowed: &Option<Vec<String>>, actual: Option<&str>) -> bool {
+   289	    allowed.as_ref().is_none_or(|values| {
+   290	        actual.is_some_and(|actual| {
+   291	            values
+   292	                .iter()
+   293	                .any(|value| value == "*" || value.eq_ignore_ascii_case(actual))
+   294	        })
+   295	    })
+   296	}
+   297	
+   298	fn matches_risk_signals(allowed: &Option<Vec<String>>, actual: &[String]) -> bool {
+   299	    allowed.as_ref().is_none_or(|required| {
+   300	        required.iter().all(|required_signal| {
+   301	            actual
+   302	                .iter()
+   303	                .any(|signal| signal.eq_ignore_ascii_case(required_signal))
+   304	        })
+   305	    })
+   306	}
+   307	
+   308	fn default_reason(decision: Decision, kind: &str) -> String {
+   309	    match (decision, kind) {
+   310	        (Decision::Allow, "write") => "write_allowed".to_string(),
+   311	        (Decision::Allow, "ddl") => "ddl_allowed".to_string(),
+   312	        (Decision::Allow, _) => "read_allowed".to_string(),
+   313	        (Decision::Block, _) => "policy_default_deny".to_string(),
+   314	        (Decision::RequireApproval, "ddl") => "ddl_requires_approval".to_string(),
+   315	        (Decision::RequireApproval, _) => "write_requires_approval".to_string(),
+   316	    }
+   317	}
+   318	
+   319	fn default_matched_rule(decision: Decision, kind: &str) -> String {
+   320	    match (decision, kind) {
+   321	        (Decision::Allow, "write") => "default.allow_write".to_string(),
+   322	        (Decision::Allow, "ddl") => "default.allow_ddl".to_string(),
+   323	        (Decision::Allow, _) => "default.allow_read".to_string(),
+   324	        (Decision::Block, _) => "default.fail_closed".to_string(),
+   325	        (Decision::RequireApproval, "ddl") => "default.approval_required_ddl".to_string(),
+   326	        (Decision::RequireApproval, _) => "default.approval_required_write".to_string(),
+   327	    }
+   328	}
+   329	
+   330	fn default_approval(decision: Decision) -> Option<ApprovalPolicy> {
+   331	    (decision == Decision::RequireApproval).then(ApprovalPolicy::default)
+   332	}
+   333	
+   334	fn high_risk_write(context: &RequestContext) -> bool {
+   335	    context.operation == Operation::Ddl
+   336	        || matches!(context.scope, ScopeEstimate::Batch | ScopeEstimate::Unknown)
+   337	        || context.risk_signals.iter().any(|signal| {
+   338	            matches!(
+   339	                signal.as_str(),
+   340	                "bulk_operation" | "delete_without_where" | "unknown_target" | "unknown_scope"
+   341	            )
+   342	        })
+   343	}
+   344	
+   345	pub fn risk_level_for_context(
+   346	    context: &RequestContext,
+   347	    decision: Decision,
+   348	    reason_code: &str,
+   349	) -> RiskLevel {
+   350	    if matches!(
+   351	        reason_code,
+   352	        "unsupported_sql_shape"
+   353	            | "PARSE_REJECTED_UNTRUSTED_INPUT"
+   354	            | "parser_unsupported_syntax"
+   355	            | "ambiguous_classification"
+   356	            | "multi_statement_rejected"
+   357	            | "policy_evaluation_error"
+   358	            | "missing_policy_context"
+   359	            | "missing_actor_type"
+   360	            | "missing_env"
+   361	            | "missing_scope_for_write"
+   362	            | "unknown_prepared_execute_target"
+   363	            | "unknown_policy_rule"
+   364	            | "sql_empty"
+   365	    ) {
+   366	        return RiskLevel::Critical;
+   367	    }
+   368	
+   369	    if context.operation == Operation::Ddl
+   370	        || context
+   371	            .risk_signals
+   372	            .iter()
+   373	            .any(|signal| signal == "delete_without_where")
+   374	        || matches!(
+   375	            reason_code,
+   376	            "bulk_delete_without_where"
+   377	                | "truncate_blocked"
+   378	                | "ddl_blocked_in_production"
+   379	                | "critical_table_delete_blocked"
+   380	                | "critical_table_update"
+   381	                | "critical_table_insert_blocked"
+   382	                | "drop_blocked"
+   383	        )
+   384	    {
+   385	        return RiskLevel::Critical;
+   386	    }
+   387	
+   388	    if decision == Decision::RequireApproval
+   389	        || (decision == Decision::Block && context.operation.is_write_path())
+   390	        || context.operation == Operation::Delete
+   391	        || context
+   392	            .risk_signals
+   393	            .iter()
+   394	            .any(|signal| matches!(signal.as_str(), "unknown_target" | "unknown_scope"))
+   395	        || matches!(
+   396	            reason_code,
+   397	            "write_requires_approval"
+   398	                | "delete_requires_approval"
+   399	                | "bulk_delete_requires_approval"
+   400	                | "bulk_update_requires_approval"
+   401	                | "unresolved_prepared_statement"
+   402	                | "function_call_requires_approval"
+   403	                | "unsafe_function_call"
+   404	                | "scoped_delete_requires_approval"
+   405	                | "insert_requires_approval"
+   406	                | "select_for_update_requires_approval"
+   407	                | "select_into_blocked"
+   408	                | "cte_write_blocked"
+   409	                | "ai_agent_write_requires_approval"
+   410	        )
+   411	    {
+   412	        return RiskLevel::High;
+   413	    }
+   414	
+   415	    if context.operation.is_write_path()
+   416	        || context.risk_signals.iter().any(|signal| {
+   417	            matches!(
+   418	                signal.as_str(),
+   419	                "prod_write" | "bulk_operation" | "cross_schema"
+   420	            )
+   421	        })
+   422	    {
+   423	        return RiskLevel::Medium;
+   424	    }
+   425	
+   426	    RiskLevel::Low
+   427	}
+   428	
+   429	pub fn explanation_for_context(
+   430	    context: &RequestContext,
+   431	    decision: Decision,
+   432	    reason_code: &str,
+   433	) -> String {
+   434	    match reason_code {
+   435	        "read_allowed" | "policy_allow" if context.query_type == QueryType::Read => {
+   436	            "Read-only query is allowed.".to_string()
+   437	        }
+   438	        "write_allowed" | "policy_allow" if context.operation.is_write_path() => {
+   439	            "Write matched an explicit allow rule.".to_string()
+   440	        }
+   441	        "bulk_delete_without_where" | "delete_without_where_blocked" => {
+   442	            "Production DELETE without WHERE is not allowed.".to_string()
+   443	        }
+   444	        "delete_without_where" => "DELETE without WHERE is not allowed.".to_string(),
+   445	        "scoped_delete_requires_approval" => {
+   446	            "Scoped DELETE requires explicit approval before execution.".to_string()
+   447	        }
+   448	        "broad_delete_blocked" => "Broad DELETE pattern was blocked.".to_string(),
+   449	        "bulk_update_requires_approval" => {
+   450	            "Production bulk UPDATE requires explicit approval before execution.".to_string()
+   451	        }
+   452	        "update_without_where" => "UPDATE without WHERE is not allowed.".to_string(),
+   453	        "missing_scope_constraints" => {
+   454	            "UPDATE is missing required tenant_id and id scope constraints.".to_string()
+   455	        }
+   456	        "broad_update_blocked" => "Broad UPDATE pattern was blocked.".to_string(),
+   457	        "critical_table_update" => "Updates to critical tables are blocked.".to_string(),
+   458	        "critical_table_delete_blocked" => "Deletes from critical tables are blocked.".to_string(),
+   459	        "critical_table_insert_blocked" => "Inserts into critical tables are blocked.".to_string(),
+   460	        "bulk_delete_requires_approval" => {
+   461	            "Production bulk DELETE requires explicit approval before execution.".to_string()
+   462	        }
+   463	        "migration_cleanup_requires_approval" => {
+   464	            "Migration cleanup write requires explicit approval before execution.".to_string()
+   465	        }
+   466	        "write_requires_approval" | "approval_first_requires_approval" => {
+   467	            "Production write requires explicit approval before execution.".to_string()
+   468	        }
+   469	        "ddl_requires_approval" => {
+   470	            "DDL change requires explicit approval before execution.".to_string()
+   471	        }
+   472	        "drop_blocked" => "DROP statements are blocked.".to_string(),
+   473	        "truncate_blocked" => "TRUNCATE statements are blocked.".to_string(),
+   474	        "select_for_update_requires_approval" => {
+   475	            "SELECT FOR UPDATE requires explicit approval before execution.".to_string()
+   476	        }
+   477	        "select_into_blocked" => "SELECT INTO is not allowed as a safe read.".to_string(),
+   478	        "cte_write_blocked" => {
+   479	            "Read query contains a write-capable common table expression.".to_string()
+   480	        }
+   481	        "insert_requires_approval" => {
+   482	            "INSERT requires explicit approval before execution.".to_string()
+   483	        }
+   484	        "ai_agent_write_requires_approval" => {
+   485	            "AI agent scoped writes require explicit approval before execution.".to_string()
+   486	        }
+   487	        "ai_agent_delete_blocked" => "AI agents may not delete production data.".to_string(),
+   488	        "ai_agent_ddl_blocked" => "AI agents may not execute DDL in production.".to_string(),
+   489	        "policy_default_deny" => "No policy rule allowed this write request.".to_string(),
+   490	        "unsupported_sql_shape" => {
+   491	            "SQL shape is unsupported and cannot be safely classified.".to_string()
+   492	        }
+   493	        "parser_unsupported_syntax" => {
+   494	            "SQL syntax is unsupported by the AXIS parser and cannot be safely classified."
+   495	                .to_string()
+   496	        }
+   497	        "PARSE_REJECTED_UNTRUSTED_INPUT" => {
+   498	            "SQL normalization or parsing failed and the request was blocked as untrusted input."
+   499	                .to_string()
+   500	        }
+   501	        "ambiguous_classification" => {
+   502	            "SQL classification was ambiguous and the request was blocked.".to_string()
+   503	        }
+   504	        "multi_statement_rejected" => "Multiple SQL statements are not allowed.".to_string(),
+   505	        "missing_actor_type" => "Production requests must include actor_type.".to_string(),
+   506	        "missing_env" => "Requests must include an execution environment.".to_string(),
+   507	        "missing_scope_for_write" => {
+   508	            "Write request is missing required deterministic scope fields.".to_string()
+   509	        }
+   510	        "unknown_prepared_execute_target" => {
+   511	            "Prepared EXECUTE target is unknown and cannot be safely resolved.".to_string()
+   512	        }
+   513	        "unknown_policy_rule" => {
+   514	            "Policy evaluation reached an unknown rule state and failed closed.".to_string()
+   515	        }
+   516	        "unresolved_prepared_statement" => {
+   517	            "Prepared statement execution cannot be resolved safely.".to_string()
+   518	        }
+   519	        "function_call_requires_approval" | "unsafe_function_call" => {
+   520	            "Function or procedure call cannot be classified as a safe read.".to_string()
+   521	        }
+   522	        "policy_evaluation_error" => {
+   523	            "Policy evaluation failed and the request was blocked.".to_string()
+   524	        }
+   525	        "missing_policy_context" => "Required policy context was missing.".to_string(),
+   526	        "classifier_override_blocked" => {
+   527	            "Read query carried a write risk signal and was blocked by the classifier override."
+   528	                .to_string()
+   529	        }
+   530	        _ => match decision {
+   531	            Decision::Allow => "Policy allowed this request.".to_string(),
+   532	            Decision::Block => "Policy blocked this request.".to_string(),
+   533	            Decision::RequireApproval => {
+   534	                "Policy requires explicit approval before execution.".to_string()
+   535	            }
+   536	        },
+   537	    }
+   538	}
+   539	
+   540	#[cfg(test)]
+   541	mod tests {
+   542	    use serde_json::json;
+   543	
+   544	    use super::PolicyEvaluator;
+   545	    use crate::loader::Policy;
+   546	    use crate::types::{Decision, RiskLevel};
+   547	    use axis_contract::{
+   548	        ActorType, LegacyRequestContext as RequestContext, OperatingMode, Operation, QueryType,
+   549	        ScopeEstimate, SqlTarget,
+   550	    };
+   551	
+   552	    fn policy() -> Policy {
+   553	        serde_json::from_value(json!({
+   554	            "schema_version": "1.0",
+   555	            "policy_version": "evaluator-v1",
+   556	            "defaults": {"read": "ALLOW", "write": "BLOCK", "ddl": "REQUIRE_APPROVAL"},
+   557	            "write_rules": []
+   558	        }))
+   559	        .expect("policy")
+   560	    }
+   561	
+   562	    fn context(
+   563	        query_type: QueryType,
+   564	        operation: Operation,
+   565	        risk_signals: Vec<&str>,
+   566	    ) -> RequestContext {
+   567	        RequestContext {
+   568	            request_id: uuid::Uuid::new_v4(),
+   569	            actor: "alice".to_string(),
+   570	            actor_type: Some(ActorType::Human),
+   571	            app: "unit-test".to_string(),
+   572	            tenant: "tenant-a".to_string(),
+   573	            role: "developer".to_string(),
+   574	            host: "localhost".to_string(),
+   575	            env: "prod".to_string(),
+   576	            session_id: None,
+   577	            prepared_statement: None,
+   578	            sql: "SELECT 1".to_string(),
+   579	            sql_normalized: "select 1".to_string(),
+   580	            sql_fingerprint: "test-fingerprint".to_string(),
+   581	            query_type,
+   582	            operation,
+   583	            target: SqlTarget::default(),
+   584	            scope: ScopeEstimate::Single,
+   585	            risk_signals: risk_signals.into_iter().map(str::to_string).collect(),
+   586	            params: None,
+   587	            trusted_context: None,
+   588	            identity_conflicts: Vec::new(),
+   589	        }
+   590	    }
+   591	
+   592	    #[test]
+   593	    fn read_with_select_into_signal_is_overridden_to_block() {
+   594	        let result = PolicyEvaluator::new(&policy()).evaluate(
+   595	            &context(QueryType::Read, Operation::Read, vec!["select_into"]),
+   596	            OperatingMode::Enforce,
+   597	        );
+   598	
+   599	        assert_eq!(result.decision, Decision::Block);
+   600	        assert_eq!(result.reason_code, "classifier_override_blocked");
+   601	        assert_eq!(result.matched_rule, "fallback.classifier_override");
+   602	        assert_eq!(result.risk_level, RiskLevel::Critical);
+   603	    }
+   604	
+   605	    #[test]
+   606	    fn read_with_cte_write_signal_is_override_to_block() {
+   607	        let result = PolicyEvaluator::new(&policy()).evaluate(
+   608	            &context(QueryType::Read, Operation::Read, vec!["cte_write"]),
+   609	            OperatingMode::Enforce,
+   610	        );
+   611	
+   612	        assert_eq!(result.decision, Decision::Block);
+   613	        assert_eq!(result.reason_code, "classifier_override_blocked");
+   614	    }
+   615	
+   616	    #[test]
+   617	    fn plain_read_without_write_signal_is_not_overridden() {
+   618	        let result = PolicyEvaluator::new(&policy()).evaluate(
+   619	            &context(QueryType::Read, Operation::Read, vec![]),
+   620	            OperatingMode::Enforce,
+   621	        );
+   622	
+   623	        assert_eq!(result.decision, Decision::Allow);
+   624	        assert_eq!(result.reason_code, "read_allowed");
+   625	    }
+   626	}
+
+EXIT_CODE=0

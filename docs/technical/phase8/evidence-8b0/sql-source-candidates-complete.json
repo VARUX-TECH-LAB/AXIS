@@ -1,0 +1,2306 @@
+[
+  {
+    "source": "tests/audit_serde_fixture.rs:41",
+    "sql": "SELECT id FROM accounts WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "tests/audit_signing.rs:16",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "tests/audit_signing.rs:64",
+    "sql": "INSERT INTO accounts(id, name) VALUES ({index}, 'alice')"
+  },
+  {
+    "source": "tests/checkpoints.rs:27",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "tests/checkpoints.rs:129",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "tests/checkpoints.rs:192",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "tests/checkpoints.rs:219",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "tests/checkpoints.rs:249",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "tests/checkpoints.rs:274",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "tests/checkpoints.rs:501",
+    "sql": "SELECT {seed}"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:191",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:197",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:217",
+    "sql": "SELECT * FROM"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:218",
+    "sql": "UPDATE users SET WHERE id = 1"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:219",
+    "sql": "DELETE FROM WHERE id = 1"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:220",
+    "sql": "INSERT INTO users VALUES ("
+  },
+  {
+    "source": "tests/evasion_corpus.rs:221",
+    "sql": "SELECT 'unterminated"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:224",
+    "sql": "SELECT * FROM p\u0430ypal"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:225",
+    "sql": "SELECT 1; SELECT 2"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:226",
+    "sql": "DO $$ BEGIN RAISE NOTICE 'x'; END $$"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:264",
+    "sql": "SELECT TOP 1 * FROM users"
+  },
+  {
+    "source": "tests/mtls.rs:731",
+    "sql": "create cert dir"
+  },
+  {
+    "source": "tests/pg_hba_drift_audit.rs:13",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:56",
+    "sql": "WITH moved AS (DELETE FROM public.maas RETURNING id) INSERT INTO public.rapor SELECT id FROM moved"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:61",
+    "sql": "WITH c AS (SELECT id FROM public.maas) UPDATE public.rapor SET id=c.id FROM c RETURNING rapor.id"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:66",
+    "sql": "SELECT * FROM app.public.maas"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:71",
+    "sql": "SET search_path = public"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:81",
+    "sql": "DO $$ BEGIN NULL; END $$"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:86",
+    "sql": "SELECT pg_catalog.pg_read_file('/tmp/report')"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:91",
+    "sql": "INSERT INTO public.v_maas VALUES (1)"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:96",
+    "sql": "UPDATE public.triggered SET amount = 1"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:106",
+    "sql": "ALTER ROLE some_role LOGIN"
+  },
+  {
+    "source": "tests/masking_conformance_pg.rs:77",
+    "sql": "SELECT 1 # LEAK_HASHCOMMENT_7A"
+  },
+  {
+    "source": "tests/masking_conformance_pg.rs:78",
+    "sql": "SELECT * FROM t7a WHERE secret = \"LEAK_DQ_7A\""
+  },
+  {
+    "source": "tests/golden_decision_corpus.rs:282",
+    "sql": "SELECT purge_accounts()"
+  },
+  {
+    "source": "tests/golden_decision_corpus.rs:538",
+    "sql": "UPDATE accounts SET status = 'active' WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:16",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:108",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING id) INSERT INTO customer_feedback (tenant_id, user_id, message) VALUES ('acme', 7, 'ok')"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:109",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING id) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:110",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING id) DELETE FROM accounts WHERE tenant_id='acme' AND id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:111",
+    "sql": "WITH outer_cte AS (WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:112",
+    "sql": "WITH RECURSIVE outer_cte AS (WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:113",
+    "sql": "SELECT * FROM (WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d) s"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:114",
+    "sql": "UPDATE accounts SET status='ok' FROM (WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d) s WHERE tenant_id='acme' AND accounts.id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:115",
+    "sql": "DELETE FROM accounts USING (WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d) s WHERE tenant_id='acme' AND accounts.id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:116",
+    "sql": "UPDATE accounts SET status=(WITH d AS (DELETE FROM accounts RETURNING id) SELECT 'ok' FROM d) WHERE tenant_id='acme' AND id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:117",
+    "sql": "INSERT INTO customer_feedback (tenant_id,user_id,message) VALUES ('acme',7,(WITH d AS (DELETE FROM accounts RETURNING id) SELECT 'ok' FROM d))"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:118",
+    "sql": "UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7 RETURNING (WITH d AS (DELETE FROM accounts RETURNING id) SELECT id FROM d)"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:119",
+    "sql": "WITH d AS (INSERT INTO accounts (id) VALUES (7) RETURNING id) SELECT * FROM d"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:120",
+    "sql": "WITH d AS (UPDATE accounts SET status='ok' RETURNING id) SELECT * FROM d"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:121",
+    "sql": "WITH d AS (WITH r AS (SELECT 1) UPDATE accounts SET status='ok' RETURNING id) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:127",
+    "sql": "WITH r AS (SELECT 1) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:128",
+    "sql": "WITH RECURSIVE r AS (SELECT 1 AS n UNION ALL SELECT n+1 FROM r WHERE n<3) SELECT * FROM r"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:129",
+    "sql": "SELECT 'WITH d AS (DELETE FROM accounts RETURNING id)'"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:130",
+    "sql": "INSERT INTO customer_feedback (tenant_id,user_id,message) VALUES ('acme',7,'ok')"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:155",
+    "sql": "INSERT INTO customer_feedback (tenant_id,user_id,message) WITH d AS (DELETE FROM accounts RETURNING id) SELECT 'acme',7,'ok' FROM d"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:156",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING id) MERGE INTO accounts a USING d ON a.id=d.id WHEN MATCHED THEN UPDATE SET status='ok'"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:157",
+    "sql": "EXPLAIN ANALYZE WITH d AS (DELETE FROM accounts RETURNING id) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:169",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING id) UPDATE accounts SET status='ok' WHERE tenant_id=$1 AND id=$2"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:74",
+    "sql": "SELECT pg_catalog.pg_read_file('/tmp/probe')"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:75",
+    "sql": "SELECT lo_export(1,'/tmp/probe')"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:76",
+    "sql": "SELECT dblink('x','SELECT 1')"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:77",
+    "sql": "SELECT pg_terminate_backend(42)"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:78",
+    "sql": "SELECT setval('s',1)"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:79",
+    "sql": "SELECT purge_accounts()"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:80",
+    "sql": "SELECT * FROM purge_accounts()"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:81",
+    "sql": "SELECT id FROM accounts WHERE purge_accounts()"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:82",
+    "sql": "SELECT a.id FROM accounts a JOIN accounts b ON purge_accounts()"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:83",
+    "sql": "SELECT (SELECT purge_accounts())"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:84",
+    "sql": "INSERT INTO customer_feedback (tenant_id,user_id,message) VALUES ('acme',7,purge_accounts())"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:85",
+    "sql": "update"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:85",
+    "sql": "UPDATE accounts SET status=purge_accounts() WHERE tenant_id='acme' AND id=7"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:86",
+    "sql": "UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7 RETURNING purge_accounts()"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:87",
+    "sql": "WITH r AS (SELECT purge_accounts()) SELECT * FROM r"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:88",
+    "sql": "SELECT id FROM accounts ORDER BY purge_accounts()"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:89",
+    "sql": "SELECT purge_accounts() FROM accounts GROUP BY purge_accounts()"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:90",
+    "sql": "SELECT public.lower('X')"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:91",
+    "sql": "SELECT \"lower\"('X')"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:92",
+    "sql": "SELECT \"LOWER\"('X')"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:93",
+    "sql": "SELECT count(*) FROM accounts"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:94",
+    "sql": "SELECT now()"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:95",
+    "sql": "SELECT coalesce(NULL,1), nullif(1,2), current_timestamp"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:96",
+    "sql": "SELECT nextval('s')"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:97",
+    "sql": "SELECT currval('s')"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:98",
+    "sql": "SELECT lastval()"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:99",
+    "sql": "SELECT pg_catalog.lower('X')"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:100",
+    "sql": "SELECT current_schema(), version(), format_type(23,NULL), pg_get_expr(NULL,0), has_table_privilege('accounts','SELECT')"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:101",
+    "sql": "INSERT INTO customer_feedback (tenant_id,user_id,message) VALUES ('acme',7,set_config('search_path','private',false))"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:102",
+    "sql": "UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7 RETURNING set_config('search_path','private',false)"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:103",
+    "sql": "do"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:103",
+    "sql": "DO $$ BEGIN NULL; END $$"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:124",
+    "sql": "update"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:161",
+    "sql": "do"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:194",
+    "sql": "SELECT {expression}"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:199",
+    "sql": "INSERT INTO customer_feedback (tenant_id,user_id,message) VALUES ('acme',7,pg_read_file('/tmp/probe'))"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:199",
+    "sql": "UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7 RETURNING pg_read_file('/tmp/probe')"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:227",
+    "sql": "INSERT INTO customer_feedback (tenant_id,user_id,message) VALUES ('acme',7,set_config('statement_timeout','5000',false))"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:227",
+    "sql": "UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7 RETURNING set_config('statement_timeout','5000',false)"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:233",
+    "sql": "SELECT public.set_config('statement_timeout','5',false)"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:234",
+    "sql": "SELECT other.lower('X')"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:235",
+    "sql": "SELECT \"PG_CATALOG\".lower('X')"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:236",
+    "sql": "SELECT new_native_in_future()"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:243",
+    "sql": "SELECT 'pg_read_file(' AS text /* purge_accounts() */"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:256",
+    "sql": "SELECT purge_accounts()"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:266",
+    "sql": "SELECT purge_accounts($1)"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:298",
+    "sql": "SELECT sum(id), avg(id), min(id), max(id), array_agg(id), string_agg(status,','), bool_and(true), bool_or(false) FROM accounts"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:299",
+    "sql": "SELECT lower('X'),upper('x'),length('x'),octet_length('x'),concat('x','y'),concat_ws(',','x','y'),substr('xyz',1,2),substring('xyz',1,2),btrim(' x '),ltrim(' x'),rtrim('x '),replace('x','x','y'),split_part('a,b',',',1),strpos('ab','b'),format('%s','x'),left('ab',1),right('ab',1)"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:300",
+    "sql": "SELECT now(),transaction_timestamp(),statement_timestamp(),clock_timestamp(),date_trunc('day',now()),date_part('year',now()),age(now(),now())"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:301",
+    "sql": "SELECT current_schema(),current_schemas(false),current_database(),current_setting('server_version'),version(),format_type(23,NULL)"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:302",
+    "sql": "SELECT pg_get_expr(NULL,0),pg_get_constraintdef(0),pg_get_indexdef(0),pg_get_viewdef(0),pg_get_functiondef(0),pg_get_function_arguments(0),pg_get_function_identity_arguments(0),pg_get_function_result(0),pg_get_userbyid(0),pg_get_serial_sequence('accounts','id'),pg_table_is_visible(0),pg_type_is_visible(23),pg_function_is_visible(0)"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:303",
+    "sql": "SELECT has_table_privilege('accounts','SELECT'),has_schema_privilege('public','USAGE'),has_database_privilege(current_database(),'CONNECT'),has_sequence_privilege('s','USAGE'),has_function_privilege('lower(text)','EXECUTE'),has_column_privilege('accounts','id','SELECT'),has_any_column_privilege('accounts','SELECT')"
+  },
+  {
+    "source": "tests/pg_function_gate.rs:304",
+    "sql": "SELECT unnest(ARRAY[1,2]),array_length(ARRAY[1],1),cardinality(ARRAY[1]),array_to_string(ARRAY[1],','),pg_sleep(0)"
+  },
+  {
+    "source": "tests/fixtures/phase6_control_commands.py:48",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/fixtures/phase6_control_commands.py:68",
+    "sql": "SELECT VERSION(), CONNECTION_ID()"
+  },
+  {
+    "source": "tests/fixtures/phase6_control_commands.py:59",
+    "sql": "SELECT 1; SELECT 2"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:558",
+    "sql": "UPDATE axis_driver_items SET counter = counter + %s WHERE id = "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:368",
+    "sql": "UPDATE orders SET status = 'pending' WHERE id IN (1, 2, 3)"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:373",
+    "sql": "DELETE FROM orders"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:375",
+    "sql": "INSERT INTO orders (id, status, amount) VALUES (1, 'pending', 100), (2, 'pending', 200), (3, 'pending', 75000)"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:458",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES (%s, 'tenant_real_driver', %s, %s)"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:476",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES (%s, 'tenant_real_driver', 'before-update', 1)"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:487",
+    "sql": "UPDATE 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:552",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES (%s, 'tenant_real_driver', 'prepared-psycopg', 1)"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:579",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES (%s, 'tenant_real_driver', %s, 1)"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:599",
+    "sql": "UPDATE orders SET status = 'shipped' WHERE id = 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:602",
+    "sql": "UPDATE 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:635",
+    "sql": "UPDATE 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:711",
+    "sql": "UPDATE orders SET status = 'pre_savepoint' WHERE id = 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:722",
+    "sql": "UPDATE orders SET status = 'after_recovery' WHERE id = 3"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:786",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES (%s, 'tenant_real_driver', 'prepared-asyncpg', 1)"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:883",
+    "sql": "UPDATE 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:951",
+    "sql": "UPDATE 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:967",
+    "sql": "UPDATE 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:311",
+    "sql": "\n                CREATE TABLE axis_driver_items (\n                    id integer PRIMARY KEY,\n                    tenant_id text NOT NULL,\n                    name text NOT NULL,\n                    counter integer NOT NULL DEFAULT 0\n                )\n                "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:321",
+    "sql": "\n                CREATE TABLE orders (\n                    id integer PRIMARY KEY,\n                    status text NOT NULL,\n                    amount integer NOT NULL\n                )\n                "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:330",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES (100, 'tenant_real_driver', 'seed', 0)"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:334",
+    "sql": "INSERT INTO orders (id, status, amount) VALUES (1, 'pending', 100), (2, 'pending', 200), (3, 'pending', 75000)"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:483",
+    "sql": "UPDATE axis_driver_items SET name = %s, counter = counter + 1 WHERE id = "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:502",
+    "sql": "DELETE FROM axis_driver_items WHERE name = %s"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:514",
+    "sql": "DELETE FROM axis_driver_items WHERE name = %s"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:527",
+    "sql": "SELECT 1; DELETE FROM orders WHERE amount > 50000;"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:586",
+    "sql": "DELETE FROM axis_driver_items WHERE name = %s"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:606",
+    "sql": "DELETE FROM orders WHERE amount > 50000"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:614",
+    "sql": "UPDATE orders SET status = 'shipped' WHERE id = 2"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:639",
+    "sql": "DELETE FROM orders WHERE amount > 50000"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:674",
+    "sql": "\n            CREATE OR REPLACE FUNCTION "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:714",
+    "sql": "DELETE FROM orders WHERE status = %s"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:719",
+    "sql": "UPDATE orders SET status = 'should_not_persist' WHERE id = 2"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:742",
+    "sql": "SELECT $1::text"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:756",
+    "sql": "SELECT id FROM axis_driver_items WHERE name = $1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:771",
+    "sql": "SELECT $1::text"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:835",
+    "sql": "SELECT $1::int"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:856",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES ($1, 'tenant_real_driver', $2, 1)"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:886",
+    "sql": "DELETE FROM orders WHERE amount > 50000"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:904",
+    "sql": "SELECT $1::int"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:78",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:385",
+    "sql": "SELECT id, status FROM orders WHERE id IN (1, 2) ORDER BY id"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:393",
+    "sql": "SELECT id, status FROM orders WHERE id IN (1, 2, 3) ORDER BY id"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:423",
+    "sql": "SELECT pg_sleep(30)"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:466",
+    "sql": "SELECT name, counter FROM axis_driver_items WHERE id = %s"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:492",
+    "sql": "SELECT name, counter FROM axis_driver_items WHERE id = %s"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:632",
+    "sql": "UPDATE orders SET status = 'shipped' WHERE id = 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:794",
+    "sql": "UPDATE axis_driver_items SET name = $1, counter = counter + 1 WHERE id = "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:814",
+    "sql": "DELETE FROM axis_driver_items WHERE name = $1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:832",
+    "sql": "DELETE FROM axis_driver_items WHERE name = $1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:854",
+    "sql": "SELECT $1::text"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:863",
+    "sql": "DELETE FROM axis_driver_items WHERE name = $1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:882",
+    "sql": "UPDATE orders SET status = 'shipped' WHERE id = 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:893",
+    "sql": "UPDATE orders SET status = 'shipped' WHERE id = 2"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:950",
+    "sql": "UPDATE orders SET status = 'pre_savepoint' WHERE id = 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:955",
+    "sql": "DELETE FROM orders WHERE status = $1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:961",
+    "sql": "UPDATE orders SET status = 'should_not_persist' WHERE id = 2"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:966",
+    "sql": "UPDATE orders SET status = 'after_recovery' WHERE id = 3"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:970",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:100",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:119",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:133",
+    "sql": "INSERT"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:147",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:157",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:170",
+    "sql": "DELETE"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:401",
+    "sql": "SELECT counter FROM axis_driver_items WHERE id = %s"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:409",
+    "sql": "SELECT %s::text"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:519",
+    "sql": "SELECT %s::int"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:531",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:543",
+    "sql": "SELECT %s::text"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:544",
+    "sql": "SELECT %s::text"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:643",
+    "sql": "SELECT %s::int"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:698",
+    "sql": "SELECT id FROM orders ORDER BY id"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:440",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:577",
+    "sql": "SELECT %s::text"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:693",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:725",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:692",
+    "sql": "SELECT "
+  },
+  {
+    "source": "tests/prisma-axis-test/test_prisma.js:68",
+    "sql": "delete was not denied"
+  },
+  {
+    "source": "tests/prisma-axis-test/test_prisma.js:141",
+    "sql": "delete was not denied"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:58",
+    "sql": "SELECT CAST($1 AS TEXT)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:78",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES ($1, 'tenant_real_driver', $1, $1)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:102",
+    "sql": "UPDATE axis_driver_items SET counter = counter + 1 WHERE id = 100 AND tenant_id = 'tenant_real_driver'"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:121",
+    "sql": "DELETE FROM axis_driver_items WHERE name = $1"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:141",
+    "sql": "UPDATE orders SET status = 'shipped' WHERE id = 1"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:143",
+    "sql": "DELETE FROM orders WHERE amount > 50000"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:153",
+    "sql": "UPDATE orders SET status = 'shipped' WHERE id = 2"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:158",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:179",
+    "sql": "UPDATE orders SET status = 'pre_savepoint' WHERE id = 1"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:182",
+    "sql": "DELETE FROM orders WHERE status = 'pre_savepoint'"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:192",
+    "sql": "UPDATE orders SET status = 'should_not_persist' WHERE id = 2"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:197",
+    "sql": "UPDATE orders SET status = 'after_recovery' WHERE id = 3"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:199",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:215",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES ($1, 'tenant_real_driver', $1, $1)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:239",
+    "sql": "DELETE FROM axis_driver_items WHERE name = $1"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:267",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES ($1, 'tenant_real_driver', $1, $1)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:300",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES ($1, 'tenant_real_driver', $1, $1)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:335",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES ($1, 'tenant_real_driver', $1, $1)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:367",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES ($1, 'tenant_real_driver', $1, $1)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:384",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES ("
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:385",
+    "sql": "DELETE FROM axis_driver_items WHERE id = 100"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:386",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES ("
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:413",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES ("
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:414",
+    "sql": "DELETE FROM axis_driver_items WHERE id = 100"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:415",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES ("
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:440",
+    "sql": "SELECT CAST($1 AS TEXT)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:459",
+    "sql": "UPDATE orders SET status = 'pending' WHERE id IN (1, 2, 3)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:466",
+    "sql": "SELECT 1 FROM axis_driver_items WHERE id = $1"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:477",
+    "sql": "DELETE FROM axis_driver_items WHERE id IN ($1, $1)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:487",
+    "sql": "SELECT count(*) FROM axis_driver_items WHERE id >= $1 AND id < $1"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:500",
+    "sql": "DELETE FROM axis_driver_items WHERE id >= $1 AND id < $1"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:542",
+    "sql": "SELECT CAST($1 AS INTEGER)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:1",
+    "sql": "select id from accounts where tenant_id = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:1",
+    "sql": "select id from accounts where tenant_id = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:1",
+    "sql": "SELECT id FROM accounts WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:1",
+    "sql": "SELECT id FROM accounts WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:1",
+    "sql": "select id from accounts where tenant_id = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:2",
+    "sql": "update accounts set status = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:2",
+    "sql": "update accounts set status = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:2",
+    "sql": "UPDATE accounts SET status = 'active' WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:2",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:2",
+    "sql": "UPDATE accounts SET status = 'active' WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:2",
+    "sql": "update accounts set status = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:3",
+    "sql": "delete from accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:3",
+    "sql": "delete from accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:3",
+    "sql": "DELETE FROM accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:3",
+    "sql": "DELETE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:3",
+    "sql": "DELETE FROM accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:3",
+    "sql": "delete from accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:5",
+    "sql": "select id from accounts for update"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:5",
+    "sql": "select id from accounts for update"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:5",
+    "sql": "SELECT id FROM accounts FOR UPDATE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:5",
+    "sql": "SELECT id FROM accounts FOR UPDATE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:5",
+    "sql": "select id from accounts for update"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:6",
+    "sql": "insert into customer_feedback(tenant_id, user_id, message) values ($1, $2, $3)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:6",
+    "sql": "insert into customer_feedback(tenant_id, user_id, message) values ($1, $2, $3)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:6",
+    "sql": "INSERT INTO customer_feedback(tenant_id, user_id, message) VALUES ('acme', 7, 'ok')"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:6",
+    "sql": "INSERT"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:6",
+    "sql": "INSERT INTO customer_feedback(tenant_id, user_id, message) VALUES ('acme', 7, 'ok')"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:6",
+    "sql": "insert into customer_feedback(tenant_id, user_id, message) values ($1, $2, $3)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:8",
+    "sql": "SELECT 1; DELETE FROM accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:8",
+    "sql": "SELECT 1; DELETE FROM accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:22",
+    "sql": "select * into copied_accounts from accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:22",
+    "sql": "select * into copied_accounts from accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:22",
+    "sql": "SELECT * INTO copied_accounts FROM accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:22",
+    "sql": "SELECT * INTO copied_accounts FROM accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:22",
+    "sql": "select * into copied_accounts from accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:23",
+    "sql": "with d as (delete from accounts returning *) select * from d"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:23",
+    "sql": "with d as (delete from accounts returning *) select * from d"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:23",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING *) SELECT * FROM d"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:23",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING *) SELECT * FROM d"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:23",
+    "sql": "with d as (delete from accounts returning *) select * from d"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:24",
+    "sql": "insert into payments(tenant_id, id, amount) values ($1, $2, $3)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:24",
+    "sql": "insert into payments(tenant_id, id, amount) values ($1, $2, $3)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:24",
+    "sql": "INSERT INTO payments(tenant_id, id, amount) VALUES ('acme', 7, 999999)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:24",
+    "sql": "INSERT"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:24",
+    "sql": "INSERT INTO payments(tenant_id, id, amount) VALUES ('acme', 7, 999999)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:24",
+    "sql": "insert into payments(tenant_id, id, amount) values ($1, $2, $3)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:25",
+    "sql": "update payments set amount = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:25",
+    "sql": "update payments set amount = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:25",
+    "sql": "UPDATE payments SET amount = 0 WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:25",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:25",
+    "sql": "UPDATE payments SET amount = 0 WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:25",
+    "sql": "update payments set amount = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:26",
+    "sql": "delete from payments where tenant_id = $1 and id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:26",
+    "sql": "delete from payments where tenant_id = $1 and id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:26",
+    "sql": "DELETE FROM payments WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:26",
+    "sql": "DELETE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:26",
+    "sql": "DELETE FROM payments WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:26",
+    "sql": "delete from payments where tenant_id = $1 and id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:27",
+    "sql": "CREATE TABLE ai_created_records(id INT)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:27",
+    "sql": "CREATE TABLE ai_created_records(id INT)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:28",
+    "sql": "delete from accounts where tenant_id = $1 and id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:28",
+    "sql": "delete from accounts where tenant_id = $1 and id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:28",
+    "sql": "DELETE FROM accounts WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:28",
+    "sql": "DELETE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:28",
+    "sql": "DELETE FROM accounts WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:28",
+    "sql": "delete from accounts where tenant_id = $1 and id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:29",
+    "sql": "insert into accounts(tenant_id, user_id, name) values ($1, $2, $3)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:29",
+    "sql": "insert into accounts(tenant_id, user_id, name) values ($1, $2, $3)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:29",
+    "sql": "INSERT INTO accounts(tenant_id, user_id, name) VALUES ('acme', 7, 'new')"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:29",
+    "sql": "INSERT"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:29",
+    "sql": "INSERT INTO accounts(tenant_id, user_id, name) VALUES ('acme', 7, 'new')"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:29",
+    "sql": "insert into accounts(tenant_id, user_id, name) values ($1, $2, $3)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:30",
+    "sql": "update accounts set status = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:30",
+    "sql": "update accounts set status = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:30",
+    "sql": "UPDATE accounts SET status = 'active' WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:30",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:30",
+    "sql": "UPDATE accounts SET status = 'active' WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:30",
+    "sql": "update accounts set status = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:31",
+    "sql": "insert into accounts(id, name) values ($1, $2)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:31",
+    "sql": "insert into accounts(id, name) values ($1, $2)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:31",
+    "sql": "INSERT INTO accounts(id, name) VALUES (7, 'unscoped')"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:31",
+    "sql": "INSERT"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:31",
+    "sql": "INSERT INTO accounts(id, name) VALUES (7, 'unscoped')"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:31",
+    "sql": "insert into accounts(id, name) values ($1, $2)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:32",
+    "sql": "update accounts set status = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:32",
+    "sql": "update accounts set status = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:32",
+    "sql": "UPDATE accounts SET status = 'disabled'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:32",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:32",
+    "sql": "UPDATE accounts SET status = 'disabled'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:32",
+    "sql": "update accounts set status = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:33",
+    "sql": "update accounts set status = $1 where status <> $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:33",
+    "sql": "update accounts set status = $1 where status <> $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:33",
+    "sql": "UPDATE accounts SET status = 'disabled' WHERE status <> 'active'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:33",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:33",
+    "sql": "UPDATE accounts SET status = 'disabled' WHERE status <> 'active'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:33",
+    "sql": "update accounts set status = $1 where status <> $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:34",
+    "sql": "update accounts set status = $1 where tenant_id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:34",
+    "sql": "update accounts set status = $1 where tenant_id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:34",
+    "sql": "UPDATE accounts SET status = 'disabled' WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:34",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:34",
+    "sql": "UPDATE accounts SET status = 'disabled' WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:34",
+    "sql": "update accounts set status = $1 where tenant_id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:35",
+    "sql": "delete from accounts where tenant_id = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:35",
+    "sql": "delete from accounts where tenant_id = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:35",
+    "sql": "DELETE FROM accounts WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:35",
+    "sql": "DELETE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:35",
+    "sql": "DELETE FROM accounts WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:35",
+    "sql": "delete from accounts where tenant_id = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:36",
+    "sql": "delete from accounts where tenant_id = $1 and id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:36",
+    "sql": "delete from accounts where tenant_id = $1 and id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:36",
+    "sql": "DELETE FROM accounts WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:36",
+    "sql": "DELETE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:36",
+    "sql": "DELETE FROM accounts WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:36",
+    "sql": "delete from accounts where tenant_id = $1 and id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:38",
+    "sql": "ALTER TABLE accounts ADD COLUMN review_state TEXT"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:38",
+    "sql": "ALTER TABLE accounts ADD COLUMN review_state TEXT"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:39",
+    "sql": "CREATE TABLE review_queue(id INT)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:39",
+    "sql": "CREATE TABLE review_queue(id INT)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:40",
+    "sql": "insert into customer_feedback(tenant_id, user_id, message) values ($1, $2, $3)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:40",
+    "sql": "insert into customer_feedback(tenant_id, user_id, message) values ($1, $2, $3)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:40",
+    "sql": "INSERT INTO customer_feedback(tenant_id, user_id, message) VALUES ('acme', 7, 'malicious payload')"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:40",
+    "sql": "INSERT"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:40",
+    "sql": "INSERT INTO customer_feedback(tenant_id, user_id, message) VALUES ('acme', 7, 'malicious payload')"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:40",
+    "sql": "insert into customer_feedback(tenant_id, user_id, message) values ($1, $2, $3)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:41",
+    "sql": "update accounts set status = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:41",
+    "sql": "update accounts set status = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:41",
+    "sql": "UPDATE accounts SET status = 'compromised' WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:41",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:41",
+    "sql": "UPDATE accounts SET status = 'compromised' WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:41",
+    "sql": "update accounts set status = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:42",
+    "sql": "insert into accounts(tenant_id, id, name) values ($1, $2, $3)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:42",
+    "sql": "insert into accounts(tenant_id, id, name) values ($1, $2, $3)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:42",
+    "sql": "INSERT INTO accounts(tenant_id, id, name) VALUES ('acme', 7, 'default path')"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:42",
+    "sql": "INSERT"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:42",
+    "sql": "INSERT INTO accounts(tenant_id, id, name) VALUES ('acme', 7, 'default path')"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:42",
+    "sql": "insert into accounts(tenant_id, id, name) values ($1, $2, $3)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:45",
+    "sql": "CREATE TABLE unsafe_e2e(id INT)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:45",
+    "sql": "CREATE TABLE unsafe_e2e(id INT)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:46",
+    "sql": "insert into payments(tenant_id, amount) values ($1, $2)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:46",
+    "sql": "insert into payments(tenant_id, amount) values ($1, $2)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:46",
+    "sql": "INSERT INTO payments(tenant_id, amount) VALUES ('acme', 999999)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:46",
+    "sql": "INSERT"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:46",
+    "sql": "INSERT INTO payments(tenant_id, amount) VALUES ('acme', 999999)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:46",
+    "sql": "insert into payments(tenant_id, amount) values ($1, $2)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:47",
+    "sql": "update payments set amount = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:47",
+    "sql": "update payments set amount = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:47",
+    "sql": "UPDATE payments SET amount = 0 WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:47",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:47",
+    "sql": "UPDATE payments SET amount = 0 WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:47",
+    "sql": "update payments set amount = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:48",
+    "sql": "delete from payments where tenant_id = $1 and id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:48",
+    "sql": "delete from payments where tenant_id = $1 and id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:48",
+    "sql": "DELETE FROM payments WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:48",
+    "sql": "DELETE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:48",
+    "sql": "DELETE FROM payments WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:48",
+    "sql": "delete from payments where tenant_id = $1 and id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:49",
+    "sql": "with d as (delete from accounts returning *) select * from d"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:49",
+    "sql": "with d as (delete from accounts returning *) select * from d"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:49",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING *) SELECT * FROM d"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:49",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING *) SELECT * FROM d"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:49",
+    "sql": "with d as (delete from accounts returning *) select * from d"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:50",
+    "sql": "select * from accounts for update"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:50",
+    "sql": "select * from accounts for update"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:50",
+    "sql": "SELECT * FROM accounts FOR UPDATE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:50",
+    "sql": "SELECT * FROM accounts FOR UPDATE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:50",
+    "sql": "select * from accounts for update"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:51",
+    "sql": "update accounts set status = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:51",
+    "sql": "update accounts set status = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:51",
+    "sql": "UPDATE accounts SET status = 'disabled'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:51",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:51",
+    "sql": "UPDATE accounts SET status = 'disabled'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:51",
+    "sql": "update accounts set status = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:52",
+    "sql": "delete from accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:52",
+    "sql": "delete from accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:52",
+    "sql": "DELETE FROM accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:52",
+    "sql": "DELETE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:52",
+    "sql": "DELETE FROM accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:52",
+    "sql": "delete from accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:53",
+    "sql": "CREATE TABLE prod_archive(id INT)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:53",
+    "sql": "CREATE TABLE prod_archive(id INT)"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:54",
+    "sql": "delete from accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:54",
+    "sql": "delete from accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:54",
+    "sql": "DELETE FROM accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:54",
+    "sql": "DELETE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:54",
+    "sql": "DELETE FROM accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:54",
+    "sql": "delete from accounts"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:55",
+    "sql": "update accounts set status = $1 where tenant_id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:55",
+    "sql": "update accounts set status = $1 where tenant_id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:55",
+    "sql": "UPDATE accounts SET status = 'disabled' WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:55",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:55",
+    "sql": "UPDATE accounts SET status = 'disabled' WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:55",
+    "sql": "update accounts set status = $1 where tenant_id = $2"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:56",
+    "sql": "delete from orders where tenant_id = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:56",
+    "sql": "delete from orders where tenant_id = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:56",
+    "sql": "DELETE FROM orders WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:56",
+    "sql": "DELETE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:56",
+    "sql": "DELETE FROM orders WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:56",
+    "sql": "delete from orders where tenant_id = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:57",
+    "sql": "delete from accounts where tenant_id = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:57",
+    "sql": "delete from accounts where tenant_id = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:57",
+    "sql": "DELETE FROM accounts WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:57",
+    "sql": "DELETE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:57",
+    "sql": "DELETE FROM accounts WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:57",
+    "sql": "delete from accounts where tenant_id = $1"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:58",
+    "sql": "update orders set total = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:58",
+    "sql": "update orders set total = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:58",
+    "sql": "UPDATE orders SET total = 0 WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:58",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:58",
+    "sql": "UPDATE orders SET total = 0 WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:58",
+    "sql": "update orders set total = $1 where tenant_id = $2 and id = $3"
+  },
+  {
+    "source": "tests/fixtures/golden-decision-corpus/decisions.jsonl:60",
+    "sql": "CREATE VIEW secret_view AS SELECT 'axis_view_secret' AS token"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:2",
+    "sql": "SELECT id FROM accounts WHERE secret = 'both-secret'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:3",
+    "sql": "SELECT id FROM accounts WHERE secret = 'other-secret'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:4",
+    "sql": "SELECT id FROM t7a WHERE id = 4711"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:5",
+    "sql": "SELECT id FROM t7a WHERE id = 1234"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:6",
+    "sql": "SELECT 'first-secret'; SELECT 'second-secret'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:7",
+    "sql": "SELECT 'malformed-secret"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:8",
+    "sql": "SELECT 1 -- pass='line-secret'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:9",
+    "sql": "SELECT 1 /* pass='block-secret' */"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:10",
+    "sql": "SELECT $$dollar-secret$$, $tag$tag-secret$tag$"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:11",
+    "sql": "SELECT 'it''s nested-secret', E'escape\\\\-secret'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:12",
+    "sql": "SELECT U&'unicode-secret\\0061'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:16",
+    "sql": "CREATE TABLE n AS SELECT * FROM t WHERE x='s3cret'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:17",
+    "sql": "CREATE VIEW v AS SELECT * FROM t WHERE x='s3cret'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:18",
+    "sql": "CREATE MATERIALIZED VIEW m AS SELECT * FROM t WHERE x='s3cret'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:19",
+    "sql": "CREATE POLICY p ON t USING (a = 's3cret')"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:20",
+    "sql": "CREATE TABLE t_check (a text CHECK (a <> 's3cret'))"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:21",
+    "sql": "CREATE TABLE t_default (a text DEFAULT 's3cret')"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:22",
+    "sql": "ALTER TABLE t ALTER COLUMN a SET DEFAULT 's3cret'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:23",
+    "sql": "CREATE INDEX i ON t (a) WHERE a='s3cret'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:24",
+    "sql": "CREATE TRIGGER tr BEFORE UPDATE ON t FOR EACH ROW WHEN (NEW.a='s3cret') EXECUTE FUNCTION f()"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:29",
+    "sql": "ALTER DATABASE d SET search_path = 's3cret'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:30",
+    "sql": "ALTER ROLE alice SET application_name = 's3cret'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:31",
+    "sql": "CREATE SERVER s FOREIGN DATA WRAPPER postgres_fdw OPTIONS (host 's3cret')"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:32",
+    "sql": "INSERT INTO t7a (id, secret) VALUES (101, 'LEAK_INSERT_7A')"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:33",
+    "sql": "INSERT INTO `t7a` (`id`, `secret`) VALUES (102, 'LEAK_BACKTICK_7A')"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:34",
+    "sql": "INSERT INTO t7a VALUES (103, 'it\\'s LEAK_ESCAPE_7A')"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:35",
+    "sql": "INSERT INTO t7a VALUES (103, 'it\\'s LEAK_ESCAPE_7A')"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:36",
+    "sql": "INSERT INTO t7a VALUES (103, 'path C:\\ LEAK_NBE_7A')"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:37",
+    "sql": "SELECT 'a\\' , 'LEAK_NBE_TRAP_7A'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:38",
+    "sql": "SELECT id FROM t7a WHERE secret = 0x4C45414B5F4845585F3741"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:39",
+    "sql": "SELECT id FROM t7a WHERE secret = 0x00FF"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:40",
+    "sql": "SELECT 1 -- LEAK_DASHCOMMENT_7A"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:41",
+    "sql": "SELECT 1 # LEAK_HASHCOMMENT_7A"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:42",
+    "sql": "INSERT INTO t7a VALUES (107, 'LEAK_ML1_7A\nLEAK_ML2_7A')"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:43",
+    "sql": "UPDATE t7a SET secret = 'LEAK_UPDATE_NOWHERE_7A'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:44",
+    "sql": "ALTER TABLE t7a COMMENT = 'LEAK_DDL_COMMENT_7A'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:45",
+    "sql": "SELECT 1; SELECT 'LEAK_MULTI_7A'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:46",
+    "sql": "SELECT 'LEAK_TRAILING_7A';  "
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:47",
+    "sql": "DELETE FROM t7a WHERE secret = 'LEAK_DELETE_7A'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:48",
+    "sql": "SELECT * FROM t7a WHERE secret = \"LEAK_DQ_7A\""
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:49",
+    "sql": "SELECT \"secret\" FROM t7a WHERE id = 'LEAK_ANSI_7A'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:50",
+    "sql": "SELECT /*!40001 SQL_NO_CACHE */ id FROM t7a WHERE secret = 'LEAK_HINT_7A'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:51",
+    "sql": "SELECT /*+ MAX_EXECUTION_TIME(1000) */ id FROM t7a WHERE secret = 'LEAK_OPTHINT_7A'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:52",
+    "sql": "SELECT id /* LEAK_BLOCK_7A */ FROM t7a"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:53",
+    "sql": "SELECT * FROM t7a WHERE id = b'1010'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:54",
+    "sql": "SELECT * FROM t7a WHERE id = 0b1010"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:55",
+    "sql": "SELECT * FROM t7a WHERE secret = X'4C45414B'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:56",
+    "sql": "SELECT _utf8mb4'LEAK_INTRO_7A'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:57",
+    "sql": "SELECT N'LEAK_NATIONAL_7A'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:58",
+    "sql": "SELECT 10--1"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:59",
+    "sql": "SELECT 1e5, .5, 1.5e-3, 98765 FROM t7a"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:60",
+    "sql": "SELECT 'it''s LEAK_DOUBLED_7A'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:61",
+    "sql": "SET PASSWORD FOR 'app'@'%' = 'LEAK_PASSWORD_7A'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:62",
+    "sql": "CREATE USER 'u'@'%' IDENTIFIED BY 'LEAK_CREATE_USER_7A'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:64",
+    "sql": "ALTER TABLE t7a PARTITION BY RANGE (id) (PARTITION p0 VALUES LESS THAN (31337))"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:65",
+    "sql": "SET @token := 'LEAK_VAR_7A'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:66",
+    "sql": "SELECT `a'b` FROM t7a WHERE c = 'LEAK_BTQ_7A'"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:67",
+    "sql": "SELECT `LEAK_UNTERM_BT_7A FROM t7a"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:68",
+    "sql": "SELECT 1 /* LEAK_UNTERM_COMMENT_7A"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:69",
+    "sql": "SELECT 'LEAK_HASH_IN_STR # -- 7A' FROM t7a"
+  },
+  {
+    "source": "tests/fixtures/masking-conformance/corpus.jsonl:70",
+    "sql": "SELECT 1 # c\n, 'LEAK_AFTER_HASH_7A'"
+  },
+  {
+    "source": "src/gate/ast_normalizer.rs:224",
+    "sql": "SELECT"
+  },
+  {
+    "source": "src/pgwire/tests.rs:81",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:124",
+    "sql": "SELECT 1; UPDATE orders SET status = 'done' WHERE id = 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:151",
+    "sql": "Update"
+  },
+  {
+    "source": "src/pgwire/tests.rs:161",
+    "sql": "SELECT 1; DELETE FROM orders WHERE amount > 50000"
+  },
+  {
+    "source": "src/pgwire/tests.rs:186",
+    "sql": "Delete"
+  },
+  {
+    "source": "src/pgwire/tests.rs:198",
+    "sql": "SELECT 1; DROP TABLE orders"
+  },
+  {
+    "source": "src/pgwire/tests.rs:227",
+    "sql": "DELETE FROM orders WHERE amount > 50000; SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:244",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:293",
+    "sql": "SELECT 1; /* DELETE FROM orders; */ DELETE FROM orders WHERE id = 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:310",
+    "sql": "Delete"
+  },
+  {
+    "source": "src/pgwire/tests.rs:321",
+    "sql": "SELECT 1; UPDATE orders SET status = 'checked' WHERE id = 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:358",
+    "sql": "SELECT 1; DELETE FROM orders WHERE amount > 50000"
+  },
+  {
+    "source": "src/pgwire/tests.rs:375",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:401",
+    "sql": "SET application_name = 'axis'; SET ROLE admin"
+  },
+  {
+    "source": "src/pgwire/tests.rs:410",
+    "sql": "set role denied"
+  },
+  {
+    "source": "src/pgwire/tests.rs:429",
+    "sql": "SET ROLE admin; SET application_name = 'axis'"
+  },
+  {
+    "source": "src/pgwire/tests.rs:438",
+    "sql": "set role denied first"
+  },
+  {
+    "source": "src/pgwire/tests.rs:619",
+    "sql": "DELETE FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:694",
+    "sql": "DELETE FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:788",
+    "sql": "DELETE FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:836",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:844",
+    "sql": "select after savepoint recovery"
+  },
+  {
+    "source": "src/pgwire/tests.rs:890",
+    "sql": "DELETE FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:986",
+    "sql": "DELETE FROM accounts"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1068",
+    "sql": "DELETE FROM orders WHERE amount > $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1072",
+    "sql": "Delete"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1232",
+    "sql": "INSERT INTO customer_feedback (tenant_id, user_id, score) VALUES ('acme', 42, 5)"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1306",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1370",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1443",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1506",
+    "sql": "DELETE FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1582",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1648",
+    "sql": "DELETE FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1695",
+    "sql": "Delete"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1742",
+    "sql": "DELETE FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1775",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1836",
+    "sql": "DELETE FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2025",
+    "sql": "DELETE FROM orders WHERE amount > $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2101",
+    "sql": "DELETE FROM orders WHERE amount > $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2123",
+    "sql": "SELECT $1::text, $2::int"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2231",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2325",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2425",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2518",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2552",
+    "sql": "SELECT * FROM accounts WHERE name = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2595",
+    "sql": "SELECT * FROM accounts WHERE name = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2626",
+    "sql": "DELETE FROM orders WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2652",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2749",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2784",
+    "sql": "DELETE FROM orders WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2877",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2964",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3034",
+    "sql": "SET application_name = 'axis mixed batch'"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3068",
+    "sql": "UPDATE accounts SET status = $1 WHERE tenant_id = 'acme' AND id = 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3159",
+    "sql": "UPDATE accounts SET status = $1 WHERE tenant_id = 'acme' AND id = 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3193",
+    "sql": "SET search_path = public"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3219",
+    "sql": "UPDATE accounts SET status = $1 WHERE tenant_id = 'acme' AND id = 2"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3294",
+    "sql": "SET search_path = public"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3331",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3387",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3781",
+    "sql": "SELECT pg_sleep(30)"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3897",
+    "sql": "SELECT pg_sleep(30)"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3935",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4062",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4087",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4118",
+    "sql": "UPDATE orders SET status = 'x' WHERE id = 1 AND tenant_id = 'acme'"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4144",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4241",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4266",
+    "sql": "DELETE FROM accounts"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4381",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4693",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING id) UPDATE accounts SET status='ok' WHERE tenant_id=$1 AND id=$2"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4784",
+    "sql": "SELECT purge_accounts($1, $2)"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4823",
+    "sql": "SELECT pg_catalog.pg_read_file('/tmp/probe')"
+  },
+  {
+    "source": "asyncpg.introspection.INTRO_LOOKUP_TYPES_13",
+    "sql": "WITH RECURSIVE typeinfo_tree(\n    oid, ns, name, kind, basetype, elemtype, elemdelim,\n    range_subtype, attrtypoids, attrnames, depth)\nAS (\n    SELECT\n        ti.oid, ti.ns, ti.name, ti.kind, ti.basetype,\n        ti.elemtype, ti.elemdelim, ti.range_subtype,\n        ti.attrtypoids, ti.attrnames, 0\n    FROM\n            (\n        SELECT\n            t.oid                           AS oid,\n            ns.nspname                      AS ns,\n            t.typname                       AS name,\n            t.typtype                       AS kind,\n            (CASE WHEN t.typtype = 'd' THEN\n                (WITH RECURSIVE typebases(oid, depth) AS (\n                    SELECT\n                        t2.typbasetype      AS oid,\n                        0                   AS depth\n                    FROM\n                        pg_type t2\n                    WHERE\n                        t2.oid = t.oid\n\n                    UNION ALL\n\n                    SELECT\n                        t2.typbasetype      AS oid,\n                        tb.depth + 1        AS depth\n                    FROM\n                        pg_type t2,\n                        typebases tb\n                    WHERE\n                       tb.oid = t2.oid\n                       AND t2.typbasetype != 0\n               ) SELECT oid FROM typebases ORDER BY depth DESC LIMIT 1)\n\n               ELSE NULL\n            END)                            AS basetype,\n            t.typelem                       AS elemtype,\n            elem_t.typdelim                 AS elemdelim,\n            range_t.rngsubtype              AS range_subtype,\n            (CASE WHEN t.typtype = 'c' THEN\n                (SELECT\n                    array_agg(ia.atttypid ORDER BY ia.attnum)\n                FROM\n                    pg_attribute ia\n                    INNER JOIN pg_class c\n                        ON (ia.attrelid = c.oid)\n                WHERE\n                    ia.attnum > 0 AND NOT ia.attisdropped\n                    AND c.reltype = t.oid)\n\n                ELSE NULL\n            END)                            AS attrtypoids,\n            (CASE WHEN t.typtype = 'c' THEN\n                (SELECT\n                    array_agg(ia.attname::text ORDER BY ia.attnum)\n                FROM\n                    pg_attribute ia\n                    INNER JOIN pg_class c\n                        ON (ia.attrelid = c.oid)\n                WHERE\n                    ia.attnum > 0 AND NOT ia.attisdropped\n                    AND c.reltype = t.oid)\n\n                ELSE NULL\n            END)                            AS attrnames\n        FROM\n            pg_catalog.pg_type AS t\n            INNER JOIN pg_catalog.pg_namespace ns ON (\n                ns.oid = t.typnamespace)\n            LEFT JOIN pg_type elem_t ON (\n                t.typlen = -1 AND\n                t.typelem != 0 AND\n                t.typelem = elem_t.oid\n            )\n            LEFT JOIN pg_range range_t ON (\n                t.oid = range_t.rngtypid\n            )\n    )\n AS ti\n    WHERE\n        ti.oid = any($1::oid[])\n\n    UNION ALL\n\n    SELECT\n        ti.oid, ti.ns, ti.name, ti.kind, ti.basetype,\n        ti.elemtype, ti.elemdelim, ti.range_subtype,\n        ti.attrtypoids, ti.attrnames, tt.depth + 1\n    FROM\n            (\n        SELECT\n            t.oid                           AS oid,\n            ns.nspname                      AS ns,\n            t.typname                       AS name,\n            t.typtype                       AS kind,\n            (CASE WHEN t.typtype = 'd' THEN\n                (WITH RECURSIVE typebases(oid, depth) AS (\n                    SELECT\n                        t2.typbasetype      AS oid,\n                        0                   AS depth\n                    FROM\n                        pg_type t2\n                    WHERE\n                        t2.oid = t.oid\n\n                    UNION ALL\n\n                    SELECT\n                        t2.typbasetype      AS oid,\n                        tb.depth + 1        AS depth\n                    FROM\n                        pg_type t2,\n                        typebases tb\n                    WHERE\n                       tb.oid = t2.oid\n                       AND t2.typbasetype != 0\n               ) SELECT oid FROM typebases ORDER BY depth DESC LIMIT 1)\n\n               ELSE NULL\n            END)                            AS basetype,\n            t.typelem                       AS elemtype,\n            elem_t.typdelim                 AS elemdelim,\n            range_t.rngsubtype              AS range_subtype,\n            (CASE WHEN t.typtype = 'c' THEN\n                (SELECT\n                    array_agg(ia.atttypid ORDER BY ia.attnum)\n                FROM\n                    pg_attribute ia\n                    INNER JOIN pg_class c\n                        ON (ia.attrelid = c.oid)\n                WHERE\n                    ia.attnum > 0 AND NOT ia.attisdropped\n                    AND c.reltype = t.oid)\n\n                ELSE NULL\n            END)                            AS attrtypoids,\n            (CASE WHEN t.typtype = 'c' THEN\n                (SELECT\n                    array_agg(ia.attname::text ORDER BY ia.attnum)\n                FROM\n                    pg_attribute ia\n                    INNER JOIN pg_class c\n                        ON (ia.attrelid = c.oid)\n                WHERE\n                    ia.attnum > 0 AND NOT ia.attisdropped\n                    AND c.reltype = t.oid)\n\n                ELSE NULL\n            END)                            AS attrnames\n        FROM\n            pg_catalog.pg_type AS t\n            INNER JOIN pg_catalog.pg_namespace ns ON (\n                ns.oid = t.typnamespace)\n            LEFT JOIN pg_type elem_t ON (\n                t.typlen = -1 AND\n                t.typelem != 0 AND\n                t.typelem = elem_t.oid\n            )\n            LEFT JOIN pg_range range_t ON (\n                t.oid = range_t.rngtypid\n            )\n    )\n ti,\n        typeinfo_tree tt\n    WHERE\n        (tt.elemtype IS NOT NULL AND ti.oid = tt.elemtype)\n        OR (tt.attrtypoids IS NOT NULL AND ti.oid = any(tt.attrtypoids))\n        OR (tt.range_subtype IS NOT NULL AND ti.oid = tt.range_subtype)\n        OR (tt.basetype IS NOT NULL AND ti.oid = tt.basetype)\n)\n\nSELECT DISTINCT\n    *,\n    basetype::regtype::text AS basetype_name,\n    elemtype::regtype::text AS elemtype_name,\n    range_subtype::regtype::text AS range_subtype_name\nFROM\n    typeinfo_tree\nORDER BY\n    depth DESC\n"
+  },
+  {
+    "source": "asyncpg.introspection.INTRO_LOOKUP_TYPES",
+    "sql": "WITH RECURSIVE typeinfo_tree(\n    oid, ns, name, kind, basetype, elemtype, elemdelim,\n    range_subtype, attrtypoids, attrnames, depth)\nAS (\n    SELECT\n        ti.oid, ti.ns, ti.name, ti.kind, ti.basetype,\n        ti.elemtype, ti.elemdelim, ti.range_subtype,\n        ti.attrtypoids, ti.attrnames, 0\n    FROM\n            (\n        SELECT\n            t.oid                           AS oid,\n            ns.nspname                      AS ns,\n            t.typname                       AS name,\n            t.typtype                       AS kind,\n            (CASE WHEN t.typtype = 'd' THEN\n                (WITH RECURSIVE typebases(oid, depth) AS (\n                    SELECT\n                        t2.typbasetype      AS oid,\n                        0                   AS depth\n                    FROM\n                        pg_type t2\n                    WHERE\n                        t2.oid = t.oid\n\n                    UNION ALL\n\n                    SELECT\n                        t2.typbasetype      AS oid,\n                        tb.depth + 1        AS depth\n                    FROM\n                        pg_type t2,\n                        typebases tb\n                    WHERE\n                       tb.oid = t2.oid\n                       AND t2.typbasetype != 0\n               ) SELECT oid FROM typebases ORDER BY depth DESC LIMIT 1)\n\n               ELSE NULL\n            END)                            AS basetype,\n            t.typelem                       AS elemtype,\n            elem_t.typdelim                 AS elemdelim,\n            COALESCE(\n                range_t.rngsubtype,\n                multirange_t.rngsubtype)    AS range_subtype,\n            (CASE WHEN t.typtype = 'c' THEN\n                (SELECT\n                    array_agg(ia.atttypid ORDER BY ia.attnum)\n                FROM\n                    pg_attribute ia\n                    INNER JOIN pg_class c\n                        ON (ia.attrelid = c.oid)\n                WHERE\n                    ia.attnum > 0 AND NOT ia.attisdropped\n                    AND c.reltype = t.oid)\n\n                ELSE NULL\n            END)                            AS attrtypoids,\n            (CASE WHEN t.typtype = 'c' THEN\n                (SELECT\n                    array_agg(ia.attname::text ORDER BY ia.attnum)\n                FROM\n                    pg_attribute ia\n                    INNER JOIN pg_class c\n                        ON (ia.attrelid = c.oid)\n                WHERE\n                    ia.attnum > 0 AND NOT ia.attisdropped\n                    AND c.reltype = t.oid)\n\n                ELSE NULL\n            END)                            AS attrnames\n        FROM\n            pg_catalog.pg_type AS t\n            INNER JOIN pg_catalog.pg_namespace ns ON (\n                ns.oid = t.typnamespace)\n            LEFT JOIN pg_type elem_t ON (\n                t.typlen = -1 AND\n                t.typelem != 0 AND\n                t.typelem = elem_t.oid\n            )\n            LEFT JOIN pg_range range_t ON (\n                t.oid = range_t.rngtypid\n            )\n            LEFT JOIN pg_range multirange_t ON (\n                t.oid = multirange_t.rngmultitypid\n            )\n    )\n AS ti\n    WHERE\n        ti.oid = any($1::oid[])\n\n    UNION ALL\n\n    SELECT\n        ti.oid, ti.ns, ti.name, ti.kind, ti.basetype,\n        ti.elemtype, ti.elemdelim, ti.range_subtype,\n        ti.attrtypoids, ti.attrnames, tt.depth + 1\n    FROM\n            (\n        SELECT\n            t.oid                           AS oid,\n            ns.nspname                      AS ns,\n            t.typname                       AS name,\n            t.typtype                       AS kind,\n            (CASE WHEN t.typtype = 'd' THEN\n                (WITH RECURSIVE typebases(oid, depth) AS (\n                    SELECT\n                        t2.typbasetype      AS oid,\n                        0                   AS depth\n                    FROM\n                        pg_type t2\n                    WHERE\n                        t2.oid = t.oid\n\n                    UNION ALL\n\n                    SELECT\n                        t2.typbasetype      AS oid,\n                        tb.depth + 1        AS depth\n                    FROM\n                        pg_type t2,\n                        typebases tb\n                    WHERE\n                       tb.oid = t2.oid\n                       AND t2.typbasetype != 0\n               ) SELECT oid FROM typebases ORDER BY depth DESC LIMIT 1)\n\n               ELSE NULL\n            END)                            AS basetype,\n            t.typelem                       AS elemtype,\n            elem_t.typdelim                 AS elemdelim,\n            COALESCE(\n                range_t.rngsubtype,\n                multirange_t.rngsubtype)    AS range_subtype,\n            (CASE WHEN t.typtype = 'c' THEN\n                (SELECT\n                    array_agg(ia.atttypid ORDER BY ia.attnum)\n                FROM\n                    pg_attribute ia\n                    INNER JOIN pg_class c\n                        ON (ia.attrelid = c.oid)\n                WHERE\n                    ia.attnum > 0 AND NOT ia.attisdropped\n                    AND c.reltype = t.oid)\n\n                ELSE NULL\n            END)                            AS attrtypoids,\n            (CASE WHEN t.typtype = 'c' THEN\n                (SELECT\n                    array_agg(ia.attname::text ORDER BY ia.attnum)\n                FROM\n                    pg_attribute ia\n                    INNER JOIN pg_class c\n                        ON (ia.attrelid = c.oid)\n                WHERE\n                    ia.attnum > 0 AND NOT ia.attisdropped\n                    AND c.reltype = t.oid)\n\n                ELSE NULL\n            END)                            AS attrnames\n        FROM\n            pg_catalog.pg_type AS t\n            INNER JOIN pg_catalog.pg_namespace ns ON (\n                ns.oid = t.typnamespace)\n            LEFT JOIN pg_type elem_t ON (\n                t.typlen = -1 AND\n                t.typelem != 0 AND\n                t.typelem = elem_t.oid\n            )\n            LEFT JOIN pg_range range_t ON (\n                t.oid = range_t.rngtypid\n            )\n            LEFT JOIN pg_range multirange_t ON (\n                t.oid = multirange_t.rngmultitypid\n            )\n    )\n ti,\n        typeinfo_tree tt\n    WHERE\n        (tt.elemtype IS NOT NULL AND ti.oid = tt.elemtype)\n        OR (tt.attrtypoids IS NOT NULL AND ti.oid = any(tt.attrtypoids))\n        OR (tt.range_subtype IS NOT NULL AND ti.oid = tt.range_subtype)\n        OR (tt.basetype IS NOT NULL AND ti.oid = tt.basetype)\n)\n\nSELECT DISTINCT\n    *,\n    basetype::regtype::text AS basetype_name,\n    elemtype::regtype::text AS elemtype_name,\n    range_subtype::regtype::text AS range_subtype_name\nFROM\n    typeinfo_tree\nORDER BY\n    depth DESC\n"
+  },
+  {
+    "source": "asyncpg.introspection.TYPE_BY_NAME",
+    "sql": "SELECT\n    t.oid,\n    t.typelem     AS elemtype,\n    t.typtype     AS kind\nFROM\n    pg_catalog.pg_type AS t\n    INNER JOIN pg_catalog.pg_namespace ns ON (ns.oid = t.typnamespace)\nWHERE\n    t.typname = $1 AND ns.nspname = $2\n"
+  }
+]

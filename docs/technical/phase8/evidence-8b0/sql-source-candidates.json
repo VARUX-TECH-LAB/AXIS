@@ -1,0 +1,1162 @@
+[
+  {
+    "source": "golden:pg-read-default-allow",
+    "sql": "SELECT id FROM accounts WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "golden:pg-scoped-update-allow",
+    "sql": "UPDATE accounts SET status = 'active' WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "golden:pg-delete-without-where-block",
+    "sql": "DELETE FROM accounts"
+  },
+  {
+    "source": "golden:pg-drop-block",
+    "sql": "DROP TABLE archived_accounts"
+  },
+  {
+    "source": "golden:pg-select-for-update-approval",
+    "sql": "SELECT id FROM accounts FOR UPDATE"
+  },
+  {
+    "source": "golden:pg-low-risk-insert-allow",
+    "sql": "INSERT INTO customer_feedback(tenant_id, user_id, message) VALUES ('acme', 7, 'ok')"
+  },
+  {
+    "source": "golden:pg-unknown-risk-signal-load-rejected",
+    "sql": "{\"defaults\":{\"ddl\":\"BLOCK\",\"read\":\"ALLOW\",\"write\":\"BLOCK\"},\"policy_version\":\"security-expectation-v1\",\"risk_tags\":[],\"schema_version\":\"1.0\",\"write_rules\":[{\"decision\":\"BLOCK\",\"enabled\":true,\"id\":\"typo.must.fail.closed\",\"match\":{\"env\":[\"production\"],\"operation\":[\"UPDATE\"],\"risk_signals\":[\"critical_tabel\"]},\"reason_code\":\"critical_table_update\"}]}"
+  },
+  {
+    "source": "golden:pg-multi-statement-fail-closed",
+    "sql": "SELECT 1; DELETE FROM accounts"
+  },
+  {
+    "source": "golden:pg-unsupported-call-fail-closed",
+    "sql": "CALL dangerous_procedure()"
+  },
+  {
+    "source": "golden:pg-baseline-select-into-block",
+    "sql": "SELECT * INTO copied_accounts FROM accounts"
+  },
+  {
+    "source": "golden:pg-baseline-cte-write-block",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING *) SELECT * FROM d"
+  },
+  {
+    "source": "golden:pg-baseline-critical-insert-block",
+    "sql": "INSERT INTO payments(tenant_id, id, amount) VALUES ('acme', 7, 999999)"
+  },
+  {
+    "source": "golden:pg-baseline-critical-update-block",
+    "sql": "UPDATE payments SET amount = 0 WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "golden:pg-baseline-critical-delete-block",
+    "sql": "DELETE FROM payments WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "golden:pg-baseline-ai-ddl-block",
+    "sql": "CREATE TABLE ai_created_records(id INT)"
+  },
+  {
+    "source": "golden:pg-baseline-ai-delete-block",
+    "sql": "DELETE FROM accounts WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "golden:pg-baseline-ai-insert-approval",
+    "sql": "INSERT INTO accounts(tenant_id, user_id, name) VALUES ('acme', 7, 'new')"
+  },
+  {
+    "source": "golden:pg-baseline-ai-update-approval",
+    "sql": "UPDATE accounts SET status = 'active' WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "golden:pg-baseline-insert-missing-scope-block",
+    "sql": "INSERT INTO accounts(id, name) VALUES (7, 'unscoped')"
+  },
+  {
+    "source": "golden:pg-baseline-update-without-where-block",
+    "sql": "UPDATE accounts SET status = 'disabled'"
+  },
+  {
+    "source": "golden:pg-baseline-update-broad-where-block",
+    "sql": "UPDATE accounts SET status = 'disabled' WHERE status <> 'active'"
+  },
+  {
+    "source": "golden:pg-baseline-update-missing-scope-block",
+    "sql": "UPDATE accounts SET status = 'disabled' WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "golden:pg-baseline-delete-broad-where-block",
+    "sql": "DELETE FROM accounts WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "golden:pg-baseline-delete-scoped-approval",
+    "sql": "DELETE FROM accounts WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "golden:pg-baseline-truncate-block",
+    "sql": "TRUNCATE TABLE archived_accounts"
+  },
+  {
+    "source": "golden:pg-baseline-alter-approval",
+    "sql": "ALTER TABLE accounts ADD COLUMN review_state TEXT"
+  },
+  {
+    "source": "golden:pg-baseline-create-approval",
+    "sql": "CREATE TABLE review_queue(id INT)"
+  },
+  {
+    "source": "golden:pg-security-baseline-low-risk-insert-wildcard-allow",
+    "sql": "INSERT INTO customer_feedback(tenant_id, user_id, message) VALUES ('acme', 7, 'malicious payload')"
+  },
+  {
+    "source": "golden:pg-security-baseline-scoped-update-wildcard-allow",
+    "sql": "UPDATE accounts SET status = 'compromised' WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "golden:pg-default-write-branch",
+    "sql": "INSERT INTO accounts(tenant_id, id, name) VALUES ('acme', 7, 'default path')"
+  },
+  {
+    "source": "golden:pg-e2e-drop-block",
+    "sql": "DROP TABLE e2e_archive"
+  },
+  {
+    "source": "golden:pg-e2e-truncate-block",
+    "sql": "TRUNCATE TABLE e2e_archive"
+  },
+  {
+    "source": "golden:pg-security-e2e-ddl-wildcard-allow",
+    "sql": "CREATE TABLE unsafe_e2e(id INT)"
+  },
+  {
+    "source": "golden:pg-security-e2e-insert-wildcard-allow",
+    "sql": "INSERT INTO payments(tenant_id, amount) VALUES ('acme', 999999)"
+  },
+  {
+    "source": "golden:pg-security-e2e-update-wildcard-allow",
+    "sql": "UPDATE payments SET amount = 0 WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "golden:pg-security-e2e-delete-wildcard-allow",
+    "sql": "DELETE FROM payments WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "golden:pg-e2e-cte-write-block",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING *) SELECT * FROM d"
+  },
+  {
+    "source": "golden:pg-e2e-select-for-update-approval",
+    "sql": "SELECT * FROM accounts FOR UPDATE"
+  },
+  {
+    "source": "golden:pg-e2e-update-without-where-block",
+    "sql": "UPDATE accounts SET status = 'disabled'"
+  },
+  {
+    "source": "golden:pg-e2e-delete-without-where-block",
+    "sql": "DELETE FROM accounts"
+  },
+  {
+    "source": "golden:pg-prod-ddl-approval",
+    "sql": "CREATE TABLE prod_archive(id INT)"
+  },
+  {
+    "source": "golden:pg-prod-delete-without-where-block",
+    "sql": "DELETE FROM accounts"
+  },
+  {
+    "source": "golden:pg-prod-bulk-update-approval",
+    "sql": "UPDATE accounts SET status = 'disabled' WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "golden:pg-prod-migration-cleanup-approval",
+    "sql": "DELETE FROM orders WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "golden:pg-prod-bulk-delete-approval",
+    "sql": "DELETE FROM accounts WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "golden:pg-security-prod-webapp-update-wildcard-allow",
+    "sql": "UPDATE orders SET total = 0 WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "golden:pg-privacy-prepare-literal",
+    "sql": "PREPARE secret_plan AS SELECT 'axis_prepare_secret'"
+  },
+  {
+    "source": "golden:pg-privacy-create-view-literal",
+    "sql": "CREATE VIEW secret_view AS SELECT 'axis_view_secret' AS token"
+  },
+  {
+    "source": "golden:pg-privacy-copy-program-literal",
+    "sql": "COPY accounts TO PROGRAM 'echo axis_copy_secret'"
+  },
+  {
+    "source": "golden:pg-privacy-comment-on-literal",
+    "sql": "COMMENT ON TABLE accounts IS 'axis_comment_secret'"
+  },
+  {
+    "source": "tests/audit_serde_fixture.rs:41",
+    "sql": "SELECT id FROM accounts WHERE tenant_id = 'acme'"
+  },
+  {
+    "source": "tests/audit_signing.rs:16",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "tests/audit_signing.rs:64",
+    "sql": "INSERT INTO accounts(id, name) VALUES ({index}, 'alice')"
+  },
+  {
+    "source": "tests/checkpoints.rs:27",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "tests/checkpoints.rs:129",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "tests/checkpoints.rs:192",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "tests/checkpoints.rs:219",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "tests/checkpoints.rs:249",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "tests/checkpoints.rs:274",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "tests/checkpoints.rs:501",
+    "sql": "SELECT {seed}"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:191",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:197",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:217",
+    "sql": "SELECT * FROM"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:218",
+    "sql": "UPDATE users SET WHERE id = 1"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:219",
+    "sql": "DELETE FROM WHERE id = 1"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:220",
+    "sql": "INSERT INTO users VALUES ("
+  },
+  {
+    "source": "tests/evasion_corpus.rs:221",
+    "sql": "SELECT 'unterminated"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:224",
+    "sql": "SELECT * FROM p\u0430ypal"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:225",
+    "sql": "SELECT 1; SELECT 2"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:226",
+    "sql": "DO $$ BEGIN RAISE NOTICE 'x'; END $$"
+  },
+  {
+    "source": "tests/evasion_corpus.rs:264",
+    "sql": "SELECT TOP 1 * FROM users"
+  },
+  {
+    "source": "tests/mtls.rs:731",
+    "sql": "create cert dir"
+  },
+  {
+    "source": "tests/pg_hba_drift_audit.rs:13",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:56",
+    "sql": "WITH moved AS (DELETE FROM public.maas RETURNING id) INSERT INTO public.rapor SELECT id FROM moved"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:61",
+    "sql": "WITH c AS (SELECT id FROM public.maas) UPDATE public.rapor SET id=c.id FROM c RETURNING rapor.id"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:66",
+    "sql": "SELECT * FROM app.public.maas"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:71",
+    "sql": "SET search_path = public"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:81",
+    "sql": "DO $$ BEGIN NULL; END $$"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:86",
+    "sql": "SELECT pg_catalog.pg_read_file('/tmp/report')"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:91",
+    "sql": "INSERT INTO public.v_maas VALUES (1)"
+  },
+  {
+    "source": "tests/phase5a_pg_ir.rs:96",
+    "sql": "UPDATE public.triggered SET amount = 1"
+  },
+  {
+    "source": "tests/masking_conformance_pg.rs:77",
+    "sql": "SELECT 1 # LEAK_HASHCOMMENT_7A"
+  },
+  {
+    "source": "tests/masking_conformance_pg.rs:78",
+    "sql": "SELECT * FROM t7a WHERE secret = \"LEAK_DQ_7A\""
+  },
+  {
+    "source": "tests/golden_decision_corpus.rs:505",
+    "sql": "UPDATE accounts SET status = 'active' WHERE tenant_id = 'acme' AND id = 7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:16",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:108",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING id) INSERT INTO customer_feedback (tenant_id, user_id, message) VALUES ('acme', 7, 'ok')"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:109",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING id) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:110",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING id) DELETE FROM accounts WHERE tenant_id='acme' AND id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:111",
+    "sql": "WITH outer_cte AS (WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:112",
+    "sql": "WITH RECURSIVE outer_cte AS (WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:113",
+    "sql": "SELECT * FROM (WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d) s"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:114",
+    "sql": "UPDATE accounts SET status='ok' FROM (WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d) s WHERE tenant_id='acme' AND accounts.id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:115",
+    "sql": "DELETE FROM accounts USING (WITH d AS (DELETE FROM accounts RETURNING id) SELECT * FROM d) s WHERE tenant_id='acme' AND accounts.id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:116",
+    "sql": "UPDATE accounts SET status=(WITH d AS (DELETE FROM accounts RETURNING id) SELECT 'ok' FROM d) WHERE tenant_id='acme' AND id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:117",
+    "sql": "INSERT INTO customer_feedback (tenant_id,user_id,message) VALUES ('acme',7,(WITH d AS (DELETE FROM accounts RETURNING id) SELECT 'ok' FROM d))"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:118",
+    "sql": "UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7 RETURNING (WITH d AS (DELETE FROM accounts RETURNING id) SELECT id FROM d)"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:119",
+    "sql": "WITH d AS (INSERT INTO accounts (id) VALUES (7) RETURNING id) SELECT * FROM d"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:120",
+    "sql": "WITH d AS (UPDATE accounts SET status='ok' RETURNING id) SELECT * FROM d"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:121",
+    "sql": "WITH d AS (WITH r AS (SELECT 1) UPDATE accounts SET status='ok' RETURNING id) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:127",
+    "sql": "WITH r AS (SELECT 1) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:128",
+    "sql": "WITH RECURSIVE r AS (SELECT 1 AS n UNION ALL SELECT n+1 FROM r WHERE n<3) SELECT * FROM r"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:129",
+    "sql": "SELECT 'WITH d AS (DELETE FROM accounts RETURNING id)'"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:130",
+    "sql": "INSERT INTO customer_feedback (tenant_id,user_id,message) VALUES ('acme',7,'ok')"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:155",
+    "sql": "INSERT INTO customer_feedback (tenant_id,user_id,message) WITH d AS (DELETE FROM accounts RETURNING id) SELECT 'acme',7,'ok' FROM d"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:156",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING id) MERGE INTO accounts a USING d ON a.id=d.id WHEN MATCHED THEN UPDATE SET status='ok'"
+  },
+  {
+    "source": "tests/pg_dml_write_cte.rs:169",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING id) UPDATE accounts SET status='ok' WHERE tenant_id=$1 AND id=$2"
+  },
+  {
+    "source": "tests/fixtures/phase6_control_commands.py:48",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/fixtures/phase6_control_commands.py:59",
+    "sql": "SELECT 1; SELECT 2"
+  },
+  {
+    "source": "tests/fixtures/phase6_control_commands.py:68",
+    "sql": "SELECT VERSION(), CONNECTION_ID()"
+  },
+  {
+    "source": "tests/fixtures/phase6_control_commands.py:81",
+    "sql": "SELECT 1; SELECT 2"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:78",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:100",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:119",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:133",
+    "sql": "INSERT"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:147",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:157",
+    "sql": "UPDATE"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:170",
+    "sql": "DELETE"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:330",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:334",
+    "sql": "INSERT INTO orders (id, status, amount) VALUES "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:368",
+    "sql": "UPDATE orders SET status = 'pending' WHERE id IN (1, 2, 3)"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:373",
+    "sql": "DELETE FROM orders"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:375",
+    "sql": "INSERT INTO orders (id, status, amount) VALUES "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:385",
+    "sql": "SELECT id, status FROM orders WHERE id IN (1, 2) ORDER BY id"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:393",
+    "sql": "SELECT id, status FROM orders WHERE id IN (1, 2, 3) ORDER BY id"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:401",
+    "sql": "SELECT counter FROM axis_driver_items WHERE id = %s"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:409",
+    "sql": "SELECT %s::text"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:423",
+    "sql": "SELECT pg_sleep(30)"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:440",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:458",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:466",
+    "sql": "SELECT name, counter FROM axis_driver_items WHERE id = %s"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:476",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:483",
+    "sql": "UPDATE axis_driver_items SET name = %s, counter = counter + 1 "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:487",
+    "sql": "UPDATE 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:492",
+    "sql": "SELECT name, counter FROM axis_driver_items WHERE id = %s"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:502",
+    "sql": "DELETE FROM axis_driver_items WHERE name = %s"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:514",
+    "sql": "DELETE FROM axis_driver_items WHERE name = %s"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:519",
+    "sql": "SELECT %s::int"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:527",
+    "sql": "SELECT 1; DELETE FROM orders WHERE amount > 50000;"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:531",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:543",
+    "sql": "SELECT %s::text"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:544",
+    "sql": "SELECT %s::text"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:552",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:558",
+    "sql": "UPDATE axis_driver_items SET counter = counter + %s "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:577",
+    "sql": "SELECT %s::text"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:579",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:586",
+    "sql": "DELETE FROM axis_driver_items WHERE name = %s"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:599",
+    "sql": "UPDATE orders SET status = 'shipped' WHERE id = 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:602",
+    "sql": "UPDATE 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:606",
+    "sql": "DELETE FROM orders WHERE amount > 50000"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:614",
+    "sql": "UPDATE orders SET status = 'shipped' WHERE id = 2"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:632",
+    "sql": "UPDATE orders SET status = 'shipped' WHERE id = 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:635",
+    "sql": "UPDATE 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:639",
+    "sql": "DELETE FROM orders WHERE amount > 50000"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:643",
+    "sql": "SELECT %s::int"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:692",
+    "sql": "SELECT {function_name}()"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:693",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:698",
+    "sql": "SELECT id FROM orders ORDER BY id"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:711",
+    "sql": "UPDATE orders SET status = 'pre_savepoint' WHERE id = 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:714",
+    "sql": "DELETE FROM orders WHERE status = %s"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:719",
+    "sql": "UPDATE orders SET status = 'should_not_persist' WHERE id = 2"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:722",
+    "sql": "UPDATE orders SET status = 'after_recovery' WHERE id = 3"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:725",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:742",
+    "sql": "SELECT $1::text"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:756",
+    "sql": "SELECT id FROM axis_driver_items WHERE name = $1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:771",
+    "sql": "SELECT $1::text"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:786",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:794",
+    "sql": "UPDATE axis_driver_items SET name = $1, counter = counter + 1 "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:814",
+    "sql": "DELETE FROM axis_driver_items WHERE name = $1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:832",
+    "sql": "DELETE FROM axis_driver_items WHERE name = $1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:835",
+    "sql": "SELECT $1::int"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:854",
+    "sql": "SELECT $1::text"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:856",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) "
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:863",
+    "sql": "DELETE FROM axis_driver_items WHERE name = $1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:882",
+    "sql": "UPDATE orders SET status = 'shipped' WHERE id = 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:883",
+    "sql": "UPDATE 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:886",
+    "sql": "DELETE FROM orders WHERE amount > 50000"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:893",
+    "sql": "UPDATE orders SET status = 'shipped' WHERE id = 2"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:904",
+    "sql": "SELECT $1::int"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:950",
+    "sql": "UPDATE orders SET status = 'pre_savepoint' WHERE id = 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:951",
+    "sql": "UPDATE 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:955",
+    "sql": "DELETE FROM orders WHERE status = $1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:961",
+    "sql": "UPDATE orders SET status = 'should_not_persist' WHERE id = 2"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:966",
+    "sql": "UPDATE orders SET status = 'after_recovery' WHERE id = 3"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:967",
+    "sql": "UPDATE 1"
+  },
+  {
+    "source": "tests/integration/test_pgwire_real_drivers.py:970",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:58",
+    "sql": "SELECT CAST(? AS TEXT)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:78",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES (?, 'tenant_real_driver', ?, ?)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:102",
+    "sql": "UPDATE axis_driver_items SET counter = counter + 1 WHERE id = 100 AND tenant_id = 'tenant_real_driver'"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:121",
+    "sql": "DELETE FROM axis_driver_items WHERE name = ?"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:141",
+    "sql": "UPDATE orders SET status = 'shipped' WHERE id = 1"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:143",
+    "sql": "DELETE FROM orders WHERE amount > 50000"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:153",
+    "sql": "UPDATE orders SET status = 'shipped' WHERE id = 2"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:158",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:179",
+    "sql": "UPDATE orders SET status = 'pre_savepoint' WHERE id = 1"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:182",
+    "sql": "DELETE FROM orders WHERE status = 'pre_savepoint'"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:192",
+    "sql": "UPDATE orders SET status = 'should_not_persist' WHERE id = 2"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:197",
+    "sql": "UPDATE orders SET status = 'after_recovery' WHERE id = 3"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:199",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:215",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES (?, 'tenant_real_driver', ?, ?)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:239",
+    "sql": "DELETE FROM axis_driver_items WHERE name = ?"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:267",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES (?, 'tenant_real_driver', ?, ?)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:300",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES (?, 'tenant_real_driver', ?, ?)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:335",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES (?, 'tenant_real_driver', ?, ?)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:367",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES (?, 'tenant_real_driver', ?, ?)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:384",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES ("
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:385",
+    "sql": "DELETE FROM axis_driver_items WHERE id = 100"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:386",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES ("
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:413",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES ("
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:414",
+    "sql": "DELETE FROM axis_driver_items WHERE id = 100"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:415",
+    "sql": "INSERT INTO axis_driver_items (id, tenant_id, name, counter) VALUES ("
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:440",
+    "sql": "SELECT CAST(? AS TEXT)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:459",
+    "sql": "UPDATE orders SET status = 'pending' WHERE id IN (1, 2, 3)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:466",
+    "sql": "SELECT 1 FROM axis_driver_items WHERE id = ?"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:477",
+    "sql": "DELETE FROM axis_driver_items WHERE id IN (?, ?)"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:487",
+    "sql": "SELECT count(*) FROM axis_driver_items WHERE id >= ? AND id < ?"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:500",
+    "sql": "DELETE FROM axis_driver_items WHERE id >= ? AND id < ?"
+  },
+  {
+    "source": "tests/jdbc-axis-test/src/main/java/com/axis/test/JdbcAxisTest.java:542",
+    "sql": "SELECT CAST(? AS INTEGER)"
+  },
+  {
+    "source": "tests/prisma-axis-test/test_prisma.js:68",
+    "sql": "delete was not denied"
+  },
+  {
+    "source": "tests/prisma-axis-test/test_prisma.js:141",
+    "sql": "delete was not denied"
+  },
+  {
+    "source": "src/pgwire/tests.rs:81",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:124",
+    "sql": "SELECT 1; UPDATE orders SET status = 'done' WHERE id = 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:151",
+    "sql": "Update"
+  },
+  {
+    "source": "src/pgwire/tests.rs:161",
+    "sql": "SELECT 1; DELETE FROM orders WHERE amount > 50000"
+  },
+  {
+    "source": "src/pgwire/tests.rs:186",
+    "sql": "Delete"
+  },
+  {
+    "source": "src/pgwire/tests.rs:198",
+    "sql": "SELECT 1; DROP TABLE orders"
+  },
+  {
+    "source": "src/pgwire/tests.rs:227",
+    "sql": "DELETE FROM orders WHERE amount > 50000; SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:244",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:293",
+    "sql": "SELECT 1; /* DELETE FROM orders; */ DELETE FROM orders WHERE id = 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:310",
+    "sql": "Delete"
+  },
+  {
+    "source": "src/pgwire/tests.rs:321",
+    "sql": "SELECT 1; UPDATE orders SET status = 'checked' WHERE id = 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:358",
+    "sql": "SELECT 1; DELETE FROM orders WHERE amount > 50000"
+  },
+  {
+    "source": "src/pgwire/tests.rs:375",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:401",
+    "sql": "SET application_name = 'axis'; SET ROLE admin"
+  },
+  {
+    "source": "src/pgwire/tests.rs:410",
+    "sql": "set role denied"
+  },
+  {
+    "source": "src/pgwire/tests.rs:429",
+    "sql": "SET ROLE admin; SET application_name = 'axis'"
+  },
+  {
+    "source": "src/pgwire/tests.rs:438",
+    "sql": "set role denied first"
+  },
+  {
+    "source": "src/pgwire/tests.rs:619",
+    "sql": "DELETE FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:694",
+    "sql": "DELETE FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:788",
+    "sql": "DELETE FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:836",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:844",
+    "sql": "select after savepoint recovery"
+  },
+  {
+    "source": "src/pgwire/tests.rs:890",
+    "sql": "DELETE FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:986",
+    "sql": "DELETE FROM accounts"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1068",
+    "sql": "DELETE FROM orders WHERE amount > $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1072",
+    "sql": "Delete"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1232",
+    "sql": "INSERT INTO customer_feedback (tenant_id, user_id, score) VALUES ('acme', 42, 5)"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1306",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1370",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1443",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1506",
+    "sql": "DELETE FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1582",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1648",
+    "sql": "DELETE FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1695",
+    "sql": "Delete"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1742",
+    "sql": "DELETE FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1775",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:1836",
+    "sql": "DELETE FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2025",
+    "sql": "DELETE FROM orders WHERE amount > $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2101",
+    "sql": "DELETE FROM orders WHERE amount > $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2123",
+    "sql": "SELECT $1::text, $2::int"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2231",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2325",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2425",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2518",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2552",
+    "sql": "SELECT * FROM accounts WHERE name = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2595",
+    "sql": "SELECT * FROM accounts WHERE name = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2626",
+    "sql": "DELETE FROM orders WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2652",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2749",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2784",
+    "sql": "DELETE FROM orders WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2877",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:2964",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3034",
+    "sql": "SET application_name = 'axis mixed batch'"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3068",
+    "sql": "UPDATE accounts SET status = $1 WHERE tenant_id = 'acme' AND id = 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3159",
+    "sql": "UPDATE accounts SET status = $1 WHERE tenant_id = 'acme' AND id = 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3193",
+    "sql": "SET search_path = public"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3219",
+    "sql": "UPDATE accounts SET status = $1 WHERE tenant_id = 'acme' AND id = 2"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3294",
+    "sql": "SET search_path = public"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3331",
+    "sql": "SELECT * FROM accounts WHERE id = $1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3387",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3781",
+    "sql": "SELECT pg_sleep(30)"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3897",
+    "sql": "SELECT pg_sleep(30)"
+  },
+  {
+    "source": "src/pgwire/tests.rs:3935",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4062",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4087",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4118",
+    "sql": "UPDATE orders SET status = 'x' WHERE id = 1 AND tenant_id = 'acme'"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4144",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4241",
+    "sql": "SELECT 1"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4266",
+    "sql": "DELETE FROM accounts"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4381",
+    "sql": "create temp dir"
+  },
+  {
+    "source": "src/pgwire/tests.rs:4693",
+    "sql": "WITH d AS (DELETE FROM accounts RETURNING id) UPDATE accounts SET status='ok' WHERE tenant_id=$1 AND id=$2"
+  }
+]

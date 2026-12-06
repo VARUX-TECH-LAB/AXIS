@@ -1,0 +1,116 @@
+use serde_json::json;
+use std::path::PathBuf;
+use uuid::Uuid;
+use varux_db_guard::config::OperatingMode;
+use varux_db_guard::gate::classifier::{analyze_sql, SqlAnalysis};
+use varux_db_guard::gate::types::{ActorType, RequestContext};
+use varux_db_guard::pgwire::extended::messages::{decode_bind_payload, decode_parse_payload};
+use varux_db_guard::pgwire::extended::resolver::{
+    analyze_bind_with_typed_parameters, ParsedTemplateCache,
+};
+use varux_db_guard::pgwire::extended::statement::StatementState;
+use varux_db_guard::policy::evaluator::{EvaluationResult, PolicyEvaluator};
+use varux_db_guard::policy::manifest::load_validated_active_policy;
+use varux_db_guard::policy::types::Decision;
+
+fn evaluate(sql: &str, analysis: SqlAnalysis) -> EvaluationResult {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let active = load_validated_active_policy(
+        &root.join("policies"),
+        &root.join("policies/policy_manifest.json"),
+        "prod_main",
+    )
+    .unwrap();
+    let context = RequestContext {
+        request_id: Uuid::nil(),
+        actor: "cte-test".into(),
+        actor_type: Some(ActorType::Human),
+        app: "cte-test".into(),
+        tenant: "acme".into(),
+        role: "dba".into(),
+        host: "localhost".into(),
+        env: "production".into(),
+        session_id: None,
+        prepared_statement: None,
+        sql: sql.into(),
+        sql_normalized: analysis.sql_normalized,
+        sql_fingerprint: analysis.sql_fingerprint,
+        query_type: analysis.query_type,
+        operation: analysis.operation,
+        target: analysis.target,
+        scope: analysis.scope,
+        risk_signals: analysis.risk_signals,
+        params: None,
+        trusted_context: None,
+        identity_conflicts: vec![],
+    };
+    PolicyEvaluator::new_active(&active).evaluate(&context, OperatingMode::Enforce)
+}
+
+fn probe(label: &str, sql: &str) -> Option<EvaluationResult> {
+    match analyze_sql(sql, "production", "prod_main") {
+        Ok(analysis) => {
+            let evaluation = evaluate(sql, analysis.clone());
+            println!(
+                "{}",
+                json!({"case":label,"sql":sql,"analysis":analysis,"evaluation":evaluation})
+            );
+            Some(evaluation)
+        }
+        Err(error) => {
+            println!(
+                "{}",
+                json!({"case":label,"sql":sql,"classification_error":format!("{error:?}")})
+            );
+            None
+        }
+    }
+}
+
+#[test]
+#[ignore = "manual before/after evidence"]
+fn pg_function_probe() {
+    let cases: Vec<(String, String)> = serde_json::from_str(include_str!(
+        "../docs/technical/phase8/evidence-8b0/cases.json"
+    ))
+    .unwrap();
+    for (label, sql) in cases {
+        probe(&label, &sql);
+    }
+}
+#[test]
+#[ignore = "manual source inventory"]
+fn pg_function_inventory() {
+    let cases: Vec<serde_json::Value> = serde_json::from_str(include_str!(
+        "../docs/technical/phase8/evidence-8b0/sql-source-candidates.json"
+    ))
+    .unwrap();
+    for case in cases {
+        let sql = case["sql"].as_str().unwrap();
+        match pg_query::parse(sql) {
+            Ok(parsed) => {
+                let ast = serde_json::to_value(parsed.protobuf).unwrap();
+                let mut pending = vec![&ast];
+                while let Some(v) = pending.pop() {
+                    match v {
+                        serde_json::Value::Object(fields) => {
+                            if let Some(call) = fields.get("FuncCall") {
+                                println!(
+                                    "INVENTORY {}",
+                                    json!({"source":case["source"],"call":call["funcname"]})
+                                );
+                            }
+                            pending.extend(fields.values());
+                        }
+                        serde_json::Value::Array(items) => pending.extend(items),
+                        _ => {}
+                    }
+                }
+            }
+            Err(e) => println!(
+                "INVENTORY_PARSE_ERROR {}",
+                json!({"source":case["source"],"error":e.to_string()})
+            ),
+        }
+    }
+}
