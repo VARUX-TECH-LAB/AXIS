@@ -16,10 +16,11 @@ Onay token'ı ve imzalı makbuz tuzlu wire hash'ine bağlıdır; mint işlemi ay
 orijinal frame ile yeniden doğrular. Yanlış bayt veya yanlış tuz yürütme izni vermez.
 İç permit/registry hash'leri (audit dışı yürütme kontrolleri) değişmez.
 
-**Tehdit sınırı:** salt WAL içinde açık metadata'dır. Tuzsuz 7A sözlüğü artık eşleşmez;
-salt'a ve hash'e birlikte erişen saldırgan salt'ı kullanarak eski sözlük saldırısını
-yeniden yapabilir. Tam WAL sızıntısına karşı gizlilik garantisi değildir. WAL/salt erişim
-kontrolü gerekir; kalıcı gizli anahtarlı HMAC bu fazın istenen salt yaklaşımından farklıdır.
+**R1 daraltıldı. Tehdit sınırı:** per-run tuz WAL içinde açık metadata'dır; WAL'a
+erişen biri tuzu da alır. Tuzsuz 7A sözlüğü artık eşleşmez; salt'a ve hash'e birlikte
+erişen saldırgan salt'ı kullanarak eski sözlük saldırısını yeniden yapabilir. Tam WAL
+sızıntısına karşı gizlilik garantisi değildir. Tam kapanış, anahtarı WAL dışında tutulan
+HMAC gerektirir; bu sonraki faz işidir.
 
 7C1 kapıları: `7c1-{fmt,clippy,workspace,historical,fixed-wal}.txt` dosyalarının
 hepsi EXIT=0. Tarihsel 24 olay doğrulandı; fixed WAL bayt karşılaştırması geçti.
@@ -97,6 +98,33 @@ hash/signature bozması reddedildi. Fixed WAL her seferinde **5618 bayt**, son h
 frozen `fixed-before.wal` ile tam bayt eşitliği testi geçti.
 Fixture dosyaları değişmedi. R1/R2 digest anlamını değiştirdi; serde şeklini değiştirmedi.
 
+## Digest anlamı ve sürüm sabiti kararı
+
+7C'de `wire_hash` ve `statement_digest` anlamı değişti: R1 per-run tuz ekledi,
+R2 statement digest'ini tüm orijinal frame'e bağladı. `git diff f78fa4e..e4c1ce4`
+içinde sürüm sabiti değişikliği yoktur; `AXIS_MYSQL_INVARIANT_VERSION`
+`protocol-mysql-invariants/10` olarak kaldı.
+
+**Sabit bump edilmedi; ayırt edici: `RunStarted.payload.mysql_digest_salt` ve
+`RunStarted.payload.mysql_digest_algorithm`, `crates/axis-audit/src/logger.rs:1176–1183`;
+alanların üretimi `crates/protocol-mysql/src/mysql_signed_audit.rs:197`.** Audit
+okuyucusu aynı run'ın imzalı RunStarted olay baytlarından eski anlamı 7C anlamından
+ayırt edebilir. Canlı kanıt `evidence-7c/mysql-run/audit.wal:1`: iki alan da mevcut,
+algoritma `sha256(salt||bytes)`. Taban `f78fa4e` içindeki
+`docs/technical/phase7/evidence-7b/mysql-run/audit.wal:1` RunStarted payload'ında
+yalnız `run_id` vardır; iki digest metadata alanı yoktur.
+
+Sabit kuralı: `crates/axis-policy/src/effective_policy.rs:3–16`. Ortak sabit evaluator
+semantiği içindir; protokol sabiti classifier/invariant/hard-deny semantiği içindir.
+Digest bu değişiklikte audit kanıt alanıdır; bu nedenle sabit bump edilmedi.
+
+## Açık sınırlar / sonraki faza not
+
+- R1 daraltıldı; per-run tuz WAL içinde açıktır ve WAL'a erişen biri tuzu da alır.
+  Tam kapanış, anahtarı WAL dışında tutulan HMAC gerektirir; sonraki faz işidir.
+- Reveal çıktısı tracing ile aynı stderr'i paylaşır; yetkili reveal'in ham SQL'i bu
+  ortak stderr akışında bulunur.
+
 ## Golden diff
 
 `git diff f78fa4e -- tests/fixtures crates/axis-audit/tests/fixtures` yalnız 7C3'ün
@@ -116,7 +144,7 @@ MySQL **8.4.11**, yerel imaj; imaj kimliği `lab-image.txt`. Yeni binary:
   mevcut. Multi kapalı `SELECT 1; DROP TABLE t7a` BLOCK. Multi açık batch engine hard-deny;
   olayın digest'i **tüm orijinal frame** ile eşleşiyor, ilk statement hash'iyle eşleşmiyor.
 - 7A'nın değişmemiş tuzsuz sözlük script'i yeni WAL'da tekrar koştu: **100000 aday,
-  RECOVERED yok** (`mysql-run/dictionary-unsalted.txt`). Beklenen tuzlu PIN frame hash'i
+  RECOVERED yok** (`evidence-7c/live-probe.txt:25`: `candidates=100000 recovered=false`). Beklenen tuzlu PIN frame hash'i
   WAL'da bulundu; dolayısıyla başarısızlık olayın yokluğundan kaynaklanmıyor.
 - İki run aynı `SELECT id FROM t7a WHERE id = 4711` sorgusunu çalıştırdı; run tuzları ve
   wire hash'leri farklı. Her WAL'da tuz yalnız bir RunStarted olayında.
