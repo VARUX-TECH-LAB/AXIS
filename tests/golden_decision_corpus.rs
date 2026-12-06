@@ -10,7 +10,7 @@ use varux_db_guard::pgwire::envelope::{
     build_envelope, classification_explain, PgwireSessionMetadata,
 };
 use varux_db_guard::pgwire::state::PgSessionState;
-use varux_db_guard::policy::effective_policy::active_pg_effective_policy_id;
+use varux_db_guard::policy::effective_policy::compute_effective_policy_id;
 use varux_db_guard::policy::evaluator::{EvaluationResult, PolicyEvaluator};
 use varux_db_guard::policy::loader::PolicyLoader;
 use varux_db_guard::policy::manifest::{
@@ -406,9 +406,16 @@ fn assert_policy_snapshot(case: &Value, active: &ActivePolicy) {
     assert_eq!(snapshot["policy_id"], active.policy_id());
     assert_eq!(snapshot["policy_version"], active.version());
     assert_eq!(snapshot["policy_bundle_hash"], active.policy_sha256());
+    // The frozen fixture records its generation-time identity. A classifier
+    // invariant bump changes the live identity, not these historical bytes.
     assert_eq!(
         snapshot["effective_policy_id"],
-        active_pg_effective_policy_id(active.policy_sha256())
+        compute_effective_policy_id(
+            active.policy_sha256(),
+            &["protocol-pg-invariants/1"],
+            "axis-decision-engine/1",
+            "0",
+        )
     );
 }
 
