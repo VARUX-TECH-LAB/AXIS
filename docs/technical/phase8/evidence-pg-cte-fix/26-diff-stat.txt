@@ -1,0 +1,56 @@
+COMMAND: git diff --stat origin/main
+SNAPSHOT: before adding this stat capture file
+ crates/axis-policy/src/effective_policy.rs         |    2 +-
+ crates/axis-policy/tests/phase5a3_identity.rs      |   19 +-
+ docs/technical/phase8/PG_CTE_FIX_REPORT.md         |  313 ++++
+ .../evidence-pg-cte-fix/00-draft-compile.txt       |   65 +
+ .../evidence-pg-cte-fix/01-fixtures-before.json    |   14 +
+ .../02-baseline-golden-verification.json           |   10 +
+ .../02-pg-baseline-canonical.jsonl                 |   50 +
+ .../phase8/evidence-pg-cte-fix/03-golden-diff.txt  |    0
+ .../evidence-pg-cte-fix/03-hash-investigation.txt  |    7 +
+ .../evidence-pg-cte-fix/04-canonical-5b39d47.txt   |    2 +
+ .../phase8/evidence-pg-cte-fix/04-canonical-8a.txt |    2 +
+ .../evidence-pg-cte-fix/04-golden-before.txt       |   64 +
+ .../phase8/evidence-pg-cte-fix/05-before-probe.txt |   26 +
+ .../evidence-pg-cte-fix/05-before-unsupported.txt  |   16 +
+ .../evidence-pg-cte-fix/06-after-regression.txt    |   56 +
+ .../evidence-pg-cte-fix/07-negative-control.txt    |  132 ++
+ .../evidence-pg-cte-fix/08-workspace-first.txt     |  393 +++++
+ .../phase8/evidence-pg-cte-fix/09-pg-engine.txt    |  233 +++
+ .../10-wire-tests-corrected.txt                    |   14 +
+ .../phase8/evidence-pg-cte-fix/10-wire-tests.txt   |   25 +
+ .../evidence-pg-cte-fix/11-workspace-final.txt     |  920 +++++++++++
+ .../phase8/evidence-pg-cte-fix/12-clippy.txt       |    7 +
+ .../evidence-pg-cte-fix/13-python-dependency.txt   |    8 +
+ .../evidence-pg-cte-fix/14-workspace-third.txt     | 1600 ++++++++++++++++++
+ .../phase8/evidence-pg-cte-fix/15-fixture-diff.txt |    0
+ .../evidence-pg-cte-fix/15-fixtures-after.json     |   14 +
+ .../evidence-pg-cte-fix/16-workspace-final.txt     | 1715 ++++++++++++++++++++
+ .../evidence-pg-cte-fix/17-policy-identities.json  |   12 +
+ .../18-negative-integration.txt                    |  131 ++
+ .../evidence-pg-cte-fix/18-negative-wire.txt       |   40 +
+ .../19-positive-integration.txt                    |   57 +
+ .../evidence-pg-cte-fix/19-positive-probe.txt      |   28 +
+ .../evidence-pg-cte-fix/19-positive-wire.txt       |   17 +
+ .../phase8/evidence-pg-cte-fix/20-identity.txt     |   16 +
+ .../evidence-pg-cte-fix/21-golden-mysql-after.txt  |   30 +
+ .../evidence-pg-cte-fix/21-golden-pg-after.txt     |   67 +
+ .../phase8/evidence-pg-cte-fix/22-clippy-final.txt |    7 +
+ .../phase8/evidence-pg-cte-fix/22-fmt.txt          |    3 +
+ .../23-golden-pg-canonical-after.txt               |   50 +
+ .../23-golden-pg-canonical-before.txt              |   50 +
+ .../23-golden-verification.json                    |    8 +
+ .../phase8/evidence-pg-cte-fix/24-code-anchors.txt |  247 +++
+ .../evidence-pg-cte-fix/24-workspace-summaries.txt |  180 ++
+ .../evidence-pg-cte-fix/25-capture-exits.json      |   12 +
+ .../phase8/evidence-pg-cte-fix/25-first-commit.txt |    1 +
+ .../phase8/evidence-pg-cte-fix/8a-hash-golden.py   |   13 +
+ .../phase8/evidence-pg-cte-fix/SHA256SUMS          |   46 +
+ .../phase8/evidence-pg-cte-fix/final-checks.py     |   32 +
+ .../phase8/evidence-pg-cte-fix/pg-engine-check.py  |   40 +
+ src/gate/classifier.rs                             |   80 +-
+ src/pgwire/tests.rs                                |  102 ++
+ tests/golden_decision_corpus.rs                    |   11 +-
+ tests/pg_dml_write_cte.rs                          |  216 +++
+ 53 files changed, 7166 insertions(+), 37 deletions(-)

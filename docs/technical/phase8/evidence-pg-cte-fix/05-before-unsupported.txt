@@ -1,0 +1,16 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/pg_dml_write_cte.rs (target/debug/build/varux-db-guard/448585741e4e11c3/out/pg_dml_write_cte-448585741e4e11c3)
+
+running 1 test
+{"case":"insert_select","classification_error":"Unsupported(\"unsupported_insert_shape\")","sql":"INSERT INTO customer_feedback (tenant_id,user_id,message) WITH d AS (DELETE FROM accounts RETURNING id) SELECT 'acme',7,'ok' FROM d"}
+{"case":"insert_select","gate":{"classification":{"env":"prod","operation":"UNKNOWN","query_type":"WRITE","risk_signals":["unsupported_sql_shape"],"scope":"unknown","target":{"db":"prod_main","schema":null,"table":null}},"decision":"BLOCK","explanation":"SQL shape is unsupported and cannot be safely classified.","matched_rule":"parser.unsupported_sql_shape","policy_id":"test","policy_sha256":"test","policy_version":"test","reason_code":"unsupported_sql_shape","risk_level":"CRITICAL"}}
+{"case":"merge","classification_error":"Unsupported(\"merge_statement\")","sql":"WITH d AS (DELETE FROM accounts RETURNING id) MERGE INTO accounts a USING d ON a.id=d.id WHEN MATCHED THEN UPDATE SET status='ok'"}
+{"case":"merge","gate":{"classification":{"env":"prod","operation":"UNKNOWN","query_type":"WRITE","risk_signals":["unsupported_sql_shape"],"scope":"unknown","target":{"db":"prod_main","schema":null,"table":null}},"decision":"BLOCK","explanation":"SQL shape is unsupported and cannot be safely classified.","matched_rule":"parser.unsupported_sql_shape","policy_id":"test","policy_sha256":"test","policy_version":"test","reason_code":"unsupported_sql_shape","risk_level":"CRITICAL"}}
+{"case":"explain_analyze","classification_error":"Unsupported(\"unsupported_pg_ast_node\")","sql":"EXPLAIN ANALYZE WITH d AS (DELETE FROM accounts RETURNING id) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7"}
+{"case":"explain_analyze","gate":{"classification":{"env":"prod","operation":"UNKNOWN","query_type":"WRITE","risk_signals":["unsupported_sql_shape"],"scope":"unknown","target":{"db":"prod_main","schema":null,"table":null}},"decision":"BLOCK","explanation":"SQL shape is unsupported and cannot be safely classified.","matched_rule":"parser.unsupported_sql_shape","policy_id":"test","policy_sha256":"test","policy_version":"test","reason_code":"unsupported_sql_shape","risk_level":"CRITICAL"}}
+test unsupported_sources_and_merge_stay_closed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+

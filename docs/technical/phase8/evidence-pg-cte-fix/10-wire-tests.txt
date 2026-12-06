@@ -1,0 +1,25 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.91s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/varux-db-guard/0c80c610a8cbc813/out/varux_db_guard-0c80c610a8cbc813)
+
+running 2 tests
+
+thread 'pgwire::tests::pg_cte_bind_blocks_before_backend_dispatch' (44085) panicked at src/pgwire/tests.rs:4707:5:
+assertion `left == right` failed
+  left: None
+ right: Some("42501")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test pgwire::tests::pg_cte_bind_blocks_before_backend_dispatch ... FAILED
+PG_CTE_PREPARED_POLICY {"actor":"pgwire-unauthenticated:unknown","app":"pgwire-lab-client","build_commit":"5b39d47a5aa9aae4ea40571478c07459970c8028","classification":{"env":"prod","operation":"DML","query_type":"WRITE","risk_signals":["cte_write","prod_write","scope_has_id","scope_has_tenant_id"],"scope":"single","target":{"db":"prod_main","schema":"public","table":"accounts"}},"decision":"BLOCK","effective_policy_id":"9ed8de8d184664d4a311272abeb08c7e44f7e67db11d133c7dcb85ee0e142f50","env":"prod","event_hash":"3edc522cc8b6b27ac454b8dd71f8de3463082b85bf1d43695362bf5e8c14eda5","event_id":"8604a4dd-46ac-4424-945e-af758fc23571","event_type":"AXIS_POLICY_EVALUATED","explanation":"Read query contains a write-capable common table expression.","host":"127.0.0.1:55000","key_id":"ec5d72d2-570e-4fac-8399-ff2b9dd3ff41","matched_rule":"baseline.dml.cte_write_block","occurred_at":"2026-12-06T11:43:45.953642904+00:00","payload":{"application_name_client_claimed":null,"approval_required":false,"axis_request_id":"ac52dd70-13dc-4dde-8a5b-ebbc49ccaa72","backend_forwarded":false,"decision":"BLOCK","matched_rule":"baseline.dml.cte_write_block","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"1.0.0","query_mode":"sql_prepared_execute","reason":"cte_write_blocked","source":"pgwire","sql_fingerprint":"5676d57a2dfb043e5504142dd903b949fe32915ebb57ad4ea5f2670b7a3785ca","sql_hash":"sha256:4b2b7d194e1da6eea11b4e94624fec18e65d2b0fe18e569dbb9d3476b43df402","sql_prepared_execute":{"argument_count":0,"command_kind":"Update","parameter_count":0,"parameter_type_oids_or_names":[],"parameters_hash":"sha256:8be1ab9ba8ec11a0d5168ed170b92b6739000f763f99826e8d421bae43b55e47","prepared_created_at":"2026-12-06T11:43:45.946130666+00:00","prepared_name":"cte","query_mode":"sql_prepared_execute","sql_template":"WITH d AS (DELETE FROM accounts RETURNING id) UPDATE accounts SET status = 'ok' WHERE tenant_id = 'acme' AND id = 7","transaction_state":"Idle"},"target_database":null,"tcp_bytes_forwarded":0,"transaction_state":"Idle","unauthenticated_claimed_db_user":null},"policy_decision":"BLOCK","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"1.0.0","prepared_statement":{"command":"EXECUTE","name":"cte","original_operation":"DML","original_query_type":"WRITE","original_risk_level":"MEDIUM","original_sql_fingerprint":"5676d57a2dfb043e5504142dd903b949fe32915ebb57ad4ea5f2670b7a3785ca","resolved":true,"session_id":"pgwire-2ec0db51-c6da-4099-a739-4798238250fa"},"previous_hash":"a008a5ee0346c51b8d463d4369368b46f3b534cb113b175090059e734250aafc","reason":"cte_write_blocked","reason_code":"cte_write_blocked","recorded_at":"2026-12-06T11:43:45.953945377+00:00","request_id":"ac52dd70-13dc-4dde-8a5b-ebbc49ccaa72","risk_level":"HIGH","risk_signals":["cte_write: Read-shaped query contains write-capable CTE","prod_write: Write attempt targets production environment","scope_has_id","scope_has_tenant_id"],"role":"unknown","scope":"Single","sequence_number":8,"session_id":"pgwire-2ec0db51-c6da-4099-a739-4798238250fa","signature":"0yoW7eP8QusxmCRdiGmhnEfCKKDgvmCZ/7w3epW+qVcwbrZ8rXvMGjsAUJ/+BCkl/yyi3E3luYeDEIfDwGWqCw==","sql":{"classifier":"Write","fingerprint":"5676d57a2dfb043e5504142dd903b949fe32915ebb57ad4ea5f2670b7a3785ca","normalized":"with d as (delete from accounts returning id) update accounts set status = $1 where tenant_id = $2 and id = $3","operation":"Dml","params":null,"raw":"with d as (delete from accounts returning id) update accounts set status = $1 where tenant_id = $2 and id = $3"},"sql_fingerprint":"5676d57a2dfb043e5504142dd903b949fe32915ebb57ad4ea5f2670b7a3785ca","target":{"db":"prod_main","schema":"public","table":"accounts"},"tenant":"unknown","timestamp":"2026-12-06T11:43:45.953642904+00:00"}
+test pgwire::tests::pg_cte_sql_prepare_execute_rechecks_inner_query ... ok
+
+failures:
+
+failures:
+    pgwire::tests::pg_cte_bind_blocks_before_backend_dispatch
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 421 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--lib`

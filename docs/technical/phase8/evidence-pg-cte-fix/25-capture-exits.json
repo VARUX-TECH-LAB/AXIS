@@ -1,0 +1,12 @@
+{
+  "00-draft-compile.txt": 101,
+  "04-golden-before.txt": 0,
+  "05-before-probe.txt": 0,
+  "05-before-unsupported.txt": 0,
+  "06-after-regression.txt": 0,
+  "09-pg-engine.txt": 0,
+  "10-wire-tests.txt": 101,
+  "10-wire-tests-corrected.txt": 0,
+  "12-clippy.txt": 0,
+  "13-python-dependency.txt": 0
+}
