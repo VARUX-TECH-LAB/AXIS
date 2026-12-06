@@ -102,6 +102,14 @@ pub enum UnknownReason {
     MultiStatementAmbiguity,
     PlannerNotApplicable,
     UnclassifiedStatement,
+    // Phase 8B-1b (PostgreSQL catalog resolver): a non-SELECT rewrite rule
+    // rewrites the statement before execution. Emitted only by the PG shadow
+    // resolver; no other protocol adapter produces it.
+    RewriteRule,
+    // Phase 8B-1b: an allowlisted native name can resolve to a user-defined
+    // routine in the session search_path (see PHASE8B0_REPORT shadowing probe).
+    // Emitted only by the PG shadow resolver.
+    RoutineShadowing,
     #[serde(other)]
     Unrecognized,
 }
@@ -233,6 +241,42 @@ impl EffectSet {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn phase8b1b_new_reasons_keep_existing_serde_representations() {
+        // 8B-1b added RewriteRule and RoutineShadowing ahead of the serde
+        // catch-all. Existing reason names must round-trip unchanged so the
+        // MySQL wire representation and historical fixtures stay byte-identical.
+        for name in [
+            "unsupported_syntax",
+            "dynamic_sql",
+            "stored_routine_body",
+            "trigger_dependency",
+            "view_resolution_required",
+            "catalog_unavailable",
+            "dependency_closure_not_queried",
+            "delete_target_alias",
+            "prepared_parameter_dependent",
+            "multi_statement_ambiguity",
+            "planner_not_applicable",
+            "unclassified_statement",
+        ] {
+            let value = serde_json::Value::String(name.to_string());
+            let reason: UnknownReason = serde_json::from_value(value.clone()).unwrap();
+            assert_ne!(reason, UnknownReason::Unrecognized, "regressed: {name}");
+            assert_eq!(serde_json::to_value(reason).unwrap(), value);
+        }
+        let added: UnknownReason =
+            serde_json::from_value(serde_json::json!("rewrite_rule")).unwrap();
+        assert_eq!(added, UnknownReason::RewriteRule);
+        let shadowed: UnknownReason =
+            serde_json::from_value(serde_json::json!("routine_shadowing")).unwrap();
+        assert_eq!(shadowed, UnknownReason::RoutineShadowing);
+        // The catch-all still folds genuinely unknown names.
+        let future: UnknownReason =
+            serde_json::from_value(serde_json::json!("future_reason")).unwrap();
+        assert_eq!(future, UnknownReason::Unrecognized);
+    }
 
     #[test]
     fn phase5a_future_effect_cannot_deserialize_as_allow() {
