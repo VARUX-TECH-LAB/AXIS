@@ -72,6 +72,34 @@ fn collect_backend_dial_violations(dir: &std::path::Path, violations: &mut Vec<P
 }
 
 #[tokio::test]
+async fn missing_catalog_requires_approval_without_backend_forwarding() {
+    let mut fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    fixture.services.pg_catalog = None;
+    let mut session = fixture.session(PgSessionState::Idle);
+    let sql = "SELECT * FROM accounts";
+    let frame = simple_query(sql);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut peer) = tokio::io::duplex(8192);
+    session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("fail closed");
+    assert!(backend.written.is_empty());
+    let fields = parse_error_response_fields(&read_available(&mut peer).await);
+    assert_eq!(fields.get(&b'C'), Some(&"P0001".to_string()));
+    let events = fixture.events();
+    let evaluated = event(&events, "AXIS_POLICY_EVALUATED");
+    println!("MISSING_CATALOG_POLICY {evaluated}");
+    assert_eq!(evaluated["decision"], "REQUIRE_APPROVAL");
+    assert_eq!(evaluated["reason_code"], "pg_effects_unknown");
+    assert_no_event(&events, "AXIS_BACKEND_DISPATCHED");
+}
+
+#[tokio::test]
 async fn simple_query_allow_forwards_original_bytes_and_audits_order() {
     let fixture = Fixture::new(policy_with_defaults(
         Some(Decision::Allow),
@@ -1033,6 +1061,10 @@ async fn test_execute_prepared_uses_inner_sql_template_for_policy() {
         .await
         .expect("prepare");
     let _ = read_available(&mut client_peer).await;
+    println!(
+        "PREPARE_REGRESSION name=risky_delete events={}",
+        serde_json::to_string(&fixture.events()).expect("serialize diagnostic events")
+    );
     assert!(session.has_prepared_sql("risky_delete"));
 
     backend.frames.clear();
@@ -1927,6 +1959,10 @@ async fn test_prepare_via_extended_query_has_zero_wire_parameters() {
         .await
         .expect("sync prepare");
 
+    println!(
+        "PREPARE_REGRESSION name=risky_ext events={}",
+        serde_json::to_string(&fixture.events()).expect("serialize diagnostic events")
+    );
     assert!(session.has_prepared_sql("risky_ext"));
     assert_eq!(session.prepared_sql_parameter_count("risky_ext"), Some(1));
     let _ = read_available(&mut client_peer).await;
@@ -3581,6 +3617,10 @@ async fn backend_key_data_is_substituted_and_valid_cancel_reaches_backend() {
             .write_all(&backend_message(b'R', &0i32.to_be_bytes()))
             .await
             .expect("write AuthenticationOk");
+        session_stream
+            .write_all(&backend_message(b'S', b"search_path\0\"$user\", public\0"))
+            .await
+            .expect("write search_path ParameterStatus");
         let mut real_key_payload = Vec::with_capacity(8);
         real_key_payload.extend_from_slice(&real_key.process_id.to_be_bytes());
         real_key_payload.extend_from_slice(&real_key.secret_key.to_be_bytes());
@@ -3652,6 +3692,15 @@ async fn backend_key_data_is_substituted_and_valid_cancel_reaches_backend() {
         .await
         .expect("read AuthenticationOk")
         .expect("AuthenticationOk frame");
+    let parameter_status = read_backend_frame(&mut client)
+        .await
+        .expect("read search_path ParameterStatus")
+        .expect("ParameterStatus frame");
+    assert_eq!(parameter_status.tag, b'S');
+    assert_eq!(
+        parameter_status.payload,
+        b"search_path\0\"$user\", public\0"
+    );
     let proxy_key_frame = read_backend_frame(&mut client)
         .await
         .expect("read proxy BackendKeyData")
@@ -3752,6 +3801,10 @@ async fn cancel_error_is_relayed_to_client_and_session_recovers() {
             .write_all(&backend_message(b'R', &0i32.to_be_bytes()))
             .await
             .expect("write AuthenticationOk");
+        session_stream
+            .write_all(&backend_message(b'S', b"search_path\0\"$user\", public\0"))
+            .await
+            .expect("write search_path ParameterStatus");
         let mut real_key_payload = Vec::with_capacity(8);
         real_key_payload.extend_from_slice(&real_key.process_id.to_be_bytes());
         real_key_payload.extend_from_slice(&real_key.secret_key.to_be_bytes());
@@ -3872,6 +3925,15 @@ async fn cancel_error_is_relayed_to_client_and_session_recovers() {
     read_backend_frame(&mut client)
         .await
         .expect("AuthenticationOk");
+    let parameter_status = read_backend_frame(&mut client)
+        .await
+        .expect("read search_path ParameterStatus")
+        .expect("ParameterStatus frame");
+    assert_eq!(parameter_status.tag, b'S');
+    assert_eq!(
+        parameter_status.payload,
+        b"search_path\0\"$user\", public\0"
+    );
     let proxy_key_frame = read_backend_frame(&mut client)
         .await
         .expect("read proxy BackendKeyData")
@@ -4389,6 +4451,7 @@ impl Fixture {
             audit_logger: audit_logger.clone(),
             approval_store: approval_store.clone(),
             operating_mode: OperatingMode::Enforce,
+            pg_catalog: Some(crate::gate::test_catalog::resolver()),
             default_db: "prod_main".to_string(),
             max_sql_bytes: 262_144,
             max_batch_items: 256,
@@ -4404,7 +4467,13 @@ impl Fixture {
     }
 
     fn session(&self, state: PgSessionState) -> PgwireSession {
-        PgwireSession::new(self.services.clone(), "127.0.0.1:55000".to_string(), state)
+        let mut session =
+            PgwireSession::new(self.services.clone(), "127.0.0.1:55000".to_string(), state);
+        session.fixture_backend_session(
+            crate::gate::test_catalog::ROLE,
+            &backend_frame(b'S', b"search_path\0\"$user\", public\0"),
+        );
+        session
     }
 
     fn with_max_batch_items(mut self, max_batch_items: usize) -> Self {
@@ -4741,6 +4810,10 @@ async fn pg_cte_sql_prepare_execute_rechecks_inner_query() {
         .await
         .expect("prepare only");
     let _ = read_available(&mut client_peer).await;
+    println!(
+        "PREPARE_REGRESSION name=cte events={}",
+        serde_json::to_string(&fixture.events()).expect("serialize diagnostic events")
+    );
     assert!(session.has_prepared_sql("cte"));
     backend.frames.clear();
     backend.written.clear();
@@ -4844,4 +4917,115 @@ async fn pg_function_red_ignores_unconditional_allow_policy() {
     assert_eq!(rejected["decision"], "BLOCK");
     assert_eq!(rejected["matched_rule"], "parser.unsupported_sql_shape");
     assert_ne!(rejected["matched_rule"], "allow_everything");
+}
+
+// The direct target orders is ALLOW in legacy; only catalog FK closure adds
+// payments, whose policy is BLOCK. These must fail with a legacy-only EXECUTE.
+#[tokio::test]
+async fn prepared_execute_catalog_proof_simple() {
+    prepared_execute_catalog_proof(false).await;
+}
+
+#[tokio::test]
+async fn prepared_execute_catalog_proof_extended() {
+    prepared_execute_catalog_proof(true).await;
+}
+
+async fn prepared_execute_catalog_proof(extended: bool) {
+    let legacy =
+        axis_policy::evaluator::PolicyEvaluator::new(&crate::gate::test_catalog::cascade_policy())
+            .evaluate(
+                &crate::gate::test_catalog::proof_context("DELETE FROM orders WHERE id=1"),
+                OperatingMode::Enforce,
+            );
+    assert_eq!(legacy.decision, Decision::Allow);
+    println!(
+        "PREPARED_EXECUTE_LEGACY extended={extended} decision={:?}",
+        legacy.decision
+    );
+    let mut fixture = Fixture::new(crate::gate::test_catalog::cascade_policy());
+    fixture.services.pg_catalog = Some(crate::gate::test_catalog::cascade_resolver());
+    let mut session = fixture.session(PgSessionState::Idle);
+    let prepare = "PREPARE risky_delete AS DELETE FROM orders WHERE id = 1";
+    let mut backend = RecordingBackend::with_frames(if extended {
+        vec![
+            backend_frame(b'1', b""),
+            backend_frame(b'2', b""),
+            backend_frame(b'C', b"PREPARE\0"),
+            backend_frame(b'Z', b"I"),
+        ]
+    } else {
+        vec![backend_frame(b'C', b"PREPARE\0"), backend_frame(b'Z', b"I")]
+    });
+    let (mut client, mut peer) = tokio::io::duplex(16384);
+    if extended {
+        for raw in [
+            build_parse_frame("prepare_stmt", prepare, &[]),
+            build_bind_frame("prepare_portal", "prepare_stmt", &[], &[], &[]),
+            build_execute_frame("prepare_portal", 0),
+            build_sync_frame(),
+        ] {
+            session
+                .handle_frontend_frame(&mut client, &mut backend, frontend_frame(raw))
+                .await
+                .unwrap();
+        }
+    } else {
+        let frame = simple_query(prepare);
+        session
+            .handle_simple_query(&mut client, &mut backend, query_message(prepare, &frame))
+            .await
+            .unwrap();
+    }
+    let _ = read_available(&mut peer).await;
+    assert!(session.has_prepared_sql("risky_delete"));
+    backend.written.clear();
+    backend.frames.clear();
+    if extended {
+        backend.frames.extend([
+            backend_frame(b'1', b""),
+            backend_frame(
+                b'E',
+                &backend_error_payload("34000", "portal does not exist"),
+            ),
+            backend_frame(b'Z', b"I"),
+        ]);
+        for raw in [
+            build_parse_frame("exec_stmt", "EXECUTE risky_delete", &[]),
+            build_bind_frame("exec_portal", "exec_stmt", &[], &[], &[]),
+            build_execute_frame("exec_portal", 0),
+            build_sync_frame(),
+        ] {
+            session
+                .handle_frontend_frame(&mut client, &mut backend, frontend_frame(raw))
+                .await
+                .unwrap();
+        }
+        assert_eq!(frontend_tags(&backend.written), vec![b'P', b'E', b'S']);
+    } else {
+        let sql = "EXECUTE risky_delete";
+        let frame = simple_query(sql);
+        session
+            .handle_simple_query(&mut client, &mut backend, query_message(sql, &frame))
+            .await
+            .unwrap();
+        assert!(backend.written.is_empty());
+    }
+    let frames = split_frames(&read_available(&mut peer).await);
+    let fields = frames
+        .iter()
+        .find(|f| f.first() == Some(&b'E'))
+        .map(|f| parse_error_response_fields(f))
+        .expect("policy error");
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    let events = fixture.events();
+    let evaluated = events
+        .iter()
+        .find(|e| {
+            e["event_type"] == "AXIS_POLICY_EVALUATED"
+                && e["reason_code"] == "cascade_child_blocked"
+        })
+        .expect("catalog closure policy decision");
+    println!("PREPARED_EXECUTE_CATALOG extended={extended} policy={evaluated}");
+    assert_eq!(evaluated["decision"], "BLOCK");
 }

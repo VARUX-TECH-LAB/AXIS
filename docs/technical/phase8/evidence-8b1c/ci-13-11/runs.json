@@ -1,0 +1,78 @@
+{
+  "section": "13.11",
+  "branch": "faz8/pg-ir-cutover",
+  "head_before": "2fd2a7ef9a4e92788f5818268c227379432f2e7f",
+  "pre_check": {
+    "command": "git status --short",
+    "result": "clean — no uncommitted diff at the start of 13.11 work; the cutover state referenced by the task as HEAD 76a34435 commitsiz had since been committed as 619b37a/c3851bf/ee1ad54/2fd2a7e (pushed to origin/faz8/pg-ir-cutover at c3851bf)"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "command": "cargo build --locked --bins",
+      "exit_code": 0,
+      "note": "pre-fix 22.16s; post-fix 13.17s; binaries match HEAD+13.11 diff"
+    },
+    {
+      "name": "pg16-parameter-status-probe",
+      "command": "psycopg conn.info.parameter_status behavioral probe + pg_settings, live postgres:16-alpine (see pg16-search-path-no-report.txt)",
+      "exit_code": 0,
+      "result": "search_path absent from startup ParameterStatus and after SET on PG 16.16; application_name/DateStyle present as controls; PG 18.7 wire evidence (../pg18-search-path-wire.txt) shows search_path reported"
+    },
+    {
+      "name": "drivers-first-postfix",
+      "command": "python -m pytest tests/integration/test_pgwire_real_drivers.py -k 'not jdbc and not prisma' -q",
+      "exit_code": 0,
+      "summary": "24 passed / 0 failed / 21 deselected in 14.51s",
+      "note": "before §13.10 baseline: 13 failed / 11 passed"
+    },
+    {
+      "name": "drivers-final",
+      "command": "python -m pytest tests/integration/test_pgwire_real_drivers.py -k 'not jdbc and not prisma' -q",
+      "exit_code": 0,
+      "raw": "drivers-raw.txt",
+      "summary": "24 passed / 0 failed / 21 deselected in 14.84s"
+    },
+    {
+      "name": "workspace-first-attempt",
+      "command": "cargo test --locked --workspace --no-fail-fast  (system python3 on PATH)",
+      "exit_code": 101,
+      "raw": "workspace-first-run-system-python-raw.txt",
+      "note": "single environmental failure g1_downstream_strip_preferred_sends_no_sslrequest: spawned system python lacks pymysql; kept as historical red per evidence discipline"
+    },
+    {
+      "name": "workspace",
+      "command": "PATH=<repo>/../venv/bin:$PATH cargo test --locked --workspace --no-fail-fast",
+      "exit_code": 0,
+      "raw": "workspace-raw.txt",
+      "summary": "928 passed / 0 failed / 105 ignored (identical to §13.10.6)"
+    },
+    {
+      "name": "clippy-ci-exact",
+      "command": "cargo clippy --locked --workspace -- -D warnings",
+      "exit_code": 0,
+      "raw": "clippy-raw.txt"
+    },
+    {
+      "name": "fmt",
+      "command": "cargo fmt --all -- --check",
+      "exit_code": 0,
+      "raw": "fmt-raw.txt"
+    },
+    {
+      "name": "golden",
+      "command": "cargo test --locked -p varux-db-guard -p protocol-mysql --test golden_decision_corpus -- --nocapture",
+      "exit_code": 0,
+      "raw": "golden-raw.txt",
+      "verification": "golden-verification.json",
+      "summary": "PG 50 rows sha256 f3002a84… byte-equal to pg-before-canonical.txt; MySQL 12 rows sha256 42712847… byte-equal to mysql-before-canonical.txt"
+    },
+    {
+      "name": "harness-live-repostulate",
+      "command": "python3 run-test.py test-061-1311-harness-live cargo test --locked --test pg_effects_shadow pg_effects_shadow_harness_with_live_catalog -- --ignored --nocapture  (fresh initdb PG 18.7 fixture, port 5497)",
+      "exit_code": 0,
+      "raw": "test-061-1311-harness-live-raw.txt",
+      "summary": "count=450 equal=421 ir_stricter=29 ir_looser=0 unavailable=0 cleared=525 tightened=29 (opaque_allow: 68); 37→29 explained in harness-summary.txt (fixture completion commit 41edf17 added public.orders/payments after test-029; zero rows gained stricter status; no floor relaxation in this diff)"
+    }
+  ]
+}

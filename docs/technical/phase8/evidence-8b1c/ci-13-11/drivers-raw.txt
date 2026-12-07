@@ -1,0 +1,4 @@
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.prefix, expected /home/vl3/Masaüstü/AXİS.OSS/release-work/venv, got /home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/../venv
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/vl3/Masaüstü/AXİS.OSS/release-work/venv, got /home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/../venv
+........................                                                 [100%]
+24 passed, 21 deselected in 14.84s

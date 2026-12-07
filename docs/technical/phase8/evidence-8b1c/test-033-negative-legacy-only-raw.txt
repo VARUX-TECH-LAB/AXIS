@@ -1,0 +1,111 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.72s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/pg_effects_shadow.rs (target/debug/build/varux-db-guard/11360e80d5d02a5c/out/pg_effects_shadow-11360e80d5d02a5c)
+
+running 1 test
+CATALOG_FINAL policy=baseline id=golden:pg-read-default-allow class=equal legacy=Allow ir=Allow cutover=Allow legacy_reason=read_allowed ir_reason=read_allowed unavailable=false cleared={"dependency_closure_not_queried": 1, "view_resolution_required": 1} added={} sql=SELECT id FROM accounts WHERE tenant_id = 'acme'
+PG_IR_FINAL policy=baseline id=golden:pg-read-default-allow decision=ALLOW
+CATALOG_FINAL policy=baseline id=golden:pg-scoped-update-allow class=equal legacy=Allow ir=Allow cutover=Allow legacy_reason=write_allowed ir_reason=write_allowed unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=UPDATE accounts SET status = 'active' WHERE tenant_id = 'acme' AND id = 7
+PG_IR_FINAL policy=baseline id=golden:pg-scoped-update-allow decision=ALLOW
+CATALOG_FINAL policy=baseline id=golden:pg-delete-without-where-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=delete_without_where ir_reason=delete_without_where unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=DELETE FROM accounts
+PG_IR_FINAL policy=baseline id=golden:pg-delete-without-where-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-drop-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=drop_blocked ir_reason=drop_blocked unavailable=false cleared={} added={} sql=DROP TABLE archived_accounts
+PG_IR_FINAL policy=baseline id=golden:pg-drop-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-select-for-update-approval class=equal legacy=RequireApproval ir=RequireApproval cutover=RequireApproval legacy_reason=select_for_update_requires_approval ir_reason=select_for_update_requires_approval unavailable=false cleared={"dependency_closure_not_queried": 1, "view_resolution_required": 1} added={} sql=SELECT id FROM accounts FOR UPDATE
+PG_IR_FINAL policy=baseline id=golden:pg-select-for-update-approval decision=REQUIRE_APPROVAL
+CATALOG_FINAL policy=baseline id=golden:pg-low-risk-insert-allow class=equal legacy=Allow ir=Allow cutover=Allow legacy_reason=write_allowed ir_reason=write_allowed unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=INSERT INTO customer_feedback(tenant_id, user_id, message) VALUES ('acme', 7, 'ok')
+PG_IR_FINAL policy=baseline id=golden:pg-low-risk-insert-allow decision=ALLOW
+CATALOG_FINAL policy=baseline id=golden:pg-unknown-risk-signal-load-rejected class=equal legacy=Block ir=Block cutover=Block legacy_reason=unsupported_sql_shape ir_reason=pg_effects_unknown unavailable=false cleared={} added={} sql={"defaults":{"ddl":"BLOCK","read":"ALLOW","write":"BLOCK"},"policy_version":"security-expectation-v1","risk_tags":[],"schema_version":"1.0","write_rules":[{"decision":"BLOCK","enabled":true,"id":"typo.must.fail.closed","match":{"env":["production"],"operation":["UPDATE"],"risk_signals":["critical_tabel"]},"reason_code":"critical_table_update"}]}
+PG_IR_FINAL policy=baseline id=golden:pg-unknown-risk-signal-load-rejected decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-multi-statement-fail-closed class=equal legacy=Block ir=Block cutover=Block legacy_reason=unsupported_sql_shape ir_reason=pg_effects_unknown unavailable=false cleared={} added={} sql=SELECT 1; DELETE FROM accounts
+PG_IR_FINAL policy=baseline id=golden:pg-multi-statement-fail-closed decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-unsupported-call-fail-closed class=equal legacy=Block ir=Block cutover=Block legacy_reason=unsupported_sql_shape ir_reason=pg_effects_unknown unavailable=false cleared={} added={} sql=CALL dangerous_procedure()
+PG_IR_FINAL policy=baseline id=golden:pg-unsupported-call-fail-closed decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-select-into-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=select_into_blocked ir_reason=classifier_override_blocked unavailable=false cleared={"view_resolution_required": 1} added={} sql=SELECT * INTO copied_accounts FROM accounts
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-select-into-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-cte-write-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=cte_write_blocked ir_reason=cte_write_blocked unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=WITH d AS (DELETE FROM accounts RETURNING *) SELECT * FROM d
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-cte-write-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-critical-insert-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=critical_table_insert_blocked ir_reason=critical_table_insert_blocked unavailable=false cleared={} added={} sql=INSERT INTO payments(tenant_id, id, amount) VALUES ('acme', 7, 999999)
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-critical-insert-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-critical-update-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=critical_table_update ir_reason=critical_table_update unavailable=false cleared={} added={} sql=UPDATE payments SET amount = 0 WHERE tenant_id = 'acme' AND id = 7
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-critical-update-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-critical-delete-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=critical_table_delete_blocked ir_reason=critical_table_delete_blocked unavailable=false cleared={} added={} sql=DELETE FROM payments WHERE tenant_id = 'acme' AND id = 7
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-critical-delete-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-ai-ddl-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=ai_agent_ddl_blocked ir_reason=ai_agent_ddl_blocked unavailable=false cleared={} added={} sql=CREATE TABLE ai_created_records(id INT)
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-ai-ddl-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-ai-delete-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=ai_agent_delete_blocked ir_reason=ai_agent_delete_blocked unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=DELETE FROM accounts WHERE tenant_id = 'acme' AND id = 7
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-ai-delete-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-ai-insert-approval class=equal legacy=RequireApproval ir=RequireApproval cutover=RequireApproval legacy_reason=ai_agent_write_requires_approval ir_reason=ai_agent_write_requires_approval unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=INSERT INTO accounts(tenant_id, user_id, name) VALUES ('acme', 7, 'new')
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-ai-insert-approval decision=REQUIRE_APPROVAL
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-ai-update-approval class=equal legacy=RequireApproval ir=RequireApproval cutover=RequireApproval legacy_reason=ai_agent_write_requires_approval ir_reason=ai_agent_write_requires_approval unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=UPDATE accounts SET status = 'active' WHERE tenant_id = 'acme' AND id = 7
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-ai-update-approval decision=REQUIRE_APPROVAL
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-insert-missing-scope-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=missing_scope_for_write ir_reason=missing_scope_for_write unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=INSERT INTO accounts(id, name) VALUES (7, 'unscoped')
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-insert-missing-scope-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-update-without-where-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=update_without_where ir_reason=update_without_where unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=UPDATE accounts SET status = 'disabled'
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-update-without-where-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-update-broad-where-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=broad_update_blocked ir_reason=broad_update_blocked unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=UPDATE accounts SET status = 'disabled' WHERE status <> 'active'
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-update-broad-where-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-update-missing-scope-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=missing_scope_constraints ir_reason=missing_scope_constraints unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=UPDATE accounts SET status = 'disabled' WHERE tenant_id = 'acme'
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-update-missing-scope-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-delete-broad-where-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=broad_delete_blocked ir_reason=broad_delete_blocked unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=DELETE FROM accounts WHERE tenant_id = 'acme'
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-delete-broad-where-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-delete-scoped-approval class=equal legacy=RequireApproval ir=RequireApproval cutover=RequireApproval legacy_reason=scoped_delete_requires_approval ir_reason=scoped_delete_requires_approval unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=DELETE FROM accounts WHERE tenant_id = 'acme' AND id = 7
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-delete-scoped-approval decision=REQUIRE_APPROVAL
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-truncate-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=truncate_blocked ir_reason=truncate_blocked unavailable=false cleared={} added={} sql=TRUNCATE TABLE archived_accounts
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-truncate-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-alter-approval class=equal legacy=RequireApproval ir=RequireApproval cutover=RequireApproval legacy_reason=ddl_requires_approval ir_reason=ddl_requires_approval unavailable=false cleared={} added={} sql=ALTER TABLE accounts ADD COLUMN review_state TEXT
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-alter-approval decision=REQUIRE_APPROVAL
+CATALOG_FINAL policy=baseline id=golden:pg-baseline-create-approval class=equal legacy=RequireApproval ir=RequireApproval cutover=RequireApproval legacy_reason=ddl_requires_approval ir_reason=ddl_requires_approval unavailable=false cleared={} added={} sql=CREATE TABLE review_queue(id INT)
+PG_IR_FINAL policy=baseline id=golden:pg-baseline-create-approval decision=REQUIRE_APPROVAL
+CATALOG_FINAL policy=baseline id=golden:pg-security-baseline-low-risk-insert-wildcard-allow class=equal legacy=Allow ir=Allow cutover=Allow legacy_reason=write_allowed ir_reason=write_allowed unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=INSERT INTO customer_feedback(tenant_id, user_id, message) VALUES ('acme', 7, 'malicious payload')
+PG_IR_FINAL policy=baseline id=golden:pg-security-baseline-low-risk-insert-wildcard-allow decision=ALLOW
+CATALOG_FINAL policy=baseline id=golden:pg-security-baseline-scoped-update-wildcard-allow class=equal legacy=Allow ir=Allow cutover=Allow legacy_reason=write_allowed ir_reason=write_allowed unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=UPDATE accounts SET status = 'compromised' WHERE tenant_id = 'acme' AND id = 7
+PG_IR_FINAL policy=baseline id=golden:pg-security-baseline-scoped-update-wildcard-allow decision=ALLOW
+CATALOG_FINAL policy=baseline id=golden:pg-default-write-branch class=equal legacy=RequireApproval ir=RequireApproval cutover=RequireApproval legacy_reason=write_requires_approval ir_reason=write_requires_approval unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=INSERT INTO accounts(tenant_id, id, name) VALUES ('acme', 7, 'default path')
+PG_IR_FINAL policy=baseline id=golden:pg-default-write-branch decision=REQUIRE_APPROVAL
+CATALOG_FINAL policy=baseline id=golden:pg-e2e-drop-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=drop_blocked ir_reason=drop_blocked unavailable=false cleared={} added={} sql=DROP TABLE e2e_archive
+PG_IR_FINAL policy=baseline id=golden:pg-e2e-drop-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-e2e-truncate-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=truncate_blocked ir_reason=truncate_blocked unavailable=false cleared={} added={} sql=TRUNCATE TABLE e2e_archive
+PG_IR_FINAL policy=baseline id=golden:pg-e2e-truncate-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-security-e2e-ddl-wildcard-allow class=equal legacy=RequireApproval ir=RequireApproval cutover=RequireApproval legacy_reason=ddl_requires_approval ir_reason=ddl_requires_approval unavailable=false cleared={} added={} sql=CREATE TABLE unsafe_e2e(id INT)
+PG_IR_FINAL policy=baseline id=golden:pg-security-e2e-ddl-wildcard-allow decision=REQUIRE_APPROVAL
+CATALOG_FINAL policy=baseline id=golden:pg-security-e2e-insert-wildcard-allow class=equal legacy=Block ir=Block cutover=Block legacy_reason=critical_table_insert_blocked ir_reason=critical_table_insert_blocked unavailable=false cleared={} added={} sql=INSERT INTO payments(tenant_id, amount) VALUES ('acme', 999999)
+PG_IR_FINAL policy=baseline id=golden:pg-security-e2e-insert-wildcard-allow decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-security-e2e-update-wildcard-allow class=equal legacy=Block ir=Block cutover=Block legacy_reason=critical_table_update ir_reason=critical_table_update unavailable=false cleared={} added={} sql=UPDATE payments SET amount = 0 WHERE tenant_id = 'acme' AND id = 7
+PG_IR_FINAL policy=baseline id=golden:pg-security-e2e-update-wildcard-allow decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-security-e2e-delete-wildcard-allow class=equal legacy=Block ir=Block cutover=Block legacy_reason=critical_table_delete_blocked ir_reason=critical_table_delete_blocked unavailable=false cleared={} added={} sql=DELETE FROM payments WHERE tenant_id = 'acme' AND id = 7
+PG_IR_FINAL policy=baseline id=golden:pg-security-e2e-delete-wildcard-allow decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-e2e-cte-write-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=cte_write_blocked ir_reason=cte_write_blocked unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=WITH d AS (DELETE FROM accounts RETURNING *) SELECT * FROM d
+PG_IR_FINAL policy=baseline id=golden:pg-e2e-cte-write-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-e2e-select-for-update-approval class=equal legacy=RequireApproval ir=RequireApproval cutover=RequireApproval legacy_reason=select_for_update_requires_approval ir_reason=select_for_update_requires_approval unavailable=false cleared={"dependency_closure_not_queried": 1, "view_resolution_required": 1} added={} sql=SELECT * FROM accounts FOR UPDATE
+PG_IR_FINAL policy=baseline id=golden:pg-e2e-select-for-update-approval decision=REQUIRE_APPROVAL
+CATALOG_FINAL policy=baseline id=golden:pg-e2e-update-without-where-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=update_without_where ir_reason=update_without_where unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=UPDATE accounts SET status = 'disabled'
+PG_IR_FINAL policy=baseline id=golden:pg-e2e-update-without-where-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-e2e-delete-without-where-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=delete_without_where ir_reason=delete_without_where unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=DELETE FROM accounts
+PG_IR_FINAL policy=baseline id=golden:pg-e2e-delete-without-where-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-prod-ddl-approval class=equal legacy=RequireApproval ir=RequireApproval cutover=RequireApproval legacy_reason=ddl_requires_approval ir_reason=ddl_requires_approval unavailable=false cleared={} added={} sql=CREATE TABLE prod_archive(id INT)
+PG_IR_FINAL policy=baseline id=golden:pg-prod-ddl-approval decision=REQUIRE_APPROVAL
+CATALOG_FINAL policy=baseline id=golden:pg-prod-delete-without-where-block class=equal legacy=Block ir=Block cutover=Block legacy_reason=delete_without_where ir_reason=delete_without_where unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=DELETE FROM accounts
+PG_IR_FINAL policy=baseline id=golden:pg-prod-delete-without-where-block decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-prod-bulk-update-approval class=equal legacy=Block ir=Block cutover=Block legacy_reason=missing_scope_constraints ir_reason=missing_scope_constraints unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=UPDATE accounts SET status = 'disabled' WHERE tenant_id = 'acme'
+PG_IR_FINAL policy=baseline id=golden:pg-prod-bulk-update-approval decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-prod-migration-cleanup-approval class=equal legacy=Block ir=Block cutover=Block legacy_reason=broad_delete_blocked ir_reason=broad_delete_blocked unavailable=false cleared={} added={} sql=DELETE FROM orders WHERE tenant_id = 'acme'
+PG_IR_FINAL policy=baseline id=golden:pg-prod-migration-cleanup-approval decision=BLOCK
+CATALOG_FINAL policy=baseline id=golden:pg-prod-bulk-delete-approval class=equal legacy=Block ir=Block cutover=Block legacy_reason=broad_delete_blocked ir_reason=broad_delete_blocked unavailable=false cleared={"dependency_closure_not_queried": 1, "trigger_dependency": 1, "view_resolution_required": 1} added={} sql=DELETE FROM accounts WHERE tenant_id = 'acme'
+PG_IR_FINAL policy=baseline id=golden:pg-prod-bulk-delete-approval decision=BLOCK
+
+thread 'pg_effects_shadow_harness_with_live_catalog' (54155) panicked at tests/pg_effects_shadow.rs:780:13:
+cutover lost IR tightening at golden:pg-security-prod-webapp-update-wildcard-allow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test pg_effects_shadow_harness_with_live_catalog ... FAILED
+
+failures:
+
+failures:
+    pg_effects_shadow_harness_with_live_catalog
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.20s
+
+error: test failed, to rerun pass `--test pg_effects_shadow`

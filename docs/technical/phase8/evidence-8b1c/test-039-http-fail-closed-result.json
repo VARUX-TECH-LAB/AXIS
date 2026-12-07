@@ -1,0 +1,16 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--lib",
+    "query_missing_catalog_or_session_path_requires_approval",
+    "--",
+    "--nocapture"
+  ],
+  "exit_code": 101,
+  "elapsed_seconds": 7.49,
+  "passed": 0,
+  "failed": 1,
+  "ignored": 0
+}

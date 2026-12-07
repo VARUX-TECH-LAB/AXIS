@@ -1,0 +1,19 @@
+{
+  "command": [
+    "env",
+    "-u",
+    "AXIS_PG_CATALOG_SOCKET",
+    "cargo",
+    "test",
+    "--locked",
+    "--test",
+    "golden_decision_corpus",
+    "--",
+    "--nocapture"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 13.65,
+  "passed": 7,
+  "failed": 0,
+  "ignored": 0
+}

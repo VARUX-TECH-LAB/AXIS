@@ -19,7 +19,7 @@
 //! resolver-global (one catalog connection), not per relation.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -57,7 +57,7 @@ pub struct RelationInfo {
     pub relrowsecurity: bool,
     pub relforcerowsecurity: bool,
     /// Non-internal, enabled triggers (`pg_trigger`, tgisinternal = false,
-    /// tgenabled = 'O').
+    /// tgenabled <> 'D').
     pub triggers: Vec<TriggerInfo>,
     /// Non-`_RETURN` rewrite rule names (`pg_rewrite`).
     pub write_rules: Vec<String>,
@@ -191,6 +191,7 @@ pub struct CatalogRequest {
     pub targets: Vec<RelationKey>,
     pub candidates: RoutineCandidates,
     pub search_path: Vec<String>,
+    pub session_role: Option<String>,
     pub deadline: Instant,
 }
 
@@ -243,6 +244,9 @@ pub struct CatalogConfig {
     pub breaker_cooldown: Duration,
     /// Session search_path used for shadowing and SECURITY DEFINER lookups.
     pub search_path: Vec<String>,
+    /// Only a backend session signal (or explicit test fixture) proves a path.
+    pub search_path_known: bool,
+    pub session_role: Option<String>,
     /// Negative test switches (section 7 of 8B-1b). Defaults are all on.
     pub shadow_check: bool,
     pub fk_closure: bool,
@@ -257,6 +261,8 @@ impl Default for CatalogConfig {
             breaker_failure_threshold: 3,
             breaker_cooldown: Duration::from_secs(30),
             search_path: vec!["public".to_string()],
+            search_path_known: true,
+            session_role: None,
             shadow_check: true,
             fk_closure: true,
             inheritance_closure: true,
@@ -319,18 +325,41 @@ struct ResolverInner {
 }
 
 pub struct CatalogResolver {
-    client: Option<Box<dyn CatalogClient>>,
+    client: Option<Arc<dyn CatalogClient>>,
     config: CatalogConfig,
-    inner: Mutex<ResolverInner>,
+    inner: Arc<Mutex<ResolverInner>>,
 }
 
 impl CatalogResolver {
     pub fn new(client: Option<Box<dyn CatalogClient>>, config: CatalogConfig) -> Self {
         Self {
-            client,
+            client: client.map(Arc::from),
             config,
-            inner: Mutex::new(ResolverInner::default()),
+            inner: Arc::new(Mutex::new(ResolverInner::default())),
         }
+    }
+
+    /// Resolve using this connected session's ParameterStatus, never the
+    /// introspection connection's defaults. Cache and breaker remain shared;
+    /// role and ordered path are part of the cache identity below.
+    pub fn resolve_for_session(
+        &self,
+        sql: &str,
+        effects: &EffectSet,
+        parameter_status: Option<&str>,
+        role: Option<&str>,
+    ) -> Resolution {
+        let path = parameter_status.and_then(|value| parse_session_search_path(value, role));
+        let mut config = self.config.clone();
+        config.search_path_known = path.is_some() && role.is_some();
+        config.search_path = path.unwrap_or_default();
+        config.session_role = role.map(str::to_owned);
+        Self {
+            client: self.client.clone(),
+            config,
+            inner: self.inner.clone(),
+        }
+        .resolve(sql, effects)
     }
 
     pub fn config(&self) -> &CatalogConfig {
@@ -385,10 +414,18 @@ impl CatalogResolver {
             };
         }
 
-        let cache_key = (
-            targets.clone(),
-            candidates.native_unqualified.iter().cloned().collect(),
+        let mut identity: Vec<String> = candidates.native_unqualified.iter().cloned().collect();
+        identity.extend(
+            candidates
+                .opaque_unqualified
+                .iter()
+                .map(|name| format!("opaque:{name}")),
         );
+        identity.push(format!(
+            "path:{:?}:{}:{:?}",
+            self.config.search_path, self.config.search_path_known, self.config.session_role
+        ));
+        let cache_key = (targets.clone(), identity);
 
         // O8-FRESH pattern: write-effect statements bypass the cache so an
         // out-of-band DDL cannot leave stale write-path facts.
@@ -456,7 +493,12 @@ impl CatalogResolver {
         let request = CatalogRequest {
             targets: targets.to_vec(),
             candidates: candidates.clone(),
-            search_path: self.config.search_path.clone(),
+            search_path: if self.config.search_path_known {
+                self.config.search_path.clone()
+            } else {
+                Vec::new()
+            },
+            session_role: self.config.session_role.clone(),
             deadline: Instant::now() + self.config.statement_budget,
         };
         let result = client.fetch(&request);
@@ -576,12 +618,52 @@ fn relation_targets(effects: &EffectSet) -> Vec<RelationKey> {
         if target.kind == TargetKind::Relation
             && matches!(pair.effect, Effect::Read | Effect::Write)
         {
-            if let (Some(schema), Some(name)) = (&target.schema, &target.name) {
-                out.insert((schema.clone(), name.clone()));
+            if let Some(name) = &target.name {
+                out.insert((target.schema.clone().unwrap_or_default(), name.clone()));
             }
         }
     }
     out.into_iter().collect()
+}
+
+/// Parse the backend GUC list. pg_catalog is implicit first only when not
+/// explicitly positioned. pg_temp cannot be mapped to another backend's
+/// private namespace by an introspection connection: fail closed.
+pub fn parse_session_search_path(value: &str, role: Option<&str>) -> Option<Vec<String>> {
+    let parsed = pg_query::parse(&format!("SET search_path TO {value}")).ok()?;
+    if parsed.protobuf.stmts.len() != 1 {
+        return None;
+    }
+    let ast = serde_json::to_value(parsed.protobuf.stmts[0].stmt.as_ref()?.node.as_ref()?).ok()?;
+    let setting = ast.get("VariableSetStmt")?;
+    if setting.get("name")?.as_str()? != "search_path" {
+        return None;
+    }
+    let mut parts: Vec<String> = setting
+        .get("args")?
+        .as_array()?
+        .iter()
+        .map(|arg| {
+            arg.pointer("/node/AConst/val/Sval/sval")
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+        })
+        .collect::<Option<_>>()?;
+    if parts.is_empty() || parts.iter().any(|p| p.is_empty()) {
+        return None;
+    }
+    for part in &mut parts {
+        if part == "$user" {
+            *part = role?.to_string();
+        }
+        if part == "pg_temp" || part.starts_with("pg_temp_") {
+            return None;
+        }
+    }
+    if !parts.iter().any(|p| p == "pg_catalog") {
+        parts.insert(0, "pg_catalog".into());
+    }
+    Some(parts)
 }
 
 fn clone_with_source(set: &EffectSet, source: EffectSource) -> EffectSet {
@@ -650,6 +732,10 @@ fn inherit_closure(
         let Some(info) = snapshot.relations.get(&key) else {
             return Err(());
         };
+        if !matches!(info.relkind, 'r' | 'p') {
+            // A foreign child is not a proven local read dependency.
+            return Err(());
+        }
         for child in &info.inherit_children {
             stack.push(child.clone());
         }
@@ -697,6 +783,39 @@ pub fn apply_catalog(
             added,
             catalog_failed: true,
         };
+    }
+
+    let needs_path = pairs
+        .iter()
+        .any(|pair| pair.target.kind == TargetKind::Relation && pair.target.schema.is_none())
+        || !candidates.native_unqualified.is_empty()
+        || !candidates.opaque_unqualified.is_empty();
+    if !config.search_path_known && needs_path {
+        unknown.insert(Unknown {
+            reason: UnknownReason::SearchPathUnknown,
+            severity: UnknownSeverity::Approval,
+        });
+        *added.entry("search_path_unknown").or_default() += 1;
+        evidence.push("session search_path unknown; no unqualified binding is proven".into());
+    }
+    if config.search_path_known {
+        pairs = pairs
+            .into_iter()
+            .map(|mut pair| {
+                if pair.target.kind == TargetKind::Relation && pair.target.schema.is_none() {
+                    if let Some(name) = &pair.target.name {
+                        if let Some(schema) = config.search_path.iter().find(|schema| {
+                            snapshot
+                                .relations
+                                .contains_key(&(schema.to_string(), name.clone()))
+                        }) {
+                            pair.target.schema = Some(schema.clone());
+                        }
+                    }
+                }
+                pair
+            })
+            .collect();
     }
 
     // A cached snapshot may serve read-side facts only; write-path facts
@@ -779,62 +898,11 @@ pub fn apply_catalog(
         *cleared.entry("view_resolution_required").or_default() += 1;
     }
 
-    // 3. Triggers on write targets (tgisinternal = false, enabled).
     let write_keys: Vec<RelationKey> = known
         .iter()
         .filter(|(_, (is_write, _))| *is_write)
         .map(|(key, _)| key.clone())
         .collect();
-    let all_writes_base = relation_pairs
-        .iter()
-        .filter(|pair| pair.effect == Effect::Write)
-        .all(|pair| {
-            let key = (
-                pair.target.schema.clone().unwrap_or_default(),
-                pair.target.name.clone().unwrap_or_default(),
-            );
-            matches!(
-                snapshot.relations.get(&key).map(|info| info.relkind),
-                Some('r') | Some('p')
-            )
-        });
-    if write_facts_usable && snapshot.complete && all_writes_base {
-        let mut any_trigger = false;
-        for key in &write_keys {
-            if let Some(info) = snapshot.relations.get(key) {
-                for trigger in &info.triggers {
-                    any_trigger = true;
-                    evidence.push(format!(
-                        "trigger {}.{}: {} fn={}",
-                        key.0, key.1, trigger.tgname, trigger.funcname
-                    ));
-                }
-            }
-        }
-        if !any_trigger && unknown_remove(&mut unknown, UnknownReason::TriggerDependency) {
-            *cleared.entry("trigger_dependency").or_default() += 1;
-        }
-    }
-
-    // 4. Rewrite rules: any non-_RETURN rule on a write target keeps the
-    //    statement unknown (DO INSTEAD rewrites the statement outright).
-    if write_facts_usable {
-        for key in &write_keys {
-            if let Some(info) = snapshot.relations.get(key) {
-                for rule in &info.write_rules {
-                    evidence.push(format!("rule {}.{}: {} (non-_RETURN)", key.0, key.1, rule));
-                    let inserted = unknown.insert(Unknown {
-                        reason: UnknownReason::RewriteRule,
-                        severity: UnknownSeverity::Approval,
-                    });
-                    if inserted {
-                        *added.entry("rewrite_rule").or_default() += 1;
-                    }
-                }
-            }
-        }
-    }
-
     // 5. Transitive write closure (FK referential actions + inheritance /
     //    partitions) and the read-side inheritance closure. Every reached
     //    table becomes an additional Write pair; any gap keeps
@@ -934,6 +1002,62 @@ pub fn apply_catalog(
         }
     }
 
+    // Closure must precede trigger/rule checks: a child written by a
+    // referential action has the same proof requirements as the SQL target.
+    let closure_write_keys: BTreeSet<RelationKey> =
+        write_keys.iter().chain(additions.iter()).cloned().collect();
+
+    let all_writes_base = relation_pairs
+        .iter()
+        .filter(|pair| pair.effect == Effect::Write)
+        .all(|pair| {
+            let key = (
+                pair.target.schema.clone().unwrap_or_default(),
+                pair.target.name.clone().unwrap_or_default(),
+            );
+            matches!(
+                snapshot.relations.get(&key).map(|info| info.relkind),
+                Some('r') | Some('p')
+            )
+        });
+    if write_facts_usable && snapshot.complete && all_writes_base && closure_ok {
+        let mut any_trigger = false;
+        for key in &closure_write_keys {
+            if let Some(info) = snapshot.relations.get(key) {
+                for trigger in &info.triggers {
+                    any_trigger = true;
+                    evidence.push(format!(
+                        "trigger {}.{}: {} fn={}",
+                        key.0, key.1, trigger.tgname, trigger.funcname
+                    ));
+                }
+            }
+        }
+        if !any_trigger && unknown_remove(&mut unknown, UnknownReason::TriggerDependency) {
+            *cleared.entry("trigger_dependency").or_default() += 1;
+        }
+    }
+
+    // 4. Rewrite rules: any non-_RETURN rule on a write target keeps the
+    //    statement unknown (DO INSTEAD rewrites the statement outright).
+    // Check every reachable write relation, including FK and inheritance children.
+    if write_facts_usable {
+        for key in &closure_write_keys {
+            if let Some(info) = snapshot.relations.get(key) {
+                for rule in &info.write_rules {
+                    evidence.push(format!("rule {}.{}: {} (non-_RETURN)", key.0, key.1, rule));
+                    let inserted = unknown.insert(Unknown {
+                        reason: UnknownReason::RewriteRule,
+                        severity: UnknownSeverity::Approval,
+                    });
+                    if inserted {
+                        *added.entry("rewrite_rule").or_default() += 1;
+                    }
+                }
+            }
+        }
+    }
+
     // 6. DependencyClosureNotQueried: cleared only when every relation
     //    target is a proven base table with a complete closure and the
     //    statement carries no DDL (DDL dependency sets stay out of scope
@@ -1010,7 +1134,8 @@ SELECT c.oid, n.nspname, c.relname, c.relkind, c.relrowsecurity, c.relforcerowse
 FROM pg_class c
 JOIN pg_namespace n ON n.oid = c.relnamespace
 JOIN (SELECT * FROM unnest($1::text[], $2::text[])) q(q_nsp, q_rel)
-  ON q.q_nsp = n.nspname AND q.q_rel = c.relname";
+  ON (q.q_nsp = n.nspname OR (q.q_nsp = '' AND n.nspname = ANY($3::text[])))
+ AND q.q_rel = c.relname";
 
 const SQL_WALK: &str = "
 WITH RECURSIVE edge(parent_oid, child_oid) AS (
@@ -1054,7 +1179,7 @@ const SQL_TRIGGERS: &str = "
 SELECT t.tgrelid, t.tgname, p.proname
 FROM pg_trigger t
 JOIN pg_proc p ON p.oid = t.tgfoid
-WHERE t.tgrelid = ANY($1::oid[]) AND NOT t.tgisinternal AND t.tgenabled = 'O'";
+WHERE t.tgrelid = ANY($1::oid[]) AND NOT t.tgisinternal AND t.tgenabled <> 'D'";
 
 const SQL_RULES: &str = "
 SELECT r.ev_class, r.rulename
@@ -1110,6 +1235,7 @@ impl CatalogClient for PgIntrospectionClient {
             .cloned()
             .collect();
         let search_path = request.search_path.clone();
+        let session_role = request.session_role.clone();
         // The query futures need a runtime; tests already own one, so run the
         // whole fetch on a dedicated thread with its own current-thread
         // runtime instead of re-entering an existing one.
@@ -1126,6 +1252,7 @@ impl CatalogClient for PgIntrospectionClient {
                         &natives,
                         &opaques,
                         &search_path,
+                        session_role.as_deref(),
                         deadline,
                     ))
                 })
@@ -1176,6 +1303,7 @@ async fn fetch_blocking(
     natives: &[String],
     opaques: &[String],
     search_path: &[String],
+    session_role: Option<&str>,
     deadline: Instant,
 ) -> Result<CatalogSnapshot, CatalogError> {
     let (client, connection) = tokio_postgres::connect(conninfo, tokio_postgres::NoTls)
@@ -1184,7 +1312,16 @@ async fn fetch_blocking(
     let handle = tokio::spawn(async move {
         let _ = connection.await;
     });
-    let result = fetch_queries(&client, targets, natives, opaques, search_path, deadline).await;
+    let result = fetch_queries(
+        &client,
+        targets,
+        natives,
+        opaques,
+        search_path,
+        session_role,
+        deadline,
+    )
+    .await;
     drop(handle);
     result
 }
@@ -1195,11 +1332,12 @@ async fn fetch_queries(
     natives: &[String],
     opaques: &[String],
     search_path: &[String],
+    session_role: Option<&str>,
     deadline: Instant,
 ) -> Result<CatalogSnapshot, CatalogError> {
     client
         .simple_query(&format!(
-            "SET statement_timeout = '{}ms'",
+            "SET search_path = pg_catalog; SET statement_timeout = '{}ms'",
             deadline
                 .saturating_duration_since(Instant::now())
                 .as_millis()
@@ -1208,12 +1346,22 @@ async fn fetch_queries(
         .await
         .map_err(|e| CatalogError::Query(e.to_string()))?;
 
+    // Expand/parse the connected role's signal before entering this client.
+    // Schema USAGE belongs to that role, not to the introspection account.
+    let visible_path: Vec<String> = if let Some(role) = session_role {
+        client.query("SELECT p.name FROM unnest($1::text[]) WITH ORDINALITY p(name,ord) JOIN pg_namespace n ON n.nspname=p.name WHERE has_schema_privilege($2::text,n.oid,'USAGE') ORDER BY p.ord", &[&search_path, &role])
+            .await.map_err(|e| CatalogError::Query(e.to_string()))?
+            .iter().map(|row| row.get(0)).collect()
+    } else {
+        search_path.to_vec()
+    };
+    let search_path = visible_path.as_slice();
     let mut snapshot = CatalogSnapshot::default();
     if !targets.is_empty() {
         let nsps: Vec<&str> = targets.iter().map(|t| t.0.as_str()).collect();
         let rels: Vec<&str> = targets.iter().map(|t| t.1.as_str()).collect();
         let rows = client
-            .query(SQL_SEED, &[&nsps, &rels])
+            .query(SQL_SEED, &[&nsps, &rels, &search_path])
             .await
             .map_err(|e| CatalogError::Query(e.to_string()))?;
         let mut oids: Vec<u32> = Vec::new();

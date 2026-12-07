@@ -1,0 +1,478 @@
+    Checking axis-contract v0.1.0 (/tmp/axis-8b1c-baseline-check-3a97575/crates/axis-contract)
+    Checking axis-identity v0.1.0 (/tmp/axis-8b1c-baseline-check-3a97575/crates/axis-identity)
+   Compiling varux-db-guard v0.1.0 (/tmp/axis-8b1c-baseline-check-3a97575)
+    Checking axis-audit v0.1.0 (/tmp/axis-8b1c-baseline-check-3a97575/crates/axis-audit)
+    Checking axis-policy v0.1.0 (/tmp/axis-8b1c-baseline-check-3a97575/crates/axis-policy)
+    Checking protocol-mysql v0.1.0 (/tmp/axis-8b1c-baseline-check-3a97575/crates/protocol-mysql)
+error: unused import: `protocol_mysql::session::CLIENT_LOCAL_FILES`
+  --> crates/protocol-mysql/tests/phase_h_tls.rs:35:5
+   |
+35 | use protocol_mysql::session::CLIENT_LOCAL_FILES;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-D unused-imports` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: named argument `port` is not used by name
+   --> crates/protocol-mysql/tests/phase_g1_fixes.rs:760:9
+    |
+756 |     print("PY NOTE: connected (mock completed auth?) secure={}", conn._secure, flush=True)
+    |                                                             -- this formatting argument uses named argument `port` by position
+...
+760 |         port = tap_addr.port()
+    |         ^^^^ this named argument is referred to by position in formatting string
+    |
+    = note: `-D named-arguments-used-positionally` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(named_arguments_used_positionally)]`
+help: use the named argument by name to avoid ambiguity
+    |
+756 |     print("PY NOTE: connected (mock completed auth?) secure={port}", conn._secure, flush=True)
+    |                                                              ++++
+
+error: field assignment outside of initializer for an instance created with Default::default()
+   --> crates/protocol-mysql/tests/phase_e_engine.rs:298:5
+    |
+298 |     s.effective_capabilities = CLIENT_MULTI_STATEMENTS;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: consider initializing the variable with `protocol_mysql::MySqlSessionState { effective_capabilities: CLIENT_MULTI_STATEMENTS, ..Default::default() }` and removing relevant reassignments
+   --> crates/protocol-mysql/tests/phase_e_engine.rs:297:5
+    |
+297 |     let mut s = MySqlSessionState::default();
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+    = note: `-D clippy::field-reassign-with-default` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
+
+error: unused import: `Value`
+ --> crates/protocol-mysql/tests/prepared_e2e.rs:7:30
+  |
+7 | use mysql_async::{Pool, Row, Value};
+  |                              ^^^^^
+  |
+  = note: `-D unused-imports` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: unused import: `protocol_mysql::framing::encode_packet`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:156:13
+    |
+156 |         use protocol_mysql::framing::encode_packet;
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: unused imports: `AsyncReadExt` and `AsyncWriteExt`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:157:25
+    |
+157 |         use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    |                         ^^^^^^^^^^^^  ^^^^^^^^^^^^^
+
+error: unused import: `protocol_mysql::framing::encode_packet`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:352:9
+    |
+352 |     use protocol_mysql::framing::encode_packet;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: unused import: `AsyncWriteExt`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:353:35
+    |
+353 |     use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    |                                   ^^^^^^^^^^^^^
+
+error: could not compile `protocol-mysql` (test "phase_e_engine") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: field assignment outside of initializer for an instance created with Default::default()
+   --> crates/protocol-mysql/tests/phase_d_session.rs:101:5
+    |
+101 |     sess.active_database = Some("testdb".to_string());
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: consider initializing the variable with `protocol_mysql::MySqlSessionState { active_database: Some("testdb".to_string()), ..Default::default() }` and removing relevant reassignments
+   --> crates/protocol-mysql/tests/phase_d_session.rs:100:5
+    |
+100 |     let mut sess = protocol_mysql::session::MySqlSessionState::default();
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+    = note: `-D clippy::field-reassign-with-default` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
+
+error: field assignment outside of initializer for an instance created with Default::default()
+   --> crates/protocol-mysql/tests/phase_d_session.rs:121:5
+    |
+121 |     sess2.active_database = Some("testdb".to_string());
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: consider initializing the variable with `protocol_mysql::MySqlSessionState { active_database: Some("testdb".to_string()), ..Default::default() }` and removing relevant reassignments
+   --> crates/protocol-mysql/tests/phase_d_session.rs:120:5
+    |
+120 |     let mut sess2 = protocol_mysql::session::MySqlSessionState::default();
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+
+error: you seem to be trying to use `match` for destructuring a single pattern. Consider using `if let`
+   --> crates/protocol-mysql/tests/phase_d_session.rs:112:5
+    |
+112 | /     match pending {
+113 | |         protocol_mysql::tap::PendingKind::InitDb(db) => sess.apply_scope_transition(db),
+114 | |         _ => {}
+115 | |     }
+    | |_____^ help: try: `if let protocol_mysql::tap::PendingKind::InitDb(db) = pending { sess.apply_scope_transition(db) }`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#single_match
+    = note: `-D clippy::single-match` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::single_match)]`
+
+error: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/phase_d_closing.rs:412:14
+    |
+412 |     let (tx, mut rx) = mpsc::channel(4096);
+    |              ----^^
+    |              |
+    |              help: remove this `mut`
+    |
+    = note: `-D unused-mut` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(unused_mut)]`
+
+error: unused variable: `rx`
+   --> crates/protocol-mysql/tests/phase_d_closing.rs:412:14
+    |
+412 |     let (tx, mut rx) = mpsc::channel(4096);
+    |              ^^^^^^ help: if this is intentional, prefix it with an underscore: `_rx`
+    |
+    = note: `-D unused-variables` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(unused_variables)]`
+
+error: called `unwrap_err` on `insert_res` after checking its variant with `is_ok`
+   --> crates/protocol-mysql/tests/phase_d_session.rs:315:39
+    |
+310 |         if insert_res.is_ok() {
+    |         --------------------- help: try: `if let Err(<item>) = insert_res`
+...
+315 |             let msg = format!("{:?}", insert_res.unwrap_err());
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unnecessary_unwrap
+    = note: `-D clippy::unnecessary-unwrap` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unnecessary_unwrap)]`
+
+error: unneeded `return` statement
+  --> crates/protocol-mysql/tests/phase_d_closing.rs:96:9
+   |
+96 |         return 1; // simulated 1 packet forwarded
+   |         ^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_return
+   = note: `-D clippy::needless-return` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::needless_return)]`
+help: remove `return`
+   |
+96 -         return 1; // simulated 1 packet forwarded
+96 +         1// simulated 1 packet forwarded
+   |
+
+error: unneeded `return` statement
+   --> crates/protocol-mysql/tests/phase_d_closing.rs:100:9
+    |
+100 |         return 0; // 0 bytes forwarded
+    |         ^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_return
+help: remove `return`
+    |
+100 -         return 0; // 0 bytes forwarded
+100 +         0// 0 bytes forwarded
+    |
+
+error: field assignment outside of initializer for an instance created with Default::default()
+  --> crates/protocol-mysql/tests/phase_d_closing.rs:77:5
+   |
+77 |     session.active_database = Some("testdb".to_string());
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+note: consider initializing the variable with `protocol_mysql::MySqlSessionState { active_database: Some("testdb".to_string()), ..Default::default() }` and removing relevant reassignments
+  --> crates/protocol-mysql/tests/phase_d_closing.rs:76:5
+   |
+76 |     let mut session = MySqlSessionState::default();
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+   = note: `-D clippy::field-reassign-with-default` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
+
+error: could not compile `protocol-mysql` (test "phase_d_session") due to 4 previous errors
+error: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:152:13
+    |
+152 |         let mut conn = pool.get_conn().await.unwrap();
+    |             ----^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `-D unused-mut` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(unused_mut)]`
+
+error: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:159:13
+    |
+159 |         let mut raw = TcpStream::connect(tap_addr).await.unwrap();
+    |             ----^^^
+    |             |
+    |             help: remove this `mut`
+
+error: unused variable: `raw`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:159:13
+    |
+159 |         let mut raw = TcpStream::connect(tap_addr).await.unwrap();
+    |             ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_raw`
+    |
+    = note: `-D unused-variables` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(unused_variables)]`
+
+error: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:202:13
+    |
+202 |         let mut conn = pool.get_conn().await.unwrap();
+    |             ----^^^^
+    |             |
+    |             help: remove this `mut`
+
+error: could not compile `protocol-mysql` (test "phase_d_closing") due to 5 previous errors
+error: unused variable: `e`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:258:9
+    |
+258 |     let e = reg.get_mut(99).unwrap();
+    |         ^ help: if this is intentional, prefix it with an underscore: `_e`
+
+error: unused variable: `tap_addr`
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:376:9
+    |
+376 |     let tap_addr = tap_listener.local_addr().unwrap();
+    |         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_tap_addr`
+
+error: field assignment outside of initializer for an instance created with Default::default()
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:302:9
+    |
+302 |         sess.active_database = Some("otherdb".to_string());
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: consider initializing the variable with `protocol_mysql::MySqlSessionState { active_database: Some("otherdb".to_string()), ..Default::default() }` and removing relevant reassignments
+   --> crates/protocol-mysql/tests/prepared_e2e.rs:301:9
+    |
+301 |         let mut sess = protocol_mysql::session::MySqlSessionState::default();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+    = note: `-D clippy::field-reassign-with-default` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
+
+error: could not compile `protocol-mysql` (test "prepared_e2e") due to 12 previous errors
+error: doc list item without indentation
+    --> crates/protocol-mysql/tests/phase_f_hardening.rs:1009:5
+     |
+1009 | /// crate `mysql_async`'i `features = ["minimal"]` ile bağımladığı için
+     |     ^
+     |
+     = help: if this is supposed to be its own paragraph, add a blank line
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#doc_lazy_continuation
+     = note: `-D clippy::doc-lazy-continuation` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::doc_lazy_continuation)]`
+help: indent this line
+     |
+1009 | ///   crate `mysql_async`'i `features = ["minimal"]` ile bağımladığı için
+     |     ++
+
+error: doc list item without indentation
+    --> crates/protocol-mysql/tests/phase_f_hardening.rs:1010:5
+     |
+1010 | /// (`protocol-mysql/Cargo.toml`) bu API bu derlemede MEVCUT DEĞİLDİR
+     |     ^
+     |
+     = help: if this is supposed to be its own paragraph, add a blank line
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#doc_lazy_continuation
+help: indent this line
+     |
+1010 | ///   (`protocol-mysql/Cargo.toml`) bu API bu derlemede MEVCUT DEĞİLDİR
+     |     ++
+
+error: doc list item without indentation
+    --> crates/protocol-mysql/tests/phase_f_hardening.rs:1011:5
+     |
+1011 | /// (derleme kanıtı: `BinlogRequest`/`get_binlog_stream` minimal'de yok).
+     |     ^
+     |
+     = help: if this is supposed to be its own paragraph, add a blank line
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#doc_lazy_continuation
+help: indent this line
+     |
+1011 | ///   (derleme kanıtı: `BinlogRequest`/`get_binlog_stream` minimal'de yok).
+     |     ++
+
+error: doc list item without indentation
+    --> crates/protocol-mysql/tests/phase_f_hardening.rs:1012:5
+     |
+1012 | /// Ayrıca `COM_BINLOG_DUMP_GTID` (0x1E) / `COM_REGISTER_SLAVE` (0x15) /
+     |     ^
+     |
+     = help: if this is supposed to be its own paragraph, add a blank line
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#doc_lazy_continuation
+help: indent this line
+     |
+1012 | ///   Ayrıca `COM_BINLOG_DUMP_GTID` (0x1E) / `COM_REGISTER_SLAVE` (0x15) /
+     |     ++
+
+error: doc list item without indentation
+    --> crates/protocol-mysql/tests/phase_f_hardening.rs:1013:5
+     |
+1013 | /// `COM_TABLE_DUMP` (0x13) / `COM_CONNECT_OUT` (0x14) için `mysql_async`'te
+     |     ^
+     |
+     = help: if this is supposed to be its own paragraph, add a blank line
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#doc_lazy_continuation
+help: indent this line
+     |
+1013 | ///   `COM_TABLE_DUMP` (0x13) / `COM_CONNECT_OUT` (0x14) için `mysql_async`'te
+     |     ++
+
+error: doc list item without indentation
+    --> crates/protocol-mysql/tests/phase_f_hardening.rs:1014:5
+     |
+1014 | /// HİÇBİR public API yoktur (tam feature'da bile). Bu yüzden F3 komut
+     |     ^
+     |
+     = help: if this is supposed to be its own paragraph, add a blank line
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#doc_lazy_continuation
+help: indent this line
+     |
+1014 | ///   HİÇBİR public API yoktur (tam feature'da bile). Bu yüzden F3 komut
+     |     ++
+
+error: doc list item without indentation
+    --> crates/protocol-mysql/tests/phase_f_hardening.rs:1015:5
+     |
+1015 | /// seviyesi reddi, Faz C (MFA) / Faz D (COM_INIT_DB) desenindeki gibi
+     |     ^
+     |
+     = help: if this is supposed to be its own paragraph, add a blank line
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#doc_lazy_continuation
+help: indent this line
+     |
+1015 | ///   seviyesi reddi, Faz C (MFA) / Faz D (COM_INIT_DB) desenindeki gibi
+     |     ++
+
+error: doc list item without indentation
+    --> crates/protocol-mysql/tests/phase_f_hardening.rs:1016:5
+     |
+1016 | /// handshake'i tamamlayan synthetic paket enjeksiyonuyla kanıtlanır (bir
+     |     ^
+     |
+     = help: if this is supposed to be its own paragraph, add a blank line
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#doc_lazy_continuation
+help: indent this line
+     |
+1016 | ///   handshake'i tamamlayan synthetic paket enjeksiyonuyla kanıtlanır (bir
+     |     ++
+
+error: doc list item without indentation
+    --> crates/protocol-mysql/tests/phase_f_hardening.rs:1017:5
+     |
+1017 | /// üstteki test). Bu bir gizleme değil, API sınırının açık beyanıdır.
+     |     ^
+     |
+     = help: if this is supposed to be its own paragraph, add a blank line
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#doc_lazy_continuation
+help: indent this line
+     |
+1017 | ///   üstteki test). Bu bir gizleme değil, API sınırının açık beyanıdır.
+     |     ++
+
+error: doc list item without indentation
+    --> crates/protocol-mysql/tests/phase_f_hardening.rs:1018:5
+     |
+1018 | /// Aşağıdaki test bu sınırı derleme seviyesinde pinler.
+     |     ^
+     |
+     = help: if this is supposed to be its own paragraph, add a blank line
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#doc_lazy_continuation
+help: indent this line
+     |
+1018 | ///   Aşağıdaki test bu sınırı derleme seviyesinde pinler.
+     |     ++
+
+error: could not compile `protocol-mysql` (test "phase_f_hardening") due to 10 previous errors
+error: fields `dir`, `sni_cert`, `sni_key`, `client_cert`, and `client_key` are never read
+  --> crates/protocol-mysql/tests/common/mod.rs:19:9
+   |
+18 | pub struct TestPki {
+   |            ------- fields in this struct
+19 |     pub dir: PathBuf,
+   |         ^^^
+...
+23 |     pub sni_cert: PathBuf,
+   |         ^^^^^^^^
+24 |     pub sni_key: PathBuf,
+   |         ^^^^^^^
+25 |     pub client_cert: PathBuf,
+   |         ^^^^^^^^^^^
+26 |     pub client_key: PathBuf,
+   |         ^^^^^^^^^^
+   |
+   = note: `TestPki` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: use of a disallowed method `tokio::io::copy_bidirectional`
+   --> crates/protocol-mysql/tests/phase_h_tls.rs:709:9
+    |
+709 |         tokio::io::copy_bidirectional(&mut forwarding_io, &mut socket).await
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: Unclassified raw relays cannot enforce command permits
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#disallowed_methods
+    = note: `-D clippy::disallowed-methods` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::disallowed_methods)]`
+
+error: could not compile `protocol-mysql` (test "phase_h_tls") due to 3 previous errors
+error: could not compile `protocol-mysql` (test "phase_g1_fixes") due to 1 previous error
+error: used `assert_eq!` with a literal bool
+    --> crates/protocol-mysql/tests/phase_e_e2e.rs:1950:5
+     |
+1950 | /     assert_eq!(
+1951 | |         health[0].to_json().contains("failure_threshold_reached"),
+1952 | |         true
+1953 | |     );
+     | |_____^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#bool_assert_comparison
+     = note: `-D clippy::bool-assert-comparison` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::bool_assert_comparison)]`
+help: replace it with `assert!(..)`
+     |
+1950 ~     assert!(
+1951 ~         health[0].to_json().contains("failure_threshold_reached")
+     |
+
+error: could not compile `protocol-mysql` (test "phase_e_e2e") due to 1 previous error
+error: field assignment outside of initializer for an instance created with Default::default()
+    --> src/pgwire/session.rs:4901:9
+     |
+4901 |         params.replication = Some("database".to_string());
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: consider initializing the variable with `pgwire::interceptor::StartupParams { replication: Some("database".to_string()), ..Default::default() }` and removing relevant reassignments
+    --> src/pgwire/session.rs:4900:9
+     |
+4900 |         let mut params = StartupParams::default();
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+     = note: `-D clippy::field-reassign-with-default` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
+
+error: slow zero-filling initialization
+    --> src/pgwire/tests.rs:3767:31
+     |
+3767 |           let mut query_frame = Vec::new();
+     |  _______________________________^
+3768 | |         query_frame.resize(1024, 0);
+     | |___________________________________^ help: consider replacing this with: `vec![0; 1024]`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#slow_vector_initialization
+     = note: `-D clippy::slow-vector-initialization` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::slow_vector_initialization)]`
+
+error: could not compile `varux-db-guard` (lib test) due to 2 previous errors

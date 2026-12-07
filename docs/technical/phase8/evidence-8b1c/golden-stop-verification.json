@@ -1,0 +1,24 @@
+{
+  "pg_current": {
+    "source": "test-046-pg-golden-bridge-stop-raw.txt",
+    "count": 0,
+    "required_count": 50,
+    "complete": false,
+    "sha256": null,
+    "reason": "policy activation failed before corpus emission; no complete current hash"
+  },
+  "mysql_current": {
+    "source": "test-047-mysql-golden-stop-raw.txt",
+    "count": 12,
+    "required_count": 12,
+    "complete": true,
+    "sha256": "42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90"
+  },
+  "pg_last_verified": {
+    "source": "pg-restored-canonical.txt",
+    "count": 50,
+    "required_count": 50,
+    "complete": true,
+    "sha256": "f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9"
+  }
+}

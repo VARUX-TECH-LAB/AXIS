@@ -1,0 +1,27 @@
+# PostgreSQL 16 never reports search_path as a ParameterStatus
+# (captured live against the driver-suite container, postgres:16-alpine,
+# server banner below; same image tag CI pins via PG_IMAGE default)
+
+$ ../venv/bin/python  # psycopg behavioral probe on the harness backend DSN
+PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+startup search_path PS: None
+startup application_name PS:
+startup DateStyle PS: ISO, MDY
+after SET application_name PS: probe_app
+after SET search_path PS: None
+SHOW search_path: public
+
+# interpretation:
+# - PG 16 does not mark search_path GUC_REPORT: it appears neither in the
+#   startup ParameterStatus burst nor after SET search_path; the controls
+#   (application_name at startup-as-empty-then-set, DateStyle) prove the
+#   channel works. SHOW search_path confirms the GUC itself is live.
+# - pg_settings has no flags column on PG 16 (column "flags" does not exist),
+#   so the reportability check was done behaviorally.
+# - PG 18.7 DOES report search_path at startup and after SET/RESET
+#   (see ../pg18-search-path-wire.txt: "S search_path=\"$user\", public").
+# - Consequence for AXIS pgwire on PG <= 17: backend_search_path never gets
+#   populated from the wire, so resolve_for_session sees
+#   search_path_known=false and every unqualified relation/routine carries
+#   SearchPathUnknown(Approval) + schema=None into the IR projection.
+#   That is the root cause of the 13 §13.10 driver-suite reds.

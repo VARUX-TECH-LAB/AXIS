@@ -1,0 +1,2 @@
+COMMAND=git diff 3a97575 --exit-code -- crates/protocol-mysql crates/axis-policy/src/effective_policy.rs policies tests/fixtures/golden-decision-corpus/decisions.jsonl
+EXIT=0

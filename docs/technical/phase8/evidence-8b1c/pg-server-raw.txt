@@ -1,0 +1,19 @@
+2026-12-07 14:41:03.093 +03 [20871] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 16.2.1 20260810, 64-bit
+2026-12-07 14:41:03.093 +03 [20871] LOG:  listening on Unix socket "/tmp/axis-8b1c-fb97sqzc/sock/.s.PGSQL.5498"
+2026-12-07 14:41:03.095 +03 [20877] LOG:  database system was shut down at 2026-12-07 14:41:03 +03
+2026-12-07 14:41:03.096 +03 [20871] LOG:  database system is ready to accept connections
+2026-12-07 14:46:03.198 +03 [20875] LOG:  checkpoint starting: time
+2026-12-07 14:47:48.652 +03 [20875] LOG:  checkpoint complete: wrote 1052 buffers (6.4%), wrote 3 SLRU buffers; 1 WAL file(s) added, 0 removed, 0 recycled; write=105.450 s, sync=0.001 s, total=105.458 s; sync files=383, longest=0.001 s, average=0.000 s; distance=5123 kB, estimate=5123 kB; lsn=0/1C79678, redo lsn=0/1C795E8
+2026-12-07 14:51:03.752 +03 [20875] LOG:  checkpoint starting: time
+2026-12-07 14:51:09.167 +03 [20875] LOG:  checkpoint complete: wrote 54 buffers (0.3%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=5.415 s, sync=0.001 s, total=5.415 s; sync files=39, longest=0.001 s, average=0.001 s; distance=297 kB, estimate=4641 kB; lsn=0/1CC3C80, redo lsn=0/1CC3BF0
+2026-12-07 14:57:44.980 +03 [48200] ERROR:  permission denied for table accounts
+2026-12-07 14:57:44.980 +03 [48200] STATEMENT:  SELECT * FROM public.accounts
+2026-12-07 15:01:03.294 +03 [20875] LOG:  checkpoint starting: time
+2026-12-07 15:01:03.999 +03 [20875] LOG:  checkpoint complete: wrote 7 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.702 s, sync=0.001 s, total=0.705 s; sync files=6, longest=0.000 s, average=0.000 s; distance=49 kB, estimate=4182 kB; lsn=0/1CD0258, redo lsn=0/1CD0200
+2026-12-07 15:05:47.831 +03 [20871] LOG:  received fast shutdown request
+2026-12-07 15:05:47.831 +03 [20871] LOG:  aborting any active transactions
+2026-12-07 15:05:47.832 +03 [20871] LOG:  background worker "logical replication launcher" (PID 20880) exited with exit code 1
+2026-12-07 15:05:47.833 +03 [20875] LOG:  shutting down
+2026-12-07 15:05:47.833 +03 [20875] LOG:  checkpoint starting: shutdown immediate
+2026-12-07 15:05:47.835 +03 [20875] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.002 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=3763 kB; lsn=0/1CD0308, redo lsn=0/1CD0308
+2026-12-07 15:05:47.841 +03 [20871] LOG:  database system is shut down

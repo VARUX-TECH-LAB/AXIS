@@ -106,11 +106,6 @@ impl<'a> Extraction<'a> {
             self.unknown(UnknownReason::UnclassifiedStatement, UnknownSeverity::Block);
             return;
         }
-        // CTE aliases are collected for the whole statement first: an
-        // unqualified RangeVar matching a CTE name is a CTE reference, not a
-        // base relation (8A Q7: the legacy path reported the alias instead of
-        // the real table).
-        collect_cte_aliases(&ast, &mut self.cte_aliases);
         self.walk_value(&ast);
     }
 
@@ -131,9 +126,19 @@ impl<'a> Extraction<'a> {
                 for (key, payload) in fields {
                     match key.as_str() {
                         "node" => self.walk_value(payload),
-                        "SelectStmt" => self.walk_select(payload),
-                        "InsertStmt" | "UpdateStmt" | "DeleteStmt" => {
-                            self.walk_dml(key, payload);
+                        "SelectStmt" | "InsertStmt" | "UpdateStmt" | "DeleteStmt" => {
+                            self.walk_query(key, payload);
+                        }
+                        "AlterDatabaseSetStmt" | "AlterRoleSetStmt" => {
+                            // Persistent role/database GUCs affect future sessions too.
+                            if let Some(setting) = payload.get("setstmt") {
+                                self.walk_variable_set(setting);
+                            } else {
+                                self.unknown(
+                                    UnknownReason::UnsupportedSyntax,
+                                    UnknownSeverity::Block,
+                                );
+                            }
                         }
                         "MergeStmt" => {
                             // MERGE decisions stay fail-closed until 8B-1c.
@@ -283,6 +288,45 @@ impl<'a> Extraction<'a> {
         }
     }
 
+    /// A WITH belongs to this query node only. Non-recursive definitions
+    /// see earlier siblings; recursive definitions see every local CTE.
+    /// Restore the outer scope before visiting a sibling subquery.
+    fn walk_query(&mut self, tag: &str, payload: &Value) {
+        let outer = self.cte_aliases.clone();
+        if let Some(with) = payload.get("with_clause").filter(|v| v.is_object()) {
+            let ctes = with.get("ctes").and_then(Value::as_array);
+            let recursive = with.get("recursive") == Some(&Value::Bool(true));
+            if let Some(ctes) = ctes {
+                if recursive {
+                    for cte in ctes {
+                        if let Some(name) = cte
+                            .pointer("/node/CommonTableExpr/ctename")
+                            .and_then(Value::as_str)
+                        {
+                            self.cte_aliases.insert(name.to_string());
+                        }
+                    }
+                }
+                for cte in ctes {
+                    if let Some(definition) = cte.pointer("/node/CommonTableExpr") {
+                        if let Some(query) = definition.get("ctequery") {
+                            self.walk_value(query);
+                        }
+                        if let Some(name) = definition.get("ctename").and_then(Value::as_str) {
+                            self.cte_aliases.insert(name.to_string());
+                        }
+                    }
+                }
+            }
+        }
+        if tag == "SelectStmt" {
+            self.walk_select(payload);
+        } else {
+            self.walk_dml(tag, payload);
+        }
+        self.cte_aliases = outer;
+    }
+
     fn walk_select(&mut self, payload: &Value) {
         let Some(fields) = payload.as_object() else {
             return;
@@ -297,7 +341,7 @@ impl<'a> Extraction<'a> {
                 if let Some(view_query) = value.get("view_query").filter(|q| !q.is_null()) {
                     self.walk_value(view_query);
                 }
-            } else {
+            } else if key != "with_clause" {
                 self.walk_value(value);
             }
         }
@@ -314,7 +358,7 @@ impl<'a> Extraction<'a> {
                     _ => Effect::Read,
                 };
                 self.emit_relation(value, effect);
-            } else {
+            } else if key != "with_clause" {
                 self.walk_value(value);
             }
         }
@@ -504,11 +548,7 @@ impl<'a> Extraction<'a> {
             [name] => Some(Target {
                 kind,
                 db: Some(self.default_db.to_string()),
-                schema: if kind == TargetKind::Role || kind == TargetKind::Schema {
-                    None
-                } else {
-                    Some("public".to_string())
-                },
+                schema: None,
                 name: Some(name.clone()),
             }),
             [schema, name] => Some(Target {
@@ -583,12 +623,11 @@ impl<'a> Extraction<'a> {
             } else {
                 catalogname.to_string()
             }),
-            schema: Some(if schemaname.is_empty() {
-                // Known search_path assumption: public / "$user",public.
-                "public".to_string()
+            schema: if schemaname.is_empty() {
+                None // Resolve against the connected session's path in the catalog layer.
             } else {
-                schemaname.to_string()
-            }),
+                Some(schemaname.to_string())
+            },
             name: Some(relname.to_string()),
         };
         self.pair(target, effect);
@@ -737,14 +776,14 @@ impl<'a> Extraction<'a> {
             match literal {
                 Some(sequence) => {
                     let (schema, relname) = match sequence.split_once('.') {
-                        Some((schema, relname)) => (schema.to_string(), relname.to_string()),
-                        None => ("public".to_string(), sequence),
+                        Some((schema, relname)) => (Some(schema.to_string()), relname.to_string()),
+                        None => (None, sequence),
                     };
                     self.pair(
                         Target {
                             kind: TargetKind::Relation,
                             db: Some(self.default_db.to_string()),
-                            schema: Some(schema),
+                            schema,
                             name: Some(relname),
                         },
                         Effect::Write,
@@ -807,28 +846,8 @@ fn is_ddl_tag(tag: &str) -> bool {
             | "AlterRoleStmt"
             | "AlterDatabaseStmt"
             | "AlterDatabaseSetStmt"
+            | "AlterRoleSetStmt"
     )
-}
-
-fn collect_cte_aliases(value: &Value, aliases: &mut HashSet<String>) {
-    match value {
-        Value::Object(fields) => {
-            for (key, payload) in fields {
-                if key == "CommonTableExpr" {
-                    if let Some(name) = payload.get("ctename").and_then(Value::as_str) {
-                        aliases.insert(name.to_string());
-                    }
-                }
-                collect_cte_aliases(payload, aliases);
-            }
-        }
-        Value::Array(items) => {
-            for item in items {
-                collect_cte_aliases(item, aliases);
-            }
-        }
-        _ => {}
-    }
 }
 
 fn const_string(node: &Value) -> Option<String> {
@@ -884,7 +903,7 @@ mod tests {
             target: Target {
                 kind: TargetKind::Relation,
                 db: Some("prod_main".to_string()),
-                schema: Some("public".to_string()),
+                schema: None,
                 name: Some(name.to_string()),
             },
             effect,

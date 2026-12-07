@@ -1,0 +1,21 @@
+{
+  "command": [
+    "env",
+    "-u",
+    "AXIS_PG_CATALOG_SOCKET",
+    "cargo",
+    "test",
+    "--locked",
+    "--test",
+    "golden_decision_corpus",
+    "--test",
+    "pg_ir_cutover_bridge",
+    "--",
+    "--nocapture"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.29,
+  "passed": 12,
+  "failed": 0,
+  "ignored": 0
+}

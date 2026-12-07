@@ -40,6 +40,8 @@ async fn main() -> anyhow::Result<()> {
     }
 
     let config = Config::from_env()?;
+    config.pg_catalog.validate_startup(config.operating_mode)?;
+    let pg_catalog = config.pg_catalog.resolver();
     let pgwire_config = config.pgwire.clone();
     let tls_config = config.tls.clone();
     let runtime_config = config.runtime.clone();
@@ -312,6 +314,7 @@ async fn main() -> anyhow::Result<()> {
         session_store: Arc::new(session::store::SessionStore::new()),
         db_executor: Arc::new(db::postgres::PostgresExecutor::new(db_pool, &config)),
         operating_mode: config.operating_mode,
+        pg_catalog: Some(pg_catalog.clone()),
         default_db: config.db_name.clone(),
         operator_token: config.operator_token.clone(),
         operator_identity_secret: config.operator_identity_secret.clone(),
@@ -330,6 +333,7 @@ async fn main() -> anyhow::Result<()> {
             audit_logger: app_state.audit_logger.clone(),
             approval_store: app_state.approval_store.clone(),
             operating_mode: app_state.operating_mode,
+            pg_catalog: app_state.pg_catalog.clone(),
             default_db: app_state.default_db.clone(),
             max_sql_bytes: app_state.runtime_config.max_sql_bytes,
             max_batch_items: pgwire_config.max_batch_items,

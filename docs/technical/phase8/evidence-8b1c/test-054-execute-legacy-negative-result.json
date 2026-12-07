@@ -1,0 +1,16 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--lib",
+    "prepared_execute_catalog_proof",
+    "--",
+    "--nocapture"
+  ],
+  "exit_code": 101,
+  "elapsed_seconds": 5.73,
+  "passed": 0,
+  "failed": 3,
+  "ignored": 0
+}

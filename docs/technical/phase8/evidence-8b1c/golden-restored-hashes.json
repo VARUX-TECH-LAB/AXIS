@@ -1,0 +1,12 @@
+{
+  "test-035-pg-golden-complete-fixture": {
+    "count": 50,
+    "sha256": "f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9",
+    "byte_equal_to_legacy": true
+  },
+  "test-042-pg-golden-frozen-fixture": {
+    "count": 50,
+    "sha256": "f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9",
+    "byte_equal_to_legacy": true
+  }
+}

@@ -1,3 +1,5 @@
+#[path = "support/pg_cutover_catalog.rs"]
+mod pg_cutover_catalog;
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -162,6 +164,23 @@ fn replay_policy_validation(case: &Value) -> Value {
     }))
 }
 
+fn cutover_decision(
+    evaluator: &axis_policy::evaluator::PolicyEvaluator<'_>,
+    context: &RequestContext,
+) -> EvaluationResult {
+    let parsed = varux_db_guard::gate::pg_effects::extract_effects(&context.sql, "prod_main");
+    let resolved = pg_cutover_catalog::resolver().resolve(&context.sql, &parsed);
+    let refs = varux_db_guard::gate::pg_policy_bridge::referential_writes(&parsed, &resolved);
+    varux_db_guard::gate::pg_policy_bridge::evaluate_effects_referential(
+        evaluator,
+        context,
+        OperatingMode::Enforce,
+        &resolved.effects,
+        &refs,
+    )
+    .cutover
+}
+
 fn replay_decision(case: &Value, active: &ActivePolicy) -> Value {
     let sql = case["input"]["raw_input"].as_str().expect("raw SQL");
     let mut context: RequestContext =
@@ -204,10 +223,16 @@ fn replay_decision(case: &Value, active: &ActivePolicy) -> Value {
             case["input"]["policy_snapshot"]["policy_version"],
             policy.version()
         );
-        PolicyEvaluator::new(&policy).evaluate(&context, OperatingMode::Enforce)
+        cutover_decision(
+            &axis_policy::evaluator::PolicyEvaluator::new(&policy),
+            &context,
+        )
     } else {
         assert_policy_snapshot(case, active);
-        PolicyEvaluator::new_active(active).evaluate(&context, OperatingMode::Enforce)
+        cutover_decision(
+            &axis_policy::evaluator::PolicyEvaluator::new_active(active),
+            &context,
+        )
     };
     decision_expected(&context, &result)
 }

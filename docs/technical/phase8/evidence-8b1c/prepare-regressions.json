@@ -1,0 +1,65 @@
+[
+  {
+    "name": "cte",
+    "decision": "REQUIRE_APPROVAL",
+    "matched_rule": "default.approval_required_write",
+    "reason_code": "write_requires_approval",
+    "backend_forwarded": false,
+    "classification": {
+      "env": "prod",
+      "operation": "DML",
+      "query_type": "WRITE",
+      "risk_signals": [
+        "prepared_statement_lifecycle"
+      ],
+      "scope": "unknown",
+      "target": {
+        "db": "prod_main",
+        "schema": "public",
+        "table": "accounts"
+      }
+    }
+  },
+  {
+    "name": "risky_delete",
+    "decision": "BLOCK",
+    "matched_rule": "default.fail_closed",
+    "reason_code": "policy_default_deny",
+    "backend_forwarded": false,
+    "classification": {
+      "env": "prod",
+      "operation": "DML",
+      "query_type": "WRITE",
+      "risk_signals": [
+        "prepared_statement_lifecycle"
+      ],
+      "scope": "unknown",
+      "target": {
+        "db": "prod_main",
+        "schema": "public",
+        "table": "orders"
+      }
+    }
+  },
+  {
+    "name": "risky_ext",
+    "decision": "BLOCK",
+    "matched_rule": "default.fail_closed",
+    "reason_code": "policy_default_deny",
+    "backend_forwarded": false,
+    "classification": {
+      "env": "prod",
+      "operation": "DML",
+      "query_type": "WRITE",
+      "risk_signals": [
+        "prepared_statement_lifecycle"
+      ],
+      "scope": "unknown",
+      "target": {
+        "db": "prod_main",
+        "schema": "public",
+        "table": "orders"
+      }
+    }
+  }
+]

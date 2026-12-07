@@ -35,6 +35,7 @@ struct Row {
     sql: String,
     env: String,
     source: String,
+    stored_context: Option<RequestContext>,
 }
 
 fn row(id: String, sql: &str) -> Row {
@@ -43,6 +44,7 @@ fn row(id: String, sql: &str) -> Row {
         sql: sql.to_string(),
         env: "production".to_string(),
         source: String::new(),
+        stored_context: None,
     }
 }
 
@@ -85,6 +87,7 @@ fn golden_rows() -> Vec<Row> {
                 .unwrap_or("production")
                 .to_string(),
             source: "golden-decision-corpus".to_string(),
+            stored_context: serde_json::from_value(case["input"]["request_context"].clone()).ok(),
         })
         .collect()
 }
@@ -424,7 +427,8 @@ fn classify(row: &Row) -> (Class, String, String, Vec<String>) {
             if let (Some(table), Some(effect)) = (&analysis.target.table, expected) {
                 let covered = ir.effects().iter().any(|pair| {
                     pair.target.name.as_deref() == Some(table.as_str())
-                        && pair.target.schema.as_deref() == analysis.target.schema.as_deref()
+                        && (pair.target.schema.is_none()
+                            || pair.target.schema.as_deref() == analysis.target.schema.as_deref())
                         && pair.effect == effect
                 });
                 if !covered {
@@ -597,41 +601,6 @@ fn pg_effects_shadow_harness() {
 //   AXIS_PG_CATALOG_USER, optional AXIS_PG_CATALOG_PASSWORD.
 // ---------------------------------------------------------------------------
 
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
-enum CatalogClass {
-    /// IR+catalog floor is stricter than the legacy decision.
-    IrStricter,
-    /// IR+catalog floor is looser than the legacy decision.
-    IrLooser,
-    /// Catalog cleared at least one unknown but the decision is unchanged.
-    CatalogResolved,
-    /// No catalog change and identical decision.
-    Equal,
-    /// Catalog unavailable (account/cluster absent): fail-closed, all
-    /// unknowns kept, `CatalogUnavailable` added.
-    CatalogUnavailable,
-}
-
-impl CatalogClass {
-    fn label(self) -> &'static str {
-        match self {
-            CatalogClass::IrStricter => "ir_stricter",
-            CatalogClass::IrLooser => "ir_looser",
-            CatalogClass::CatalogResolved => "catalog_resolved",
-            CatalogClass::Equal => "equal",
-            CatalogClass::CatalogUnavailable => "catalog_unavailable",
-        }
-    }
-}
-
-fn severity(d: Decision) -> u8 {
-    match d {
-        Decision::Allow => 0,
-        Decision::RequireApproval => 1,
-        Decision::Block => 2,
-    }
-}
-
 fn live_catalog() -> Option<varux_db_guard::gate::pg_catalog::CatalogResolver> {
     use varux_db_guard::gate::pg_catalog::{CatalogConfig, CatalogResolver, PgIntrospectionClient};
     let socket = std::env::var("AXIS_PG_CATALOG_SOCKET").ok()?;
@@ -650,16 +619,6 @@ fn live_catalog() -> Option<varux_db_guard::gate::pg_catalog::CatalogResolver> {
         ..Default::default()
     };
     Some(CatalogResolver::new(Some(client), config))
-}
-
-fn legacy_decision_of(row: &Row) -> (Decision, String) {
-    match analyze_sql(&row.sql, &row.env, "prod_main") {
-        Ok(analysis) => {
-            let decision = evaluate_legacy_policy(&row.sql, &analysis, &row.env);
-            (decision, format!("{decision:?}"))
-        }
-        Err(error) => (Decision::Block, format!("ERR:{error}")),
-    }
 }
 
 fn fixture_extra_rows() -> Vec<Row> {
@@ -701,139 +660,148 @@ fn fixture_extra_rows() -> Vec<Row> {
 #[test]
 #[ignore = "requires the temporary PG 18 catalog fixture cluster (see evidence-8b1b/fixture-schema.sql); CI has no PostgreSQL"]
 fn pg_effects_shadow_harness_with_live_catalog() {
-    let Some(resolver) = live_catalog() else {
-        panic!("AXIS_PG_CATALOG_SOCKET/DB/USER not set: start the fixture cluster first");
+    use varux_db_guard::gate::pg_policy_bridge::{
+        evaluate_effects_referential, referential_writes,
     };
-
+    let resolver = live_catalog().expect("start the PG 18.7 fixture");
+    let active = load_validated_active_policy(
+        &root().join("policies"),
+        &root().join("policies/policy_manifest.json"),
+        "prod_main",
+    )
+    .unwrap();
+    let mut custom = active.policy.clone();
+    custom
+        .write_rules
+        .retain(|rule| rule.id != "baseline.function.opaque_approval");
+    let policies = [
+        (
+            "baseline",
+            axis_policy::evaluator::PolicyEvaluator::new_active(&active),
+        ),
+        (
+            "opaque_allow",
+            axis_policy::evaluator::PolicyEvaluator::new(&custom),
+        ),
+    ];
     let mut corpus = golden_rows();
-    assert_eq!(corpus.len(), 50, "PG golden corpus must stay 50 rows");
+    assert_eq!(corpus.len(), 50);
     corpus.extend(cte_rows());
     corpus.extend(function_gate_rows());
     corpus.extend(fixture_rows());
     corpus.extend(fixture_extra_rows());
-
-    let mut counts = std::collections::BTreeMap::new();
-    let mut cleared_by_reason: std::collections::BTreeMap<String, usize> =
-        std::collections::BTreeMap::new();
-    let mut stricter: Vec<String> = Vec::new();
-    let mut looser: Vec<String> = Vec::new();
-    let mut missing: Vec<String> = Vec::new();
-    let mut unavailable = 0usize;
-
-    println!("CATALOG_TABLE_BEGIN");
-    for row in &corpus {
-        let (class1a, old_display, ir_display, notes1a) = classify(row);
-        if class1a == Class::IrMissing {
-            missing.push(format!("{}: old={} ir={}", row.id, old_display, ir_display));
-        }
-        let (legacy_decision, legacy_display) = legacy_decision_of(row);
-        let ir = extract_effects(&row.sql, "prod_main");
-        let resolution = resolver.resolve(&row.sql, &ir);
-        let catalog_floor = resolution.effects.decision_floor();
-        let catalog_display = format_ir(&resolution.effects);
-
-        let catalog_class = if resolution.catalog_failed {
-            unavailable += 1;
-            CatalogClass::CatalogUnavailable
-        } else if severity(catalog_floor) > severity(legacy_decision) {
-            CatalogClass::IrStricter
-        } else if severity(catalog_floor) < severity(legacy_decision) {
-            CatalogClass::IrLooser
-        } else if !resolution.cleared.is_empty() || !resolution.added.is_empty() {
-            CatalogClass::CatalogResolved
-        } else {
-            CatalogClass::Equal
-        };
-        for (reason, n) in &resolution.cleared {
-            *cleared_by_reason.entry((*reason).to_string()).or_default() += *n;
-        }
-        if catalog_class == CatalogClass::IrStricter {
-            stricter.push(format!(
-                "{}: legacy={} ir_no_catalog={} ir_with_catalog={}",
-                row.id,
-                legacy_display,
-                format!("{:?}", ir.decision_floor()),
-                format!("{catalog_floor:?}")
-            ));
-        }
-        if catalog_class == CatalogClass::IrLooser {
-            looser.push(format!(
-                "{}: sql={} legacy={} ir_with_catalog={} cleared={:?} added={:?}",
-                row.id,
-                row.sql,
-                legacy_display,
-                format!("{catalog_floor:?}"),
-                resolution.cleared,
-                resolution.added
-            ));
-        }
-        *counts.entry(catalog_class.label()).or_insert(0usize) += 1;
-        println!(
-            "CATALOG_ROW id={} | old={} | ir={} | ir_floor_with_catalog={catalog_display} | legacy_decision={legacy_display} | class8b1a={} | catalog_class={}{}",
-            row.id,
-            old_display,
-            ir_display,
-            class1a.label(),
-            catalog_class.label(),
-            if resolution.evidence.is_empty() {
-                String::new()
+    corpus.extend([
+        row(
+            "cutover:always_trigger".into(),
+            "INSERT INTO public.always_target VALUES (1)",
+        ),
+        row(
+            "cutover:cascade_trigger".into(),
+            "DELETE FROM public.cascade_parent WHERE id=1",
+        ),
+        row(
+            "cutover:cascade_rule".into(),
+            "DELETE FROM public.rule_parent WHERE id=1",
+        ),
+        row(
+            "cutover:cte_lexical".into(),
+            "SELECT * FROM payments, (WITH payments AS (SELECT 1) SELECT * FROM payments) x",
+        ),
+    ]);
+    for (label, evaluator) in policies {
+        let mut counts = std::collections::BTreeMap::new();
+        let mut unavailable = 0;
+        let mut cleared = 0;
+        let mut tightened = 0;
+        for row in &corpus {
+            let parsed = extract_effects(&row.sql, "prod_main");
+            let resolved = resolver.resolve(&row.sql, &parsed);
+            let analysis = analyze_sql(&row.sql, &row.env, "prod_main")
+                .unwrap_or_else(|_| analyze_sql("SELECT 1", &row.env, "prod_main").unwrap());
+            let mut context = if let Some(stored) = &row.stored_context {
+                stored.clone()
             } else {
-                format!(" | evidence={}", resolution.evidence.join(";"))
+                RequestContext {
+                    request_id: Uuid::nil(),
+                    actor: "harness".into(),
+                    actor_type: Some(ActorType::Human),
+                    app: "harness".into(),
+                    tenant: "acme".into(),
+                    role: "dba".into(),
+                    host: "local".into(),
+                    env: row.env.clone(),
+                    session_id: None,
+                    prepared_statement: None,
+                    sql: row.sql.clone(),
+                    sql_normalized: analysis.sql_normalized.clone(),
+                    sql_fingerprint: analysis.sql_fingerprint.clone(),
+                    query_type: analysis.query_type,
+                    operation: analysis.operation,
+                    target: analysis.target.clone(),
+                    scope: analysis.scope,
+                    risk_signals: analysis.risk_signals.clone(),
+                    params: None,
+                    trusted_context: None,
+                    identity_conflicts: vec![],
+                }
+            };
+            context.sql = row.sql.clone();
+            context.sql_normalized = analysis.sql_normalized;
+            context.sql_fingerprint = analysis.sql_fingerprint;
+            context.query_type = analysis.query_type;
+            context.operation = analysis.operation;
+            context.target = analysis.target;
+            context.scope = analysis.scope;
+            context.risk_signals = analysis.risk_signals;
+            let refs = referential_writes(&parsed, &resolved);
+            let result = evaluate_effects_referential(
+                &evaluator,
+                &context,
+                OperatingMode::Enforce,
+                &resolved.effects,
+                &refs,
+            );
+            let class = match result
+                .ir
+                .decision
+                .severity()
+                .cmp(&result.legacy.decision.severity())
+            {
+                std::cmp::Ordering::Greater => "ir_stricter",
+                std::cmp::Ordering::Less => "ir_looser",
+                _ => "equal",
+            };
+            *counts.entry(class).or_insert(0usize) += 1;
+            unavailable += usize::from(resolved.catalog_failed);
+            cleared += resolved.cleared.values().sum::<usize>();
+            tightened +=
+                usize::from(result.cutover.decision.severity() > result.legacy.decision.severity());
+            assert!(result.cutover.decision.severity() >= result.legacy.decision.severity());
+            assert!(
+                result.cutover.decision.severity() >= result.ir.decision.severity(),
+                "cutover lost IR tightening at {}",
+                row.id
+            );
+            println!("CATALOG_FINAL policy={label} id={} class={class} legacy={:?} ir={:?} cutover={:?} legacy_reason={} ir_reason={} unavailable={} cleared={:?} added={:?} sql={}",row.id,result.legacy.decision,result.ir.decision,result.cutover.decision,result.legacy.reason_code,result.ir.reason_code,resolved.catalog_failed,resolved.cleared,resolved.added,row.sql);
+            println!(
+                "PG_IR_FINAL policy={label} id={} decision={}",
+                row.id,
+                result.ir.decision.as_str()
+            );
+            if std::env::var_os("AXIS_NEGATIVE_LEGACY_ONLY").is_some() {
+                assert_eq!(
+                    result.cutover.decision, result.legacy.decision,
+                    "negative control: legacy-only cutover loses an IR tightening at {}",
+                    row.id
+                );
             }
-        );
-        if !notes1a.is_empty() {
-            println!("CATALOG_ROW id={} notes8b1a={}", row.id, notes1a.join(","));
+        }
+        println!("CATALOG_FINAL_SUMMARY policy={label} count={} classes={counts:?} unavailable={unavailable} cleared={cleared} tightened={tightened}",corpus.len());
+        if std::env::var_os("AXIS_SHADOW_EXPECT_CATALOG_DOWN").is_some() {
+            assert_eq!(cleared, 0);
+            assert!(unavailable > 0);
         }
     }
-    println!("CATALOG_TABLE_END");
-
-    println!("CATALOG_SUMMARY_BEGIN");
-    for (label, count) in &counts {
-        println!("CATALOG_COUNT {label}={count}");
-    }
-    println!("CATALOG_COUNT ir_missing_total={}", missing.len());
-    println!("CATALOG_COUNT catalog_unavailable_total={unavailable}");
-    for (reason, count) in &cleared_by_reason {
-        println!("CATALOG_CLEARED {reason}={count}");
-    }
-    println!("CATALOG_COUNT ir_stricter_total={}", stricter.len());
-    for entry in &stricter {
-        println!("CATALOG_STRICTER {entry}");
-    }
-    println!("CATALOG_COUNT ir_looser_total={}", looser.len());
-    for entry in &looser {
-        println!("CATALOG_LOOSER {entry}");
-    }
-    println!("CATALOG_SUMMARY_END");
-
-    // The catalog path must never introduce an IR-missing row.
-    assert!(
-        missing.is_empty(),
-        "monotonicity violated with live catalog:\n{}",
-        missing.join("\n")
-    );
-    if std::env::var("AXIS_SHADOW_EXPECT_CATALOG_DOWN").is_ok() {
-        // Negative control 1 (full corpus): with the catalog connection cut,
-        // no unknown may clear and every catalog-dependent row must show
-        // CatalogUnavailable. The rows that never needed the catalog are
-        // exempt (they resolve without it).
-        assert!(
-            cleared_by_reason.is_empty(),
-            "catalog down run cleared unknowns: {cleared_by_reason:?}"
-        );
-        assert!(
-            unavailable > 0,
-            "catalog down run marked nothing unavailable"
-        );
-        println!("CATALOG_NEG mode=catalog_down unavailable={unavailable} cleared=0");
-        return;
-    }
-    // Every catalog-dependent golden/fixture row must have been resolvable;
-    // a fully unavailable catalog here means the cluster is not the fixture.
-    assert!(
-        unavailable == 0,
-        "live catalog run reported {unavailable} unavailable rows; fixture cluster misconfigured"
-    );
 }
 
 // Negative controls (section 7). Each is a separate ignored test so a

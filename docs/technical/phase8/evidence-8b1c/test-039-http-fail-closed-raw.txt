@@ -1,0 +1,24 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.44s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/varux-db-guard/0c80c610a8cbc813/out/varux_db_guard-0c80c610a8cbc813)
+
+running 1 test
+HTTP_MISSING_PROOF missing_catalog=true response={"actor_type":"human","approval_id":null,"audit_event_id":null,"classification":{"actor_type":"human","env":"prod","operation":"READ","query_type":"READ","risk_signals":[],"scope":"unknown","target":{"db":"prod_main","schema":"public","table":"orders"}},"decision":"BLOCK","error":{"category":"internal","code":"internal_error","details":{"decision":"BLOCK","matched_rule":"default.fail_closed","operation":"read","policy_decision":"REQUIRE_APPROVAL","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"test-policy-v1","query_type":"read","reason":"policy_evaluation_error","request_id":"86486228-38fb-4fac-91a8-03543ff2f31f","risk":"CRITICAL","scope":"unknown","sql_fingerprint":"e51c1b585e60256f9b497ba24dc27a8383d3f1411f2e697e29abfd5a0e554098"},"message":"AXIS encountered an internal error.","operator_action":"Capture request_id and runtime logs. Do not expose stack traces to clients. Escalate with sanitized diagnostics.","request_id":"86486228-38fb-4fac-91a8-03543ff2f31f","safe_to_retry":false,"severity":"error"},"error_code":"internal_error","execution_status":"blocked","explanation":"Internal policy enforcement error caused the request to fail closed.","matched_rule":"default.fail_closed","message":"Write request blocked by policy","operating_mode":"enforce","policy_decision":"REQUIRE_APPROVAL","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"test-policy-v1","reason":"policy_evaluation_error","reason_code":"policy_evaluation_error","request_id":"86486228-38fb-4fac-91a8-03543ff2f31f","risk_level":"CRITICAL","row_count":0,"rows":[],"sql_fingerprint":"e51c1b585e60256f9b497ba24dc27a8383d3f1411f2e697e29abfd5a0e554098"}
+
+thread 'gate::listener::tests::query_missing_catalog_or_session_path_requires_approval' (87749) panicked at src/gate/listener.rs:7785:13:
+assertion `left == right` failed
+  left: String("BLOCK")
+ right: "REQUIRE_APPROVAL"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test gate::listener::tests::query_missing_catalog_or_session_path_requires_approval ... FAILED
+
+failures:
+
+failures:
+    gate::listener::tests::query_missing_catalog_or_session_path_requires_approval
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 470 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--lib`

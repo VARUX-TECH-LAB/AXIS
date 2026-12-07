@@ -1,0 +1,13 @@
+    Blocking waiting for file lock on build directory
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.31s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/pg_ir_cutover_effects.rs (target/debug/build/varux-db-guard/63186967d1bccb2e/out/pg_ir_cutover_effects-63186967d1bccb2e)
+
+running 1 test
+D_PREFLIGHT SQL=SELECT purge_accounts() IR=EffectSet { effects: {}, unknown: {Unknown { reason: StoredRoutineBody, severity: Approval }}, source: ParseTree } FLOOR=RequireApproval
+test d_preflight_opaque_ir_floor_is_approval ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+

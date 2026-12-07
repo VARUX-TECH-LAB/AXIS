@@ -1,0 +1,17 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--test",
+    "pg_function_gate",
+    "policy_without_opaque_rule_can_allow_opaque_calls",
+    "--",
+    "--nocapture"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.72,
+  "passed": 1,
+  "failed": 0,
+  "ignored": 0
+}

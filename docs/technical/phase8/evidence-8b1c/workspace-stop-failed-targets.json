@@ -1,0 +1,34 @@
+[
+  {
+    "target": "Running tests/phase_g1_fixes.rs (target/debug/build/protocol-mysql/6c6d593ead889474/out/phase_g1_fixes-6c6d593ead889474)",
+    "result": "test result: FAILED. 8 passed; 1 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.61s"
+  },
+  {
+    "target": "Running unittests src/lib.rs (target/debug/build/varux-db-guard/04c9d1fb4177e79c/out/varux_db_guard-04c9d1fb4177e79c)",
+    "result": "test result: FAILED. 457 passed; 14 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s"
+  },
+  {
+    "target": "Running tests/audit_serde_fixture.rs (target/debug/build/varux-db-guard/6bd97d3bf0dee314/out/audit_serde_fixture-6bd97d3bf0dee314)",
+    "result": "test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s"
+  },
+  {
+    "target": "Running tests/golden_decision_corpus.rs (target/debug/build/varux-db-guard/cc29752de0918388/out/golden_decision_corpus-cc29752de0918388)",
+    "result": "test result: FAILED. 2 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s"
+  },
+  {
+    "target": "Running tests/pg_dml_write_cte.rs (target/debug/build/varux-db-guard/96b42aa7cbedab96/out/pg_dml_write_cte-96b42aa7cbedab96)",
+    "result": "test result: FAILED. 1 passed; 16 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s"
+  },
+  {
+    "target": "Running tests/pg_effects_shadow.rs (target/debug/build/varux-db-guard/7e1ecb81abaf0f87/out/pg_effects_shadow-7e1ecb81abaf0f87)",
+    "result": "test result: FAILED. 0 passed; 1 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.09s"
+  },
+  {
+    "target": "Running tests/pg_function_gate.rs (target/debug/build/varux-db-guard/723e90d956c9d8f9/out/pg_function_gate-723e90d956c9d8f9)",
+    "result": "test result: FAILED. 2 passed; 4 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s"
+  },
+  {
+    "target": "Running tests/policy_registry.rs (target/debug/build/varux-db-guard/f4b91aa6f66e6fb5/out/policy_registry-f4b91aa6f66e6fb5)",
+    "result": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s"
+  }
+]

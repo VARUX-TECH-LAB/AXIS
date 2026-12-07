@@ -1,0 +1,53 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.25s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/pg_ir_cutover_catalog.rs (target/debug/build/varux-db-guard/ab4f26df223f2105/out/pg_ir_cutover_catalog-ab4f26df223f2105)
+
+running 1 test
+SQL=INSERT INTO public.always_target VALUES (1)
+RESULT=Resolution {
+    effects: EffectSet {
+        effects: {
+            EffectPair {
+                target: Target {
+                    kind: Table,
+                    db: Some(
+                        "axis_shadow",
+                    ),
+                    schema: Some(
+                        "public",
+                    ),
+                    name: Some(
+                        "always_target",
+                    ),
+                },
+                effect: Write,
+            },
+        },
+        unknown: {},
+        source: Catalog,
+    },
+    evidence: [],
+    cleared: {
+        "dependency_closure_not_queried": 1,
+        "trigger_dependency": 1,
+        "view_resolution_required": 1,
+    },
+    added: {},
+    catalog_failed: false,
+}
+
+thread 'a1_always_trigger_is_not_cleared' (27249) panicked at tests/pg_ir_cutover_catalog.rs:16:5:
+TriggerDependency must survive catalog refinement
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test a1_always_trigger_is_not_cleared ... FAILED
+
+failures:
+
+failures:
+    a1_always_trigger_is_not_cleared
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test pg_ir_cutover_catalog`

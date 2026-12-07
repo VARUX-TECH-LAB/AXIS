@@ -1,0 +1,13 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--workspace",
+    "--locked"
+  ],
+  "exit_code": 101,
+  "elapsed_seconds": 53.12,
+  "passed": 306,
+  "failed": 1,
+  "ignored": 72
+}

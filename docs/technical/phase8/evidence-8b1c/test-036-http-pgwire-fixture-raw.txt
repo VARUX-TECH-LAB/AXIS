@@ -1,0 +1,567 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.69s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/varux-db-guard/0c80c610a8cbc813/out/varux_db_guard-0c80c610a8cbc813)
+
+running 469 tests
+test audit::checkpoint::tests::file_replica_append_and_load_detects_truncated_records ... ok
+test audit::evidence_bundle::tests::event_hashes_hash_detects_event_hash_mutation ... ok
+test audit::evidence_bundle::tests::invalid_signing_config_fails_without_key_material ... ok
+test audit::evidence_bundle::tests::payload_hash_detects_mutation ... ok
+test audit::checkpoint::tests::checkpoint_signature_round_trips ... ok
+test audit::evidence_bundle::tests::unsigned_bundle_has_v1_schema_and_deterministic_hashes ... ok
+test approval::store::tests::corrupt_approval_sqlite_fails_fast ... ok
+UTILITY_PRIVACY_CASE=prepare RESULT=fail_closed
+test audit::evidence_package::tests::audit_chain_valid_chain_passes_and_broken_previous_hash_fails ... ok
+UTILITY_PRIVACY_CASE=execute RESULT=fail_closed
+test approval::store::tests::approval_record_preserves_explain_fields ... ok
+PARAMETERIZED_PRIVACY_CASE=insert_values NORMALIZED=insert into t(a) values ($1)
+test approval::store::tests::pre_migration_pending_without_raw_sql_is_expired_on_open ... ok
+test audit::evidence_bundle::tests::signed_bundle_verifies_and_detects_tampering ... ok
+test audit::evidence_package::tests::keygen_writes_json_key_files_and_refuses_overwrite_without_force ... ok
+test audit::evidence_package::tests::manifest_artifact_hash_detects_modified_artifact ... ok
+test audit::evidence_package::tests::manifest_canonicalization_is_stable ... ok
+test approval::store::tests::retry_with_different_actor_is_blocked_without_reservation ... ok
+test approval::store::tests::expired_approval_cannot_be_reserved ... ok
+UTILITY_PRIVACY_CASE=create_table_as RESULT=fail_closed
+test audit::evidence_package::tests::failed_export_does_not_leave_final_signed_package ... ok
+test audit::evidence_package::tests::invalid_private_key_json_fails_signing_configuration ... ok
+test approval::store::tests::full_sql_migration_warns_and_writes_one_counted_audit_event ... ok
+PARAMETERIZED_PRIVACY_CASE=where_cast NORMALIZED=select * from t where x=$1::text
+test approval::store::tests::fail_closed_fingerprint_collision_cannot_execute_different_exact_sql ... ok
+test approval::store::tests::full_sql_migration_does_not_expire_records_when_audit_commit_fails ... ok
+test audit::evidence_package::tests::missing_signing_key_fails_unless_unsigned_allowed ... ok
+WARNING: AXIS_EVIDENCE_EXPORT_RAW_SQL=true; raw SQL evidence may be included in the package.
+test audit::evidence_package::tests::missing_policy_sha256_on_decision_event_fails_chain_report ... ok
+UTILITY_PRIVACY_CASE=create_view RESULT=fail_closed
+test approval::store::tests::executed_approval_cannot_be_reserved_again ... ok
+test audit::evidence_summary_pdf::tests::verdict_does_not_fully_verify_unsigned_packages ... ok
+test approval::store::tests::approval_resolution_is_immutable ... ok
+PARAMETERIZED_PRIVACY_CASE=interval NORMALIZED=select interval $1
+test audit::evidence_summary_pdf::tests::render_pdf_contains_plain_summary_fields ... ok
+test audit::http::tests::audit_verify_endpoint_returns_server_error_for_unreadable_log ... ok
+test audit::http::tests::audit_verify_endpoint_returns_ok_for_verification_failure ... ok
+test audit::evidence_package::tests::redaction_preserves_fingerprint_and_requires_raw_flag_for_raw_preimage ... ok
+test audit::evidence_package::tests::manifest_signature_verifies_and_detects_tampering ... ok
+test audit::index::tests::corrupt_wal_prevents_index_rebuild ... ok
+test approval::store::tests::approved_retry_reservation_is_single_use ... ok
+UTILITY_PRIVACY_CASE=create_materialized_view RESULT=fail_closed
+PARAMETERIZED_PRIVACY_CASE=array NORMALIZED=select array[$1]
+test audit::evidence_package::tests::approval_double_execute_rejected_expired_and_policy_mismatch_fail ... ok
+UTILITY_PRIVACY_CASE=create_policy RESULT=fail_closed
+PARAMETERIZED_PRIVACY_CASE=function_argument NORMALIZED=select f($1)
+UTILITY_PRIVACY_CASE=create_table_check RESULT=fail_closed
+test audit::evidence_package::tests::executed_approval_with_valid_lifecycle_passes ... ok
+PARAMETERIZED_PRIVACY_CASE=set NORMALIZED=set application_name = $1
+test audit::evidence_package::tests::raw_sql_export_adds_summary_warning_without_printing_raw_sql ... ok
+UTILITY_PRIVACY_CASE=create_table_default RESULT=fail_closed
+test audit::evidence_package::tests::summary_pdf_generation_failure_does_not_leave_final_signed_package ... ok
+test audit::index::tests::corrupt_index_is_detected_by_checksum ... ok
+PARAMETERIZED_PRIVACY_CASE=merge NORMALIZED=merge into t using s on t.id=s.id when matched then update set a=$1
+test audit::http::tests::audit_verify_endpoint_returns_ok_for_valid_log ... ok
+test audit::evidence_package::tests::unsigned_export_includes_summary_pdf_with_manifest_hash_and_expected_content ... ok
+PARAMETERIZED_PRIVACY_CASE=update NORMALIZED=update t set a=$1 where id=$2
+UTILITY_PRIVACY_CASE=alter_table_default RESULT=fail_closed
+PARAMETERIZED_PRIVACY_CASE=alter_role_password NORMALIZED=alter role alice password $1
+test audit::index::tests::index_checksum_excludes_its_own_checksum_field ... ok
+test audit::logger::tests::corrupt_wal_fails_fast_on_startup ... ok
+test approval::store::tests::parallel_reservation_allows_exactly_one_executor ... ok
+UTILITY_PRIVACY_CASE=create_partial_index RESULT=fail_closed
+PARAMETERIZED_PRIVACY_CASE=create_role_password NORMALIZED=create role bob password $1
+test audit::index::tests::index_file_does_not_store_raw_sql ... ok
+test audit::logger::tests::duplicate_epoch_records_fail_startup_safely ... ok
+test audit::logger::tests::missing_audit_signing_key_path_fails_startup ... ok
+test audit::logger::tests::new_signing_epoch_must_sync_before_signer_is_usable ... ok
+UTILITY_PRIVACY_CASE=create_trigger_when RESULT=fail_closed
+PARAMETERIZED_PRIVACY_CASE=create_function_body NORMALIZED=create function f() returns text language sql as $1
+test audit::logger::tests::projection_failure_does_not_replace_wal_success ... ok
+test audit::mysql_transport::tests::mysql_template_sql_block_is_unchanged_by_adapter_masker ... ok
+test audit::reader::tests::audit_cursor_round_trips ... ok
+UTILITY_PRIVACY_CASE=comment RESULT=fail_closed
+test audit::logger::tests::restart_continues_hash_chain_from_last_event ... ok
+PARAMETERIZED_PRIVACY_CASE=create_subscription NORMALIZED=create subscription sub connection $1 publication pub with (connect = false)
+test audit::index::tests::validation_rejects_self_consistent_wrong_index_metadata ... ok
+test audit::reader::tests::missing_audit_log_reads_as_empty ... ok
+UTILITY_PRIVACY_CASE=security_label RESULT=fail_closed
+PARAMETERIZED_PRIVACY_CASE=declare_cursor NORMALIZED=declare c cursor for select * from t where a=$1
+test audit::reader::tests::missing_audit_event_returns_none ... ok
+test audit::index::tests::detail_lookup_uses_index_but_returns_wal_body ... ok
+UTILITY_PRIVACY_CASE=copy_program RESULT=fail_closed
+PARAMETERIZED_PRIVACY_CASE=explain_select NORMALIZED=explain select * from t where a=$1
+test approval::store::tests::parameterized_statement_corpus_keeps_using_placeholders_in_all_evidence_sinks ... ok
+test audit::reader::tests::finds_audit_event_by_event_hash ... ok
+test audit::evidence_package::tests::signed_export_zip_contains_verifiable_manifest_and_artifacts ... ok
+UTILITY_PRIVACY_CASE=copy_file RESULT=fail_closed
+test audit::reader::tests::reports_malformed_json_lines_without_dropping_valid_events ... ok
+UTILITY_PRIVACY_CASE=alter_database_set RESULT=fail_closed
+test audit::reader::tests::strict_event_page_returns_parse_error_on_malformed_line ... ok
+test audit::index::tests::missing_index_is_rebuilt_from_wal ... ok
+test audit::index::tests::malformed_wal_is_not_hidden_by_existing_index ... ok
+test audit::reader::tests::supports_legacy_object_fields ... ok
+UTILITY_PRIVACY_CASE=alter_role_set RESULT=fail_closed
+test audit::index::tests::stale_index_is_detected_when_wal_changes ... ok
+test audit::index::tests::index_wal_mismatch_rebuilds_and_returns_wal_data ... ok
+test audit::index::tests::export_candidates_are_loaded_from_wal_not_index_body ... ok
+test audit::logger::tests::key_rotation_appends_epochs_and_restart_verifies_historical_events ... ok
+test audit::reader::tests::strict_export_returns_matching_events ... ok
+test audit::index::tests::index_builds_from_valid_wal ... ok
+test audit::verifier::tests::corrupt_json_line_fails ... ok
+test audit::verifier::tests::empty_audit_file_verifies ... ok
+UTILITY_PRIVACY_CASE=create_server_option RESULT=fail_closed
+test audit::verifier::tests::evidence_verify_treats_missing_file_as_empty_valid_chain ... ok
+test audit::index::tests::corrupt_index_does_not_corrupt_wal ... ok
+test approval::store::tests::utility_literal_privacy_corpus_is_fail_closed_in_all_three_evidence_sinks ... ok
+test audit::reader::tests::reads_recent_events_newest_first ... ok
+test audit::verifier::tests::first_event_must_use_null_genesis_previous_hash ... ok
+test audit::verifier::tests::evidence_verify_returns_v04_shape_for_valid_chain ... ok
+test audit::verifier::tests::evidence_verify_returns_invalid_for_broken_chain ... ok
+test audit::reader::tests::strict_event_detail_finds_by_event_id_and_hash ... ok
+test audit::reader::tests::strict_event_page_filters_and_limits_newest_first ... ok
+test audit::trace::tests::trace_by_event_hash_returns_source_event_trace_without_raw_sql ... ok
+test audit::verifier::tests::unknown_key_id_fails_verification ... ok
+test config::tests::audit_checkpoint_config_validates_intervals_and_url ... ok
+test config::tests::auth_config_defaults_to_disabled ... ok
+test config::tests::auth_config_requires_secret_for_hs256_mode ... ok
+test config::tests::pg_hba_config_validates_cidr_and_interval ... ok
+test config::tests::pgwire_config_parses_batch_size_bound ... ok
+test config::tests::local_profile_allows_labeled_demo_secrets ... ok
+test config::tests::pgwire_upstream_tls_disable_is_local_lab_only ... ok
+test config::tests::pgwire_upstream_tls_mode_is_fail_closed ... ok
+test config::tests::production_jwt_hs256_accepts_strong_secret ... ok
+test config::tests::production_jwt_hs256_rejects_weak_secret ... ok
+test config::tests::production_profile_cannot_disable_client_certificate_enforcement ... ok
+test config::tests::production_profile_requires_strong_operator_token ... ok
+test config::tests::production_rejects_enterprise_local_operator_token ... ok
+test config::tests::production_rejects_weak_operator_identity_secret ... ok
+test config::tests::runtime_config_accepts_valid_timeout_pool_and_size_overrides ... ok
+test config::tests::runtime_config_defaults_are_valid ... ok
+test config::tests::runtime_config_rejects_invalid_timeout_values ... ok
+test audit::reader::tests::summary_includes_counts_and_last_hash ... ok
+test config::tests::runtime_config_rejects_invalid_rate_limit_settings ... ok
+test config::tests::runtime_config_rejects_pool_and_size_overrides_outside_bounds ... ok
+test db::postgres::tests::production_dbpool_accepts_only_required_ssl_with_mtls_material ... ok
+test config::tests::runtime_config_rejects_request_timeout_not_greater_than_db_timeout ... ok
+test config::tests::tls_config_rejects_unpaired_upstream_cert_and_key ... ok
+test db::postgres::tests::production_dbpool_requires_explicit_ca_and_client_identity ... ok
+test db::postgres::tests::production_dbpool_rejects_non_required_ssl_modes ... ok
+test errors::tests::all_codes_have_required_metadata ... ok
+test errors::tests::details_redact_sensitive_fields ... ok
+test errors::tests::required_status_mappings_are_stable ... ok
+test errors::tests::redacts_sensitive_material_in_allowed_detail_values ... ok
+test errors::tests::axis_error_body_builder_uses_central_metadata_and_redacts_details ... ok
+test gate::ast_normalizer::tests::normalizer_rejects_bidi_controls_without_sql_leak ... ok
+test gate::ast_normalizer::tests::strict_utf8_rejects_invalid_overlong_and_truncated_bytes ... ok
+test gate::ast_normalizer::tests::normalizer_nfc_normalizes_before_parse ... ok
+test gate::ast_normalizer::tests::normalizer_rejects_mixed_script_identifier_confusable ... ok
+test gate::classifier::tests::copy_to_stdout_fails_closed_unsupported_shape ... ok
+test gate::classifier::tests::call_is_unsupported_and_fails_closed ... ok
+test gate::classifier::tests::copy_from_fails_closed_unsupported_shape ... ok
+test gate::classifier::tests::create_table_as_fails_closed_unsupported_shape ... ok
+test gate::classifier::tests::cte_write_is_classified_as_write_dml_not_read ... ok
+test gate::classifier::tests::cte_read_with_no_write_is_read ... ok
+test gate::classifier::tests::deallocate_is_classified_as_read_session_control ... ok
+test gate::classifier::tests::cte_write_signal_preserved_as_metadata ... ok
+test gate::classifier::tests::cte_write_operation_is_write_path ... ok
+test gate::classifier::tests::do_block_is_unsupported_and_fails_closed ... ok
+test audit::trace::tests::trace_returns_verification_error_for_tampered_wal ... ok
+test gate::classifier::tests::merge_is_unsupported_and_fails_closed ... ok
+test gate::classifier::tests::multi_statement_sql_is_rejected ... ok
+test gate::classifier::tests::insert_scope_is_derived_from_column_list ... ok
+test gate::classifier::tests::insert_scope_recognizes_orm_camelcase_columns ... ok
+test gate::classifier::tests::plain_select_is_read ... ok
+test gate::classifier::tests::multiple_write_cte_is_write_dml ... ok
+test gate::classifier::tests::nested_write_cte_is_write_dml ... ok
+CORPUS_CASE=malformed NORMALIZATION_FAILED=true NORMALIZED=<unparseable> REDACTED=<unparseable>
+test gate::classifier::tests::refresh_materialized_view_fails_closed_unsupported_shape ... ok
+CORPUS_CASE=line_comment NORMALIZATION_FAILED=false NORMALIZED=select $1 REDACTED=select $1
+CORPUS_CASE=block_comment NORMALIZATION_FAILED=false NORMALIZED=select $1 REDACTED=select $1
+test gate::classifier::tests::select_count_is_read ... ok
+CORPUS_CASE=dollar_quote NORMALIZATION_FAILED=false NORMALIZED=select $1, $2 REDACTED=select $1, $2
+test audit::verifier::tests::missing_event_hash_fails ... ok
+test gate::classifier::tests::read_shapes_with_locking_or_write_semantics_are_classified_correctly ... ok
+test audit::verifier::tests::missing_previous_hash_fails ... ok
+test gate::classifier::tests::select_for_update_stays_read_with_signal ... ok
+test gate::classifier::tests::scoped_update_requires_tenant_id_and_id ... ok
+CORPUS_CASE=escaped_nested_quote NORMALIZATION_FAILED=false NORMALIZED=select $1, $2 REDACTED=select $1, $2
+CORPUS_CASE=unicode_escape NORMALIZATION_FAILED=false NORMALIZED=select $1 REDACTED=select $1
+CORPUS_CASE=very_long NORMALIZATION_FAILED=true NORMALIZED=<unparseable> REDACTED=<unparseable>
+test gate::classifier::tests::select_into_is_classified_as_write_ddl_not_read ... ok
+CORPUS_CASE=copy_stdin NORMALIZATION_FAILED=true NORMALIZED=<unparseable> REDACTED=<unparseable>
+test gate::classifier::tests::select_into_operation_is_write_path ... ok
+test gate::classifier::tests::select_union_is_unsupported_and_fails_closed ... ok
+CORPUS_CASE=multiple_statements NORMALIZATION_FAILED=true NORMALIZED=<unparseable> REDACTED=<unparseable>
+test gate::classifier::tests::select_with_join_is_read ... ok
+test gate::classifier::tests::select_into_signal_preserved_as_metadata ... ok
+test gate::classifier::tests::privacy_normalization_corpus_never_returns_literals ... ok
+test gate::classifier::tests::test_classifier_allows_exact_commit ... ok
+test gate::classifier::tests::select_with_subquery_is_read ... ok
+test gate::classifier::tests::test_classifier_allows_exact_begin ... ok
+test gate::classifier::tests::test_classifier_allows_exact_deallocate_all ... ok
+test gate::classifier::tests::test_classifier_allows_exact_rollback ... ok
+test gate::classifier::tests::test_classifier_does_not_use_prefix_matching_for_session_control ... ok
+test gate::classifier::tests::test_classifier_rejects_begin_select_multistatement_passthrough ... ok
+test gate::classifier::tests::test_classifier_rejects_deallocate_all_drop_multistatement_passthrough ... ok
+test gate::classifier::tests::test_classifier_rejects_begin_with_comment_suffix ... ok
+test gate::classifier::tests::test_classifier_rejects_commit_delete_multistatement_passthrough ... ok
+test gate::classifier::tests::test_execute_wrapper_is_not_classified_as_safe_by_itself ... ok
+test gate::classifier::tests::test_classifier_rejects_begin_with_extra_tokens ... ok
+test audit::verifier::tests::broken_hash_chain_fails_previous_hash_check ... ok
+test gate::classifier::tests::test_reset_all_is_always_allowed ... ok
+test gate::classifier::tests::test_multistatement_set_application_name_then_set_role_denies_second_statement ... ok
+test gate::classifier::tests::test_multistatement_set_role_then_set_application_name_denies_both ... ok
+test gate::classifier::tests::test_function_call_signal_marks_opaque_bodies ... ok
+test gate::classifier::tests::test_savepoint_commands_are_not_prefix_passthrough ... ok
+test gate::classifier::tests::test_reset_whitelisted_param_is_allowed ... ok
+test gate::classifier::tests::test_savepoint_multistatement_does_not_bypass_policy ... ok
+test gate::classifier::tests::test_set_application_name_is_allowed ... ok
+test audit::trace::tests::trace_by_approval_id_returns_resolved_approval_state ... ok
+test gate::classifier::tests::test_set_client_encoding_is_allowed ... ok
+test gate::classifier::tests::test_set_case_insensitive_guc_name_matching ... ok
+test gate::classifier::tests::test_select_set_config_whitelisted_guc_is_read_with_signals ... ok
+test gate::classifier::tests::test_set_config_does_not_downgrade_write_classification ... ok
+test gate::classifier::tests::test_select_set_config_search_path_is_denied ... ok
+test gate::classifier::tests::test_set_does_not_use_prefix_matching_for_guc_names ... ok
+test gate::classifier::tests::test_set_role_is_denied ... ok
+test gate::classifier::tests::test_set_row_security_off_is_denied ... ok
+test gate::classifier::tests::test_set_local_scoped_uses_same_whitelist_as_set_session ... ok
+test gate::classifier::tests::test_select_set_config_dynamic_guc_fails_closed ... ok
+test gate::classifier::tests::test_set_search_path_is_denied ... ok
+test gate::classifier::tests::test_set_statement_timeout_is_allowed ... ok
+test gate::classifier::tests::test_unparseable_sql_is_unknown_and_fails_closed_with_distinct_tag ... ok
+test gate::classifier::tests::test_set_unknown_guc_is_denied_fail_closed ... ok
+test gate::classifier::tests::test_set_session_authorization_is_denied ... ok
+test gate::classifier::tests::test_select_set_config_disallowed_gucs_are_denied ... ok
+test gate::classifier::tests::test_show_any_param_is_allowed_readonly ... ok
+OLD_NORMALIZED=comment on table t is 's3cret'
+OLD_FINGERPRINT=aef402e9ae7eebd32ced137de96215edbc21bd318d508a78e99a2600a558bdf1
+NEW_NORMALIZED=<unparseable>
+NEW_FINGERPRINT=a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8
+COMPATIBILITY=utility_fingerprints_changed
+test audit::verifier::tests::modified_event_body_fails_hash_check ... ok
+test gate::classifier::tests::utility_fingerprint_compatibility_change_is_explicit ... ok
+test gate::classifier::tests::update_scope_recognizes_orm_camelcase_tenant_column ... ok
+test gate::classifier::tests::test_set_config_in_from_where_or_cte_is_denied ... ok
+test gate::classifier::tests::transaction_control_is_classified_as_read_control_traffic ... ok
+test audit::verifier::tests::sequence_number_mismatch_fails_before_signature_check ... ok
+test audit::verifier::tests::signed_audit_events_include_sequence_key_and_signature ... ok
+test audit::trace::tests::trace_by_request_id_returns_related_timeline ... ok
+test gate::listener::tests::audit_endpoint_returns_empty_array_when_log_is_missing ... ok
+test gate::enforcer::tests::confirmed_execution_result_evidence_failure_is_explicit ... ok
+test gate::enforcer::tests::ambiguous_db_result_records_execution_unknown ... ok
+test gate::enforcer::tests::allow_protected_write_executes_after_wal_decision_commit ... ok
+test gate::enforcer::tests::wal_commit_failure_blocks_protected_write_before_db_call ... ok
+test audit::verifier::tests::malformed_signature_fails_verification_without_rehashing_event ... ok
+test gate::listener::tests::audit_endpoint_returns_parsed_events_and_malformed_count ... ok
+test audit::verifier::tests::valid_audit_chain_verifies ... ok
+test gate::listener::tests::audit_events_endpoint_rejects_malformed_query_params ... ok
+LIST_RESPONSE_JSON=[{"action_block_reason":null,"actionable":true,"actor":"alice","actor_type":"human","app":"unit-test","approval":{"approver_group":"dba_oncall","quorum":1,"timeout_sec":900},"approval_id":"22261ba5-75e4-4a65-9540-c26c29c96e5e","classification":{"actor_type":"human","env":"prod","operation":"UPDATE","query_type":"WRITE","risk_signals":["bulk_operation","missing_scope_for_write","missing_tenant_id","prod_write","scope_has_id"],"scope":"batch","target":{"db":"prod_main","schema":"public","table":"accounts"}},"created_at":"2026-12-07T12:17:57.916529888+00:00","env":"prod","executed_at":null,"execution_audit_event_id":null,"execution_started_at":null,"execution_status":null,"expires_at":"2026-12-07T12:32:57.916535686+00:00","full_sql_available":true,"host":"localhost","matched_rule":"unit.approval_required_write","normalization_failed":false,"policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"test-policy-v1","raw_sql_redacted":"update accounts set name = $1 where id = $2","reason":"write_requires_approval","reason_code":"write_requires_approval","request_id":"51cdb4c8-2794-417d-97cc-4adc78a7c3bf","requested_at":"2026-12-07T12:17:57.916529888+00:00","resolution_reason":null,"resolved_at":null,"resolved_by":null,"reveal_audit_event_id":null,"revealed_at":null,"revealed_by":null,"risk_level":"HIGH","role":"dba","session_id":null,"sql_fingerprint":"4b10a616a6e0b90abb1981d64f24ce16f7e0d39538d39223fd63b29d4181295a","sql_normalized":"update accounts set name = $1 where id = $2","status":"PENDING","target":{"db":"prod_main","schema":"public","table":"accounts"},"tenant":"tenant-a"},{"action_block_reason":null,"actionable":true,"actor":"alice","actor_type":"human","app":"unit-test","approval":{"approver_group":"dba_oncall","quorum":1,"timeout_sec":900},"approval_id":"f1400927-ef12-4aaa-8725-6ce86f8f5aab","classification":{"actor_type":"human","env":"prod","operation":"UPDATE","query_type":"WRITE","risk_signals":["bulk_operation","missing_scope_for_write","missing_tenant_id","prod_write","scope_has_id"],"scope":"batch","target":{"db":"prod_main","schema":"public","table":"accounts"}},"created_at":"2026-12-07T12:17:57.911963200+00:00","env":"prod","executed_at":null,"execution_audit_event_id":null,"execution_started_at":null,"execution_status":null,"expires_at":"2026-12-07T12:32:57.911969375+00:00","full_sql_available":true,"host":"localhost","matched_rule":"unit.approval_required_write","normalization_failed":false,"policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"test-policy-v1","raw_sql_redacted":"update accounts set name = $1 where id = $2","reason":"write_requires_approval","reason_code":"write_requires_approval","request_id":"21960c56-df88-4385-aed4-0587cb2ae725","requested_at":"2026-12-07T12:17:57.911963200+00:00","resolution_reason":null,"resolved_at":null,"resolved_by":null,"reveal_audit_event_id":null,"revealed_at":null,"revealed_by":null,"risk_level":"HIGH","role":"dba","session_id":null,"sql_fingerprint":"4b10a616a6e0b90abb1981d64f24ce16f7e0d39538d39223fd63b29d4181295a","sql_normalized":"update accounts set name = $1 where id = $2","status":"PENDING","target":{"db":"prod_main","schema":"public","table":"accounts"},"tenant":"tenant-a"}]
+UNAUTHORIZED_REVEAL_HTTP_STATUS=401 Unauthorized
+UNAUTHORIZED_REVEAL_JSON={"error":{"category":"auth","code":"operator_auth_required","message":"Operator authorization is required.","operator_action":"Provide operator authorization through the configured server-side path. Do not expose tokens in browser logs.","request_id":"48f71ba2-f71b-4566-8552-a7815d9c508a","safe_to_retry":true,"severity":"error"}}
+test gate::listener::tests::audit_events_endpoint_rejects_malformed_audit_input ... ok
+test audit::index::tests::query_uses_index_for_filters_and_pagination ... ok
+test gate::listener::tests::audit_trace_endpoint_rejects_bad_lookup_parameters ... ok
+test gate::listener::tests::audit_event_endpoint_returns_event_by_hash_and_404_when_missing ... ok
+test gate::listener::tests::audit_export_can_require_operator_auth_when_configured ... ok
+test gate::listener::tests::audit_trace_endpoint_is_read_only ... ok
+test gate::listener::tests::audit_events_endpoint_returns_limited_filtered_events ... ok
+test gate::listener::tests::approved_write_commits_wal_evidence_before_execution ... ok
+AUTHORIZED_REVEAL_JSON={"approval_id":"f1400927-ef12-4aaa-8725-6ce86f8f5aab","audit_event_id":"df7e7070-2938-441a-97ff-f9f46df5aa3a","revealed_at":"2026-12-07T12:17:57.939491847+00:00","revealed_by":"alice.operator","sql":"UPDATE accounts SET name = 'top-secret' WHERE id = 42"}
+test audit::verifier::tests::whitespace_lines_are_ignored_and_physical_failure_line_is_preserved ... ok
+test gate::listener::tests::audit_export_endpoint_fails_safely_for_invalid_signing_config ... ok
+test gate::listener::tests::approval_reject_succeeds_without_reveal_and_audit_has_no_reveal_event ... ok
+DENIED_REVEAL_REASONS=[{"actor":"unverified-operator","actor_type":"human","app":"approval-api","approval_id":"f1400927-ef12-4aaa-8725-6ce86f8f5aab","build_commit":"8d1e7fe7a13306bc141f310199ff36d25ba1bce3","decision":"BLOCK","env":"prod","event_hash":"4410e92816515719beb997a35857322250a4f10080aee2b06f35906f87596273","event_id":"3cbf8322-a63a-482b-af00-ed1f115044fb","event_type":"approval_sql_reveal_denied","explanation":"Exact SQL reveal was denied because operator identity proof validation failed.","host":"localhost","key_id":"ebfcf8dc-d648-40c2-96ae-17d69e930b74","matched_rule":"approval.full_sql.identity_proof_required","occurred_at":"2026-12-07T12:17:57.926884187+00:00","payload":{"access_type":"full_sql","approval_id":"f1400927-ef12-4aaa-8725-6ce86f8f5aab","denial_reason":"identity_proof_missing"},"policy_decision":"REQUIRE_APPROVAL","policy_version":null,"previous_hash":null,"reason":"approval_sql_reveal_denied","reason_code":"approval_sql_reveal_denied","recorded_at":"2026-12-07T12:17:57.926922188+00:00","request_id":"7ebbf301-1859-44c0-99a6-18bac1f91360","risk_signals":["bulk_operation","missing_scope_for_write","missing_tenant_id","prod_write","scope_has_id"],"role":"operator","scope":"Batch","sequence_number":0,"signature":"yUIESupMyA2m6opQ1eXrUMPBV4i7tGoSKqnCwIQ8SZedSYjxXsaMLfsDPx1YYHp4KHWXReQlJfzv7R56z5C/AQ==","sql":{"classifier":"Write","fingerprint":"4b10a616a6e0b90abb1981d64f24ce16f7e0d39538d39223fd63b29d4181295a","normalized":"update accounts set name = $1 where id = $2","operation":"Update","params":null,"raw":"update accounts set name = $1 where id = $2"},"sql_fingerprint":"4b10a616a6e0b90abb1981d64f24ce16f7e0d39538d39223fd63b29d4181295a","target":{"db":"prod_main","schema":"public","table":"accounts"},"tenant":"tenant-a","timestamp":"2026-12-07T12:17:57.926884187+00:00"},{"actor":"unverified-operator","actor_type":"human","app":"approval-api","approval_id":"f1400927-ef12-4aaa-8725-6ce86f8f5aab","build_commit":"8d1e7fe7a13306bc141f310199ff36d25ba1bce3","decision":"BLOCK","env":"prod","event_hash":"3e876daf48484c5dbf99db4f820e877cf1e16bcfc44a3b88da2ef3f212b57210","event_id":"e391efb1-321a-4b32-a6f1-160f681a0d7b","event_type":"approval_sql_reveal_denied","explanation":"Exact SQL reveal was denied because operator identity proof validation failed.","host":"localhost","key_id":"ebfcf8dc-d648-40c2-96ae-17d69e930b74","matched_rule":"approval.full_sql.identity_proof_required","occurred_at":"2026-12-07T12:17:57.929268045+00:00","payload":{"access_type":"full_sql","approval_id":"f1400927-ef12-4aaa-8725-6ce86f8f5aab","denial_reason":"identity_proof_signature_invalid"},"policy_decision":"REQUIRE_APPROVAL","policy_version":null,"previous_hash":"4410e92816515719beb997a35857322250a4f10080aee2b06f35906f87596273","reason":"approval_sql_reveal_denied","reason_code":"approval_sql_reveal_denied","recorded_at":"2026-12-07T12:17:57.929559878+00:00","request_id":"e0bc2661-c075-4d47-b544-28a7618fd747","risk_signals":["bulk_operation","missing_scope_for_write","missing_tenant_id","prod_write","scope_has_id"],"role":"operator","scope":"Batch","sequence_number":1,"signature":"t/QmOS1tNFtTI8AY74B5Gxws1natYCqaW3868dyOlEgJX0uOTRqMvqvzp6tfkcnHc0qoGtS4fWHAHl+zkqAJCw==","sql":{"classifier":"Write","fingerprint":"4b10a616a6e0b90abb1981d64f24ce16f7e0d39538d39223fd63b29d4181295a","normalized":"update accounts set name = $1 where id = $2","operation":"Update","params":null,"raw":"update accounts set name = $1 where id = $2"},"sql_fingerprint":"4b10a616a6e0b90abb1981d64f24ce16f7e0d39538d39223fd63b29d4181295a","target":{"db":"prod_main","schema":"public","table":"accounts"},"tenant":"tenant-a","timestamp":"2026-12-07T12:17:57.929268045+00:00"},{"actor":"unverified-operator","actor_type":"human","app":"approval-api","approval_id":"f1400927-ef12-4aaa-8725-6ce86f8f5aab","build_commit":"8d1e7fe7a13306bc141f310199ff36d25ba1bce3","decision":"BLOCK","env":"prod","event_hash":"a29876c36e4f18cc22cf0e0ed8ff3ef2daafbb57546456dda102189971945aa2","event_id":"bf56330b-addf-4adf-966d-c23bec767585","event_type":"approval_sql_reveal_denied","explanation":"Exact SQL reveal was denied because operator identity proof validation failed.","host":"localhost","key_id":"ebfcf8dc-d648-40c2-96ae-17d69e930b74","matched_rule":"approval.full_sql.identity_proof_required","occurred_at":"2026-12-07T12:17:57.931970354+00:00","payload":{"access_type":"full_sql","approval_id":"f1400927-ef12-4aaa-8725-6ce86f8f5aab","denial_reason":"identity_proof_expired"},"policy_decision":"REQUIRE_APPROVAL","policy_version":null,"previous_hash":"3e876daf48484c5dbf99db4f820e877cf1e16bcfc44a3b88da2ef3f212b57210","reason":"approval_sql_reveal_denied","reason_code":"approval_sql_reveal_denied","recorded_at":"2026-12-07T12:17:57.932274383+00:00","request_id":"e0f907d4-54e8-4eed-948a-5ac1f40ff9e4","risk_signals":["bulk_operation","missing_scope_for_write","missing_tenant_id","prod_write","scope_has_id"],"role":"operator","scope":"Batch","sequence_number":2,"signature":"6KV5+vz4OtCUNF4NqCyF89lNGTdw0jPgIzZx8NiJd1PNXPiyJUH+JY0cjiXW1XFLvlnzpRri0NCQMHYCe6ZzDQ==","sql":{"classifier":"Write","fingerprint":"4b10a616a6e0b90abb1981d64f24ce16f7e0d39538d39223fd63b29d4181295a","normalized":"update accounts set name = $1 where id = $2","operation":"Update","params":null,"raw":"update accounts set name = $1 where id = $2"},"sql_fingerprint":"4b10a616a6e0b90abb1981d64f24ce16f7e0d39538d39223fd63b29d4181295a","target":{"db":"prod_main","schema":"public","table":"accounts"},"tenant":"tenant-a","timestamp":"2026-12-07T12:17:57.931970354+00:00"},{"actor":"unverified-operator","actor_type":"human","app":"approval-api","approval_id":"22261ba5-75e4-4a65-9540-c26c29c96e5e","build_commit":"8d1e7fe7a13306bc141f310199ff36d25ba1bce3","decision":"BLOCK","env":"prod","event_hash":"852c0d1de69817266eed4cd80a3ec5c8bc2f885a45f991f7594e9da25e68f55b","event_id":"7c3eef61-ed8c-4b9e-9b80-26e8297b23b2","event_type":"approval_sql_reveal_denied","explanation":"Exact SQL reveal was denied because operator identity proof validation failed.","host":"localhost","key_id":"ebfcf8dc-d648-40c2-96ae-17d69e930b74","matched_rule":"approval.full_sql.identity_proof_required","occurred_at":"2026-12-07T12:17:57.934657356+00:00","payload":{"access_type":"full_sql","approval_id":"22261ba5-75e4-4a65-9540-c26c29c96e5e","denial_reason":"identity_proof_audience_mismatch"},"policy_decision":"REQUIRE_APPROVAL","policy_version":null,"previous_hash":"a29876c36e4f18cc22cf0e0ed8ff3ef2daafbb57546456dda102189971945aa2","reason":"approval_sql_reveal_denied","reason_code":"approval_sql_reveal_denied","recorded_at":"2026-12-07T12:17:57.934970819+00:00","request_id":"77042211-97a1-483f-b098-96dbd4b92220","risk_signals":["bulk_operation","missing_scope_for_write","missing_tenant_id","prod_write","scope_has_id"],"role":"operator","scope":"Batch","sequence_number":3,"signature":"tb1udsNwlgkhvq5OcxN3PiHEVabuiIO/UmP/k7vLvo2LiJPzw1c9J3uqzhMuM8Hm9neAbaGaghEq8QFwuqR6Cw==","sql":{"classifier":"Write","fingerprint":"4b10a616a6e0b90abb1981d64f24ce16f7e0d39538d39223fd63b29d4181295a","normalized":"update accounts set name = $1 where id = $2","operation":"Update","params":null,"raw":"update accounts set name = $1 where id = $2"},"sql_fingerprint":"4b10a616a6e0b90abb1981d64f24ce16f7e0d39538d39223fd63b29d4181295a","target":{"db":"prod_main","schema":"public","table":"accounts"},"tenant":"tenant-a","timestamp":"2026-12-07T12:17:57.934657356+00:00"},{"actor":"unverified-operator","actor_type":"human","app":"approval-api","approval_id":"f1400927-ef12-4aaa-8725-6ce86f8f5aab","build_commit":"8d1e7fe7a13306bc141f310199ff36d25ba1bce3","decision":"BLOCK","env":"prod","event_hash":"0efe1e31a6db8c6ffe9a7c4004d9f1ae7f461dcb2ef95a2b8e63ba457a0de1cd","event_id":"7932b5d3-c8fd-41b2-8af7-2a5bacf80abf","event_type":"approval_sql_reveal_denied","explanation":"Exact SQL reveal was denied because operator identity proof validation failed.","host":"localhost","key_id":"ebfcf8dc-d648-40c2-96ae-17d69e930b74","matched_rule":"approval.full_sql.identity_proof_required","occurred_at":"2026-12-07T12:17:57.941329934+00:00","payload":{"access_type":"full_sql","approval_id":"f1400927-ef12-4aaa-8725-6ce86f8f5aab","denial_reason":"identity_proof_replayed"},"policy_decision":"REQUIRE_APPROVAL","policy_version":null,"previous_hash":"5accbe96fb379ff86c117e3dace3b1d9846bc595739a4ec9789c9f21e5a4b92d","reason":"approval_sql_reveal_denied","reason_code":"approval_sql_reveal_denied","recorded_at":"2026-12-07T12:17:57.941634203+00:00","request_id":"c83e61c5-bce4-4373-a086-ce18a415fa3e","risk_signals":["bulk_operation","missing_scope_for_write","missing_tenant_id","prod_write","scope_has_id"],"role":"operator","scope":"Batch","sequence_number":5,"signature":"pCWfeoLSniaFFaYaza8hgXXXkSeEzDVs2IVF+cNJHxJg8/tZHoFdgNrjbluHKU7KFL53erOroHaB+hYsBzOsDw==","sql":{"classifier":"Write","fingerprint":"4b10a616a6e0b90abb1981d64f24ce16f7e0d39538d39223fd63b29d4181295a","normalized":"update accounts set name = $1 where id = $2","operation":"Update","params":null,"raw":"update accounts set name = $1 where id = $2"},"sql_fingerprint":"4b10a616a6e0b90abb1981d64f24ce16f7e0d39538d39223fd63b29d4181295a","target":{"db":"prod_main","schema":"public","table":"accounts"},"tenant":"tenant-a","timestamp":"2026-12-07T12:17:57.941329934+00:00"}]
+REVEAL_AUDIT_EVENT_JSON={"actor":"alice.operator","actor_type":"human","app":"approval-api","approval_id":"f1400927-ef12-4aaa-8725-6ce86f8f5aab","build_commit":"8d1e7fe7a13306bc141f310199ff36d25ba1bce3","decision":null,"env":"prod","event_hash":"5accbe96fb379ff86c117e3dace3b1d9846bc595739a4ec9789c9f21e5a4b92d","event_id":"df7e7070-2938-441a-97ff-f9f46df5aa3a","event_type":"approval_sql_revealed","explanation":"An authenticated operator viewed the exact SQL for an approval decision.","host":"localhost","key_id":"ebfcf8dc-d648-40c2-96ae-17d69e930b74","matched_rule":"approval.full_sql.authorized_reveal","occurred_at":"2026-12-07T12:17:57.937325661+00:00","payload":{"access_type":"full_sql","approval_id":"f1400927-ef12-4aaa-8725-6ce86f8f5aab","revealed_by":"alice.operator"},"policy_decision":"REQUIRE_APPROVAL","policy_version":null,"previous_hash":"852c0d1de69817266eed4cd80a3ec5c8bc2f885a45f991f7594e9da25e68f55b","reason":"approval_sql_revealed","reason_code":"approval_sql_revealed","recorded_at":"2026-12-07T12:17:57.937629703+00:00","request_id":"cc7db944-8334-4817-b2ba-3f7c8a46db36","risk_signals":["bulk_operation","missing_scope_for_write","missing_tenant_id","prod_write","scope_has_id"],"role":"operator","scope":"Batch","sequence_number":4,"signature":"ad7zufy2owyeFl6PjkG+gDKfuYkbsGfcLaGbyZkePq/PjFuDhBUdsBhgPFfImyU6pf6XQuaaVDzJCM6jv1lBCA==","sql":{"classifier":"Write","fingerprint":"4b10a616a6e0b90abb1981d64f24ce16f7e0d39538d39223fd63b29d4181295a","normalized":"update accounts set name = $1 where id = $2","operation":"Update","params":null,"raw":"update accounts set name = $1 where id = $2"},"sql_fingerprint":"4b10a616a6e0b90abb1981d64f24ce16f7e0d39538d39223fd63b29d4181295a","target":{"db":"prod_main","schema":"public","table":"accounts"},"tenant":"tenant-a","timestamp":"2026-12-07T12:17:57.937325661+00:00"}
+test gate::listener::tests::approval_list_is_redacted_and_authorized_reveal_is_audited ... ok
+test gate::listener::tests::health_response_reports_auth_and_signing_without_secrets ... ok
+test gate::listener::tests::auth_middleware_production_disabled_is_fail_closed ... ok
+test gate::listener::tests::mutating_policy_lifecycle_requires_configured_operator_token ... ok
+test gate::listener::tests::operator_auth_accepts_valid_token ... ok
+test gate::listener::tests::audit_verify_endpoint_returns_verified_tampered_and_unverifiable ... ok
+test gate::listener::tests::approved_write_result_evidence_failure_is_explicit ... ok
+test gate::listener::tests::evidence_verify_endpoint_reports_valid_and_broken_chains ... ok
+test gate::listener::tests::audit_trace_endpoint_reports_wal_integrity_errors ... ok
+test gate::listener::tests::operator_auth_rejects_invalid_token_and_does_not_echo_secret ... ok
+test gate::listener::tests::audit_trace_endpoint_returns_structured_not_found_errors ... ok
+test gate::listener::tests::audit_export_endpoint_returns_evidence_bundle ... ok
+test gate::listener::tests::policy_endpoints_return_loaded_policy ... ok
+test gate::listener::tests::prometheus_metrics_requires_operator_token_and_exposes_counters ... ok
+test gate::listener::tests::audit_event_detail_endpoint_returns_event_by_id_and_404_when_missing ... ok
+test gate::listener::tests::audit_trace_endpoint_returns_approval_trace ... ok
+test gate::listener::tests::query_auth_mode_rejects_missing_invalid_and_expired_tokens ... ok
+test gate::listener::tests::prepared_statement_without_session_returns_stable_code ... ok
+test gate::listener::tests::query_auth_mode_uses_verified_actor_when_body_spoofs_context ... ok
+test gate::listener::tests::query_api_and_audit_include_decision_explanation ... ok
+test gate::listener::tests::query_endpoint_rejects_invalid_json_with_structured_error ... ok
+test gate::listener::tests::query_api_returns_integrity_failure_after_confirmed_execution_if_result_evidence_fails ... ok
+test gate::listener::tests::query_auth_mode_valid_token_risky_write_still_follows_policy ... ok
+test gate::listener::tests::query_decision_appends_safe_runtime_log ... ok
+test gate::listener::tests::query_endpoint_rejects_oversized_body_with_structured_error ... ok
+test gate::listener::tests::runtime_logs_endpoint_returns_empty_array_and_honors_limit ... ok
+test gate::pg_catalog::tests::base_table_read_clears_catalog_unknowns_to_allow ... ok
+test gate::pg_catalog::tests::blocking_unknowns_are_never_removed ... ok
+test gate::listener::tests::audit_trace_endpoint_returns_event_hash_and_request_id_traces ... ok
+NEGATIVE_SIGNATURE_HTTP_RESPONSE={"broken_at":null,"chain_verified":true,"events_checked":3,"first_event_id":"463a32fb-2999-4007-b8c8-92f8dae35726","first_invalid_signature_sequence_number":1,"key_ids":["aa13302b-4499-4bf6-8bd7-ac1520496425"],"last_event_hash":"fab90045542713797cedc4368afd9a2cec830e64b499c1960ef667adcbc98cc4","last_event_id":"3157da71-09dc-4fa8-8ae3-22da560b531b","reason":null,"signature_error":"signature verification failed at line 2: signature_verification_failed","signature_error_code":"signature_verification_failed","signature_verification_performed":true,"signature_verified":false,"signatures_checked":2,"status":"verified","verification_depth_requested":"full","verification_scope":"chain_continuity_and_event_hash","verified_at":"2026-12-07T12:17:57.953185074+00:00"}
+test gate::pg_catalog::tests::cached_snapshot_never_touches_write_facts ... ok
+test gate::pg_catalog::tests::ddl_targets_keep_dependency_unknown ... ok
+test gate::listener::tests::query_auth_mode_accepts_valid_token_without_body_identity ... ok
+test gate::pg_catalog::tests::fk_cascade_closure_adds_transitive_write_pairs ... ok
+test gate::listener::tests::query_endpoint_rejects_oversized_sql_without_raw_sql_leak ... ok
+test gate::pg_catalog::tests::fk_closure_gap_keeps_dependency_unknown ... ok
+test gate::pg_catalog::tests::fk_closure_switch_off_breaks_cascade_pairs ... ok
+test gate::pg_catalog::tests::fk_restrict_adds_no_effect ... ok
+test gate::pg_catalog::tests::foreign_table_and_missing_relations_keep_unknown ... ok
+test gate::pg_catalog::tests::inheritance_children_added_to_write_closure ... ok
+test gate::pg_catalog::tests::rewrite_rule_on_write_target_adds_unknown ... ok
+test gate::pg_catalog::tests::rls_is_evidence_only ... ok
+test gate::pg_catalog::tests::read_only_statements_reuse_ttl_snapshot ... ok
+test gate::listener::tests::prepared_statement_blocks_embed_structured_error_metadata ... ok
+test gate::pg_catalog::tests::shadow_check_switch_can_be_disabled_for_negative_control ... ok
+test gate::pg_catalog::tests::security_definer_records_evidence_for_opaque_call ... ok
+test gate::pg_catalog::tests::scan_ignores_multi_statement_and_unparseable_sql ... ok
+test gate::pg_catalog::tests::shadowed_native_name_becomes_opaque_unknown ... ok
+test gate::pg_catalog::tests::unavailable_catalog_never_clears_and_adds_catalog_unavailable ... ok
+test gate::pg_catalog::tests::trigger_keeps_dependency_unknown_with_function_evidence ... ok
+test gate::pg_catalog::tests::scan_finds_unqualified_native_and_opaque_names ... ok
+test gate::pg_catalog::tests::view_and_matview_keep_resolution_unknown_and_retag_kind ... ok
+test gate::pg_catalog::tests::unconfigured_client_is_catalog_unavailable ... ok
+test gate::pg_catalog::tests::write_without_triggers_clears_trigger_unknown ... ok
+test gate::pg_catalog::tests::success_resets_consecutive_failures ... ok
+test gate::pg_effects::tests::explain_analyze_inner_effects_stay_visible ... ok
+test gate::pg_effects::tests::data_modifying_ctes_each_get_write_pairs ... ok
+test gate::listener::tests::rate_limit_allows_normal_query_and_blocks_abuse ... ok
+test gate::listener::tests::query_endpoint_returns_structured_pool_exhausted_error ... ok
+test gate::pg_effects::tests::function_classes_map_to_effects ... ok
+test gate::pg_effects::tests::ddl_shapes_emit_ddl_pairs ... ok
+test gate::pg_effects::tests::insert_select_source_is_read ... ok
+test gate::pg_effects::tests::red_effect_semantics_cover_every_red_function_name ... ok
+test gate::pg_effects::tests::insert_values_and_returning_positions_are_walked ... ok
+test gate::pg_effects::tests::scalar_select_is_expression_read ... ok
+test gate::pg_effects::tests::qualified_and_catalog_qualified_names_resolve ... ok
+test gate::listener::tests::runtime_stats_endpoint_returns_stable_json ... ok
+test gate::pg_effects::tests::recursive_cte_self_reference_is_not_a_base_relation ... ok
+test gate::pg_effects::tests::unparseable_input_fails_closed_without_leak ... ok
+test gate::pg_effects::tests::set_search_path_records_schema_pair ... ok
+test gate::pg_effects::tests::select_into_emits_ddl_on_new_table_and_read_on_source ... ok
+test gate::pg_effects::tests::transaction_and_prepare_map_to_session_state ... ok
+test gate::pg_effects::tests::set_config_maps_to_session_state ... ok
+test gate::listener::tests::query_endpoint_rejects_invalid_schema_with_structured_error ... ok
+test gate::pg_effects::tests::select_reads_every_relation_position ... ok
+test pgwire::cancel::tests::backend_and_cancel_packets_round_trip_exact_keys ... ok
+test gate::pg_effects::tests::update_from_and_delete_using_are_reads ... ok
+test pgwire::cancel::tests::backend_key_mapping_uses_distinct_proxy_key_and_resolves_real_target ... ok
+test pgwire::cancel::tests::source_rate_limit_rejects_excess_guesses ... ok
+test pgwire::cancel::tests::unregister_invalidates_mapping_and_reclaims_entry ... ok
+test gate::pg_effects::tests::write_cte_targets_base_table_not_alias ... ok
+test pgwire::extended::resolver::tests::invalid_integer_text_parameter_fails_closed ... ok
+test gate::pg_effects::tests::unsupported_shapes_fail_closed ... ok
+test pgwire::extended::resolver::tests::binary_bind_values_are_decoded_by_oid ... ok
+test pgwire::extended::resolver::tests::oid_less_bind_parameters_default_to_text_and_stay_typed ... ok
+test pgwire::extended::resolver::tests::oid_less_bind_mixed_cast_and_default_types ... ok
+test gate::listener::tests::auth_middleware_protects_all_endpoints_and_allows_health ... ok
+test pgwire::extended::resolver::tests::parameter_sets_do_not_reuse_resolved_fingerprint ... ok
+test pgwire::extended::resolver::tests::oid_less_bind_with_cast_context_infers_int8 ... ok
+test pgwire::extended::resolver::tests::unsupported_oid_fails_closed ... ok
+test pgwire::extended::resolver::tests::prisma_findmany_binary_limit_offset_binds_resolve ... ok
+test gate::listener::tests::query_endpoint_returns_structured_db_timeout_error ... ok
+test pgwire::extended::tests::bind_allows_binary_parameters_with_nul_and_non_utf8_bytes ... ok
+test pgwire::extended::tests::bind_rejects_invalid_parameter_format_code ... ok
+test pgwire::extended::tests::bind_decodes_hashes_without_storing_raw_parameter_values ... ok
+test pgwire::extended::tests::bind_rejects_nul_and_invalid_utf8_text_parameters ... ok
+test pgwire::extended::tests::bind_rejects_oversized_aggregate_parameter_payload ... ok
+test pgwire::extended::tests::fake_policy_portal_names_use_reserved_prefix ... ok
+test pgwire::extended::tests::bind_rejects_parameter_format_count_mismatch ... ok
+test pgwire::extended::tests::parse_decodes_statement_template_and_type_oids ... ok
+test pgwire::session::search_path_invariant_tests::parses_only_search_path_parameter_status ... ok
+test pgwire::session::search_path_invariant_tests::safe_search_path_values_match_public_assumption ... ok
+test pgwire::session::search_path_invariant_tests::unsafe_search_path_values_fail_closed ... ok
+test pgwire::session::startup_options_tests::replication_startup_is_still_rejected ... ok
+test pgwire::session::startup_options_tests::startup_options_disallowed_and_unknown_gucs_are_rejected ... ok
+test pgwire::extended::resolver::tests::text_bind_values_are_resolved_without_debug_leak ... ok
+test pgwire::session::startup_options_tests::startup_options_search_path_is_rejected ... ok
+test pgwire::session::startup_options_tests::startup_options_whitelisted_gucs_pass ... ok
+test pgwire::session::startup_options_tests::startup_options_malformed_fails_closed ... ok
+test pgwire::sql_prepared::tests::counts_placeholders_outside_literals_and_comments ... ok
+test pgwire::sql_prepared::tests::execute_argument_hash_does_not_include_raw_values ... ok
+test pgwire::state::tests::test_commit_clears_savepoint_stack ... ok
+test pgwire::extended::resolver::tests::prisma_insert_binary_values_resolve_with_scope ... ok
+test pgwire::state::tests::test_duplicate_savepoint_names_follow_postgres_semantics ... ok
+test pgwire::state::tests::test_release_savepoint_removes_named_and_newer ... ok
+test pgwire::state::tests::test_rollback_clears_savepoint_stack ... ok
+test pgwire::state::tests::test_rollback_to_savepoint_keeps_named_and_removes_newer ... ok
+test pgwire::state::tests::parses_savepoint_forms ... ok
+test pgwire::state::tests::test_savepoint_multistatement_does_not_bypass_policy ... ok
+test pgwire::state::tests::test_savepoint_commands_are_not_prefix_passthrough ... ok
+test pgwire::state::tests::test_savepoint_pushes_stack ... ok
+test pgwire::cancel::tests::expired_mapping_is_rejected_and_removed ... ok
+test pgwire::tests::cancel_request_is_classified_as_separate_startup_packet ... ok
+test pgwire::tests::error_response_has_required_postgresql_fields ... ok
+test pgwire::tests::audit_corrupt_never_permits_allow_forwarding ... ok
+test gate::listener::tests::query_endpoint_rejects_empty_and_multi_statement_sql_structurally ... ok
+test pgwire::cancel::tests::duplicate_cancel_is_suppressed_but_later_cancel_is_allowed ... ok
+test pgwire::tests::audit_unavailable_blocks_before_backend_write ... ok
+test gate::listener::tests::audit_export_endpoint_signs_when_configured ... ok
+test pgwire::tests::backend_tcp_dial_is_centralized_in_upstream_connector ... ok
+
+thread 'pgwire::tests::backend_key_data_is_substituted_and_valid_cancel_reaches_backend' (74233) panicked at src/pgwire/tests.rs:3664:5:
+assertion `left == right` failed
+  left: 83
+ right: 82
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'pgwire::tests::cancel_error_is_relayed_to_client_and_session_recovers' (74237) panicked at src/pgwire/tests.rs:3884:5:
+assertion `left == right` failed
+  left: 82
+ right: 75
+test pgwire::tests::backend_key_data_is_substituted_and_valid_cancel_reaches_backend ... FAILED
+NEGATIVE_EVIDENCE_SIGNATURE_HTTP_RESPONSE={"chain_verified":true,"checked_events":3,"first_event_hash":"c3faaab4569dd69d4f9c96c3edfc8703e643a2df526bab03907739ea6354c918","first_invalid_index":null,"first_invalid_line":null,"first_invalid_reason":null,"first_invalid_signature_sequence_number":1,"key_ids":["aa13302b-4499-4bf6-8bd7-ac1520496425"],"last_event_hash":"fab90045542713797cedc4368afd9a2cec830e64b499c1960ef667adcbc98cc4","malformed_count":0,"ok":true,"signature_error":"signature verification failed at line 2: signature_verification_failed","signature_error_code":"signature_verification_failed","signature_verification_performed":true,"signature_verified":false,"signatures_checked":2,"valid":true,"verification_depth":"full_hash_and_signature","verification_depth_requested":"full"}
+test pgwire::tests::cancel_error_is_relayed_to_client_and_session_recovers ... FAILED
+test gate::listener::tests::audit_verify_full_reports_corrupt_signature_sequence ... ok
+test pgwire::tests::backend_write_failure_does_not_emit_backend_dispatched ... ok
+test pgwire::tests::extended_batch_size_bound_rejects_second_bind_when_limit_is_one ... ok
+test pgwire::tests::block_inside_transaction_poison_closes_and_only_sends_safety_rollback ... ok
+test pgwire::tests::extended_execute_row_limit_keeps_portal_for_subsequent_execute ... ok
+test pgwire::tests::extended_lifecycle_rejects_duplicate_portal_and_describe_unknown_portal ... ok
+test pgwire::tests::approval_required_writes_zero_backend_bytes_and_creates_ticket ... ok
+test pgwire::tests::extended_query_allow_forwards_parse_bind_execute_sync ... ok
+test pgwire::tests::extended_batch_allows_whitelisted_set_mixed_with_dml_before_sync ... ok
+test pgwire::tests::extended_pipeline_first_item_deny_discards_remaining_and_malformed_until_sync ... ok
+test pgwire::tests::extended_query_allows_parse_bind_describe_execute_sync_cycle ... ok
+test pgwire::tests::extended_query_describe_close_and_flush_are_forwarded_when_not_discarding ... ok
+test pgwire::tests::extended_query_deny_passes_through_failed_transaction_ready_status ... ok
+test pgwire::tests::malformed_extended_query_fails_closed_without_backend_forward ... ok
+test pgwire::tests::extended_query_allows_bind_execute_bind_execute_before_sync ... ok
+test pgwire::tests::extended_query_allows_multiple_binds_before_sync ... ok
+test pgwire::tests::extended_query_oid_less_bind_inferred_text_allowed_and_audited ... ok
+test pgwire::tests::extended_batch_rejects_search_path_mixed_with_dml_and_preserves_item_indexing ... ok
+test pgwire::tests::extended_query_allows_second_parse_after_execute_before_sync ... ok
+test gate::listener::tests::policy_block_query_response_embeds_axis_error_metadata ... ok
+test pgwire::tests::extended_query_oid_less_bind_inferred_text_does_not_bypass_policy_deny ... ok
+test pgwire::tests::extended_query_policy_deny_uses_fake_abort_and_discards_until_sync ... ok
+test pgwire::tests::extended_query_recovers_after_deny_sync_and_ready ... ok
+test pgwire::tests::policy_unavailable_blocks_before_backend_write ... ok
+PG_RED_CUSTOM_ALLOW [{"actor":"pgwire-unauthenticated:varux","app":"pgwire-lab-client","build_commit":"8d1e7fe7a13306bc141f310199ff36d25ba1bce3","decision":null,"env":"prod","event_hash":"9abbe952f69c26f513e8ba4a2d170b8763a23239f6591ac43516f97afc5e00b3","event_id":"c3973428-d1ab-4697-b71c-51bba0cbf73a","event_type":"AXIS_QUERY_RECEIVED","host":"127.0.0.1:55000","key_id":"13ff9433-75b7-4fe3-b889-67eddb446fe0","occurred_at":"2026-12-07T12:17:58.021131300+00:00","payload":{"application_name_client_claimed":null,"axis_request_id":"d5f43663-1549-4496-8935-a16727443365","backend_forwarded":false,"decision":"UNKNOWN","matched_rule":"query_received","message_len_bytes":50,"query_mode":"simple","reason":"query_received","source":"pgwire","sql_fingerprint":"21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","sql_hash":"sha256:14dda754ea8f7349279347a8d458eb7b0b6e1c247da727c7fe9098bb7f2a3f07","target_database":null,"tcp_bytes_forwarded":0,"transaction_state":"Idle","transaction_state_before":"Idle","unauthenticated_claimed_db_user":"varux"},"policy_decision":null,"policy_version":null,"previous_hash":null,"reason_code":null,"recorded_at":"2026-12-07T12:17:58.021175317+00:00","request_id":"d5f43663-1549-4496-8935-a16727443365","risk_signals":[],"role":"varux","scope":"Unknown","sequence_number":0,"session_id":"pgwire-3557806d-1a89-4eb1-ad47-9057c8f6e693","signature":"i/VDI80/gV0GmDqiyCW9dvfThkwEjffRpH8YQKKzXFkwGMN9GjCBbq5+z9E3EiN1tyJGeNHde5ptP1AOZcZDAg==","sql":{"classifier":"Write","fingerprint":"21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","normalized":"select pg_catalog.pg_read_file($1)","operation":"Unknown","params":null,"raw":"select pg_catalog.pg_read_file($1)"},"sql_fingerprint":"21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","target":{"db":"prod_main","schema":null,"table":null},"tenant":"unknown","timestamp":"2026-12-07T12:17:58.021131300+00:00"},{"actor":"pgwire-unauthenticated:varux","app":"pgwire-lab-client","build_commit":"8d1e7fe7a13306bc141f310199ff36d25ba1bce3","classification":{"env":"prod","operation":"UNKNOWN","query_type":"WRITE","risk_signals":["unsupported_sql_shape"],"scope":"unknown","target":{"db":"prod_main","schema":null,"table":null}},"decision":"BLOCK","effective_policy_id":"3b5dc9b475aae3f1535314463a2cb2a45420d480a83761e5d79c7311ad6d1411","env":"prod","event_hash":"13d975e3b4ca4f3875ebc3d4e1aa3d00194453a047e57caddddecd09af9a0af7","event_id":"f935e05c-6007-4a11-b924-c9aa15be0d7a","event_type":"AXIS_POLICY_EVALUATED","explanation":"SQL shape is unsupported and cannot be safely classified.","host":"127.0.0.1:55000","key_id":"13ff9433-75b7-4fe3-b889-67eddb446fe0","matched_rule":"parser.unsupported_sql_shape","occurred_at":"2026-12-07T12:17:58.021861632+00:00","payload":{"application_name_client_claimed":null,"approval_required":false,"axis_request_id":"d5f43663-1549-4496-8935-a16727443365","backend_forwarded":false,"decision":"BLOCK","matched_rule":"parser.unsupported_sql_shape","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"test-policy-v1","query_mode":"simple","reason":"unsupported_sql_shape","source":"pgwire","sql_fingerprint":"21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","sql_hash":"sha256:14dda754ea8f7349279347a8d458eb7b0b6e1c247da727c7fe9098bb7f2a3f07","target_database":null,"tcp_bytes_forwarded":0,"transaction_state":"Idle","unauthenticated_claimed_db_user":"varux"},"policy_decision":"BLOCK","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"test-policy-v1","previous_hash":"9abbe952f69c26f513e8ba4a2d170b8763a23239f6591ac43516f97afc5e00b3","reason":"unsupported_sql_shape","reason_code":"unsupported_sql_shape","recorded_at":"2026-12-07T12:17:58.022121757+00:00","request_id":"d5f43663-1549-4496-8935-a16727443365","risk_level":"CRITICAL","risk_signals":["sql_rejected"],"role":"varux","scope":"Unknown","sequence_number":1,"session_id":"pgwire-3557806d-1a89-4eb1-ad47-9057c8f6e693","signature":"z0Q1FWLDzIw2Q4HTB4ZDsE/akoOqzwZm9aSiBgI4na3W0+72UlOXKymH5dI6q6u+qs192hnlos/cqfKRHbLnBw==","sql":{"classifier":"Write","fingerprint":"21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","normalized":"select pg_catalog.pg_read_file($1)","operation":"Unknown","params":null,"raw":"select pg_catalog.pg_read_file($1)"},"sql_fingerprint":"21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","target":{"db":"prod_main","schema":null,"table":null},"tenant":"unknown","timestamp":"2026-12-07T12:17:58.021861632+00:00"},{"actor":"pgwire-unauthenticated:varux","app":"pgwire-lab-client","build_commit":"8d1e7fe7a13306bc141f310199ff36d25ba1bce3","classification":{"env":"prod","operation":"UNKNOWN","query_type":"WRITE","risk_signals":["unsupported_sql_shape"],"scope":"unknown","target":{"db":"prod_main","schema":null,"table":null}},"decision":"BLOCK","effective_policy_id":"3b5dc9b475aae3f1535314463a2cb2a45420d480a83761e5d79c7311ad6d1411","env":"prod","event_hash":"5796c6628f97829eb47b4530bcfecd4946ff668fb869c342fb78b92c945e94dc","event_id":"1404d1eb-2f33-443d-a116-5401af2544b7","event_type":"AXIS_DECISION_APPLIED","explanation":"SQL shape is unsupported and cannot be safely classified.","host":"127.0.0.1:55000","key_id":"13ff9433-75b7-4fe3-b889-67eddb446fe0","matched_rule":"parser.unsupported_sql_shape","occurred_at":"2026-12-07T12:17:58.022779827+00:00","payload":{"application_name_client_claimed":null,"approval_ticket_id":null,"axis_request_id":"d5f43663-1549-4496-8935-a16727443365","backend_forwarded":false,"decision":"BLOCK","matched_rule":"parser.unsupported_sql_shape","query_mode":"simple","reason":"unsupported_sql_shape","source":"pgwire","sql_fingerprint":"21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","sql_hash":"sha256:14dda754ea8f7349279347a8d458eb7b0b6e1c247da727c7fe9098bb7f2a3f07","target_database":null,"tcp_bytes_forwarded":0,"transaction_state":"Idle","unauthenticated_claimed_db_user":"varux"},"policy_decision":"BLOCK","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"test-policy-v1","previous_hash":"13d975e3b4ca4f3875ebc3d4e1aa3d00194453a047e57caddddecd09af9a0af7","reason":"unsupported_sql_shape","reason_code":"unsupported_sql_shape","recorded_at":"2026-12-07T12:17:58.023109524+00:00","request_id":"d5f43663-1549-4496-8935-a16727443365","risk_level":"CRITICAL","risk_signals":["unsupported_sql_shape"],"role":"varux","scope":"Unknown","sequence_number":2,"session_id":"pgwire-3557806d-1a89-4eb1-ad47-9057c8f6e693","signature":"PpJe5DlbkPzMIb38YcSYm5QaY0o+EacSHoV8JzleGMrtQv9x+5a6z8rPdfbld/Fg1mANdctVIulr8CboveQEBw==","sql":{"classifier":"Write","fingerprint":"21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","normalized":"select pg_catalog.pg_read_file($1)","operation":"Unknown","params":null,"raw":"select pg_catalog.pg_read_file($1)"},"sql_fingerprint":"21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","target":{"db":"prod_main","schema":null,"table":null},"tenant":"unknown","timestamp":"2026-12-07T12:17:58.022779827+00:00"},{"actor":"pgwire-unauthenticated:varux","app":"pgwire-lab-client","build_commit":"8d1e7fe7a13306bc141f310199ff36d25ba1bce3","classification":{"env":"prod","operation":"UNKNOWN","query_type":"WRITE","risk_signals":["unsupported_sql_shape"],"scope":"unknown","target":{"db":"prod_main","schema":null,"table":null}},"decision":"BLOCK","effective_policy_id":"3b5dc9b475aae3f1535314463a2cb2a45420d480a83761e5d79c7311ad6d1411","env":"prod","event_hash":"1b82282c8d41f45848e4ef6146cf04ec8bf18b883dc15dbe583b5d56ae476421","event_id":"feaba51b-6e77-40ea-a83d-33e5f14d8cd4","event_type":"AXIS_BLOCK_APPLIED","explanation":"SQL shape is unsupported and cannot be safely classified.","host":"127.0.0.1:55000","key_id":"13ff9433-75b7-4fe3-b889-67eddb446fe0","matched_rule":"parser.unsupported_sql_shape","occurred_at":"2026-12-07T12:17:58.023714577+00:00","payload":{"application_name_client_claimed":null,"axis_request_id":"d5f43663-1549-4496-8935-a16727443365","backend_forwarded":false,"decision":"BLOCK","error_sqlstate":"42501","matched_rule":"parser.unsupported_sql_shape","proof_scope":"AXIS forwarder did not receive blocked query bytes","query_mode":"simple","reason":"unsupported_sql_shape","source":"pgwire","sql_fingerprint":"21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","sql_hash":"sha256:14dda754ea8f7349279347a8d458eb7b0b6e1c247da727c7fe9098bb7f2a3f07","target_database":null,"tcp_bytes_forwarded":0,"transaction_state":"Idle","unauthenticated_claimed_db_user":"varux"},"policy_decision":"BLOCK","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"test-policy-v1","previous_hash":"5796c6628f97829eb47b4530bcfecd4946ff668fb869c342fb78b92c945e94dc","reason":"unsupported_sql_shape","reason_code":"unsupported_sql_shape","recorded_at":"2026-12-07T12:17:58.024158961+00:00","request_id":"d5f43663-1549-4496-8935-a16727443365","risk_level":"CRITICAL","risk_signals":["unsupported_sql_shape"],"role":"varux","scope":"Unknown","sequence_number":3,"session_id":"pgwire-3557806d-1a89-4eb1-ad47-9057c8f6e693","signature":"m92ZEuW0cB8Tdwa6uEZt3dVhjYqTZBhKdLsmx1nhioUzmxjvdzthNZB8Z+ymFF9at3OC9+U1MnEpApqw5jSdDw==","sql":{"classifier":"Write","fingerprint":"21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","normalized":"select pg_catalog.pg_read_file($1)","operation":"Unknown","params":null,"raw":"select pg_catalog.pg_read_file($1)"},"sql_fingerprint":"21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","target":{"db":"prod_main","schema":null,"table":null},"tenant":"unknown","timestamp":"2026-12-07T12:17:58.023714577+00:00"},{"actor":"pgwire-unauthenticated:varux","app":"pgwire-lab-client","build_commit":"8d1e7fe7a13306bc141f310199ff36d25ba1bce3","classification":{"env":"prod","operation":"UNKNOWN","query_type":"WRITE","risk_signals":["unsupported_sql_shape"],"scope":"unknown","target":{"db":"prod_main","schema":null,"table":null}},"decision":"BLOCK","effective_policy_id":"3b5dc9b475aae3f1535314463a2cb2a45420d480a83761e5d79c7311ad6d1411","env":"prod","event_hash":"d304a5abcc79ef136b6180a08588a20a3fac20e090187e6434dc10fd8f212a2b","event_id":"804e0eef-f222-4bb8-9dfb-3194cf1020d7","event_type":"AXIS_CLIENT_RESPONSE_EMITTED","explanation":"SQL shape is unsupported and cannot be safely classified.","host":"127.0.0.1:55000","key_id":"13ff9433-75b7-4fe3-b889-67eddb446fe0","matched_rule":"parser.unsupported_sql_shape","occurred_at":"2026-12-07T12:17:58.024941155+00:00","payload":{"application_name_client_claimed":null,"approval_ticket_id":null,"axis_request_id":"d5f43663-1549-4496-8935-a16727443365","backend_forwarded":false,"decision":"BLOCK","matched_rule":"parser.unsupported_sql_shape","query_mode":"simple","reason":"unsupported_sql_shape","source":"pgwire","sql_fingerprint":"21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","sql_hash":"sha256:21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","target_database":null,"tcp_bytes_forwarded":0,"transaction_state":"Idle","unauthenticated_claimed_db_user":"varux"},"policy_decision":"BLOCK","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"test-policy-v1","previous_hash":"1b82282c8d41f45848e4ef6146cf04ec8bf18b883dc15dbe583b5d56ae476421","reason":"unsupported_sql_shape","reason_code":"unsupported_sql_shape","recorded_at":"2026-12-07T12:17:58.025257629+00:00","request_id":"d5f43663-1549-4496-8935-a16727443365","risk_level":"CRITICAL","risk_signals":["unsupported_sql_shape"],"role":"varux","scope":"Unknown","sequence_number":4,"session_id":"pgwire-3557806d-1a89-4eb1-ad47-9057c8f6e693","signature":"wKb7698AsF1faipiblxnY8vGXw15urQ52J91TB8DLpihDNhTFZC4kxmtetyW489VjozYWwuARhvXvERR+0i6Bw==","sql":{"classifier":"Write","fingerprint":"21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","normalized":"select pg_catalog.pg_read_file($1)","operation":"Unknown","params":null,"raw":"select pg_catalog.pg_read_file($1)"},"sql_fingerprint":"21d885956890e03ea34087fd820672855d95f9b2392383ba4f0b7f1492b80422","target":{"db":"prod_main","schema":null,"table":null},"tenant":"unknown","timestamp":"2026-12-07T12:17:58.024941155+00:00"}]
+test pgwire::tests::extended_pipeline_last_item_deny_preserves_earlier_successes ... ok
+test pgwire::tests::extended_query_reuses_prepared_statement_across_sync_cycles ... ok
+test pgwire::tests::pg_function_red_ignores_unconditional_allow_policy ... ok
+test pgwire::tests::pgwire_savepoint_stack_tracks_extended_successful_commands ... ok
+test pgwire::tests::simple_commit_in_failed_transaction_is_forwarded_to_backend ... ok
+test pgwire::tests::startup_audit_corrupt_fails_closed_with_actionable_error ... ok
+PG_FUNCTION_BIND_POLICY {"actor":"pgwire-unauthenticated:varux","app":"pgwire-lab-client","build_commit":"8d1e7fe7a13306bc141f310199ff36d25ba1bce3","classification":{"env":"prod","operation":"READ","query_type":"READ","risk_signals":["function_call","opaque_function_call"],"scope":"unknown","target":{"db":"prod_main","schema":null,"table":null}},"decision":"REQUIRE_APPROVAL","effective_policy_id":"3b5dc9b475aae3f1535314463a2cb2a45420d480a83761e5d79c7311ad6d1411","env":"prod","event_hash":"e9c702118a6880ae2a9f76979303ef8d281ba2e47b767dedb76deebb545bbc84","event_id":"161913c4-e08e-4975-be91-465491316178","event_type":"AXIS_POLICY_EVALUATED","explanation":"Function or procedure call cannot be classified as a safe read.","host":"127.0.0.1:55000","key_id":"af2e6bd8-6080-4fd0-a24c-52bb85d62f2a","matched_rule":"baseline.function.opaque_approval","occurred_at":"2026-12-07T12:17:58.024786055+00:00","payload":{"application_name_client_claimed":null,"approval_required":true,"axis_request_id":"8cceea31-cd6a-4bf6-b28c-7de38f15a70b","backend_forwarded":false,"decision":"REQUIRE_APPROVAL","extended_query":{"batch_item_index":1,"batch_size_limit":256,"command_kind":"Select","parameter_count":2,"parameter_format_codes":[0],"parameter_hashes":["sha256:822b33ad87c148a0a20a5ba7cd5ebcaa68d36a18e7aad165554903f52ca82757","sha256:7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451"],"parameter_type_oids":[25,23],"parameter_type_oids_effective":[25,23],"parameter_types_inferred":false,"parameters_hash":"sha256:e97c95415baf4ef8e67f7a508c11cf1f7a7800939f9abc5ca40417c5616859b0","portal_name":"cte_portal","query_mode":"extended","sql_template":"SELECT purge_accounts($1, $2)","statement_created_at":"2026-12-07T12:17:58.021522125+00:00","statement_name":"cte","total_parameter_bytes":5,"transaction_state":"Idle"},"matched_rule":"baseline.function.opaque_approval","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"1.0.0","query_mode":"extended","reason":"function_call_requires_approval","source":"pgwire","sql_fingerprint":"0837151bb9906b789803ca121846756736b5da86b6d509013e5e45f1d3097210","sql_hash":"sha256:7e7a013ae7b28b939180531140a635232e48a3fe12629fb042f9d049672be2bb","target_database":null,"tcp_bytes_forwarded":0,"transaction_state":"Idle","unauthenticated_claimed_db_user":"varux"},"policy_decision":"REQUIRE_APPROVAL","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"1.0.0","prepared_statement":{"command":"EXECUTE","name":"cte","resolved":true,"session_id":"pgwire-32958931-7555-4f63-a478-d4a3f6303609"},"previous_hash":"12a5ff233b5570ea348d4f1af486b1ff99ffc1ddd3f426f072c625fb9c468b7b","reason":"function_call_requires_approval","reason_code":"function_call_requires_approval","recorded_at":"2026-12-07T12:17:58.025363196+00:00","request_id":"8cceea31-cd6a-4bf6-b28c-7de38f15a70b","risk_level":"HIGH","risk_signals":["function_call","opaque_function_call"],"role":"varux","scope":"Unknown","sequence_number":1,"session_id":"pgwire-32958931-7555-4f63-a478-d4a3f6303609","signature":"tUh+M7GUAiaSY0Yr2hzvM/vofBC4UnnvQys4eaeHXGxUjrL5wnby17rjduASqixQ2+kyeln4glYUjBGE5M4aBw==","sql":{"classifier":"Read","fingerprint":"504a6c4cc190c5bc74320bfba0d2cd96da20bf3883964855f6b99feaf583faaa","normalized":"select purge_accounts($1, $2)","operation":"Read","params":null,"raw":"select purge_accounts($1, $2)"},"sql_fingerprint":"504a6c4cc190c5bc74320bfba0d2cd96da20bf3883964855f6b99feaf583faaa","target":{"db":"prod_main","schema":null,"table":null},"tenant":"unknown","timestamp":"2026-12-07T12:17:58.024786055+00:00"}
+PG_CTE_BIND_POLICY {"actor":"pgwire-unauthenticated:varux","app":"pgwire-lab-client","build_commit":"8d1e7fe7a13306bc141f310199ff36d25ba1bce3","classification":{"env":"prod","operation":"DML","query_type":"WRITE","risk_signals":["cte_write","prod_write","scope_has_id","scope_has_tenant_id"],"scope":"single","target":{"db":"prod_main","schema":"public","table":"accounts"}},"decision":"BLOCK","effective_policy_id":"3b5dc9b475aae3f1535314463a2cb2a45420d480a83761e5d79c7311ad6d1411","env":"prod","event_hash":"3621b00e05e85790a3bb0c2ed6f387b9753cf06488b60e2d82850cd9760522a3","event_id":"0cd5a2d4-072f-4aef-8b8d-af4e2db88087","event_type":"AXIS_POLICY_EVALUATED","explanation":"Read query contains a write-capable common table expression.","host":"127.0.0.1:55000","key_id":"c9d28a54-0590-4ec2-a879-11fd9c43f600","matched_rule":"baseline.dml.cte_write_block","occurred_at":"2026-12-07T12:17:58.025703114+00:00","payload":{"application_name_client_claimed":null,"approval_required":false,"axis_request_id":"3f568ff0-1726-41a1-b738-d7ff12cf544c","backend_forwarded":false,"decision":"BLOCK","extended_query":{"batch_item_index":1,"batch_size_limit":256,"command_kind":"Update","parameter_count":2,"parameter_format_codes":[0],"parameter_hashes":["sha256:822b33ad87c148a0a20a5ba7cd5ebcaa68d36a18e7aad165554903f52ca82757","sha256:7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451"],"parameter_type_oids":[25,23],"parameter_type_oids_effective":[25,23],"parameter_types_inferred":false,"parameters_hash":"sha256:e97c95415baf4ef8e67f7a508c11cf1f7a7800939f9abc5ca40417c5616859b0","portal_name":"cte_portal","query_mode":"extended","sql_template":"WITH d AS (DELETE FROM accounts RETURNING id) UPDATE accounts SET status='ok' WHERE tenant_id=$1 AND id=$2","statement_created_at":"2026-12-07T12:17:58.019924142+00:00","statement_name":"cte","total_parameter_bytes":5,"transaction_state":"Idle"},"matched_rule":"baseline.dml.cte_write_block","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"1.0.0","query_mode":"extended","reason":"cte_write_blocked","source":"pgwire","sql_fingerprint":"88c27f9f9caa8f587192984679e8283443e04607e55aea5f820f89153f57e1db","sql_hash":"sha256:1b12e8ca3e52c68e7af422392d2413f5a9a85611531ff4c3d38867406c4b610a","target_database":null,"tcp_bytes_forwarded":0,"transaction_state":"Idle","unauthenticated_claimed_db_user":"varux"},"policy_decision":"BLOCK","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"1.0.0","prepared_statement":{"command":"EXECUTE","name":"cte","resolved":true,"session_id":"pgwire-e745df8f-5b2e-4920-9fb7-83e8d5e4e56d"},"previous_hash":"8d3acb558f1f7f745709cd263dce11b9f24058b1a30fcf2be11ebe2aa9d1d08a","reason":"cte_write_blocked","reason_code":"cte_write_blocked","recorded_at":"2026-12-07T12:17:58.026246674+00:00","request_id":"3f568ff0-1726-41a1-b738-d7ff12cf544c","risk_level":"HIGH","risk_signals":["cte_write: Read-shaped query contains write-capable CTE","prod_write: Write attempt targets production environment","scope_has_id","scope_has_tenant_id"],"role":"varux","scope":"Single","sequence_number":1,"session_id":"pgwire-e745df8f-5b2e-4920-9fb7-83e8d5e4e56d","signature":"6n9kQHJ00HFLI8qcmIMWek2i+xtuWV9oE4kLZdEw3W1RDN2ZCx6Lvf6Qe1d6TeSrPiQ3pfTaUD7hQQblKE0gCA==","sql":{"classifier":"Write","fingerprint":"7efd83809fff7060c04bc1a9239f030264191d3c36085ca841b606da1b06d5c5","normalized":"with d as (delete from accounts returning id) update accounts set status=$3 where tenant_id=$1 and id=$2","operation":"Dml","params":null,"raw":"with d as (delete from accounts returning id) update accounts set status=$3 where tenant_id=$1 and id=$2"},"sql_fingerprint":"7efd83809fff7060c04bc1a9239f030264191d3c36085ca841b606da1b06d5c5","target":{"db":"prod_main","schema":"public","table":"accounts"},"tenant":"unknown","timestamp":"2026-12-07T12:17:58.025703114+00:00"}
+test pgwire::tests::simple_commit_with_semicolon_is_forwarded_to_backend ... ok
+test pgwire::tests::pg_function_opaque_bind_blocks_before_backend_dispatch ... ok
+test pgwire::tests::pg_cte_bind_blocks_before_backend_dispatch ... ok
+test gate::pg_catalog::tests::breaker_trips_on_consecutive_failures_and_fast_fails ... ok
+
+thread 'pgwire::tests::pg_cte_sql_prepare_execute_rechecks_inner_query' (74262) panicked at src/pgwire/tests.rs:4749:5:
+assertion failed: session.has_prepared_sql("cte")
+test pgwire::tests::pg_cte_sql_prepare_execute_rechecks_inner_query ... FAILED
+test pgwire::tests::simple_transaction_control_is_forwarded_and_tracks_ready_status ... ok
+test gate::listener::tests::runtime_metrics_endpoint_returns_safe_stable_shape ... ok
+test pgwire::tests::simple_query_block_writes_zero_backend_bytes ... ok
+test pgwire::tests::test_copy_from_stdin_is_rejected_or_explicitly_blocked ... ok
+test pgwire::tests::test_copy_to_stdout_is_rejected_or_explicitly_blocked ... ok
+test pgwire::tests::test_execute_unknown_prepared_does_not_bypass_policy ... ok
+
+thread 'pgwire::tests::test_execute_prepared_uses_inner_sql_template_for_policy' (74280) panicked at src/pgwire/tests.rs:1036:5:
+assertion failed: session.has_prepared_sql("risky_delete")
+test pgwire::tests::test_execute_prepared_uses_inner_sql_template_for_policy ... FAILED
+test pgwire::tests::test_pgwire_multistatement_set_application_name_then_set_role_denies_before_backend_forward ... ok
+test pgwire::tests::test_execute_prepared_multi_param_position_mapping_extended_query ... ok
+test pgwire::tests::test_extended_query_execute_prepared_uses_bind_parameters_redacted ... ok
+test pgwire::tests::test_pgwire_multistatement_set_role_then_set_application_name_denies_both_before_backend_forward ... ok
+
+thread 'pgwire::tests::test_prepare_via_extended_query_has_zero_wire_parameters' (74288) panicked at src/pgwire/tests.rs:1930:5:
+assertion failed: session.has_prepared_sql("risky_ext")
+test pgwire::tests::test_prepare_via_extended_query_has_zero_wire_parameters ... FAILED
+test pgwire::tests::test_connection_remains_usable_after_copy_rejection ... ok
+test pgwire::tests::test_ready_for_query_status_remains_authoritative ... ok
+test pgwire::tests::pgwire_savepoint_stack_tracks_simple_successful_commands ... ok
+test pgwire::tests::test_simple_query_comment_between_statements_does_not_hide_second_statement ... ok
+test pgwire::tests::test_policy_deny_without_savepoint_requires_full_rollback ... ok
+test pgwire::tests::test_simple_query_first_statement_denied_second_never_reaches_backend ... ok
+test policy::dry_run::tests::candidate_policy_dry_run_is_deterministic ... ok
+test policy::dry_run::tests::current_policy_dry_run_does_not_execute_or_audit ... ok
+test policy::dry_run::tests::unsupported_sql_fails_safe ... ok
+test pgwire::tests::test_simple_query_empty_statements_between_semicolons_not_misclassified ... ok
+test policy::manifest::tests::checksum_mismatch_fails ... ok
+test pgwire::tests::test_deallocate_all_clears_prepared_statement_store ... ok
+test pgwire::tests::test_deallocate_named_removes_only_one_prepared_statement ... ok
+test policy::manifest::tests::invalid_active_policy_path_fails ... ok
+test policy::manifest::tests::missing_manifest_fails ... ok
+test policy::manifest::tests::missing_policy_file_fails ... ok
+test policy::manifest::tests::crlf_policy_matches_lf_manifest ... ok
+test policy::manifest::tests::candidate_dry_run_does_not_mutate_active_policy ... ok
+test policy::manifest::tests::missing_policy_version_fails ... ok
+test policy::manifest::tests::missing_required_field_fails ... ok
+test pgwire::tests::test_simple_query_hidden_drop_after_harmless_select_is_denied ... ok
+test policy::manifest::tests::policy_checksum_preserves_every_other_byte ... ok
+test pgwire::tests::test_simple_query_hidden_delete_after_select_is_denied ... ok
+test policy::manifest::tests::manifest_parse_success ... ok
+test policy::manifest::tests::policy_version_mismatch_fails ... ok
+test pgwire::tests::test_simple_query_multistatement_all_statements_classified_separately ... ok
+test policy::store::tests::candidate_creation_validates_first ... ok
+test policy::manifest::tests::unsupported_manifest_version_fails ... ok
+test policy::manifest::tests::reload_disabled_keeps_old_policy ... ok
+test policy::manifest::tests::reload_failure_keeps_old_policy ... ok
+test pgwire::tests::test_prepare_execute_raw_args_never_logged ... ok
+test policy::manifest::tests::unsafe_candidate_dry_run_fails ... ok
+test runtime::logs::tests::empty_store_returns_logs_array ... ok
+test runtime::logs::tests::invalid_limit_fails_without_panic ... ok
+test runtime::logs::tests::limit_defaults_and_clamps_to_max ... ok
+test runtime::logs::tests::bounded_store_drops_oldest_entries ... ok
+test runtime::tests::rate_limiter_allows_burst_then_limits ... ok
+test security::pg_hba::tests::broad_cert_rule_is_unsafe_even_when_cert_auth_is_used ... ok
+test security::pg_hba::tests::broad_trust_rule_before_safe_rule_is_unsafe ... ok
+test runtime::logs::tests::secret_like_metadata_is_redacted_or_removed ... ok
+test security::auth::tests::hs256_token_rejects_expired_token ... ok
+test security::auth::tests::hs256_token_produces_trusted_context ... ok
+test security::pg_hba::tests::generator_emits_deterministic_cert_rule ... ok
+test security::pg_hba::tests::generator_rejects_invalid_inputs ... ok
+test security::redaction::tests::redacts_authorization_bearer_token ... ok
+test security::pg_hba::tests::safe_proxy_only_cert_rule_passes ... ok
+test security::pg_hba::tests::fingerprint_changes_on_relevant_rule_drift ... ok
+test security::redaction::tests::redacts_private_key_blocks ... ok
+test security::redaction::tests::redacts_secret_token_and_signing_fields ... ok
+test security::redaction::tests::redacts_postgres_url_password_and_keyword_password ... ok
+test session::parser::tests::ignores_prepared_keywords_inside_leading_comments ... ok
+test security::redaction::tests::redacts_jwt_like_token_without_header_context ... ok
+test security::redaction::tests::redacts_structured_sensitive_fields ... ok
+test security::redaction::tests::redacts_sensitive_cli_flag_values ... ok
+test session::parser::tests::parses_deallocate_all ... ok
+test pgwire::tests::test_rollback_to_savepoint_not_blocked_in_failed_transaction ... ok
+test session::parser::tests::rejects_malformed_and_unsupported_names ... ok
+test session::parser::tests::test_parse_execute_prepared_with_args_redacted ... ok
+test session::parser::tests::test_prepare_multistatement_does_not_bypass_policy ... ok
+test session::parser::tests::test_parse_prepare_delete_statement ... ok
+test session::parser::tests::parses_prepare_execute_and_deallocate ... ok
+test session::store::tests::deallocate_all_clears_only_target_session ... ok
+test policy::store::tests::activation_switches_active_version_and_wrong_hash_fails ... ok
+test session::parser::tests::test_parse_prepare_select_statement ... ok
+test session::store::tests::duplicate_prepare_blocks_until_deallocate ... ok
+test session::parser::tests::test_parse_prepare_update_statement ... ok
+test session::store::tests::register_resolve_and_deallocate_are_session_scoped ... ok
+test session::store::tests::session_id_validation_is_bounded_and_printable ... ok
+test policy::manifest::tests::reload_success_swaps_policy ... ok
+test pgwire::tests::test_simple_query_multistatement_allow_all_executes_all ... ok
+test policy::store::tests::rollback_switches_back_to_previous_valid_version ... ok
+test pgwire::tests::test_simple_query_multistatement_deny_recovers_connection_after_sync_equivalent ... ok
+test pgwire::tests::test_policy_deny_with_savepoint_allows_rollback_to_savepoint_recovery ... ok
+test pgwire::tests::test_rollback_to_savepoint_not_discarded_by_stale_wire_cycle_flag ... ok
+test pgwire::tests::simple_query_allow_forwards_original_bytes_and_audits_order ... ok
+test pgwire::tests::expired_cancel_request_is_silently_rejected_without_backend_contact ... ok
+test pgwire::tests::unknown_cancel_request_is_silently_rejected_and_audited ... ok
+
+failures:
+
+failures:
+    pgwire::tests::backend_key_data_is_substituted_and_valid_cancel_reaches_backend
+    pgwire::tests::cancel_error_is_relayed_to_client_and_session_recovers
+    pgwire::tests::pg_cte_sql_prepare_execute_rechecks_inner_query
+    pgwire::tests::test_execute_prepared_uses_inner_sql_template_for_policy
+    pgwire::tests::test_prepare_via_extended_query_has_zero_wire_parameters
+
+test result: FAILED. 464 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+error: test failed, to rerun pass `--lib`

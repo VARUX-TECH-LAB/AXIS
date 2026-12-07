@@ -1,0 +1,4 @@
+CATALOG_FINAL_SUMMARY policy=baseline count=450 classes={"equal": 413, "ir_stricter": 37} unavailable=0 cleared=415 tightened=37
+CATALOG_FINAL_SUMMARY policy=opaque_allow count=450 classes={"equal": 374, "ir_stricter": 76} unavailable=0 cleared=415 tightened=76
+IR_LOOSER_ROWS=0
+

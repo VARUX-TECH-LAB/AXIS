@@ -1,0 +1,10 @@
+{
+  "base": "4034537",
+  "exact_authorized_change": true,
+  "println_lines_unchanged": true,
+  "assert_ne_pg_preserved": true,
+  "changed_tracked_files": [
+    "crates/axis-policy/tests/phase5a3_identity.rs"
+  ],
+  "other_tests_fixtures_unchanged": true
+}

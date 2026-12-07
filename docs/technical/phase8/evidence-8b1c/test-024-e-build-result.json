@@ -1,0 +1,16 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--test",
+    "pg_ir_cutover_bridge",
+    "--",
+    "--nocapture"
+  ],
+  "exit_code": 101,
+  "elapsed_seconds": 1.94,
+  "passed": 0,
+  "failed": 0,
+  "ignored": 0
+}

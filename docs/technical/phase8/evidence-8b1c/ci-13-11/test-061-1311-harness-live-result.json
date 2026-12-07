@@ -1,0 +1,18 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--test",
+    "pg_effects_shadow",
+    "pg_effects_shadow_harness_with_live_catalog",
+    "--",
+    "--ignored",
+    "--nocapture"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 24.74,
+  "passed": 1,
+  "failed": 0,
+  "ignored": 0
+}

@@ -1,0 +1,16 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--test",
+    "golden_decision_corpus",
+    "--",
+    "--nocapture"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 10.15,
+  "passed": 7,
+  "failed": 0,
+  "ignored": 0
+}

@@ -1,0 +1,62 @@
+{
+  "pg_before": {
+    "count": 50,
+    "sha256": "f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9",
+    "source": "test-017-pg-golden-before-raw.txt",
+    "canonical": "pg-before-canonical.txt"
+  },
+  "pg_after": {
+    "count": 50,
+    "sha256": "91ab07d325e7362f3e679e8ce73062ca0891c92bfae9f78df859a581a42a5b12",
+    "source": "test-030-pg-golden-after-raw.txt",
+    "canonical": "pg-after-canonical.txt"
+  },
+  "mysql_before": {
+    "count": 12,
+    "sha256": "42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90",
+    "source": "test-018-mysql-golden-before-raw.txt",
+    "canonical": "mysql-before-canonical.txt"
+  },
+  "mysql_after": {
+    "count": 12,
+    "sha256": "42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90",
+    "source": "test-031-mysql-golden-after-raw.txt",
+    "canonical": "mysql-after-canonical.txt"
+  },
+  "ir_combined": {
+    "count": 900,
+    "sha256": "efa15690b7a87fe1b11197e5f8461f2765637102193aad6884161c1b6a735cba",
+    "source": "test-029-final-harness-raw.txt",
+    "canonical": "ir-final-canonical.txt"
+  },
+  "ir_baseline": {
+    "count": 450,
+    "sha256": "64f89a2c225724468c0fb1aca51fe4a01189dc6e3ad642e997c8e9745415b3aa",
+    "source": "test-029-final-harness-raw.txt",
+    "canonical": "ir-baseline-canonical.txt"
+  },
+  "ir_opaque_allow": {
+    "count": 450,
+    "sha256": "8fabe8a35c7ea86d57e52b7d577d2ab67ab08aee369f3ecab87152b29064bff7",
+    "source": "test-029-final-harness-raw.txt",
+    "canonical": "ir-opaque-allow-canonical.txt"
+  },
+  "pg_restored_live": {
+    "count": 50,
+    "sha256": "f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9",
+    "source": "test-035-pg-golden-complete-fixture-raw.txt",
+    "canonical": "pg-restored-canonical.txt"
+  },
+  "pg_restored_fixture": {
+    "count": 50,
+    "sha256": "f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9",
+    "source": "test-042-pg-golden-frozen-fixture-raw.txt",
+    "canonical": "pg-restored-frozen-canonical.txt"
+  },
+  "mysql_continuation": {
+    "count": 12,
+    "sha256": "42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90",
+    "source": "test-043-mysql-golden-unchanged-raw.txt",
+    "canonical": "mysql-continuation-canonical.txt"
+  }
+}

@@ -1,0 +1,44 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.21s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/pg_ir_cutover_effects.rs (target/debug/build/varux-db-guard/63186967d1bccb2e/out/pg_ir_cutover_effects-63186967d1bccb2e)
+
+running 4 tests
+
+thread 'b1_with_in_dml_preserves_write_and_outer_read' (34239) panicked at tests/pg_ir_cutover_effects.rs:52:5:
+assertion `left == right` failed
+  left: []
+ right: ["payments"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'b1_cte_scope_does_not_hide_outer_relation' (34236) panicked at tests/pg_ir_cutover_effects.rs:15:5:
+assertion `left == right` failed
+  left: []
+ right: ["payments"]
+test b1_with_in_dml_preserves_write_and_outer_read ... FAILED
+test b1_cte_scope_does_not_hide_outer_relation ... FAILED
+
+thread 'b1_nested_with_and_reused_names' (34237) panicked at tests/pg_ir_cutover_effects.rs:27:5:
+assertion `left == right` failed
+  left: []
+ right: ["payments"]
+
+thread 'b1_recursive_and_nonrecursive_visibility' (34238) panicked at tests/pg_ir_cutover_effects.rs:33:5:
+assertion `left == right` failed
+  left: []
+ right: ["payments"]
+test b1_nested_with_and_reused_names ... FAILED
+test b1_recursive_and_nonrecursive_visibility ... FAILED
+
+failures:
+
+failures:
+    b1_cte_scope_does_not_hide_outer_relation
+    b1_nested_with_and_reused_names
+    b1_recursive_and_nonrecursive_visibility
+    b1_with_in_dml_preserves_write_and_outer_read
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test pg_ir_cutover_effects`

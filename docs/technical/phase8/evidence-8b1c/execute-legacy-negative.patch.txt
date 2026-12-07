@@ -1,0 +1,38 @@
+--- src/pgwire/session.rs
++++ src/pgwire/session.rs
+@@ -1255,7 +1255,7 @@
+             &policy_request,
+         )
+         .await?;
+-        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
++        let evaluation = axis_policy::evaluator::PolicyEvaluator::new_active(&active_policy).evaluate(&built.context, self.services.operating_mode);
+         let explain = evaluation.explain();
+         self.log_sql_prepared_policy_evaluated(
+             &built.context,
+@@ -2343,7 +2343,7 @@
+             &policy_request,
+         )
+         .await?;
+-        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
++        let evaluation = axis_policy::evaluator::PolicyEvaluator::new_active(&active_policy).evaluate(&built.context, self.services.operating_mode);
+         let explain = evaluation.explain();
+         self.log_sql_prepared_policy_evaluated(
+             &built.context,
+--- src/gate/listener.rs
++++ src/gate/listener.rs
+@@ -4269,14 +4269,7 @@
+         Some(prepared_context),
+     );
+     // HTTP has no connection affinity or verified backend session path.
+-    let evaluation = crate::gate::pg_policy_bridge::evaluate_pg(
+-        &context,
+-        &policy,
+-        state.operating_mode,
+-        state.pg_catalog.as_deref(),
+-        http_session_parameters(state).0,
+-        http_session_parameters(state).1,
+-    );
++    let evaluation = axis_policy::evaluator::PolicyEvaluator::new_active(&policy).evaluate(&context, state.operating_mode);
+     let policy_decision = evaluation.policy_decision;
+ 
+     if evaluation.decision == Decision::Allow {

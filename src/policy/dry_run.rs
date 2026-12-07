@@ -7,13 +7,15 @@ use crate::gate::classifier::{
     analyze_sql, fingerprint_sql, normalize_sql, ClassificationError, Operation, QueryType,
     ScopeEstimate, SqlTarget,
 };
+use crate::gate::pg_catalog::CatalogResolver;
 use crate::gate::types::ActorType;
 use crate::gate::types::RequestContext;
-use crate::policy::evaluator::{Decision, PolicyEvaluator};
+use crate::policy::evaluator::Decision;
 use crate::policy::loader::Policy;
 use crate::policy::types::RiskLevel;
 use crate::session::parser::{parse_prepared_command, PreparedCommand, PreparedParseError};
 use crate::session::types::{PreparedCommandType, PreparedStatementContext};
+use axis_policy::evaluator::PolicyEvaluator;
 
 #[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -104,6 +106,84 @@ pub fn dry_run_policy(
     operating_mode: OperatingMode,
     default_db: &str,
 ) -> PolicyDryRunResult {
+    dry_run_policy_with_catalog(
+        policy,
+        mode,
+        request,
+        operating_mode,
+        default_db,
+        PreviewCatalog::default(),
+    )
+}
+
+/// Evidence must belong to the same backend/session as the request being previewed.
+#[derive(Default, Clone, Copy)]
+pub struct PreviewCatalog<'a> {
+    pub resolver: Option<&'a CatalogResolver>,
+    pub parameter_status: Option<&'a str>,
+    pub role: Option<&'a str>,
+}
+
+pub fn dry_run_policy_with_catalog(
+    policy: &Policy,
+    mode: &PolicyDryRunMode,
+    request: PolicyDryRunSqlRequest,
+    operating_mode: OperatingMode,
+    default_db: &str,
+    catalog: PreviewCatalog<'_>,
+) -> PolicyDryRunResult {
+    dry_run_with_evaluation(
+        policy,
+        mode,
+        request,
+        operating_mode,
+        default_db,
+        Evaluation::Preview(catalog),
+    )
+}
+
+/// Activation measures the least restrictive policy behavior. Runtime IR and
+/// Unknown floors depend on backend evidence and only tighten; applying them
+/// here would hide unsafe ALLOW-all policies. Preserve the legacy evaluator.
+pub fn dry_run_policy_only(
+    policy: &Policy,
+    mode: &PolicyDryRunMode,
+    request: PolicyDryRunSqlRequest,
+    operating_mode: OperatingMode,
+    default_db: &str,
+) -> PolicyDryRunResult {
+    dry_run_with_evaluation(
+        policy,
+        mode,
+        request,
+        operating_mode,
+        default_db,
+        Evaluation::PolicyOnly,
+    )
+}
+
+#[derive(Clone, Copy)]
+enum Evaluation<'a> {
+    PolicyOnly,
+    Preview(PreviewCatalog<'a>),
+}
+
+fn evaluate_policy_only(
+    evaluator: &PolicyEvaluator<'_>,
+    context: &RequestContext,
+    mode: OperatingMode,
+) -> axis_policy::evaluator::EvaluationResult {
+    evaluator.evaluate(context, mode)
+}
+
+fn dry_run_with_evaluation(
+    policy: &Policy,
+    mode: &PolicyDryRunMode,
+    request: PolicyDryRunSqlRequest,
+    operating_mode: OperatingMode,
+    default_db: &str,
+    evaluation: Evaluation<'_>,
+) -> PolicyDryRunResult {
     match parse_prepared_command(&request.sql) {
         Ok(PreparedCommand::NotPreparedCommand) => {}
         Ok(PreparedCommand::Prepare {
@@ -117,6 +197,7 @@ pub fn dry_run_policy(
                 default_db,
                 name,
                 inner_sql,
+                evaluation,
             );
         }
         Ok(PreparedCommand::Execute { name, .. }) => {
@@ -220,7 +301,17 @@ pub fn dry_run_policy(
     };
 
     let evaluator = PolicyEvaluator::new(policy);
-    let evaluation = evaluator.evaluate(&context, operating_mode);
+    let evaluation = match evaluation {
+        Evaluation::PolicyOnly => evaluate_policy_only(&evaluator, &context, operating_mode),
+        Evaluation::Preview(catalog) => crate::gate::pg_policy_bridge::evaluate_pg_with_evaluator(
+            &context,
+            &evaluator,
+            operating_mode,
+            catalog.resolver,
+            catalog.parameter_status,
+            catalog.role,
+        ),
+    };
     let matched_rules = evaluation
         .matched_rule_id
         .as_ref()
@@ -267,6 +358,10 @@ pub fn dry_run_policy(
     }
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "shared preview and policy-only registration preserve legacy context construction"
+)]
 fn dry_run_prepare(
     policy: &Policy,
     mode: &PolicyDryRunMode,
@@ -275,6 +370,7 @@ fn dry_run_prepare(
     default_db: &str,
     name: String,
     inner_sql: String,
+    evaluation: Evaluation<'_>,
 ) -> PolicyDryRunResult {
     if request.session_id.is_none() {
         return dry_run_prepared_block(
@@ -335,7 +431,17 @@ fn dry_run_prepare(
         identity_conflicts: Vec::new(),
     };
     let evaluator = PolicyEvaluator::new(policy);
-    let evaluation = evaluator.evaluate(&context, operating_mode);
+    let evaluation = match evaluation {
+        Evaluation::PolicyOnly => evaluate_policy_only(&evaluator, &context, operating_mode),
+        Evaluation::Preview(catalog) => crate::gate::pg_policy_bridge::evaluate_pg_with_evaluator(
+            &context,
+            &evaluator,
+            operating_mode,
+            catalog.resolver,
+            catalog.parameter_status,
+            catalog.role,
+        ),
+    };
     let mut prepared_statement = context.prepared_statement.clone();
     if let Some(prepared) = prepared_statement.as_mut() {
         prepared.resolved = Some(true);

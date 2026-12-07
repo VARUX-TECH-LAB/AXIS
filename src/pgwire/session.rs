@@ -66,7 +66,7 @@ use crate::pgwire::state::PgSessionState;
 use crate::pgwire::state::{parse_transaction_action, PendingTransactionAction, SavepointStack};
 use crate::pgwire::upstream::PgwireUpstreamConnector;
 use crate::pgwire::PgwireServices;
-use crate::policy::evaluator::{Decision, EvaluationResult, PolicyEvaluator};
+use crate::policy::evaluator::{Decision, EvaluationResult};
 use crate::policy::manifest::ActivePolicy;
 use crate::policy::types::{DecisionClassification, DecisionExplain, RiskLevel};
 use crate::session::parser::{parse_prepared_command, PreparedCommand};
@@ -204,6 +204,7 @@ pub struct PgwireSession {
     pending_simple_prepared_action: Option<PendingPreparedAction>,
     cancel_registration: Option<CancelRegistration>,
     backend_search_path: Option<String>,
+    pending_search_path_reprobe: bool,
 }
 
 impl PgwireSession {
@@ -229,6 +230,7 @@ impl PgwireSession {
             pending_simple_prepared_action: None,
             cancel_registration: None,
             backend_search_path: None,
+            pending_search_path_reprobe: false,
         }
     }
 
@@ -606,8 +608,7 @@ impl PgwireSession {
                 .emit_audit_fail_closed(client, &built.context, &error)
                 .await;
         }
-        let evaluator = PolicyEvaluator::new_active(&active_policy);
-        let evaluation = evaluator.evaluate(&built.context, self.services.operating_mode);
+        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
         let evaluation_explain = evaluation.explain();
         let policy_decision = evaluation.policy_decision;
         let decision = evaluation.decision;
@@ -781,7 +782,6 @@ impl PgwireSession {
                 .await;
         }
 
-        let evaluator = PolicyEvaluator::new_active(&active_policy);
         let mut allowed = Vec::with_capacity(statement_batch.statements.len());
 
         for statement in statement_batch.statements {
@@ -802,7 +802,7 @@ impl PgwireSession {
                     .await;
             }
 
-            let evaluation = evaluator.evaluate(&built.context, self.services.operating_mode);
+            let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
             let explain = evaluation.explain();
             if let Err(error) = self
                 .log_policy_evaluated(
@@ -1121,8 +1121,7 @@ impl PgwireSession {
 
         self.log_query_received(&built.context, &built.envelope, query.message_len_bytes)
             .await?;
-        let evaluator = PolicyEvaluator::new_active(&active_policy);
-        let evaluation = evaluator.evaluate(&built.context, self.services.operating_mode);
+        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
         let explain = evaluation.explain();
         self.log_policy_evaluated(
             &built.context,
@@ -1258,8 +1257,7 @@ impl PgwireSession {
             &policy_request,
         )
         .await?;
-        let evaluator = PolicyEvaluator::new_active(&active_policy);
-        let evaluation = evaluator.evaluate(&built.context, self.services.operating_mode);
+        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
         let explain = evaluation.explain();
         self.log_sql_prepared_policy_evaluated(
             &built.context,
@@ -1941,8 +1939,7 @@ impl PgwireSession {
             &policy_request,
         )
         .await?;
-        let evaluator = PolicyEvaluator::new_active(&active_policy);
-        let evaluation = evaluator.evaluate(&built.context, self.services.operating_mode);
+        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
         let explain = evaluation.explain();
         self.log_extended_policy_evaluated(
             &built.context,
@@ -2230,8 +2227,7 @@ impl PgwireSession {
             &policy_request,
         )
         .await?;
-        let evaluator = PolicyEvaluator::new_active(&active_policy);
-        let evaluation = evaluator.evaluate(&built.context, self.services.operating_mode);
+        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
         let explain = evaluation.explain();
         self.log_extended_policy_evaluated(
             &built.context,
@@ -2349,8 +2345,7 @@ impl PgwireSession {
             &policy_request,
         )
         .await?;
-        let evaluator = PolicyEvaluator::new_active(&active_policy);
-        let evaluation = evaluator.evaluate(&built.context, self.services.operating_mode);
+        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
         let explain = evaluation.explain();
         self.log_sql_prepared_policy_evaluated(
             &built.context,
@@ -2664,6 +2659,9 @@ impl PgwireSession {
                 self.observe_ready_for_query_status(status);
                 self.extended
                     .note_transaction_state(self.transaction_state.label());
+                if std::mem::take(&mut self.pending_search_path_reprobe) {
+                    self.probe_backend_search_path(backend).await?;
+                }
             }
 
             if action == BackendFrameAction::SyntheticErrorReplaced {
@@ -2970,6 +2968,15 @@ impl PgwireSession {
                     }
                 }
             }
+        }
+
+        // Session search_path sync (FINDING-1): PostgreSQL <= 17 never sends a
+        // search_path ParameterStatus, so without this probe every unqualified
+        // relation/routine would be permanently SearchPathUnknown in enforce
+        // mode. The client already received ReadyForQuery; the probe's frames
+        // are consumed here and never forwarded.
+        if self.backend_search_path.is_none() {
+            self.probe_backend_search_path(&mut backend).await?;
         }
 
         Ok(Some(backend))
@@ -3346,6 +3353,12 @@ impl PgwireSession {
                 if command_tag.is_some() {
                     self.apply_pending_simple_prepared_action();
                     self.apply_successful_transaction_action_from_sql(&context.sql);
+                    if is_reset_all_sql(&context.sql) {
+                        // RESET ALL restored role/cluster defaults without a
+                        // ParameterStatus on PostgreSQL <= 17; re-read the
+                        // session value before the next decision.
+                        self.probe_backend_search_path(backend).await?;
+                    }
                 } else {
                     self.pending_simple_prepared_action = None;
                 }
@@ -4398,10 +4411,79 @@ impl PgwireSession {
         }
     }
 
+    #[cfg(test)]
+    pub(super) fn fixture_backend_session(&mut self, role: &str, status: &BackendFrame) {
+        self.metadata.unauthenticated_claimed_db_user = Some(role.into());
+        self.observe_backend_parameter_status(status);
+    }
+
+    fn evaluate_pg_context(
+        &self,
+        context: &RequestContext,
+        active: &ActivePolicy,
+    ) -> EvaluationResult {
+        crate::gate::pg_policy_bridge::evaluate_pg(
+            context,
+            active,
+            self.services.operating_mode,
+            self.services.pg_catalog.as_deref(),
+            self.backend_search_path.as_deref(),
+            self.metadata.unauthenticated_claimed_db_user.as_deref(),
+        )
+    }
+
     fn observe_backend_parameter_status(&mut self, frame: &BackendFrame) {
         if let Some(value) = parse_search_path_parameter_status(frame) {
             self.backend_search_path = Some(value);
         }
+    }
+
+    /// Read the effective search_path from this session's own backend connection.
+    /// PostgreSQL <= 17 does not mark search_path GUC_REPORT, so a ParameterStatus
+    /// never arrives there and unqualified relations would stay unproven
+    /// (SearchPathUnknown); StartupMessage overrides can also change the session
+    /// value before AXIS observes any statement. The proxy-originated SHOW runs
+    /// on the authenticated backend session, so its result is that session's
+    /// effective setting; the response is consumed internally and never
+    /// forwarded to the client.
+    async fn probe_backend_search_path<B>(&mut self, backend: &mut B) -> anyhow::Result<()>
+    where
+        B: BackendTransport,
+    {
+        backend
+            .write_all(&build_simple_query_frame("SHOW search_path"))
+            .await?;
+        let mut probed: Option<String> = None;
+        loop {
+            let frame =
+                match tokio::time::timeout(SEARCH_PATH_PROBE_TIMEOUT, backend.read_frame()).await {
+                    Ok(result) => result?,
+                    Err(_) => bail!("backend search_path probe timed out"),
+                };
+            let Some(frame) = frame else {
+                bail!("backend closed during search_path probe");
+            };
+            if frame.tag == b'D' && probed.is_none() {
+                probed = parse_show_search_path_value(&frame.payload);
+            }
+            if let Some(status) = ready_for_query_status(&frame) {
+                self.observe_ready_for_query_status(status);
+                break;
+            }
+        }
+        self.backend_search_path = probed.clone();
+        self.log_connection_event(
+            AuditEventType::PgwireSearchPathProbed,
+            json!({
+                "source": "pgwire",
+                "axis_generated": true,
+                "policy_exempt": true,
+                "backend_search_path": probed,
+                "proven": probed.is_some(),
+                "transaction_state": self.transaction_state.label(),
+            }),
+        )?;
+        Ok(())
     }
 
     fn search_path_unsafe(&self) -> bool {
@@ -4459,6 +4541,9 @@ impl PgwireSession {
         pending_action: Option<PendingPreparedAction>,
     ) {
         let transaction_action = parse_transaction_action(&statement.sql_template);
+        if is_reset_all_sql(&statement.sql_template) {
+            self.pending_search_path_reprobe = true;
+        }
         if bind.portal_name.is_empty() {
             self.extended.prepare_unnamed_portal_replacement();
         }
@@ -4658,6 +4743,51 @@ fn parse_search_path_parameter_status(frame: &BackendFrame) -> Option<String> {
     std::str::from_utf8(&rest[..value_end])
         .ok()
         .map(ToString::to_string)
+}
+
+const SEARCH_PATH_PROBE_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// RESET ALL is the only allowed statement that can change search_path
+/// without a ParameterStatus on PostgreSQL <= 17, so it is the only
+/// statement after which the probed session value must be re-read.
+/// Detection runs on the parse tree (comments and casing cannot evade it).
+fn is_reset_all_sql(sql: &str) -> bool {
+    if !sql
+        .trim_start()
+        .get(..5)
+        .is_some_and(|head| head.eq_ignore_ascii_case("reset"))
+    {
+        // A leading comment still parses to a VariableSetStmt below, so the
+        // cheap guard only skips obvious non-RESET traffic.
+        if !sql.trim_start().starts_with("/*") && !sql.trim_start().starts_with("--") {
+            return false;
+        }
+    }
+    crate::gate::ast_normalizer::normalize_and_parse(sql)
+        .map(|normalized| {
+            normalized.parse.stmts.iter().any(|raw| {
+                matches!(
+                    raw.stmt.as_ref().and_then(|stmt| stmt.node.as_ref()),
+                    Some(pg_query::NodeEnum::VariableSetStmt(set))
+                        if set.kind == pg_query::protobuf::VariableSetKind::VarResetAll as i32
+                )
+            })
+        })
+        .unwrap_or(false)
+}
+
+fn parse_show_search_path_value(payload: &[u8]) -> Option<String> {
+    let field_count = i16::from_be_bytes(payload.get(0..2)?.try_into().ok()?) as usize;
+    if field_count != 1 {
+        return None;
+    }
+    let rest = payload.get(2..)?;
+    let length = i32::from_be_bytes(rest.get(0..4)?.try_into().ok()?);
+    if length < 0 {
+        return None;
+    }
+    let end = 4usize.checked_add(usize::try_from(length).ok()?)?;
+    String::from_utf8(rest.get(4..end)?.to_vec()).ok()
 }
 
 fn bind_parameter_count_matches_statement(statement: &StatementState, bind: &BindMessage) -> bool {

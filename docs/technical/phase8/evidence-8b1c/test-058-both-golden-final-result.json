@@ -1,0 +1,23 @@
+{
+  "command": [
+    "env",
+    "-u",
+    "AXIS_PG_CATALOG_SOCKET",
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "varux-db-guard",
+    "-p",
+    "protocol-mysql",
+    "--test",
+    "golden_decision_corpus",
+    "--",
+    "--nocapture"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 27.03,
+  "passed": 11,
+  "failed": 0,
+  "ignored": 0
+}

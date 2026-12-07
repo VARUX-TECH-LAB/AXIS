@@ -1,0 +1,79 @@
+{
+  "selected_tests": {
+    "pgwire::tests::test_execute_prepared_uses_inner_sql_template_for_policy": "test pgwire::tests::test_execute_prepared_uses_inner_sql_template_for_policy ... ok",
+    "pgwire::tests::test_prepare_via_extended_query_has_zero_wire_parameters": "test pgwire::tests::test_prepare_via_extended_query_has_zero_wire_parameters ... ok",
+    "pgwire::tests::pg_cte_sql_prepare_execute_rechecks_inner_query": "test pgwire::tests::pg_cte_sql_prepare_execute_rechecks_inner_query ... ok",
+    "pgwire::tests::prepared_execute_catalog_proof_simple": "test pgwire::tests::prepared_execute_catalog_proof_simple ... ok",
+    "pgwire::tests::prepared_execute_catalog_proof_extended": "test pgwire::tests::prepared_execute_catalog_proof_extended ... ok",
+    "gate::listener::tests::prepared_execute_catalog_proof_http": "test gate::listener::tests::prepared_execute_catalog_proof_http ... ok",
+    "gate::listener::tests::preview_matches_http_final_with_identical_catalog_and_session": "test gate::listener::tests::preview_matches_http_final_with_identical_catalog_and_session ... ok",
+    "policy::manifest::tests::unsafe_candidate_dry_run_fails": "test policy::manifest::tests::unsafe_candidate_dry_run_fails ... ok"
+  },
+  "pair_summary": "PREPARED_PAIR_SUMMARY count=96 ir_looser=0 ir_stricter=31",
+  "identity": {
+    "bundle": "b9040611f11c45bc038c0d1b3a29dc2e45d18d6aa0d8319c6abcc29ba2c91800",
+    "old": "ded817ca9d6cb86e1e0e6c1646107e8e3ece4f0e01721bbc9b81b5784e069b0f",
+    "new": "811597474a8ab87ff2b5e8c7518d84a0d7dc5a1dabcd525377432527c1d16f4a",
+    "mysql": "6d756d1a3abd84ae069c2e37c32aa36fc0bd9987c3d4d30ccb3e7de605046606",
+    "pg_ir": "1",
+    "pg_invariant": "protocol-pg-invariants/4",
+    "mysql_ir": "2"
+  },
+  "golden": {
+    "pg": {
+      "count": 50,
+      "sha256": "f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9",
+      "byte_equal": true
+    },
+    "mysql": {
+      "count": 12,
+      "sha256": "42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90",
+      "byte_equal": true
+    }
+  },
+  "workspace": {
+    "command": [
+      "env",
+      "-u",
+      "AXIS_PG_CATALOG_SOCKET",
+      "cargo",
+      "test",
+      "--locked",
+      "--workspace",
+      "--no-fail-fast"
+    ],
+    "exit_code": 101,
+    "elapsed_seconds": 75.84,
+    "passed": 926,
+    "failed": 2,
+    "ignored": 105
+  },
+  "failed_tests": [
+    {
+      "test": "protocol_identity_tracks_mysql_history_and_pg_function_gate",
+      "target": "axis-policy phase5a3_identity",
+      "cause": "G sets protocol-pg-invariants/4; existing assertion requires /3 (line 9), later expected PG identity also pins /3 + IR 0; left unchanged per stop instruction"
+    },
+    {
+      "test": "g1_downstream_strip_preferred_sends_no_sslrequest",
+      "target": "protocol-mysql phase_g1_fixes",
+      "cause": "ModuleNotFoundError: No module named 'pymysql'; environmental; untouched"
+    }
+  ],
+  "clippy": {
+    "command": [
+      "cargo",
+      "clippy",
+      "--locked",
+      "--workspace",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 38.99,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 0
+  }
+}

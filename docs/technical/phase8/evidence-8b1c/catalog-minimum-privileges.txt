@@ -1,0 +1,24 @@
+SQL=SELECT current_user,rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls FROM pg_roles WHERE rolname=current_user
+ current_user | rolsuper | rolcreatedb | rolcreaterole | rolreplication | rolbypassrls 
+--------------+----------+-------------+---------------+----------------+--------------
+ axis_catalog | f        | f           | f             | f              | f
+(1 row)
+
+EXIT=0
+SQL=SELECT count(*) FROM pg_class
+ count 
+-------
+   482
+(1 row)
+
+EXIT=0
+SQL=SELECT has_table_privilege(current_user,'public.accounts','SELECT'),has_table_privilege(current_user,'public.accounts','INSERT'),has_table_privilege(current_user,'public.accounts','UPDATE'),has_table_privilege(current_user,'public.accounts','DELETE')
+ has_table_privilege | has_table_privilege | has_table_privilege | has_table_privilege 
+---------------------+---------------------+---------------------+---------------------
+ f                   | f                   | f                   | f
+(1 row)
+
+EXIT=0
+SQL=SELECT * FROM public.accounts
+ERROR:  permission denied for table accounts
+EXIT=1

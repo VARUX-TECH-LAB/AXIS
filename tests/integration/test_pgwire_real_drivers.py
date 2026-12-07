@@ -24,6 +24,8 @@ PG_IMAGE = os.environ.get("AXIS_TEST_POSTGRES_IMAGE", "postgres:16-alpine")
 PG_USER = "axis_real_driver"
 PG_PASSWORD = "axis_real_driver_pw"
 PG_DB = "axis_real_driver"
+PG_CATALOG_USER = "axis_catalog"
+PG_CATALOG_PASSWORD = "axis_catalog_test_pw"
 APP_NAME = "pgwire-lab-client"
 TENANT = "tenant_real_driver"
 
@@ -248,6 +250,10 @@ def start_axis(tmp: Path, pg_port: int, pgwire_port: int, http_port: int):
                 f"host=127.0.0.1 port={pg_port} user={PG_USER} "
                 f"password={PG_PASSWORD} dbname={PG_DB}"
             ),
+            "AXIS_PG_CATALOG_URL": (
+                f"host=127.0.0.1 port={pg_port} user={PG_CATALOG_USER} "
+                f"password={PG_CATALOG_PASSWORD} dbname={PG_DB} connect_timeout=2"
+            ),
             "DB_NAME": PG_DB,
             "AXIS_POLICY_DIR": str(policy_dir),
             "AXIS_POLICY_MANIFEST": str(manifest_path),
@@ -307,6 +313,23 @@ def real_pgwire():
         )
         wait_for_postgres(backend_dsn)
         with psycopg.connect(backend_dsn) as conn:
+            # Catalog-only LOGIN: docs/operations/PG_CATALOG_ACCOUNT.md.
+            # No user-table privileges or membership in the writer role.
+            conn.execute(
+                psycopg.sql.SQL(
+                    "CREATE ROLE {} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE "
+                    "NOINHERIT NOREPLICATION NOBYPASSRLS PASSWORD {}"
+                ).format(
+                    psycopg.sql.Identifier(PG_CATALOG_USER),
+                    psycopg.sql.Literal(PG_CATALOG_PASSWORD),
+                )
+            )
+            conn.execute(
+                psycopg.sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(
+                    psycopg.sql.Identifier(PG_DB),
+                    psycopg.sql.Identifier(PG_CATALOG_USER),
+                )
+            )
             conn.execute(
                 """
                 CREATE TABLE axis_driver_items (
@@ -666,7 +689,13 @@ def test_psycopg3_sql_prepare_execute_delete_denied(real_pgwire):
     }
 
 
-def test_function_call_body_is_opaque_to_policy_documented_limitation(real_pgwire):
+def test_opaque_function_body_hits_ir_approval_floor(real_pgwire):
+    """Approved 8B-1c expectation change (report §4): an opaque routine body is
+    not provable, so the IR decision floor (StoredRoutineBody) is REQUIRE_APPROVAL
+    and a policy without a routine-specific rule cannot pierce it. The call fails
+    closed with P0001, the DELETE inside the body never runs, and the connection
+    stays usable. This replaces the old documented limitation that expected the
+    side effect to execute under ALLOW."""
     restore_orders(real_pgwire)
     function_name = f"axis_opaque_delete_{unique_id()}"
     with psycopg.connect(real_pgwire["backend_dsn"]) as conn:
@@ -689,14 +718,18 @@ def test_function_call_body_is_opaque_to_policy_documented_limitation(real_pgwir
 
     try:
         with psycopg.connect(real_pgwire["proxy_dsn"], autocommit=True) as conn:
-            deleted = conn.execute(f"SELECT {function_name}()").fetchone()[0]
+            with pytest.raises(psycopg.errors.RaiseException) as denied:
+                conn.execute(f"SELECT {function_name}()")
+            assert denied.value.sqlstate == "P0001"
+            assert "requires approval" in str(denied.value)
             recovered = conn.execute("SELECT 1").fetchone()[0]
 
-        assert deleted == 1
         assert recovered == 1
-        with psycopg.connect(real_pgwire["backend_dsn"]) as conn:
-            rows = conn.execute("SELECT id FROM orders ORDER BY id").fetchall()
-        assert [row[0] for row in rows] == [1, 2]
+        assert all_order_statuses(real_pgwire) == {
+            1: "pending",
+            2: "pending",
+            3: "pending",
+        }
     finally:
         with psycopg.connect(real_pgwire["backend_dsn"]) as conn:
             conn.execute(f"DROP FUNCTION IF EXISTS {function_name}()")

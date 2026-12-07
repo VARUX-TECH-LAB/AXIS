@@ -1,0 +1,67 @@
+{
+  "base": "4034537",
+  "identity_test": "PASS",
+  "failed_tests": [
+    "g1_downstream_strip_preferred_sends_no_sslrequest"
+  ],
+  "failed_test_reason": "ModuleNotFoundError: No module named 'pymysql'",
+  "new_failures": 0,
+  "workspace": {
+    "command": [
+      "env",
+      "-u",
+      "AXIS_PG_CATALOG_SOCKET",
+      "cargo",
+      "test",
+      "--locked",
+      "--workspace",
+      "--no-fail-fast"
+    ],
+    "exit_code": 101,
+    "elapsed_seconds": 54.28,
+    "passed": 927,
+    "failed": 1,
+    "ignored": 105
+  },
+  "clippy": {
+    "command": [
+      "env",
+      "-u",
+      "AXIS_PG_CATALOG_SOCKET",
+      "cargo",
+      "clippy",
+      "--locked",
+      "--workspace",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 26.34,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 0
+  },
+  "golden": {
+    "pg": {
+      "count": 50,
+      "sha256": "f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9",
+      "byte_equal": true
+    },
+    "mysql": {
+      "count": 12,
+      "sha256": "42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90",
+      "byte_equal": true
+    }
+  },
+  "scope": {
+    "base": "4034537",
+    "exact_authorized_change": true,
+    "println_lines_unchanged": true,
+    "assert_ne_pg_preserved": true,
+    "changed_tracked_files": [
+      "crates/axis-policy/tests/phase5a3_identity.rs"
+    ],
+    "other_tests_fixtures_unchanged": true
+  }
+}

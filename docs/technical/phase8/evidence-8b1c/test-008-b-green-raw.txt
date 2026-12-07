@@ -1,0 +1,16 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.08s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/pg_ir_cutover_effects.rs (target/debug/build/varux-db-guard/63186967d1bccb2e/out/pg_ir_cutover_effects-63186967d1bccb2e)
+
+running 6 tests
+test b1_cte_scope_does_not_hide_outer_relation ... ok
+test b3_persistent_search_path_is_a_setting_effect ... ok
+test b2_unqualified_schema_is_unresolved ... ok
+test b1_nested_with_and_reused_names ... ok
+test b1_with_in_dml_preserves_write_and_outer_read ... ok
+test b1_recursive_and_nonrecursive_visibility ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
