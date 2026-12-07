@@ -57,7 +57,7 @@ pub struct RelationInfo {
     pub relrowsecurity: bool,
     pub relforcerowsecurity: bool,
     /// Non-internal, enabled triggers (`pg_trigger`, tgisinternal = false,
-    /// tgenabled = 'O').
+    /// tgenabled <> 'D').
     pub triggers: Vec<TriggerInfo>,
     /// Non-`_RETURN` rewrite rule names (`pg_rewrite`).
     pub write_rules: Vec<String>,
@@ -650,6 +650,10 @@ fn inherit_closure(
         let Some(info) = snapshot.relations.get(&key) else {
             return Err(());
         };
+        if !matches!(info.relkind, 'r' | 'p') {
+            // A foreign child is not a proven local read dependency.
+            return Err(());
+        }
         for child in &info.inherit_children {
             stack.push(child.clone());
         }
@@ -779,62 +783,11 @@ pub fn apply_catalog(
         *cleared.entry("view_resolution_required").or_default() += 1;
     }
 
-    // 3. Triggers on write targets (tgisinternal = false, enabled).
     let write_keys: Vec<RelationKey> = known
         .iter()
         .filter(|(_, (is_write, _))| *is_write)
         .map(|(key, _)| key.clone())
         .collect();
-    let all_writes_base = relation_pairs
-        .iter()
-        .filter(|pair| pair.effect == Effect::Write)
-        .all(|pair| {
-            let key = (
-                pair.target.schema.clone().unwrap_or_default(),
-                pair.target.name.clone().unwrap_or_default(),
-            );
-            matches!(
-                snapshot.relations.get(&key).map(|info| info.relkind),
-                Some('r') | Some('p')
-            )
-        });
-    if write_facts_usable && snapshot.complete && all_writes_base {
-        let mut any_trigger = false;
-        for key in &write_keys {
-            if let Some(info) = snapshot.relations.get(key) {
-                for trigger in &info.triggers {
-                    any_trigger = true;
-                    evidence.push(format!(
-                        "trigger {}.{}: {} fn={}",
-                        key.0, key.1, trigger.tgname, trigger.funcname
-                    ));
-                }
-            }
-        }
-        if !any_trigger && unknown_remove(&mut unknown, UnknownReason::TriggerDependency) {
-            *cleared.entry("trigger_dependency").or_default() += 1;
-        }
-    }
-
-    // 4. Rewrite rules: any non-_RETURN rule on a write target keeps the
-    //    statement unknown (DO INSTEAD rewrites the statement outright).
-    if write_facts_usable {
-        for key in &write_keys {
-            if let Some(info) = snapshot.relations.get(key) {
-                for rule in &info.write_rules {
-                    evidence.push(format!("rule {}.{}: {} (non-_RETURN)", key.0, key.1, rule));
-                    let inserted = unknown.insert(Unknown {
-                        reason: UnknownReason::RewriteRule,
-                        severity: UnknownSeverity::Approval,
-                    });
-                    if inserted {
-                        *added.entry("rewrite_rule").or_default() += 1;
-                    }
-                }
-            }
-        }
-    }
-
     // 5. Transitive write closure (FK referential actions + inheritance /
     //    partitions) and the read-side inheritance closure. Every reached
     //    table becomes an additional Write pair; any gap keeps
@@ -931,6 +884,62 @@ pub fn apply_catalog(
         if pairs.insert(pair) {
             *added.entry("write_pair_added").or_default() += 1;
             evidence.push(format!("write_closure + {}.{}", reached.0, reached.1));
+        }
+    }
+
+    // Closure must precede trigger/rule checks: a child written by a
+    // referential action has the same proof requirements as the SQL target.
+    let closure_write_keys: BTreeSet<RelationKey> =
+        write_keys.iter().chain(additions.iter()).cloned().collect();
+
+    let all_writes_base = relation_pairs
+        .iter()
+        .filter(|pair| pair.effect == Effect::Write)
+        .all(|pair| {
+            let key = (
+                pair.target.schema.clone().unwrap_or_default(),
+                pair.target.name.clone().unwrap_or_default(),
+            );
+            matches!(
+                snapshot.relations.get(&key).map(|info| info.relkind),
+                Some('r') | Some('p')
+            )
+        });
+    if write_facts_usable && snapshot.complete && all_writes_base && closure_ok {
+        let mut any_trigger = false;
+        for key in &closure_write_keys {
+            if let Some(info) = snapshot.relations.get(key) {
+                for trigger in &info.triggers {
+                    any_trigger = true;
+                    evidence.push(format!(
+                        "trigger {}.{}: {} fn={}",
+                        key.0, key.1, trigger.tgname, trigger.funcname
+                    ));
+                }
+            }
+        }
+        if !any_trigger && unknown_remove(&mut unknown, UnknownReason::TriggerDependency) {
+            *cleared.entry("trigger_dependency").or_default() += 1;
+        }
+    }
+
+    // 4. Rewrite rules: any non-_RETURN rule on a write target keeps the
+    //    statement unknown (DO INSTEAD rewrites the statement outright).
+    // Check every reachable write relation, including FK and inheritance children.
+    if write_facts_usable {
+        for key in &closure_write_keys {
+            if let Some(info) = snapshot.relations.get(key) {
+                for rule in &info.write_rules {
+                    evidence.push(format!("rule {}.{}: {} (non-_RETURN)", key.0, key.1, rule));
+                    let inserted = unknown.insert(Unknown {
+                        reason: UnknownReason::RewriteRule,
+                        severity: UnknownSeverity::Approval,
+                    });
+                    if inserted {
+                        *added.entry("rewrite_rule").or_default() += 1;
+                    }
+                }
+            }
         }
     }
 
@@ -1054,7 +1063,7 @@ const SQL_TRIGGERS: &str = "
 SELECT t.tgrelid, t.tgname, p.proname
 FROM pg_trigger t
 JOIN pg_proc p ON p.oid = t.tgfoid
-WHERE t.tgrelid = ANY($1::oid[]) AND NOT t.tgisinternal AND t.tgenabled = 'O'";
+WHERE t.tgrelid = ANY($1::oid[]) AND NOT t.tgisinternal AND t.tgenabled <> 'D'";
 
 const SQL_RULES: &str = "
 SELECT r.ev_class, r.rulename

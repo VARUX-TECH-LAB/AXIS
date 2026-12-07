@@ -1,0 +1,14 @@
+CREATE TABLE always_target(id int);
+CREATE TRIGGER always_trg BEFORE INSERT ON always_target FOR EACH ROW EXECUTE FUNCTION audit_fn();
+ALTER TABLE always_target ENABLE ALWAYS TRIGGER always_trg;
+CREATE TABLE cascade_parent(id int PRIMARY KEY);
+CREATE TABLE cascade_child(id int PRIMARY KEY, parent_id int REFERENCES cascade_parent(id) ON DELETE CASCADE);
+CREATE TRIGGER cascade_trg BEFORE DELETE ON cascade_child FOR EACH ROW EXECUTE FUNCTION audit_fn();
+CREATE TABLE rule_parent(id int PRIMARY KEY);
+CREATE TABLE rule_child(id int PRIMARY KEY, parent_id int REFERENCES rule_parent(id) ON DELETE CASCADE);
+CREATE RULE cascade_rule AS ON DELETE TO rule_child DO ALSO NOTIFY axis_rule;
+CREATE EXTENSION postgres_fdw;
+CREATE SERVER axis_foreign FOREIGN DATA WRAPPER postgres_fdw OPTIONS (host '127.0.0.1', port '1', dbname 'unused');
+CREATE TABLE foreign_parent(id int);
+CREATE FOREIGN TABLE foreign_child() INHERITS(foreign_parent) SERVER axis_foreign OPTIONS (table_name 'unused');
+SELECT c.relname,t.tgname,t.tgenabled FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid WHERE NOT t.tgisinternal ORDER BY 1;
