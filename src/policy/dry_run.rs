@@ -9,11 +9,12 @@ use crate::gate::classifier::{
 };
 use crate::gate::types::ActorType;
 use crate::gate::types::RequestContext;
-use crate::policy::evaluator::{Decision, PolicyEvaluator};
+use crate::policy::evaluator::Decision;
 use crate::policy::loader::Policy;
 use crate::policy::types::RiskLevel;
 use crate::session::parser::{parse_prepared_command, PreparedCommand, PreparedParseError};
 use crate::session::types::{PreparedCommandType, PreparedStatementContext};
+use axis_policy::evaluator::PolicyEvaluator;
 
 #[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -220,7 +221,14 @@ pub fn dry_run_policy(
     };
 
     let evaluator = PolicyEvaluator::new(policy);
-    let evaluation = evaluator.evaluate(&context, operating_mode);
+    let evaluation = crate::gate::pg_policy_bridge::evaluate_pg_with_evaluator(
+        &context,
+        &evaluator,
+        operating_mode,
+        None,
+        None,
+        None,
+    );
     let matched_rules = evaluation
         .matched_rule_id
         .as_ref()
@@ -335,7 +343,14 @@ fn dry_run_prepare(
         identity_conflicts: Vec::new(),
     };
     let evaluator = PolicyEvaluator::new(policy);
-    let evaluation = evaluator.evaluate(&context, operating_mode);
+    let evaluation = crate::gate::pg_policy_bridge::evaluate_pg_with_evaluator(
+        &context,
+        &evaluator,
+        operating_mode,
+        None,
+        None,
+        None,
+    );
     let mut prepared_statement = context.prepared_statement.clone();
     if let Some(prepared) = prepared_statement.as_mut() {
         prepared.resolved = Some(true);

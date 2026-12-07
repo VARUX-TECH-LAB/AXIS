@@ -2,6 +2,8 @@
 //! owned by their existing modules; this adapter owns projection and cutover.
 use std::collections::BTreeSet;
 
+use crate::session::parser::{parse_prepared_command, PreparedCommand};
+use crate::session::types::PreparedCommandType;
 use axis_contract::{Decision, Effect, EffectSet, Operation, QueryType};
 use axis_policy::evaluator::{EvaluationResult, PolicyEvaluator};
 
@@ -31,9 +33,34 @@ pub fn evaluate_effects_referential(
     effects: &EffectSet,
     referential: &ReferentialWrites,
 ) -> PgEvaluation {
+    // Registration is a Read/lifecycle decision, never a projection of the
+    // stored query. EXECUTE supplies the inner SQL with command=Execute.
+    let lifecycle = context
+        .prepared_statement
+        .as_ref()
+        .is_some_and(|p| p.command == PreparedCommandType::Prepare)
+        || matches!(
+            parse_prepared_command(&context.sql),
+            Ok(PreparedCommand::Prepare { .. })
+        );
+    let mut lifecycle_context;
+    let context = if lifecycle {
+        lifecycle_context = context.clone();
+        lifecycle_context.query_type = QueryType::Read;
+        lifecycle_context.operation = Operation::Read;
+        lifecycle_context.target = axis_contract::SqlTarget {
+            db: context.target.db.clone(),
+            ..Default::default()
+        };
+        lifecycle_context.scope = axis_contract::ScopeEstimate::Unknown;
+        lifecycle_context.risk_signals = vec!["prepared_statement_lifecycle".into()];
+        &lifecycle_context
+    } else {
+        context
+    };
     let mut legacy = evaluator.evaluate(context, mode);
     let mut strictest: Option<EvaluationResult> = None;
-    for pair in effects.effects() {
+    for pair in effects.effects().iter().filter(|_| !lifecycle) {
         let mut projected = context.with_target(pair.target.policy_target());
         (projected.query_type, projected.operation) = match pair.effect {
             Effect::Read | Effect::Metadata | Effect::NoOp | Effect::SessionState => {
@@ -80,7 +107,11 @@ pub fn evaluate_effects_referential(
     let mut ir = strictest.unwrap_or_else(|| legacy.clone());
     tighten(
         &mut ir,
-        effects.decision_floor(),
+        if lifecycle {
+            Decision::Allow
+        } else {
+            effects.decision_floor()
+        },
         "pg_effects_unknown",
         "pg.invariant.effect_set",
     );
@@ -157,6 +188,25 @@ pub fn evaluate_pg(
     parameter_status: Option<&str>,
     role: Option<&str>,
 ) -> EvaluationResult {
+    evaluate_pg_with_evaluator(
+        context,
+        &PolicyEvaluator::new_active(active),
+        mode,
+        resolver,
+        parameter_status,
+        role,
+    )
+}
+
+/// Preview policies use the same resolution and final decision as active requests.
+pub fn evaluate_pg_with_evaluator(
+    context: &RequestContext,
+    evaluator: &PolicyEvaluator<'_>,
+    mode: OperatingMode,
+    resolver: Option<&CatalogResolver>,
+    parameter_status: Option<&str>,
+    role: Option<&str>,
+) -> EvaluationResult {
     let parsed = extract_effects(
         &context.sql,
         context.target.db.as_deref().unwrap_or_default(),
@@ -169,14 +219,8 @@ pub fn evaluate_pg(
         role,
     );
     let referential = referential_writes(&parsed, &resolution);
-    evaluate_effects_referential(
-        &PolicyEvaluator::new_active(active),
-        context,
-        mode,
-        &resolution.effects,
-        &referential,
-    )
-    .cutover
+    evaluate_effects_referential(evaluator, context, mode, &resolution.effects, &referential)
+        .cutover
 }
 
 pub fn referential_writes(parsed: &EffectSet, resolution: &Resolution) -> ReferentialWrites {

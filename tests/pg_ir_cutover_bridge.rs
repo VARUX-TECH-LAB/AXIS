@@ -124,7 +124,7 @@ fn cutover_preserves_stricter_legacy_and_tightens_for_unknown_ir() {
     assert_eq!(r.cutover.decision, Decision::RequireApproval);
 }
 #[test]
-fn all_ten_production_sites_use_the_bridge() {
+fn all_twelve_policy_sites_use_the_bridge() {
     let session = include_str!("../src/pgwire/session.rs");
     let listener = include_str!("../src/gate/listener.rs");
     assert!(!session.contains("PolicyEvaluator::"));
@@ -146,4 +146,15 @@ fn all_ten_production_sites_use_the_bridge() {
         3
     );
     assert!(session.contains("self.services.pg_catalog.as_deref()"));
+    let preview = include_str!("../src/policy/dry_run.rs")
+        .split("#[cfg(test)]")
+        .next()
+        .unwrap();
+    assert!(!preview.contains("evaluator.evaluate("));
+    assert_eq!(
+        preview
+            .matches("crate::gate::pg_policy_bridge::evaluate_pg_with_evaluator(")
+            .count(),
+        2
+    );
 }
