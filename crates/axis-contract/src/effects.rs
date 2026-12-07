@@ -110,6 +110,8 @@ pub enum UnknownReason {
     // routine in the session search_path (see PHASE8B0_REPORT shadowing probe).
     // Emitted only by the PG shadow resolver.
     RoutineShadowing,
+    // PG 8B-1c: the connected session path cannot be proven.
+    SearchPathUnknown,
     #[serde(other)]
     Unrecognized,
 }
