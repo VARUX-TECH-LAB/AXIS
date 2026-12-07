@@ -66,7 +66,7 @@ use crate::pgwire::state::PgSessionState;
 use crate::pgwire::state::{parse_transaction_action, PendingTransactionAction, SavepointStack};
 use crate::pgwire::upstream::PgwireUpstreamConnector;
 use crate::pgwire::PgwireServices;
-use crate::policy::evaluator::{Decision, EvaluationResult, PolicyEvaluator};
+use crate::policy::evaluator::{Decision, EvaluationResult};
 use crate::policy::manifest::ActivePolicy;
 use crate::policy::types::{DecisionClassification, DecisionExplain, RiskLevel};
 use crate::session::parser::{parse_prepared_command, PreparedCommand};
@@ -606,8 +606,7 @@ impl PgwireSession {
                 .emit_audit_fail_closed(client, &built.context, &error)
                 .await;
         }
-        let evaluator = PolicyEvaluator::new_active(&active_policy);
-        let evaluation = evaluator.evaluate(&built.context, self.services.operating_mode);
+        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
         let evaluation_explain = evaluation.explain();
         let policy_decision = evaluation.policy_decision;
         let decision = evaluation.decision;
@@ -781,7 +780,6 @@ impl PgwireSession {
                 .await;
         }
 
-        let evaluator = PolicyEvaluator::new_active(&active_policy);
         let mut allowed = Vec::with_capacity(statement_batch.statements.len());
 
         for statement in statement_batch.statements {
@@ -802,7 +800,7 @@ impl PgwireSession {
                     .await;
             }
 
-            let evaluation = evaluator.evaluate(&built.context, self.services.operating_mode);
+            let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
             let explain = evaluation.explain();
             if let Err(error) = self
                 .log_policy_evaluated(
@@ -1121,8 +1119,7 @@ impl PgwireSession {
 
         self.log_query_received(&built.context, &built.envelope, query.message_len_bytes)
             .await?;
-        let evaluator = PolicyEvaluator::new_active(&active_policy);
-        let evaluation = evaluator.evaluate(&built.context, self.services.operating_mode);
+        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
         let explain = evaluation.explain();
         self.log_policy_evaluated(
             &built.context,
@@ -1258,8 +1255,7 @@ impl PgwireSession {
             &policy_request,
         )
         .await?;
-        let evaluator = PolicyEvaluator::new_active(&active_policy);
-        let evaluation = evaluator.evaluate(&built.context, self.services.operating_mode);
+        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
         let explain = evaluation.explain();
         self.log_sql_prepared_policy_evaluated(
             &built.context,
@@ -1941,8 +1937,7 @@ impl PgwireSession {
             &policy_request,
         )
         .await?;
-        let evaluator = PolicyEvaluator::new_active(&active_policy);
-        let evaluation = evaluator.evaluate(&built.context, self.services.operating_mode);
+        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
         let explain = evaluation.explain();
         self.log_extended_policy_evaluated(
             &built.context,
@@ -2230,8 +2225,7 @@ impl PgwireSession {
             &policy_request,
         )
         .await?;
-        let evaluator = PolicyEvaluator::new_active(&active_policy);
-        let evaluation = evaluator.evaluate(&built.context, self.services.operating_mode);
+        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
         let explain = evaluation.explain();
         self.log_extended_policy_evaluated(
             &built.context,
@@ -2349,8 +2343,7 @@ impl PgwireSession {
             &policy_request,
         )
         .await?;
-        let evaluator = PolicyEvaluator::new_active(&active_policy);
-        let evaluation = evaluator.evaluate(&built.context, self.services.operating_mode);
+        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
         let explain = evaluation.explain();
         self.log_sql_prepared_policy_evaluated(
             &built.context,
@@ -4396,6 +4389,21 @@ impl PgwireSession {
         if self.transaction_state == PgSessionState::Idle {
             self.savepoints.clear();
         }
+    }
+
+    fn evaluate_pg_context(
+        &self,
+        context: &RequestContext,
+        active: &ActivePolicy,
+    ) -> EvaluationResult {
+        crate::gate::pg_policy_bridge::evaluate_pg(
+            context,
+            active,
+            self.services.operating_mode,
+            self.services.pg_catalog.as_deref(),
+            self.backend_search_path.as_deref(),
+            self.metadata.unauthenticated_claimed_db_user.as_deref(),
+        )
     }
 
     fn observe_backend_parameter_status(&mut self, frame: &BackendFrame) {

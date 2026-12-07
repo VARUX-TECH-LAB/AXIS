@@ -103,3 +103,18 @@ fn b3_persistent_search_path_is_a_setting_effect() {
         );
     }
 }
+
+#[test]
+fn d_preflight_opaque_ir_floor_is_approval() {
+    let sql = "SELECT purge_accounts()";
+    let ir = extract_effects(sql, "prod_main");
+    println!(
+        "D_PREFLIGHT SQL={sql} IR={ir:?} FLOOR={:?}",
+        ir.decision_floor()
+    );
+    assert_eq!(ir.decision_floor(), Decision::RequireApproval);
+    assert!(ir
+        .unknown()
+        .iter()
+        .any(|u| u.reason == axis_contract::UnknownReason::StoredRoutineBody));
+}

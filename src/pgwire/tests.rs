@@ -4389,6 +4389,7 @@ impl Fixture {
             audit_logger: audit_logger.clone(),
             approval_store: approval_store.clone(),
             operating_mode: OperatingMode::Enforce,
+            pg_catalog: None,
             default_db: "prod_main".to_string(),
             max_sql_bytes: 262_144,
             max_batch_items: 256,

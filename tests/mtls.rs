@@ -980,6 +980,7 @@ fn test_pgwire_services(dir: &Path) -> PgwireServices {
         audit_logger: Arc::new(AuditLogger::new(&dir.join("session-audit.wal")).unwrap()),
         approval_store: Arc::new(ApprovalStore::new(&dir.join("approvals.sqlite")).unwrap()),
         operating_mode: OperatingMode::Enforce,
+        pg_catalog: None,
         default_db: "prod_main".to_string(),
         max_sql_bytes: 262_144,
         max_batch_items: 64,

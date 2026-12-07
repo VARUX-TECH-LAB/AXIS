@@ -6,4 +6,5 @@ pub mod masking;
 pub mod pg_catalog;
 pub mod pg_effects;
 mod pg_functions;
+pub mod pg_policy_bridge;
 pub mod types;

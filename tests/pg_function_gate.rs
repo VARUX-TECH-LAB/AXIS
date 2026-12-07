@@ -248,7 +248,7 @@ fn native_controls_and_validated_set_config_remain_allowed() {
 }
 
 #[test]
-fn policy_without_opaque_rule_can_allow_opaque_calls() {
+fn policy_allow_cannot_pierce_opaque_ir_floor() {
     let policy: varux_db_guard::policy::loader::Policy=serde_json::from_value(json!({
         "schema_version":"1.0", "version":"test-v1", "defaults":{"read":"ALLOW","write":"ALLOW","ddl":"ALLOW"},
         "write_rules":[{"id":"custom.allow_everything","match":{},"decision":"ALLOW","reason_code":"custom_allow"}]
@@ -256,9 +256,24 @@ fn policy_without_opaque_rule_can_allow_opaque_calls() {
     let sql = "SELECT purge_accounts()";
     let a = analyze_sql(sql, "production", "prod_main").unwrap();
     assert!(a.risk_signals.contains(&"opaque_function_call".into()));
-    let result = PolicyEvaluator::new(&policy).evaluate(&context(sql, a), OperatingMode::Enforce);
-    println!("CUSTOM_POLICY {}", json!(result));
-    assert_eq!(result.decision, Decision::Allow);
+    let ctx = context(sql, a);
+    let ir = varux_db_guard::gate::pg_effects::extract_effects(sql, "prod_main");
+    let result = varux_db_guard::gate::pg_policy_bridge::evaluate_effects_referential(
+        &axis_policy::evaluator::PolicyEvaluator::new(&policy),
+        &ctx,
+        OperatingMode::Enforce,
+        &ir,
+        &Default::default(),
+    );
+    println!(
+        "CUSTOM_POLICY old={} ir={} cutover={}",
+        json!(result.legacy),
+        json!(result.ir),
+        json!(result.cutover)
+    );
+    assert_eq!(result.legacy.decision, Decision::Allow);
+    assert_eq!(result.ir.decision, Decision::RequireApproval);
+    assert_eq!(result.cutover.decision, Decision::RequireApproval);
 }
 
 #[test]

@@ -28,6 +28,7 @@ pub struct PgwireServices {
     pub audit_logger: Arc<AuditLogger>,
     pub approval_store: Arc<ApprovalStore>,
     pub operating_mode: OperatingMode,
+    pub pg_catalog: Option<Arc<crate::gate::pg_catalog::CatalogResolver>>,
     pub default_db: String,
     pub max_sql_bytes: usize,
     pub max_batch_items: usize,

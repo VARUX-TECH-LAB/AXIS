@@ -60,7 +60,7 @@ use crate::gate::classifier::{
 };
 use crate::gate::enforcer::{EnforcementOutcome, Enforcer};
 use crate::gate::types::{ActorType, QueryRequest, RequestContext};
-use crate::policy::evaluator::{Decision, PolicyEvaluator};
+use crate::policy::evaluator::Decision;
 use crate::policy::lifecycle::{
     ActivatePolicyRequest, ActivatePolicyResponse, CreatePolicyCandidateRequest,
     CreatePolicyCandidateResponse, PolicyPayload, PolicyVersionDetail, PolicyVersionResponse,
@@ -549,6 +549,7 @@ pub struct AppState {
     pub session_store: Arc<SessionStore>,
     pub db_executor: Arc<dyn QueryExecutor>,
     pub operating_mode: OperatingMode,
+    pub pg_catalog: Option<Arc<crate::gate::pg_catalog::CatalogResolver>>,
     pub default_db: String,
     pub operator_token: Option<SecretString>,
     pub operator_identity_secret: Option<SecretString>,
@@ -3185,8 +3186,15 @@ async fn handle_query_parsed(state: AppState, request: QueryRequest) -> axum::re
 
     let _ = state.audit_logger.log(request_received_event(&context));
 
-    let evaluator = PolicyEvaluator::new_active(&policy);
-    let evaluation = evaluator.evaluate(&context, state.operating_mode);
+    // HTTP has no connection affinity or verified backend session path.
+    let evaluation = crate::gate::pg_policy_bridge::evaluate_pg(
+        &context,
+        &policy,
+        state.operating_mode,
+        state.pg_catalog.as_deref(),
+        None,
+        None,
+    );
     let policy_decision = evaluation.policy_decision;
     let reason_code = evaluation.reason_code.clone();
     let evaluation_explain = evaluation.explain();
@@ -4049,8 +4057,15 @@ async fn handle_prepare_command(
         analysis,
         Some(prepared_context),
     );
-    let evaluator = PolicyEvaluator::new_active(&policy);
-    let evaluation = evaluator.evaluate(&context, state.operating_mode);
+    // HTTP has no connection affinity or verified backend session path.
+    let evaluation = crate::gate::pg_policy_bridge::evaluate_pg(
+        &context,
+        &policy,
+        state.operating_mode,
+        state.pg_catalog.as_deref(),
+        None,
+        None,
+    );
     let classification = context.classification_summary();
     let record = PreparedStatementRecord {
         name: name.clone(),
@@ -4227,8 +4242,15 @@ async fn handle_execute_command(
         analysis,
         Some(prepared_context),
     );
-    let evaluator = PolicyEvaluator::new_active(&policy);
-    let evaluation = evaluator.evaluate(&context, state.operating_mode);
+    // HTTP has no connection affinity or verified backend session path.
+    let evaluation = crate::gate::pg_policy_bridge::evaluate_pg(
+        &context,
+        &policy,
+        state.operating_mode,
+        state.pg_catalog.as_deref(),
+        None,
+        None,
+    );
     let policy_decision = evaluation.policy_decision;
 
     if evaluation.decision == Decision::Allow {
@@ -6363,6 +6385,7 @@ mod tests {
             session_store,
             db_executor: executor.clone(),
             operating_mode: OperatingMode::Enforce,
+            pg_catalog: None,
             default_db: "prod_main".to_string(),
             operator_token: Some(SecretString::new("unit-test-operator-token")),
             operator_identity_secret: Some(SecretString::new("unit-test-identity-secret")),
@@ -6502,6 +6525,7 @@ mod tests {
             session_store,
             db_executor: executor.clone(),
             operating_mode: OperatingMode::Enforce,
+            pg_catalog: None,
             default_db: "prod_main".to_string(),
             operator_token: Some(SecretString::new("unit-test-operator-token")),
             operator_identity_secret: Some(SecretString::new("unit-test-identity-secret")),
@@ -6600,6 +6624,7 @@ mod tests {
             session_store: Arc::new(SessionStore::new()),
             db_executor: executor.clone(),
             operating_mode: OperatingMode::Enforce,
+            pg_catalog: None,
             default_db: "prod_main".to_string(),
             operator_token: Some(SecretString::new("unit-test-operator-token")),
             operator_identity_secret: Some(SecretString::new("unit-test-identity-secret")),
@@ -6678,6 +6703,7 @@ mod tests {
             session_store: Arc::new(SessionStore::new()),
             db_executor: executor.clone(),
             operating_mode: OperatingMode::Enforce,
+            pg_catalog: None,
             default_db: "prod_main".to_string(),
             operator_token: Some(SecretString::new("unit-test-operator-token")),
             operator_identity_secret: Some(SecretString::new("unit-test-identity-secret")),
@@ -6758,6 +6784,7 @@ mod tests {
             session_store: Arc::new(SessionStore::new()),
             db_executor: Arc::new(RecordingExecutor::new(wal_log.path.clone())),
             operating_mode: OperatingMode::Enforce,
+            pg_catalog: None,
             default_db: "prod_main".to_string(),
             operator_token: Some(SecretString::new("unit-test-operator-token")),
             operator_identity_secret: Some(SecretString::new("unit-test-identity-secret")),
@@ -8730,6 +8757,7 @@ mod tests {
             session_store: Arc::new(SessionStore::new()),
             db_executor: Arc::new(RecordingExecutor::new(wal_path)),
             operating_mode: OperatingMode::Enforce,
+            pg_catalog: None,
             default_db: "prod_main".to_string(),
             operator_token: None,
             operator_identity_secret: None,
