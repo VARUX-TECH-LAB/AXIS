@@ -1,20 +1,22 @@
 # Faz 8B-1c — PG kararlarının IR’ye kesilmesi
 
-## DURDU — dry-run kesmesi policy aktivasyon beklentisiyle çakıştı; G uygulanmadı
+## DURDU — G sonrası tarihsel kimlik testi /3 bekliyor
 
-**Üretime hazır sürüm değildir.** `000aac2` üstündeki son devamın güncel
-sonuçları **§13.7**'dedir. PREPARE kayıt etkileri lifecycle olarak ayrıldı;
-ikisi eski beklentileriyle geçti, CTE testi yeni aktivasyon hatası nedeniyle
-kurulumda durdu. Dry-run'ın iki noktası köprüye alınınca aktivasyon korpusunun
-`scoped_order_update_allowed` Allow beklentisi Block/Approval ile çakıştı.
-Beklentilere dokunulmadan kullanıcı DUR koşulu uygulandı. Workspace:
-879 passed / 43 failed / 105 ignored, exit 101. Birebir CI clippy exit 0.
-MySQL golden hash aynı; güncel PG golden aktivasyon hatası nedeniyle
-üretilemedi. PREPARE/EXECUTE yeni IR+katalog testleri, çift harness'i,
-negatif kontrol ve karar eşitliği testi tamamlanmadı; G yapılmadı.
+**Üretime hazır sürüm değildir.** `cd75174` üstündeki son devamın güncel
+sonuçları **§13.8**'dedir. Aktivasyon policy-only legacy evaluator'a ayrıldı;
+önizleme nihai IR köprüsünde kaldı. Önceki 42 aktivasyon kırmızısı giderildi;
+mevcut üç PREPARE testi, üç yeni EXECUTE IR+katalog kanıtı, 96 kararın
+ir_looser=0 harness'i, üç kırmızı veren legacy negatif kontrolü ve altı
+HTTP önizleme/istek eşitliği kontrolü geçti. PG golden 50/50 ve MySQL golden
+12/12 satır eski byte'larla aynı. G uygulandı: PG IR=1, invariant=/4;
+MySQL kimlikleri değişmedi. Son workspace: **926 passed / 2 failed /
+105 ignored, exit 101**. İki kırmızı: eski `/3` kimlik beklentisi ve
+çevresel `pymysql` eksikliği. Kullanıcının yeni beklenti kırmızısında DUR
+koşulu nedeniyle eski kimlik assert'i değiştirilmedi. Birebir CI clippy exit 0.
 
-§0–§13.6 önceki koşumların tarihsel kanıtıdır; oralardaki güncel/son/açık
-ifadelerini son devam için §13.7 geçersiz kılar. Beklentiler, golden fixture
+§0–§13.7 önceki koşumların tarihsel kanıtıdır; oralardaki güncel/son/açık
+ifadelerini son devam için §13.8 geçersiz kılar. Aktivasyon korpusu,
+unsafe_candidate beklentileri, mevcut PREPARE assert'leri, golden fixture
 byte'ları ve MySQL kaynakları bu devamda değiştirilmedi.
 
 Depo: `~/Masaüstü/AXİS.OSS/release-work/AXIS-public`.
@@ -857,3 +859,242 @@ commit'inde kayıtlıdır. Sonraki adım için açık karar alanı: aktivasyonun
 katalogsuz policy-only güvenlik kontrolü ile gerçek final önizleme kararının
 nasıl ayrılacağı/kanıtlanacağı; mevcut kabul beklentileri bu devamda
 gevşetilmedi. Bu karar alınmadan tamamlandı/deploy hazır denemez.
+
+### §13.8 cd75174 üstündeki devam — aktivasyon ayrımı, zorunlu kanıtlar ve G
+
+Başlangıç HEAD `cd7517456d1f3670292518c9e65c44ca0b66ee95`, dal
+`faz8/pg-ir-cutover`, çalışma ağacı temizdi. Depo aynı; 7 Aralık 2026.
+Push/PR yok. Kaynak commit'leri **`e181686`** (aktivasyon/önizleme ayrımı ve
+kanıt testleri), **`12224c7`** (G). Her ikisinin author/committer'ı
+Selman Vural <vuralselman00@gmail.com>; Co-Authored-By yok.
+
+#### §13.8.1 Kontrol 1 — aktivasyon POLICY-ONLY, önizleme nihai köprü
+
+`dry_run_policy_only` ayrı giriş noktasıdır; `Evaluation::PolicyOnly`
+seçimiyle yalnız legacy `PolicyEvaluator::evaluate` çalıştırır. Ortak parser,
+classifier ve sonuç oluşturma kodu korunur; bu mod katalog resolver'ına,
+IR karar tabanına veya Unknown floor'una girmez. Böylece `000aac2`'deki
+legacy dry-run evaluator semantiği kullanılır. Kod yorumu nedeni açıklar:
+aktivasyon policy'nin en gevşek halini ölçmelidir; yalnız sıkılaştıran,
+backend kanıtına bağlı runtime floor'ları ALLOW-all policy'yi maskeleyemez.
+
+`dry_run_activation_corpus` artık bu ayrı fonksiyonu çağırır. Dört aktivasyon
+girişi (main.rs startup, manifest.rs yükleme, listener aktivasyon kontrolü,
+axis-phase1-policy-report) aynı korpus fonksiyonunu kullanmaya devam eder.
+`activation_cases` ve `unsafe_candidate_dry_run_fails` **değiştirilmedi**.
+İlk ayrım koşumu test-049: **471/471 lib testi geçti**.
+
+`dry_run_policy`/`dry_run_policy_with_catalog` önizlemesi
+`evaluate_pg_with_evaluator` üzerinden nihai resolver/projeksiyon/floor/
+invariant/max kararını kullanır. `PreviewCatalog` aynı resolver/path/rol
+kanıtını taşır. `/policy/dry-run` current ve candidate dalları bunu AppState
+üzerinden geçirir. Üretim HTTP path/role=None sınırı korunur; bağlantı
+search_path'i için yeni üretim kanıtı veya havuz yöneticisi eklenmedi.
+
+Yapısal test **7 session + 3 HTTP + 2 dry-run = 12** köprü noktasını zorlar.
+Ek olarak aktivasyonun `dry_run_policy_only` çağırmasını, preview girişini
+veya `evaluate_pg` çağırmamasını ve policy-only evaluator dalını zorlar.
+Test-053 ve son workspace'te **5/5 bridge testi geçti**.
+
+#### §13.8.2 Kontrol 2 — üç PREPARE yolunda EXECUTE IR+katalog kanıtı
+
+Yeni testler:
+
+- `pgwire::tests::prepared_execute_catalog_proof_simple`:
+  SQL simple PREPARE → SQL simple EXECUTE.
+- `pgwire::tests::prepared_execute_catalog_proof_extended`:
+  Extended Parse/Bind/Execute/Sync ile PREPARE → Extended Parse/Bind üzerinden
+  SQL EXECUTE; mevcut Bind değerlendirme noktası kullanılır.
+- `gate::listener::tests::prepared_execute_catalog_proof_http`:
+  gerçek `/query` router'ında PREPARE → HTTP SQL EXECUTE.
+
+Yalnız yeni testlerin kullandığı katalog, `orders` → `payments`
+ON DELETE/UPDATE CASCADE kenarı taşır. Policy tüm read/write/DDL default'larını
+Allow yapar, yalnız `payments` hedefini `cascade_child_blocked` ile Block eder.
+Doğrudan `DELETE FROM orders WHERE id=1` legacy evaluator'da **Allow**
+olduğunu her test ayrıca assert eder. Katalog kapanışı `payments` Write
+hedefini ekleyince EXECUTE **Block** olur; bu karar legacy'nin tek başına
+verebileceği bir ret değildir. Sahte katalog diğer eski testlere yayılmaz.
+
+Üçünde de PREPARE kaydı başarıyla tamamlanır. İki pgwire yolunda **42501**,
+`cascade_child_blocked`, BLOCK policy olayı ve iletim sınırı assert edilir:
+simple'da sıfır backend byte; extended'de Bind iletilmez (yalnız Parse ve
+mevcut sentetik abort Execute/Sync trafiği). HTTP'de **403/BLOCK**, aynı
+reason ve backend dispatch olayı bulunmaması assert edilir.
+
+Mevcut üç PREPARE testinin beklentileri aynen korunarak üçü de geçti.
+`pg_cte_sql_prepare_execute_rechecks_inner_query` özellikle **42501** ve
+**cte_write_blocked** kontrolünü geçer. Kayıt öncesi iç SQL classifier
+hard-deny kontrolü önceki gibi korunur (§13.7.1); bu devam onu değiştirmez.
+
+[Restorasyon sonrası tam lib çıktısı](evidence-8b1c/test-055-restored-lib-raw.txt):
+**476/476 passed**, yeni üç kanıt ve eski CTE dahil.
+[Seçili test envanteri](evidence-8b1c/validation-13-8-summary.json).
+
+#### §13.8.3 Kontrol 3 — PREPARE/EXECUTE çift harness'i
+
+`gate::test_catalog::prepared_pairs_final_decision_harness` iki policy
+(cascade-child Block ve ALLOW-all), üç katalog hali (bağımlılıksız, FK cascade,
+yok), path var/yok ve dört iç SQL şeklini birleştirir. SQL'ler nitelenmemiş
+DELETE, açık public DELETE, write CTE ve SELECT'tir. Her kombinasyon hem
+Prepare lifecycle hem Execute/inner SQL context'iyle çalışır.
+
+**48 çift / 96 nihai karar: equal=65, ir_stricter=31, ir_looser=0.**
+Legacy ve IR tarafları policy/invariant sonrası karşılaştırılır; max sonucu
+ayrıca yazılır. PREPARE iç etki/floor projeksiyonuna girmez. EXECUTE'ta
+katalog yok/path yok floor'ları ve FK kapanışı karşılaştırmaya dahildir.
+Ham satırlar `PREPARED_PAIR`, son satır `PREPARED_PAIR_SUMMARY` prefix'ini taşır;
+hiçbir satır filtrelenmez. [Ham harness](evidence-8b1c/test-055-restored-lib-raw.txt).
+
+#### §13.8.4 Kontrol 4 — gerçek legacy-only negatif kontrol ve geri yükleme
+
+Geçici kaynak mutasyonunda yalnız üç EXECUTE değerlendirmesi legacy yapıldı:
+session.rs `handle_simple_prepared_execute`,
+`forward_extended_prepared_execute_bind` ve listener `handle_execute_command`.
+PREPARE köprüsü ve test beklentileri değiştirilmedi. Mutasyonun gerçek diff'i
+[execute-legacy-negative.patch.txt](evidence-8b1c/execute-legacy-negative.patch.txt).
+
+`cargo test --locked --lib prepared_execute_catalog_proof -- --nocapture`
+mutasyonla **0 passed / 3 failed, exit 101** verdi:
+
+| Yol | Ham kırmızı |
+|---|---|
+| SQL simple | `backend.written.is_empty()` false; EXECUTE byte'ları backend'e gitti |
+| Extended | frontend tags `[P,B,E,S]`, beklenen `[P,E,S]`; Bind iletildi |
+| HTTP | status **200**, beklenen **403** |
+
+[Değiştirilmemiş ham negatif çıktı](evidence-8b1c/test-054-execute-legacy-negative-raw.txt).
+Bunlar beklenen kasıtlı negatif kontroldür; üretim regresyonu olarak saklanmadı.
+Python `finally` her iki dosyayı byte'larıyla geri yükledi;
+[SHA-256 ve restored=true kanıtı](evidence-8b1c/execute-negative-restoration.json).
+Ardından test-055 lib **476/476** yeşil, bridge yapısal sayıları da tekrar
+7+3+2 oldu. Mutasyon kaynak commit'lerinde bulunmaz.
+
+#### §13.8.5 Kontrol 5 — `/policy/dry-run` / gerçek HTTP istek eşitliği
+
+`preview_matches_http_final_with_identical_catalog_and_session`, aynı AppState
+ve aynı router üzerinden iki endpoint'e istek gönderir. Aynı policy,
+actor/app/tenant/env/session ve aynı katalog+path+rol kanıtı kullanılır.
+`current` ve `candidate` modlarında üç SQL şekli sınanır:
+
+| SQL | Önizleme = gerçek `/query` nihai kararı |
+|---|---|
+| `DELETE FROM orders WHERE id=1` | BLOCK / cascade_child_blocked (FK kapanışı) |
+| `SELECT * FROM orders LIMIT 1` | ALLOW (katalog kanıtıyla Unknown temizlenir) |
+| `PREPARE preview_delete AS DELETE FROM orders WHERE id=1` | ALLOW / prepared_statement_registered (kayıt lifecycle) |
+
+**6/6 karşılaştırmada decision, reason_code ve matched_rule eşittir**.
+Önizlemede would_execute=false, audit_written=false ayrıca assert edilir.
+SELECT kontrolü, önizlemeye katalog verilmeden bırakılırsa Approval'a
+düşeceğinden yalnız iki Block sonucunu karşılaştıran zayıf bir test değildir.
+[PREVIEW_HTTP_EQUALITY ham satırları](evidence-8b1c/test-055-restored-lib-raw.txt).
+
+Üretim sınırı değişmez: **HTTP /query'de şema yazılmamış sorgular Approval'a
+düşer; çözüm (HTTP'de RESET ALL kapatma + bağlantı başına search_path yakalayan
+bb8 manager) 8B-2'ye ait.** Bu, daha sıkı policy/invariant Block'unu gevşetmez.
+Testlerdeki oturum kanıtı cfg(test) enjeksiyonudur; üretim desteği iddiası değildir.
+
+#### §13.8.6 Kontrol 6 — golden hash'ler, workspace ve CI clippy
+
+G sonrasında [test-058](evidence-8b1c/test-058-both-golden-final-raw.txt)
+PG **7/7**, MySQL **4/4** geçti. 8A kanonik biçimi (UTF-8 byte sıralama,
+LF, son newline yok) ile eski kanonik dosyalarla **bayt eşitlik** assert edildi:
+
+| Protokol | Satır | SHA-256 |
+|---|---:|---|
+| PG | **50/50** | `f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9` |
+| MySQL | **12/12** | `42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90` |
+
+[Hash/bayt eşitliği](evidence-8b1c/golden-13-8-verification.json),
+[PG kanonik](evidence-8b1c/pg-13-8-canonical.txt),
+[MySQL kanonik](evidence-8b1c/mysql-13-8-canonical.txt).
+
+İlk test-052 golden koşumu **5 passed / 2 failed** idi: `run-test.py`, ignored
+`fixture-runtime.json` içindeki önceki kapanmış `/tmp/axis-8b1c-04umd0sx/sock`
+soketini hâlâ ortam değişkeni olarak veriyordu. Resolver frozen fixture
+yerine kapalı canlı kataloğu seçti; 50 satırın hash'i
+`a3ae5484123d54c98a669a78c8fa1e44d994d80f9ff7cb1eb1e65adc0050ea2a`
+oldu. Bu çıktı golden olarak kabul edilmedi. Kod, fixture veya beklenti
+byte'ı değiştirmeden `env -u AXIS_PG_CATALOG_SOCKET` ile **mevcut** frozen
+fixture seçilince test-053 **12/12** (PG 7 + bridge 5), 50/50 satır eskiyle
+bayt eşit oldu. G öncesi [hash kanıtı](evidence-8b1c/pg-before-g-verification.json).
+Son workspace ve test-058 aynı açık ortam temizliğini kullanır. Canlı PG
+bu devamda başlatılmadı; frozen fixture ile doğrulama yapıldı.
+
+**Son workspace komutu:** ortam temizliğinden sonra
+`cargo test --locked --workspace --no-fail-fast`.
+**926 passed / 2 failed / 105 ignored, exit 101**.
+[Ham çıktı](evidence-8b1c/test-057-workspace-final-raw.txt),
+[komut/süre/sayım](evidence-8b1c/test-057-workspace-final-result.json).
+Önceki 42 aktivasyon kırmızısı giderildi. Giderilmeyen/yeni kırmızıların
+**tamamı tek tek** şunlardır:
+
+1. `axis-policy --test phase5a3_identity`:
+   `protocol_identity_tracks_mysql_history_and_pg_function_gate`.
+   `crates/axis-policy/tests/phase5a3_identity.rs:9`, gerçek
+   `protocol-pg-invariants/4`, beklenen **/3**. Aynı testin daha aşağıdaki
+   PG effective identity beklentisi de `/3 + IR 0` değerine sabitlenmiştir.
+   G'nin istenen `/4 + IR 1` değeriyle eski test beklentisi uyuşmaz.
+   Kullanıcının **beklenti değiştirmeyi gerektiren yeni kırmızıda DUR**
+   talimatı uygulandı; bu dosya/expectation değiştirilmedi ve sonraki kaynak
+   uygulamasına geçilmedi. Bu test çevresel diye gizlenmedi.
+2. `protocol-mysql --test phase_g1_fixes`:
+   `g1_downstream_strip_preferred_sends_no_sslrequest`.
+   Aynı **ModuleNotFoundError: No module named 'pymysql'**. Çevresel;
+   paket kurulmadı, kaynak veya beklenti değiştirilmedi.
+
+**CI'ın birebir clippy komutu:**
+`cargo clippy --locked --workspace -- -D warnings`, **exit 0**.
+[Son ham clippy](evidence-8b1c/clippy-040-ci-exact-final-raw.txt).
+`cargo fmt --all -- --check` ve kaynak commit aralığı
+`git diff cd75174 12224c7 --check` exit 0. Ham test stdout'ları boş satır ve
+whitespace dahil değiştirilmeden saklanır.
+
+#### §13.8.7 Kontrol 7 — G, effective policy id zinciri ve commit'ler
+
+G **uygulandı**, fakat son eski identity testi nedeniyle tüm workspace
+yalnız çevresel kırmızıya inmiş değildir; sürüm tamamlandı/üretime hazır
+ilan edilmez. Değerler:
+
+- PG_IR_VERSION **1**, `protocol-pg-invariants/4`.
+- Shared engine **axis-decision-engine/1**, contract IR **2**, MySQL
+  invariant **protocol-mysql-invariants/10**; değişmedi.
+
+Gerçek aktif baseline bundle
+`b9040611f11c45bc038c0d1b3a29dc2e45d18d6aa0d8319c6abcc29ba2c91800`
+için yeni sabitlenmiş kimlik zinciri testi **geçer**:
+
+| Kimlik | Değer |
+|---|---|
+| PG önce (/3, IR 0) | `ded817ca9d6cb86e1e0e6c1646107e8e3ece4f0e01721bbc9b81b5784e069b0f` |
+| PG sonra (/4, IR 1) | `811597474a8ab87ff2b5e8c7518d84a0d7dc5a1dabcd525377432527c1d16f4a` |
+| Aynı bundle için MySQL (/10, IR 2), değişmedi | `6d756d1a3abd84ae069c2e37c32aa36fc0bd9987c3d4d30ccb3e7de605046606` |
+
+[Test-056 kimlik ham çıktısı](evidence-8b1c/test-056-identity-chain-raw.txt).
+Yeni test eski PG hash'ini açık `/3 + 0` girdisiyle hesaplar, yeni aktif PG
+hash'ini sabit beklenen değere bağlar ve MySQL hash'ini ayrıca sabitler.
+Mevcut eski identity testinin beklentisi değiştirilmez. MySQL kaynak ağacı
+ve golden korpusu `cd75174` ile aynıdır; yalnız ortak identity dosyasının
+PG sabitleri ve eklenen kimlik testi değişti.
+
+Devamın koşum envanteri (komutlar `*-result.json`, ham stdout/stderr
+aynı adlı `*-raw.txt` dosyasındadır):
+
+| Koşum | Sonuç |
+|---|---|
+| test-049-policy-only-lib | 471/0/0, exit 0 |
+| test-050-pgwire-catalog-proof | 2/0/0, exit 0 |
+| test-051-prepared-harness-equality | 476/0/0, exit 0 |
+| test-052-pg-golden-before-g | 5/2/0, exit 101; kapalı canlı fixture soketi |
+| test-053-pg-golden-frozen-before-g | 12/0/0, exit 0; aynı kaynak, frozen fixture |
+| test-054-execute-legacy-negative | 0/3/0, exit 101; kasıtlı legacy mutasyonu |
+| test-055-restored-lib | 476/0/0, exit 0; kaynak geri yüklendi |
+| test-056-identity-chain | 1/0/0, exit 0 |
+| test-057-workspace-final | 926/2/105, exit 101 |
+| test-058-both-golden-final | 11/0/0, exit 0 |
+| clippy-039-ci-exact | exit 0 |
+| clippy-040-ci-exact-final | exit 0 |
+
+Kaynak commit'leri `e181686` ve `12224c7`; §13.8 ve ham kanıtlar ayrı
+dokümantasyon commit'ine kaydedilir. Commit'lerin tamamı istenen kimliktedir;
+push/PR yok. [Makine okunur son özet](evidence-8b1c/validation-13-8-summary.json).

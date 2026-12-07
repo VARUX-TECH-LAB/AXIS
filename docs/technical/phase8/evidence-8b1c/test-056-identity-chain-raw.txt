@@ -1,0 +1,30 @@
+   Compiling axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.62s
+     Running unittests src/lib.rs (target/debug/build/axis-policy/0ce58799f35dc999/out/axis_policy-0ce58799f35dc999)
+
+running 1 test
+PG_CUTOVER_IDENTITY bundle=b9040611f11c45bc038c0d1b3a29dc2e45d18d6aa0d8319c6abcc29ba2c91800 old=ded817ca9d6cb86e1e0e6c1646107e8e3ece4f0e01721bbc9b81b5784e069b0f new=811597474a8ab87ff2b5e8c7518d84a0d7dc5a1dabcd525377432527c1d16f4a mysql=6d756d1a3abd84ae069c2e37c32aa36fc0bd9987c3d4d30ccb3e7de605046606 pg_ir=1 pg_invariant=protocol-pg-invariants/4 mysql_ir=2
+test effective_policy::tests::pg_cutover_identity_chain_preserves_mysql ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+
+     Running tests/gate.rs (target/debug/build/axis-policy/f6c54514e92c8f25/out/gate-f6c54514e92c8f25)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/gate_ui.rs (target/debug/build/axis-policy/24816d7fd81f267d/out/gate_ui-24816d7fd81f267d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/phase5a3_identity.rs (target/debug/build/axis-policy/afd7c4990facc83c/out/phase5a3_identity-afd7c4990facc83c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

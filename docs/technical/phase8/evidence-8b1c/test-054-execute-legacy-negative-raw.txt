@@ -1,0 +1,38 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.69s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/varux-db-guard/0c80c610a8cbc813/out/varux_db_guard-0c80c610a8cbc813)
+
+running 3 tests
+PREPARED_EXECUTE_LEGACY extended=true decision=Allow
+PREPARED_EXECUTE_LEGACY extended=false decision=Allow
+PREPARED_HTTP_REGISTRATION {"actor_type":"human","approval_id":null,"audit_event_id":null,"classification":{"actor_type":"human","env":"prod","operation":"DELETE","query_type":"WRITE","risk_signals":["bulk_operation","missing_scope_for_write","missing_tenant_id","prod_write","scope_has_id"],"scope":"batch","target":{"db":"prod_main","schema":"public","table":"orders"}},"decision":"ALLOW","error_code":null,"execution_status":"executed","explanation":"Prepared statement registered for this session; execution will be evaluated against policy.","matched_rule":"session.prepare_registered","message":"Prepared statement registered by DB Guard","operating_mode":"enforce","policy_decision":"ALLOW","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"cascade-proof","prepared_statement":{"command":"PREPARE","name":"risky_delete","original_operation":"DELETE","original_query_type":"WRITE","original_risk_level":"LOW","original_sql_fingerprint":"8d422cf948e42371e90f71f69d13827ab46f79dcf6b9a482bb161a617b0aed22","resolved":true,"session_id":"catalog-proof"},"reason":"prepared_statement_registered","reason_code":"prepared_statement_registered","request_id":"caab1332-9f90-4968-8a2a-83521c762c4f","risk_level":"LOW","row_count":0,"rows":[],"session_id":"catalog-proof","sql_fingerprint":"8d422cf948e42371e90f71f69d13827ab46f79dcf6b9a482bb161a617b0aed22"}
+
+thread 'pgwire::tests::prepared_execute_catalog_proof_extended' (159041) panicked at src/pgwire/tests.rs:5004:9:
+assertion `left == right` failed
+  left: [80, 66, 69, 83]
+ right: [80, 69, 83]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test pgwire::tests::prepared_execute_catalog_proof_extended ... FAILED
+
+thread 'gate::listener::tests::prepared_execute_catalog_proof_http' (159040) panicked at src/gate/listener.rs:7790:9:
+assertion `left == right` failed
+  left: 200
+ right: 403
+test gate::listener::tests::prepared_execute_catalog_proof_http ... FAILED
+
+thread 'pgwire::tests::prepared_execute_catalog_proof_simple' (159042) panicked at src/pgwire/tests.rs:5012:9:
+assertion failed: backend.written.is_empty()
+test pgwire::tests::prepared_execute_catalog_proof_simple ... FAILED
+
+failures:
+
+failures:
+    gate::listener::tests::prepared_execute_catalog_proof_http
+    pgwire::tests::prepared_execute_catalog_proof_extended
+    pgwire::tests::prepared_execute_catalog_proof_simple
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 473 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--lib`
