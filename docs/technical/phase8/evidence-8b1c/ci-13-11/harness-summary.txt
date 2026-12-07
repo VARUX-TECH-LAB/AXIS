@@ -1,0 +1,56 @@
+# 13.11 harness re-run summary (fixture: fresh initdb PG 18.7 + evidence-8b1b/fixture-schema.sql + fixture-a/c/golden.sql @ current fixtures)
+CATALOG_FINAL_SUMMARY policy=baseline count=450 classes={"equal": 421, "ir_stricter": 29} unavailable=0 cleared=525 tightened=29
+CATALOG_FINAL_SUMMARY policy=opaque_allow count=450 classes={"equal": 382, "ir_stricter": 68} unavailable=0 cleared=525 tightened=68
+IR_LOOSER_ROWS=0
+
+## baseline ir_stricter rows (29)
+id=fn:quoted class=ir_stricter
+id=fnnative:1 class=ir_stricter
+id=fixture:017 class=ir_stricter
+id=fixture:025 class=ir_stricter
+id=fixture:068 class=ir_stricter
+id=fixture:093 class=ir_stricter
+id=fixture:126 class=ir_stricter
+id=fixture:146 class=ir_stricter
+id=fixture:150 class=ir_stricter
+id=fixture:152 class=ir_stricter
+id=fixture:208 class=ir_stricter
+id=fixture:209 class=ir_stricter
+id=fixture:226 class=ir_stricter
+id=fixture:234 class=ir_stricter
+id=fixture:235 class=ir_stricter
+id=fixture:243 class=ir_stricter
+id=fixture:244 class=ir_stricter
+id=fixture:245 class=ir_stricter
+id=fixture:246 class=ir_stricter
+id=fixture:247 class=ir_stricter
+id=fixture:248 class=ir_stricter
+id=fixture:249 class=ir_stricter
+id=fixture:253 class=ir_stricter
+id=fixture:260 class=ir_stricter
+id=fixture:262 class=ir_stricter
+id=fixture:290 class=ir_stricter
+id=fixture:291 class=ir_stricter
+id=cat:view_read class=ir_stricter
+id=cat:shadowed_lower class=ir_stricter
+
+## diff vs test-029-final-harness-raw (37 rows)
+rows stricter->equal (8 ids x2 policies):
+baseline|cutover:cte_lexical
+baseline|fixture:129
+baseline|fixture:130
+baseline|fixture:141
+baseline|fixture:203
+baseline|fixture:204
+baseline|fixture:288
+baseline|golden:pg-security-prod-webapp-update-wildcard-allow
+opaque_allow|cutover:cte_lexical
+opaque_allow|fixture:129
+opaque_allow|fixture:130
+opaque_allow|fixture:141
+opaque_allow|fixture:203
+opaque_allow|fixture:204
+opaque_allow|fixture:288
+opaque_allow|golden:pg-security-prod-webapp-update-wildcard-allow
+no row gained ir_stricter status:
+0

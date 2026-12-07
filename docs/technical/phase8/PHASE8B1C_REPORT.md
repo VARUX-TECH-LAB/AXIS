@@ -1,11 +1,13 @@
 # Faz 8B-1c — PG kararlarının IR’ye kesilmesi
 
-## 8B-1c kapandı — açık sınırlar sürüm notuna taşınacak
+## 8B-1c — driver suite lokalde yeşil (§13.11); CI doğrulaması bekliyor
 
 **CI takip durumu (§13.10):** katalog hesabı düzeltildi; gerçek driver suite’inde
-13 kırmızı kaldı, beklentiler değiştirilmeden duruldu.
+13 kırmızı kaldı, beklentiler değiştirilmeden duruldu. §13.11 bu 13 kırmızının
+kök nedenini (oturum search_path senkronu) düzeltti: lokal driver suite
+**24 passed / 0 failed / 21 deselected**; uzak CI henüz koşulmadı (push yok).
 
-**8B-1c kapandı.** Son kapanış sonuçları **§13.9**'dadır. Onaylı PG kimlik
+**8B-1c CI doğrulaması bekliyor.** Son kapanış sonuçları **§13.9**'dadır. Onaylı PG kimlik
 beklentisi `/4 + IR 1` olarak güncellendi; MySQL beklentileri, tarihsel
 println satırları ve diğer test/fixture/beklentiler aynı kaldı.
 Son workspace **927 passed / 1 failed / 105 ignored, exit 101**:
@@ -42,6 +44,7 @@ Co-Authored-By veya ajan kimliği yok.
 | E config, başlatma kapısı, minimum yetki dokümanı | `7413248` |
 | F nihai karar harness’i ve golden farklarını görünür kılan test | `54ba246`; golden beklentileri onaylanmadı |
 | G sürüm/kimlik | `12224c7`; onaylı kimlik beklentisi `619b37a`, kapanış §13.9 |
+| §13.11 driver regresyonları: oturum search_path senkronu | `b1d09c2` + onaylı test `e2600d1` |
 
 ## §0 Koda başlamadan cevaplar
 
@@ -1361,3 +1364,183 @@ policy ve üretim karar yolu değiştirilmedi. CI bütünü yeşil değildir; ö
 “8B-1c kapandı” ifadesi gerçek-driver CI doğrulamasının geçtiği anlamına gelmez.
 Yeni koşumla kararları kabul ettirme veya kapsamı genişletme yapılmadı.
 Upgrade notu: enforce modunda AXIS_PG_CATALOG_URL zorunlu; yoksa AXIS başlamaz.
+(§13.11 bu 13 kırmızının kök nedenini teşhis edip düzeltti; §13.10 DUR duruşu
+teşhis aşamasının sonu olarak doğrudur ve ham kanıtlarıyla saklanır.)
+
+### §13.11 8B-1c gerçek driver regresyonları — search_path senkronu ile kapandı
+
+7 Aralık 2026. Dal `faz8/pg-ir-cutover`, başlangıç HEAD `2fd2a7e`.
+
+**Başlangıç durumu (görev metninden sapma):** `git status --short` **boş** —
+görev metnindeki “HEAD `76a34435`, kesme değişiklikleri commitsiz, dal
+`rebase/8b1c-driver`” ifadesi bayattır. 8B-1c kesme işi `21eebed`…`619b37a`
+zinciriyle commit edilmiş, `c3851bf` `origin/faz8/pg-ir-cutover`'a itilmiş,
+üzerine `ee1ad54` (serde_json) ve `2fd2a7e` (§13.10) gelmiştir. Bu beklenen
+diff'ten başka iş bekleyen değişiklik bulunmadığının doğrulamasıdır.
+Beklenmeyen lokal commit yok; push yapılmadı.
+
+#### §13.11.1 Teşhis yöntemi ve ilk bulgular
+
+Kırmızılar traceback ile değil, kalıcı üretilmiş canlı ortamla teşhis edildi:
+`ci-13-11/repro-persistent-env.py` pytest fixture'ının **birebir** kurulumunu
+(aynı policy, aynı rol/GRANT'lar, aynı env, postgres:16-alpine) silinmeyen bir
+dizin üzerinde ayağa kaldırıp her kırmızı senaryoyu tek tek koşturdu;
+AXIS audit WAL'ından (`AXIS_POLICY_EVALUATED`) her başarısız istek için legacy
+`target` ile karar verilen `classification` (IR projeksiyonu) yanına alındı.
+
+Beş sorunun cevabı:
+
+- **(a) `test_real_driver_batch_update_blocked` — tek satırlık WHERE id=1 UPDATE
+  neden batch sayılıyor?** Protokol batch'i olduğu için değil. PG'de `scope`
+  **satır kapsamıdır**: `analyze_pg_update` `is_scoped = has_where &&
+  has_tenant_id && has_id && !broad` der; `orders`'ta tenant kolonu yok,
+  `WHERE id = 1` bunu sağlayamaz → **legacy de scope=Batch üretir** (audit'te
+  legacy `scope:"Batch"`, risk signal `bulk_operation`). Projeksiyon scope'u
+  koruyor — `with_target` scope/predicate/risk_signals alanlarını aynen taşır.
+  Kırmızının gerçek yolu: karar **IR tarafında** `deny_batch_update…` kuralıyla
+  eşleşti, çünkü projeksiyonun `classification.target`'ında `schema: null`
+  (audit kaydı) — allow kuralı `schema:["public"]` istediği için eşleşmedi ve
+  sıradaki batch-deny kuralı (target koşulsuz) vurdu. Yani kök neden
+  **schema=None'a düşen projeksiyon**, scope kaybı değil.
+- **(b) policy_default_deny satırları:** INSERT/UPDATE allow kuralları
+  legacy bağlamda `(db=axis_real_driver, schema=public, table=…)` ile
+  eşleşiyor (aynı audit kaydının legacy `target` alanında `schema:"public"`
+  duruyor). IR projeksiyon çiftinin `policy_target()` çıktısında `schema`
+  **None** kaldığı için `matches_optional_string` eşleşmeyi reddediyor →
+  kural düşüyor → varsayılan write BLOCK. Kök neden (a) ile aynı tek maddedir.
+- **(c) asyncpg SELECT `pg_effects_unknown`:** alt tür **SearchPathUnknown**,
+  CatalogUnavailable değil. Kanıt: §13.11.2 düzeltmesinden sonra aynı sorgu
+  `rows=[100]` dönüyor — yani katalog fetch'i üretim yolunda çalışıyordu;
+  eksik olan oturum yoluydu. Mekanizma: `resolve_for_session` yalnızca
+  backend ParameterStatus + rol kanıtıyla `search_path_known=true` olur.
+- **(d) pg_sleep:** native listesinde (üyelik `pg_functions`'ta, kopya liste
+  yok). `scan_routine_candidates` nitelenmemiş native adları gölgeleme
+  taraması için katalog **ve oturum yolu** ister; yol kanıtı yokken
+  `SearchPathUnknown(Approval)` eklenir → `decision_floor()`=RequireApproval →
+  `tighten` reason'ı `pg_effects_unknown` yapar. Sorgu çalıştırılmadı.
+- **Kök nedenin kaynağı (yeni ham kanıt):** CI/harness imajı
+  `postgres:16-alpine` (16.16) `search_path`'i **hiçbir zaman**
+  ParameterStatus olarak bildirmez — startup paketi de `SET search_path` de
+  bildirmez (kontroller `application_name`/`DateStyle` bildiriyor);
+  `pg_settings`'te REPORT bayrağı sorgulanabilir değil, davranışsal ölçüm
+  [pg16-search-path-no-report.txt](evidence-8b1c/ci-13-11/pg16-search-path-no-report.txt).
+  §0.3'teki “Evet” PG **18.7**'ye aittir
+  ([ham wire](evidence-8b1c/pg18-search-path-wire.txt)). Yani kesme, PG 18'de
+  kanıtlanan oturum senkronunu PG ≤ 17'de kanıtsız bıraktı:
+  `backend_search_path` hiç dolmuyor → her nitelenmemiş ilişki/rutin
+  `SearchPathUnknown` + `schema=None`. 13 kırmızının 12'si tek satırda birleşir;
+  13.sü (§4 onaylı opak routine floor'u) bilinçli sıkılaşmadır.
+
+#### §13.11.2 Düzeltme — oturum search_path senkronu (FINDING-1 kapanışı)
+
+Kural “kök neden projeksiyonun legacy alanları silmesi ise düzelt” maddedir;
+ancak projeksiyon kodu doğru davranıyor — **kanıt kanalı eksikti**. Gevşetme
+yapılmadı; kanıt eklendi (`src/pgwire/session.rs`):
+
+- **Startup probe:** handshake'in son ReadyForQuery'sinden sonra (çalışan
+  `run()` döngüsünün güvenli idle sınırında) AXIS, **aynı oturumun backend
+  bağlantısı** üzerinden `SHOW search_path` çalıştırır; yanıt çerçeveleri
+  içerde tüketilir, istemciye sızmaz. Bu, §C'nin reddettiği iki şeyden hiçbiri
+  değildir: introspection hesabının yolu değil (uygulamanın kendi backend
+  oturumu), config sabit listesi de değil — oturumun **etkin** değeridir.
+  StartupMessage/`server_settings` ile gelen istemci override'larını da
+  yakalar (canlı doğrulandı: `server_settings={"search_path":"evil"}` oturumu
+  artık probe sonrası `session_search_path_unsafe` ile **kapanıyor** —
+  eskiden PG16'da hiç fark edilmeden `public` varsayımıyla akıyordu;
+  FINDING-1'in güvenlik yanı da kapandı).
+- **Aynı-oturum kanıtı:** `AXIS_SEARCH_PATH_PROBED` audit olayı
+  `axis_generated/policy_exempt` alanlarıyla değeri ve `proven` bayrağını
+  yazar ([örnek](evidence-8b1c/ci-13-11/search-path-probe-audit.json)).
+  Emsal: mevcut `apply_safety_rollback` proxy-üretimi simple-query deseniyle
+  birebir aynıdır.
+- **Drift analizi (senkronun sağlam kalması için zorunlu):** canlı proxy'de
+  ölçüldü — `SET/RESET/SET LOCAL search_path`, `set_config('search_path',…)`,
+  `DISCARD ALL` zaten **BLOCK** (`disallowed_session_parameter:search_path`);
+  oturum içinden yolu yalnız **`RESET ALL`** değiştirebilir (izinli ve PG16'da
+  bildirimsiz). Düzeltme bu yüzden `RESET ALL`'i parse-trepten tanır
+  (yorum/büyük-küçük harf kaçamağına kapalı: `is_reset_all_sql`), simple
+  yolda deklaratif-sonrası, extended yolda Sync-sonrası Z gözleminde
+  **yeniden probe** eder (`pending_search_path_reprobe`).
+- **Fail-closed korunur:** probe yapılamazsa (timeout/IO/hata) değer None
+  kalır → `SearchPathUnknown(Approval)` davranışı aynen sürer; HTTP `/query`
+  boundary'si (§3/§13.7.2) hiç değişmedi — bağlantı affinity'si yok, None
+  geçiriliyor, nitelenmemiş isimler Approval kalır. Floor/fail-closed
+  davranışında, policy dosyalarında ve test fixture'larında gevşetme yoktur.
+
+#### §13.11.3 Onaylı tek beklenti değişikliği
+
+`test_function_call_body_is_opaque_to_policy_documented_limitation`
+→ **`test_opaque_function_body_hits_ir_approval_floor`**. Opak plpgsql
+routine (`StoredRoutineBody`, Block-severite yol açmayan Approval floor)
+artık REQUIRE_APPROVAL bekler: `P0001`, `requires approval`, satır silinmez,
+bağlantı kullanılabilir kalır. Ad ve docstring §4 kararını (policy ALLOW
+opak IR floor'unu delemez) belgeler. Başka test/fixture/policy değişikliği
+yapılmadı.
+
+#### §13.11.4 Doğrulama (ham kanıtlar `evidence-8b1c/ci-13-11/`)
+
+| Koşum | Sonuç | Dosya |
+|---|---|---|
+| Driver suite (CI ile birebir `-k 'not jdbc and not prisma'`) | **24 passed / 0 failed / 21 deselected**, exit 0 (önce: 13 failed / 11 passed) | drivers-raw.txt |
+| workspace --no-fail-fast (venv PATH) | **928 passed / 0 failed / 105 ignored**, exit 0 | workspace-raw.txt |
+| workspace ilk deneme (sistem python) | exit 101; tek kırmızı çevresel `pymysql` — silinmedi, saklandı | workspace-first-run-system-python-raw.txt |
+| CI'ın birebir clippy komutu (`--locked --workspace -- -D warnings`) | exit 0 | clippy-raw.txt |
+| fmt --check | exit 0 | fmt-raw.txt |
+| Golden PG/MySQL | 50 satır **f3002a84…**, 12 satır **42712847…**, kanonik dosyalarla bayt eşit | golden-raw.txt, golden-verification.json |
+| Canlı harness (taze PG 18.7 initdb + fixture-a/c/golden) | **ir_looser=0**; equal=421, baseline ir_stricter=**29**, cleared=525, unavailable=0 | test-061-1311-harness-live-raw.txt, harness-summary.txt |
+| Kalıcı repro ortamı + probe/unsafe-close denetimi | 12 probe olayı, 2 `session_search_path_unsafe` kapanışı | repro-persistent-env.py, search-path-probe-audit.json |
+
+**ir_stricter neden 37→29 düştü:** §13.10'daki 37'lik tablo `test-029`
+koşumundan gelir; o koşumdan **sonra** `41edf17` “complete catalog fixtures”
+fixture-golden.sql'e `public.orders` ve `public.payments`'ı ekledi. Taze
+fixture ile yeniden koşumda 8 satır (`fixture:129/130/141/203/204/288`,
+`cutover:cte_lexical`, `golden:pg-security-prod-webapp-update-wildcard-allow`)
+`cleared={view_resolution_required, dependency_closure_not_queried}` ile
+**equal**'a geçti; tek satır bile stricter kazanmadı ve iki koşumun kod
+farkı bu satırların bağlandığı `resolve()`/köprü yollarına dokunmaz (bu fazın
+diff'i yalnız pgwire oturum katmanı + audit enum eklentisidir). Sayı düşüşü
+kanıt boşluğunun **fixture tamamlanmasıyla** kapanmasındandır, floor
+gevşetmesinden değil. Kalan 29 satırın tamamı `ir_reason=pg_effects_unknown`
+(floor) sınıfındandır ve (a)/(b) kök nedenini **taşımaz**: harness
+`resolver.resolve()` ile config-kanıtlı yolu kullanır, oturum senkronsuzluğu
+üretim-transport kökenlidir. (e)'nin cevabı: 37 satırdan (a)/(b) ile aynı
+kök nedene sahip satır **yoktur**; en yakın semptom grubu
+`fixture:126/146/150/152` (driver-corpus ilişkileri fixture kataloğunda yok →
+`not_in_catalog` → unknown korunur) — aynı *mekanizma* (çözülemeyen hedef →
+floor) ama farklı ve bilinçli neden (kanıt yoksa Approval), 8B-1b
+[looser-stricter-rows.md](evidence-8b1b/looser-stricter-rows.md) ekindedir.
+
+#### §13.11.5 Değişiklik seti ve commit zinciri
+
+`git diff --stat` (koddiff): `crates/axis-audit/src/logger.rs` +2
+(yalnız yeni `AXIS_SEARCH_PATH_PROBED` olay türü; mevcut varyant anlamları
+değişmedi), `src/pgwire/session.rs` (probe + drift re-probe + helper'lar),
+`tests/integration/test_pgwire_real_drivers.py` (yalnız §13.11.3 onaylı test).
+Contract'a, policy'ye, bridge'e, extractor/resolver'a, fixture'lara dokunulmadı.
+Ayrıca `docs/technical/testing/known_limitations.md`'deki opak-gövde
+regresyon-paragrafı yeni davranışa (REQUIRE_APPROVAL floor) güncellendi.
+Commit zinciri: `b1d09c2` (pgwire search_path senkronu + audit olayı),
+`e2600d1` (onaylı test beklentisi), bu docs commit'i (rapor + `ci-13-11/`
+kanıtları). Hepsi author=committer Selman Vural; Co-Authored-By yok; push yok.
+
+#### §13.11.6 Kalan sınırlar
+
+- **CI uzak koşumu bekliyor:** push/PR güncellemesi yapılmadı (git ağ aracı
+  bozuk, `git-remote-https` hatası); PR #10 eski head'i gösteriyor. Kapanış
+  ifadesi uzak CI yeşil olana kadar **CI doğrulaması bekliyor**dur.
+- HTTP `/query` search_path senkronu 8B-2 (bağlantı affinity'si yok; §3).
+- `RESET ALL` aynı Sync **içinde** sonraki portal’larla pipeline'lanırsa
+  kararlar bind-öncesi değerle verilir — §4'ün “Execute yeniden
+  değerlendirmesi 8B-2” kapsamına giren tek bilinen etkileşimi budur;
+  Sync sınırından sonraki her karar yeniden-probe edilmiş değeri görür.
+- Non-public etkin yolda oturum kapatma davranışı korunur (§3 sınırı);
+  PG16'da bu artık **fiilen çalışır durumdadır** (probe ile).
+- `pg_temp`/örtük temp ve view gövde açma: değişmedi (8B-2).
+
+#### §13.11.7 Kalıcı kapanış kontrolü
+
+**Gerçek PG driver suite'i (`python -m pytest
+tests/integration/test_pgwire_real_drivers.py -k 'not jdbc and not prisma' -q`,
+CI ile birebir) bundan sonra her faz kapanışının zorunlu kontrolüdür**;
+JDBC/Prisma seçilmediğinde ayrı koşulur ama driver suite'siz yeşil raporu
+kapanış sayılmaz.

@@ -1,6 +1,6 @@
 # AXIS Known Limitations
 
-Status date: 2026-07-05
+Status date: 2026-12-07
 
 ## Stored Procedure and Function Bodies Are Opaque
 
@@ -20,9 +20,13 @@ execution with PostgreSQL native `GRANT`/`REVOKE`. For example, grant `EXECUTE`
 only to trusted roles and remove `CREATE FUNCTION` privileges from application
 users.
 
-Regression coverage: `test_function_call_body_is_opaque_to_policy_documented_limitation`
+Regression coverage: `test_opaque_function_body_hits_ir_approval_floor`
 creates a function whose body deletes from `orders`, calls it through AXIS, and
-verifies the body is treated as opaque to policy.
+verifies the body is treated as opaque to policy. Since the Phase 8B-1c IR
+cutover the opacity is fail-closed rather than a pass-through: an opaque
+routine cannot be proven, the IR decision floor applies `REQUIRE_APPROVAL`
+(`P0001`, reason `pg_effects_unknown`), the body's side effect never executes,
+and a policy `ALLOW` cannot pierce that floor (Phase 8B-1c report §4/§13.11.3).
 
 ## COPY Protocol Is Not Supported
 

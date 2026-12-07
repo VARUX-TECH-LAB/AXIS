@@ -1,0 +1,103 @@
+{
+  "probe_example": {
+    "event_id": "88223149-3712-43d7-ba57-a371275a8ff3",
+    "request_id": "3851a863-dc56-4683-9c0a-283610928ac1",
+    "event_type": "AXIS_SEARCH_PATH_PROBED",
+    "occurred_at": "2026-12-07T13:36:05.706777302+00:00",
+    "timestamp": "2026-12-07T13:36:05.706777302+00:00",
+    "recorded_at": "2026-12-07T13:36:05.706934504+00:00",
+    "actor": "pgwire-unauthenticated:axis_real_driver",
+    "app": "pgwire-lab-client",
+    "tenant": "unknown",
+    "role": "axis_real_driver",
+    "host": "127.0.0.1:36854",
+    "env": "prod",
+    "session_id": "pgwire-72b86649-5aa1-45dd-91c3-20dfc1e01c39",
+    "sql": {
+      "operation": "Unknown",
+      "classifier": "Write",
+      "fingerprint": "a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8",
+      "normalized": "<unparseable>",
+      "raw": "<unparseable>",
+      "params": null
+    },
+    "sql_fingerprint": "a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8",
+    "target": {
+      "db": "axis_real_driver",
+      "schema": null,
+      "table": null
+    },
+    "scope": "Unknown",
+    "risk_signals": [],
+    "decision": null,
+    "policy_decision": null,
+    "reason_code": null,
+    "policy_version": null,
+    "build_commit": "2fd2a7ef9a4e92788f5818268c227379432f2e7f",
+    "payload": {
+      "axis_generated": true,
+      "backend_search_path": "\"$user\", public",
+      "client_addr": "127.0.0.1:36854",
+      "policy_exempt": true,
+      "proven": true,
+      "session_id": "pgwire-72b86649-5aa1-45dd-91c3-20dfc1e01c39",
+      "source": "pgwire",
+      "transaction_state": "Idle"
+    },
+    "sequence_number": 11,
+    "key_id": "9659a80a-3010-4390-b5c5-3177986fb809",
+    "signature": "+imhWa394hHh+cThT0CMtlyqaIqwu6PkkXReX5g6Qfwfe8niw/ELtkaI4zD5EzRsoEc6ZssuAUIRdxhX51kUDA==",
+    "previous_hash": "02d08c884d4f3c38638a57b4527f2ef4b12c0d96871fe6f7d90e45a86e5723ca",
+    "event_hash": "073350d024b8f22c7a1db8b5ec0267eacfb2067b3f35942e345dd03367ad2b46"
+  },
+  "unsafe_close_example": {
+    "event_id": "b6736f1b-7d11-4596-85ad-fcc11e9cb793",
+    "request_id": "720b3ec4-aab4-4914-aac4-5a6b31b80c07",
+    "event_type": "AXIS_CONNECTION_CLOSED",
+    "occurred_at": "2026-12-07T13:36:25.157028743+00:00",
+    "timestamp": "2026-12-07T13:36:25.157028743+00:00",
+    "recorded_at": "2026-12-07T13:36:25.157203573+00:00",
+    "actor": "pgwire-unauthenticated:axis_real_driver",
+    "app": "pgwire-lab-client",
+    "tenant": "unknown",
+    "role": "axis_real_driver",
+    "host": "127.0.0.1:34486",
+    "env": "prod",
+    "session_id": "pgwire-27b9722e-386e-46ec-a176-396aebafd559",
+    "sql": {
+      "operation": "Unknown",
+      "classifier": "Write",
+      "fingerprint": "a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8",
+      "normalized": "<unparseable>",
+      "raw": "<unparseable>",
+      "params": null
+    },
+    "sql_fingerprint": "a75ed12bc066540a3bc9e3365869c61e93ef402b6a0bfdb9190f396dd8642be8",
+    "target": {
+      "db": "axis_real_driver",
+      "schema": null,
+      "table": null
+    },
+    "scope": "Unknown",
+    "risk_signals": [],
+    "decision": null,
+    "policy_decision": null,
+    "reason_code": null,
+    "policy_version": null,
+    "build_commit": "2fd2a7ef9a4e92788f5818268c227379432f2e7f",
+    "payload": {
+      "backend_forwarded": false,
+      "backend_search_path": "evil",
+      "client_addr": "127.0.0.1:34486",
+      "reason": "session_search_path_unsafe",
+      "session_id": "pgwire-27b9722e-386e-46ec-a176-396aebafd559",
+      "source": "pgwire",
+      "transaction_state": "Idle"
+    },
+    "sequence_number": 232,
+    "key_id": "9659a80a-3010-4390-b5c5-3177986fb809",
+    "signature": "7hIyQRnGbIEVVXnk/z45FGt3z4C/ljQzzuyLAuDsbRjhiuYORXVpMkxNk8PI3/FM0J5ZMnYJ6vYQ0LzquWQ1Dw==",
+    "previous_hash": "f4f287cde4cb88be2d683b14f17f5cb1e3d471784c691aa099b71f5957fa9379",
+    "event_hash": "f4d2a16eb1e4cd9aa1c9440654093f2b71ce9bf2512c8eec77b8297b5d8f188b"
+  }
+}
