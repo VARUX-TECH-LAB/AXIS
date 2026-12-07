@@ -1,0 +1,452 @@
+    Checking axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Checking axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+error: unused import: `protocol_mysql::observed_event::ObservedEvent`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:18:5
+   |
+18 | use protocol_mysql::observed_event::ObservedEvent;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-D unused-imports` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: field assignment outside of initializer for an instance created with Default::default()
+ --> crates/protocol-mysql/tests/byte_conservation.rs:8:9
+  |
+8 |         session.charset_client = 45;
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+note: consider initializing the variable with `protocol_mysql::MySqlSessionState { charset_client: 45, effective_capabilities: if multi { CLIENT_MULTI_STATEMENTS } else { 0 }, ..Default::default() }` and removing relevant reassignments
+ --> crates/protocol-mysql/tests/byte_conservation.rs:7:9
+  |
+7 |         let mut session = protocol_mysql::MySqlSessionState::default();
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+  = note: `-D clippy::field-reassign-with-default` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
+
+error: field assignment outside of initializer for an instance created with Default::default()
+  --> crates/protocol-mysql/tests/byte_conservation.rs:49:5
+   |
+49 |     session.charset_client = 45;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+note: consider initializing the variable with `protocol_mysql::MySqlSessionState { charset_client: 45, ..Default::default() }` and removing relevant reassignments
+  --> crates/protocol-mysql/tests/byte_conservation.rs:48:5
+   |
+48 |     let mut session = protocol_mysql::MySqlSessionState::default();
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+
+error: could not compile `protocol-mysql` (test "byte_conservation") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: `format!` in `format!` args
+   --> tests/pg_effects_shadow.rs:751:27
+    |
+751 |               stricter.push(format!(
+    |  ___________________________^
+752 | |                 "{}: legacy={} ir_no_catalog={} ir_with_catalog={}",
+753 | |                 row.id,
+754 | |                 legacy_display,
+755 | |                 format!("{:?}", ir.decision_floor()),
+756 | |                 format!("{catalog_floor:?}")
+757 | |             ));
+    | |_____________^
+    |
+    = help: combine the `format!(..)` arguments with the outer `format!(..)` call
+    = help: or consider changing `format!` to `format_args!`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_in_format_args
+    = note: `-D clippy::format-in-format-args` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::format_in_format_args)]`
+
+error: `format!` in `format!` args
+   --> tests/pg_effects_shadow.rs:760:25
+    |
+760 |               looser.push(format!(
+    |  _________________________^
+761 | |                 "{}: sql={} legacy={} ir_with_catalog={} cleared={:?} added={:?}",
+762 | |                 row.id,
+763 | |                 row.sql,
+...   |
+767 | |                 resolution.added
+768 | |             ));
+    | |_____________^
+    |
+    = help: combine the `format!(..)` arguments with the outer `format!(..)` call
+    = help: or consider changing `format!` to `format_args!`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#format_in_format_args
+
+error: could not compile `varux-db-guard` (test "pg_effects_shadow") due to 2 previous errors
+error: variable does not need to be mutable
+  --> crates/protocol-mysql/tests/framing_vectors.rs:32:9
+   |
+32 |     let mut consumed_total = 0;
+   |         ----^^^^^^^^^^^^^^
+   |         |
+   |         help: remove this `mut`
+   |
+   = note: `-D unused-mut` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(unused_mut)]`
+
+error: variable does not need to be mutable
+  --> crates/protocol-mysql/tests/framing_vectors.rs:33:9
+   |
+33 |     let mut result: Option<MySqlPacket> = None;
+   |         ----^^^^^^
+   |         |
+   |         help: remove this `mut`
+
+error: unused variable: `consumed_total`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:32:9
+   |
+32 |     let mut consumed_total = 0;
+   |         ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_consumed_total`
+   |
+   = note: `-D unused-variables` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(unused_variables)]`
+
+error: unused variable: `result`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:33:9
+   |
+33 |     let mut result: Option<MySqlPacket> = None;
+   |         ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_result`
+
+error: variable does not need to be mutable
+  --> crates/protocol-mysql/tests/framing_vectors.rs:60:9
+   |
+60 |     let mut decoder = FrameDecoder::new(MAX_PAYLOAD_PER_PACKET);
+   |         ----^^^^^^^
+   |         |
+   |         help: remove this `mut`
+
+error: unused variable: `decoder`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:60:9
+   |
+60 |     let mut decoder = FrameDecoder::new(MAX_PAYLOAD_PER_PACKET);
+   |         ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_decoder`
+
+error: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/framing_vectors.rs:102:9
+    |
+102 |     let mut buf = header_claim_50.clone();
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+
+error: variable does not need to be mutable
+   --> crates/protocol-mysql/tests/framing_vectors.rs:119:9
+    |
+119 |     let mut buf2 = large_header.clone();
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+error: field assignment outside of initializer for an instance created with Default::default()
+  --> crates/protocol-mysql/tests/golden_decision_corpus.rs:47:9
+   |
+47 | /         session.charset_client = case["input"]["request_context"]["charset_client"]
+48 | |             .as_u64()
+49 | |             .expect("charset") as u8;
+   | |_____________________________________^
+   |
+note: consider initializing the variable with `protocol_mysql::MySqlSessionState { charset_client: case["input"]["request_context"]["charset_client"]
+                  .as_u64()
+                  .expect("charset") as u8, ..Default::default() }` and removing relevant reassignments
+  --> crates/protocol-mysql/tests/golden_decision_corpus.rs:46:9
+   |
+46 |         let mut session = MySqlSessionState::default();
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+   = note: `-D clippy::field-reassign-with-default` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
+
+error: could not compile `protocol-mysql` (test "golden_decision_corpus") due to 1 previous error
+error: redundant pattern matching
+  --> crates/protocol-mysql/tests/framing_vectors.rs:37:13
+   |
+37 |     assert!(matches!(decoder.decode(&buf).unwrap(), None));
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#redundant_pattern_matching
+   = note: `-D clippy::redundant-pattern-matching` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::redundant_pattern_matching)]`
+help: consider using `is_none()`
+   |
+37 -     assert!(matches!(decoder.decode(&buf).unwrap(), None));
+37 +     assert!(decoder.decode(&buf).unwrap().is_none());
+   |
+
+error: redundant pattern matching
+  --> crates/protocol-mysql/tests/framing_vectors.rs:40:13
+   |
+40 |     assert!(matches!(decoder.decode(&buf).unwrap(), None));
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#redundant_pattern_matching
+help: consider using `is_none()`
+   |
+40 -     assert!(matches!(decoder.decode(&buf).unwrap(), None));
+40 +     assert!(decoder.decode(&buf).unwrap().is_none());
+   |
+
+error: redundant pattern matching
+  --> crates/protocol-mysql/tests/framing_vectors.rs:43:13
+   |
+43 |     assert!(matches!(decoder.decode(&buf).unwrap(), None));
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#redundant_pattern_matching
+help: consider using `is_none()`
+   |
+43 -     assert!(matches!(decoder.decode(&buf).unwrap(), None));
+43 +     assert!(decoder.decode(&buf).unwrap().is_none());
+   |
+
+error: redundant pattern matching
+   --> crates/protocol-mysql/tests/framing_vectors.rs:122:13
+    |
+122 |     assert!(matches!(d2.decode(&buf2).unwrap(), None));
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#redundant_pattern_matching
+help: consider using `is_none()`
+    |
+122 -     assert!(matches!(d2.decode(&buf2).unwrap(), None));
+122 +     assert!(d2.decode(&buf2).unwrap().is_none());
+    |
+
+error: useless use of `vec!`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:65:28
+   |
+65 |     let ok = encode_packet(&vec![b'a'; 100], 0);
+   |                            ^^^^^^^^^^^^^^^^ help: you can use a slice directly: `&[b'a'; 100]`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#useless_vec
+   = note: `-D clippy::useless-vec` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::useless_vec)]`
+
+error: useless use of `vec!`
+  --> crates/protocol-mysql/tests/framing_vectors.rs:68:33
+   |
+68 |     let err_pkt = encode_packet(&vec![b'a'; 101], 0);
+   |                                 ^^^^^^^^^^^^^^^^ help: you can use a slice directly: `&[b'a'; 101]`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#useless_vec
+
+error: could not compile `protocol-mysql` (test "framing_vectors") due to 15 previous errors
+error: field assignment outside of initializer for an instance created with Default::default()
+   --> crates/protocol-mysql/tests/part2_com_query.rs:148:5
+    |
+148 |     sess.charset_client = 8;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: consider initializing the variable with `protocol_mysql::MySqlSessionState { charset_client: 8, character_set_client_str: "latin1".to_string(), effective_capabilities: 0, ..Default::default() }` and removing relevant reassignments
+   --> crates/protocol-mysql/tests/part2_com_query.rs:147:5
+    |
+147 |     let mut sess = protocol_mysql::session::MySqlSessionState::default();
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+    = note: `-D clippy::field-reassign-with-default` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
+
+error: field assignment outside of initializer for an instance created with Default::default()
+   --> crates/protocol-mysql/tests/part2_com_query.rs:165:5
+    |
+165 |     sess.effective_capabilities = protocol_mysql::session::CLIENT_MULTI_STATEMENTS;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: consider initializing the variable with `protocol_mysql::MySqlSessionState { effective_capabilities: protocol_mysql::session::CLIENT_MULTI_STATEMENTS, ..Default::default() }` and removing relevant reassignments
+   --> crates/protocol-mysql/tests/part2_com_query.rs:164:5
+    |
+164 |     let mut sess = protocol_mysql::session::MySqlSessionState::default();
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+
+error: could not compile `protocol-mysql` (test "part2_com_query") due to 2 previous errors
+error: field assignment outside of initializer for an instance created with Default::default()
+    --> src/pgwire/session.rs:4901:9
+     |
+4901 |         params.replication = Some("database".to_string());
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: consider initializing the variable with `pgwire::interceptor::StartupParams { replication: Some("database".to_string()), ..Default::default() }` and removing relevant reassignments
+    --> src/pgwire/session.rs:4900:9
+     |
+4900 |         let mut params = StartupParams::default();
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+     = note: `-D clippy::field-reassign-with-default` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
+
+error: slow zero-filling initialization
+    --> src/pgwire/tests.rs:3767:31
+     |
+3767 |           let mut query_frame = Vec::new();
+     |  _______________________________^
+3768 | |         query_frame.resize(1024, 0);
+     | |___________________________________^ help: consider replacing this with: `vec![0; 1024]`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#slow_vector_initialization
+     = note: `-D clippy::slow-vector-initialization` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::slow_vector_initialization)]`
+
+error: could not compile `varux-db-guard` (lib test) due to 2 previous errors
+error: fields `client_cert`, `client_key`, `client_untrusted_cert`, and `client_untrusted_key` are never read
+  --> crates/protocol-mysql/src/test_pki.rs:24:9
+   |
+17 | pub struct TestPki {
+   |            ------- fields in this struct
+...
+24 |     pub client_cert: PathBuf,
+   |         ^^^^^^^^^^^
+25 |     pub client_key: PathBuf,
+   |         ^^^^^^^^^^
+26 |     /// Client leaf signed by a DIFFERENT (untrusted) CA - mTLS reject case.
+27 |     pub client_untrusted_cert: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+28 |     pub client_untrusted_key: PathBuf,
+   |         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: field assignment outside of initializer for an instance created with Default::default()
+   --> crates/protocol-mysql/src/com_query.rs:220:9
+    |
+220 | /         s.effective_capabilities = if multi {
+221 | |             crate::session::CLIENT_MULTI_STATEMENTS
+222 | |         } else {
+223 | |             0
+224 | |         };
+    | |__________^
+    |
+note: consider initializing the variable with `session::MySqlSessionState { effective_capabilities: if multi {
+                  crate::session::CLIENT_MULTI_STATEMENTS
+              } else {
+                  0
+              }, charset_client: charset, character_set_client_str: if charset == 8 {
+                  "latin1".to_string()
+              } else {
+                  "utf8mb4".to_string()
+              }, ..Default::default() }` and removing relevant reassignments
+   --> crates/protocol-mysql/src/com_query.rs:219:9
+    |
+219 |         let mut s = MySqlSessionState::default();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+    = note: `-D clippy::field-reassign-with-default` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
+
+error: statement with no effect
+   --> crates/protocol-mysql/src/connection_state.rs:773:9
+    |
+773 |         payload3[1];
+    |         ^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#no_effect
+    = note: `-D clippy::no-effect` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::no_effect)]`
+
+error: unnecessary use of `to_vec`
+   --> crates/protocol-mysql/src/connection_state.rs:774:33
+    |
+774 |         assert!(!is_ssl_request(&payload3[..32].to_vec()));
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^ help: use: `&payload3[..32]`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unnecessary_to_owned
+    = note: `-D clippy::unnecessary-to-owned` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unnecessary_to_owned)]`
+
+error: items after a test module
+   --> crates/protocol-mysql/src/prepared_enforce.rs:258:1
+    |
+258 |   mod tests {
+    |   ^^^^^^^^^
+...
+401 | / pub(crate) async fn evaluate_prepared_catalog(
+402 | |     resolver: &crate::engine_metadata::EngineMetadataResolver,
+403 | |     policy: &MysqlPolicyRuntime,
+404 | |     options: &MysqlPolicyOptions,
+...   |
+407 | |     effects: &EffectSet,
+408 | | ) -> Option<crate::policy_bridge::MysqlPolicyEvaluation> {
+    | |________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#items_after_test_module
+    = note: `-D clippy::items-after-test-module` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::items_after_test_module)]`
+    = help: move the items to before the test module was defined
+
+error: field assignment outside of initializer for an instance created with Default::default()
+   --> crates/protocol-mysql/src/prepared_enforce.rs:302:9
+    |
+302 |         sess.active_database = Some("db1".to_string());
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: consider initializing the variable with `session::MySqlSessionState { active_database: Some("db1".to_string()), ..Default::default() }` and removing relevant reassignments
+   --> crates/protocol-mysql/src/prepared_enforce.rs:301:9
+    |
+301 |         let mut sess = MySqlSessionState::default();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+
+error: field assignment outside of initializer for an instance created with Default::default()
+   --> crates/protocol-mysql/src/prepared_enforce.rs:318:9
+    |
+318 |         sess.sql_mode = "STRICT_TRANS_TABLES".to_string();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: consider initializing the variable with `session::MySqlSessionState { sql_mode: "STRICT_TRANS_TABLES".to_string(), ..Default::default() }` and removing relevant reassignments
+   --> crates/protocol-mysql/src/prepared_enforce.rs:317:9
+    |
+317 |         let mut sess = MySqlSessionState::default();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+
+error: field assignment outside of initializer for an instance created with Default::default()
+   --> crates/protocol-mysql/src/session.rs:450:9
+    |
+450 |         s.effective_capabilities = CLIENT_MULTI_STATEMENTS;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: consider initializing the variable with `session::MySqlSessionState { effective_capabilities: CLIENT_MULTI_STATEMENTS, ..Default::default() }` and removing relevant reassignments
+   --> crates/protocol-mysql/src/session.rs:449:9
+    |
+449 |         let mut s = MySqlSessionState::default();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+
+error: field assignment outside of initializer for an instance created with Default::default()
+    --> crates/protocol-mysql/src/tap.rs:4499:9
+     |
+4499 |         s.active_database = Some("testdb".to_string());
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: consider initializing the variable with `session::MySqlSessionState { active_database: Some("testdb".to_string()), charset_client: 8, character_set_client_str: "latin1".to_string(), sql_mode: "STRICT".to_string(), autocommit: false, transaction_active: true, ..Default::default() }` and removing relevant reassignments
+    --> crates/protocol-mysql/src/tap.rs:4498:9
+     |
+4498 |         let mut s = MySqlSessionState::default();
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+
+error: useless use of `vec!`
+   --> crates/protocol-mysql/src/connection_state.rs:772:24
+    |
+772 |         let payload3 = vec![0u8; 33];
+    |                        ^^^^^^^^^^^^^ help: you can use an array directly: `[0u8; 33]`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#useless_vec
+    = note: `-D clippy::useless-vec` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::useless_vec)]`
+
+error: useless use of `vec!`
+   --> crates/protocol-mysql/src/connection_state.rs:775:33
+    |
+775 |         assert!(!is_ssl_request(&vec![0u8; 33]));
+    |                                 ^^^^^^^^^^^^^^ help: you can use a slice directly: `&[0u8; 33]`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#useless_vec
+
+error: could not compile `protocol-mysql` (lib test) due to 11 previous errors

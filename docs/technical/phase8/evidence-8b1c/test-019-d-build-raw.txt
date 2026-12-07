@@ -1,0 +1,136 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+error[E0609]: no field `pg_catalog` on type `AppState`
+    --> src/gate/listener.rs:3194:15
+     |
+3194 |         state.pg_catalog.as_deref(),
+     |               ^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `policy`, `policy_store`, `policy_dir`, `policy_manifest_path`, `enable_policy_reload` ... and 18 others
+
+error[E0609]: no field `pg_catalog` on type `&AppState`
+    --> src/gate/listener.rs:4065:15
+     |
+4065 |         state.pg_catalog.as_deref(),
+     |               ^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `policy`, `policy_store`, `policy_dir`, `policy_manifest_path`, `enable_policy_reload` ... and 18 others
+
+error[E0609]: no field `pg_catalog` on type `&AppState`
+    --> src/gate/listener.rs:4250:15
+     |
+4250 |         state.pg_catalog.as_deref(),
+     |               ^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `policy`, `policy_store`, `policy_dir`, `policy_manifest_path`, `enable_policy_reload` ... and 18 others
+
+error[E0277]: `pg_catalog::CatalogResolver` doesn't implement `std::fmt::Debug`
+   --> src/gate/listener.rs:129:5
+    |
+102 | #[derive(Debug, Serialize)]
+    |          ----- in this derive macro expansion
+...
+129 |     pub pg_catalog: Option<Arc<crate::gate::pg_catalog::CatalogResolver>>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `std::fmt::Debug` is not implemented for `pg_catalog::CatalogResolver`
+   --> src/gate/pg_catalog.rs:327:1
+    |
+327 | pub struct CatalogResolver {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: add `#[derive(Debug)]` to `pg_catalog::CatalogResolver` or manually `impl std::fmt::Debug for pg_catalog::CatalogResolver`
+help: the trait `std::fmt::Debug` is conditionally implemented for `std::option::Option<T>`
+   --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/option.rs:592:15
+   ::: /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/option.rs:598:16
+    |
+    = note: unsatisfied requirement introduced here: `Arc<pg_catalog::CatalogResolver>: std::fmt::Debug`
+
+error[E0277]: the trait bound `Arc<pg_catalog::CatalogResolver>: serde::Serialize` is not satisfied
+    --> src/gate/listener.rs:102:17
+     |
+ 102 | #[derive(Debug, Serialize)]
+     |                 ^^^^^^^^^ the trait `Serialize` is not implemented for `Arc<pg_catalog::CatalogResolver>`
+...
+ 129 |     pub pg_catalog: Option<Arc<crate::gate::pg_catalog::CatalogResolver>>,
+     |     --- required by a bound introduced by this call
+     |
+     = note: for local types consider adding `#[derive(serde::Serialize)]` to your `Arc<pg_catalog::CatalogResolver>` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Serialize`:
+               &'a T
+               &'a mut T
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+               (T0, T1, T2, T3, T4)
+             and 703 others
+     = note: required for `std::option::Option<Arc<pg_catalog::CatalogResolver>>` to implement `Serialize`
+note: required by a bound in `config::_::_serde::ser::SerializeStruct::serialize_field`
+    --> /home/vl3/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/ser/mod.rs:1917:21
+     |
+1907 | pub trait SerializeStruct {
+...
+1915 |     fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error>
+1916 |     where
+1917 |         T: ?Sized + Serialize;
+     |                     ^^^^^^^^^ required by this bound in `SerializeStruct::serialize_field`
+     = note: this error originates in the derive macro `Serialize` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0063]: missing field `pg_catalog` in initializer of `QueryResponse`
+    --> src/gate/listener.rs:5735:5
+     |
+5735 |     QueryResponse {
+     |     ^^^^^^^^^^^^^ missing `pg_catalog`
+
+error[E0560]: struct `AppState` has no field named `pg_catalog`
+    --> src/gate/listener.rs:6388:13
+     |
+6388 |             pg_catalog: None,
+     |             ^^^^^^^^^^ `AppState` does not have this field
+     |
+     = note: all struct fields are already assigned
+
+error[E0560]: struct `AppState` has no field named `pg_catalog`
+    --> src/gate/listener.rs:6528:13
+     |
+6528 |             pg_catalog: None,
+     |             ^^^^^^^^^^ `AppState` does not have this field
+     |
+     = note: all struct fields are already assigned
+
+error[E0560]: struct `AppState` has no field named `pg_catalog`
+    --> src/gate/listener.rs:6627:13
+     |
+6627 |             pg_catalog: None,
+     |             ^^^^^^^^^^ `AppState` does not have this field
+     |
+     = note: all struct fields are already assigned
+
+error[E0560]: struct `AppState` has no field named `pg_catalog`
+    --> src/gate/listener.rs:6706:13
+     |
+6706 |             pg_catalog: None,
+     |             ^^^^^^^^^^ `AppState` does not have this field
+     |
+     = note: all struct fields are already assigned
+
+error[E0560]: struct `AppState` has no field named `pg_catalog`
+    --> src/gate/listener.rs:6787:13
+     |
+6787 |             pg_catalog: None,
+     |             ^^^^^^^^^^ `AppState` does not have this field
+     |
+     = note: all struct fields are already assigned
+
+error[E0560]: struct `AppState` has no field named `pg_catalog`
+    --> src/gate/listener.rs:8760:13
+     |
+8760 |             pg_catalog: None,
+     |             ^^^^^^^^^^ `AppState` does not have this field
+     |
+     = note: all struct fields are already assigned
+
+Some errors have detailed explanations: E0063, E0277, E0560, E0609.
+For more information about an error, try `rustc --explain E0063`.
+error: could not compile `varux-db-guard` (lib test) due to 12 previous errors

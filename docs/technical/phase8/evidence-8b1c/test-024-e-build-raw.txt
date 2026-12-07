@@ -1,0 +1,17 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+error[E0369]: binary operation `==` cannot be applied to type `OperatingMode`
+   --> src/config/pg_catalog.rs:51:17
+    |
+ 51 |         if mode == OperatingMode::Enforce && self.connection.is_none() {
+    |            ---- ^^ ---------------------- OperatingMode
+    |            |
+    |            OperatingMode
+    |
+note: `OperatingMode` does not implement `PartialEq`
+   --> crates/axis-contract/src/lib.rs:100:1
+    |
+100 | pub enum OperatingMode {
+    | ^^^^^^^^^^^^^^^^^^^^^^ `OperatingMode` is defined in another crate
+
+For more information about this error, try `rustc --explain E0369`.
+error: could not compile `varux-db-guard` (lib) due to 1 previous error

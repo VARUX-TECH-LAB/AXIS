@@ -1,0 +1,158 @@
+[
+  {
+    "message": "unused import: `protocol_mysql::session::CLIENT_LOCAL_FILES`",
+    "location": "crates/protocol-mysql/tests/phase_h_tls.rs:35:5"
+  },
+  {
+    "message": "named argument `port` is not used by name",
+    "location": "crates/protocol-mysql/tests/phase_g1_fixes.rs:760:9"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "crates/protocol-mysql/tests/phase_e_engine.rs:298:5"
+  },
+  {
+    "message": "unused import: `Value`",
+    "location": "crates/protocol-mysql/tests/prepared_e2e.rs:7:30"
+  },
+  {
+    "message": "unused import: `protocol_mysql::framing::encode_packet`",
+    "location": "crates/protocol-mysql/tests/prepared_e2e.rs:156:13"
+  },
+  {
+    "message": "unused imports: `AsyncReadExt` and `AsyncWriteExt`",
+    "location": "crates/protocol-mysql/tests/prepared_e2e.rs:157:25"
+  },
+  {
+    "message": "unused import: `protocol_mysql::framing::encode_packet`",
+    "location": "crates/protocol-mysql/tests/prepared_e2e.rs:352:9"
+  },
+  {
+    "message": "unused import: `AsyncWriteExt`",
+    "location": "crates/protocol-mysql/tests/prepared_e2e.rs:353:35"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "crates/protocol-mysql/tests/phase_d_session.rs:101:5"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "crates/protocol-mysql/tests/phase_d_session.rs:121:5"
+  },
+  {
+    "message": "you seem to be trying to use `match` for destructuring a single pattern. Consider using `if let`",
+    "location": "crates/protocol-mysql/tests/phase_d_session.rs:112:5"
+  },
+  {
+    "message": "variable does not need to be mutable",
+    "location": "crates/protocol-mysql/tests/phase_d_closing.rs:412:14"
+  },
+  {
+    "message": "unused variable: `rx`",
+    "location": "crates/protocol-mysql/tests/phase_d_closing.rs:412:14"
+  },
+  {
+    "message": "called `unwrap_err` on `insert_res` after checking its variant with `is_ok`",
+    "location": "crates/protocol-mysql/tests/phase_d_session.rs:315:39"
+  },
+  {
+    "message": "unneeded `return` statement",
+    "location": "crates/protocol-mysql/tests/phase_d_closing.rs:96:9"
+  },
+  {
+    "message": "unneeded `return` statement",
+    "location": "crates/protocol-mysql/tests/phase_d_closing.rs:100:9"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "crates/protocol-mysql/tests/phase_d_closing.rs:77:5"
+  },
+  {
+    "message": "variable does not need to be mutable",
+    "location": "crates/protocol-mysql/tests/prepared_e2e.rs:152:13"
+  },
+  {
+    "message": "variable does not need to be mutable",
+    "location": "crates/protocol-mysql/tests/prepared_e2e.rs:159:13"
+  },
+  {
+    "message": "unused variable: `raw`",
+    "location": "crates/protocol-mysql/tests/prepared_e2e.rs:159:13"
+  },
+  {
+    "message": "variable does not need to be mutable",
+    "location": "crates/protocol-mysql/tests/prepared_e2e.rs:202:13"
+  },
+  {
+    "message": "unused variable: `e`",
+    "location": "crates/protocol-mysql/tests/prepared_e2e.rs:258:9"
+  },
+  {
+    "message": "unused variable: `tap_addr`",
+    "location": "crates/protocol-mysql/tests/prepared_e2e.rs:376:9"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "crates/protocol-mysql/tests/prepared_e2e.rs:302:9"
+  },
+  {
+    "message": "doc list item without indentation",
+    "location": "crates/protocol-mysql/tests/phase_f_hardening.rs:1009:5"
+  },
+  {
+    "message": "doc list item without indentation",
+    "location": "crates/protocol-mysql/tests/phase_f_hardening.rs:1010:5"
+  },
+  {
+    "message": "doc list item without indentation",
+    "location": "crates/protocol-mysql/tests/phase_f_hardening.rs:1011:5"
+  },
+  {
+    "message": "doc list item without indentation",
+    "location": "crates/protocol-mysql/tests/phase_f_hardening.rs:1012:5"
+  },
+  {
+    "message": "doc list item without indentation",
+    "location": "crates/protocol-mysql/tests/phase_f_hardening.rs:1013:5"
+  },
+  {
+    "message": "doc list item without indentation",
+    "location": "crates/protocol-mysql/tests/phase_f_hardening.rs:1014:5"
+  },
+  {
+    "message": "doc list item without indentation",
+    "location": "crates/protocol-mysql/tests/phase_f_hardening.rs:1015:5"
+  },
+  {
+    "message": "doc list item without indentation",
+    "location": "crates/protocol-mysql/tests/phase_f_hardening.rs:1016:5"
+  },
+  {
+    "message": "doc list item without indentation",
+    "location": "crates/protocol-mysql/tests/phase_f_hardening.rs:1017:5"
+  },
+  {
+    "message": "doc list item without indentation",
+    "location": "crates/protocol-mysql/tests/phase_f_hardening.rs:1018:5"
+  },
+  {
+    "message": "fields `dir`, `sni_cert`, `sni_key`, `client_cert`, and `client_key` are never read",
+    "location": "crates/protocol-mysql/tests/common/mod.rs:19:9"
+  },
+  {
+    "message": "use of a disallowed method `tokio::io::copy_bidirectional`",
+    "location": "crates/protocol-mysql/tests/phase_h_tls.rs:709:9"
+  },
+  {
+    "message": "used `assert_eq!` with a literal bool",
+    "location": "crates/protocol-mysql/tests/phase_e_e2e.rs:1950:5"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "src/pgwire/session.rs:4901:9"
+  },
+  {
+    "message": "slow zero-filling initialization",
+    "location": "src/pgwire/tests.rs:3767:31"
+  }
+]

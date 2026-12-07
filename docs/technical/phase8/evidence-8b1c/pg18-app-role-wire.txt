@@ -1,0 +1,97 @@
+
+CYCLE startup role=axis_app
+R length=8 payload_hex=00000000 payload=b'\x00\x00\x00\x00'
+S length=23 payload_hex=696e5f686f745f7374616e646279006f666600 payload=b'in_hot_standby\x00off\x00'
+S length=25 payload_hex=696e74656765725f6461746574696d6573006f6e00 payload=b'integer_datetimes\x00on\x00'
+S length=20 payload_hex=54696d655a6f6e65005475726b657900 payload=b'TimeZone\x00Turkey\x00'
+S length=27 payload_hex=496e74657276616c5374796c6500706f73746772657300 payload=b'IntervalStyle\x00postgres\x00'
+S length=32 payload_hex=7365617263685f7061746800707269766174652c207075626c696300 payload=b'search_path\x00private, public\x00'
+S length=21 payload_hex=69735f737570657275736572006f666600 payload=b'is_superuser\x00off\x00'
+S length=42 payload_hex=6170706c69636174696f6e5f6e616d6500617869732d386231632d776972652d70726f626500 payload=b'application_name\x00axis-8b1c-wire-probe\x00'
+S length=38 payload_hex=64656661756c745f7472616e73616374696f6e5f726561645f6f6e6c79006f666600 payload=b'default_transaction_read_only\x00off\x00'
+S length=26 payload_hex=736372616d5f697465726174696f6e73003430393600 payload=b'scram_iterations\x004096\x00'
+S length=23 payload_hex=446174655374796c650049534f2c204d445900 payload=b'DateStyle\x00ISO, MDY\x00'
+S length=35 payload_hex=7374616e646172645f636f6e666f726d696e675f737472696e6773006f6e00 payload=b'standard_conforming_strings\x00on\x00'
+S length=35 payload_hex=73657373696f6e5f617574686f72697a6174696f6e00617869735f61707000 payload=b'session_authorization\x00axis_app\x00'
+S length=25 payload_hex=636c69656e745f656e636f64696e67005554463800 payload=b'client_encoding\x00UTF8\x00'
+S length=24 payload_hex=7365727665725f76657273696f6e0031382e3700 payload=b'server_version\x0018.7\x00'
+S length=25 payload_hex=7365727665725f656e636f64696e67005554463800 payload=b'server_encoding\x00UTF8\x00'
+K length=12 payload_hex=00009e6670f5ea99 payload=b'\x00\x00\x9efp\xf5\xea\x99'
+Z length=5 payload_hex=49 payload=b'I'
+PARAMETER_STATUS_NAMES=["in_hot_standby", "integer_datetimes", "TimeZone", "IntervalStyle", "search_path", "is_superuser", "application_name", "default_transaction_read_only", "scram_iterations", "DateStyle", "standard_conforming_strings", "session_authorization", "client_encoding", "server_version", "server_encoding"]
+
+CYCLE SELECT version()
+T length=32 payload_hex=000176657273696f6e0000000000000000000019ffffffffffff0000 payload=b'\x00\x01version\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x19\xff\xff\xff\xff\xff\xff\x00\x00'
+D length=95 payload_hex=000100000055506f737467726553514c2031382e37206f6e207838365f36342d70632d6c696e75782d676e752c20636f6d70696c6564206279206763632028474343292031362e322e312032303236303831302c2036342d626974 payload=b'\x00\x01\x00\x00\x00UPostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 16.2.1 20260810, 64-bit'
+C length=13 payload_hex=53454c454354203100 payload=b'SELECT 1\x00'
+Z length=5 payload_hex=49 payload=b'I'
+PARAMETER_STATUS_NAMES=[]
+
+CYCLE SHOW search_path
+T length=36 payload_hex=00017365617263685f706174680000000000000000000019ffffffffffff0000 payload=b'\x00\x01search_path\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x19\xff\xff\xff\xff\xff\xff\x00\x00'
+D length=25 payload_hex=00010000000f707269766174652c207075626c6963 payload=b'\x00\x01\x00\x00\x00\x0fprivate, public'
+C length=9 payload_hex=53484f5700 payload=b'SHOW\x00'
+Z length=5 payload_hex=49 payload=b'I'
+PARAMETER_STATUS_NAMES=[]
+
+CYCLE SELECT current_user, current_schemas(true)
+T length=71 payload_hex=000263757272656e745f7573657200000000000000000000130040ffffffff000063757272656e745f736368656d617300000000000000000003ebffffffffffff0000 payload=b'\x00\x02current_user\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x13\x00@\xff\xff\xff\xff\x00\x00current_schemas\x00\x00\x00\x00\x00\x00\x00\x00\x00\x03\xeb\xff\xff\xff\xff\xff\xff\x00\x00'
+D length=49 payload_hex=000200000008617869735f6170700000001b7b70675f636174616c6f672c707269766174652c7075626c69637d payload=b'\x00\x02\x00\x00\x00\x08axis_app\x00\x00\x00\x1b{pg_catalog,private,public}'
+C length=13 payload_hex=53454c454354203100 payload=b'SELECT 1\x00'
+Z length=5 payload_hex=49 payload=b'I'
+PARAMETER_STATUS_NAMES=[]
+
+CYCLE SET search_path=pg_catalog,public
+C length=8 payload_hex=53455400 payload=b'SET\x00'
+S length=35 payload_hex=7365617263685f706174680070675f636174616c6f672c207075626c696300 payload=b'search_path\x00pg_catalog, public\x00'
+Z length=5 payload_hex=49 payload=b'I'
+PARAMETER_STATUS_NAMES=["search_path"]
+
+CYCLE BEGIN
+C length=10 payload_hex=424547494e00 payload=b'BEGIN\x00'
+Z length=5 payload_hex=54 payload=b'T'
+PARAMETER_STATUS_NAMES=[]
+
+CYCLE SET LOCAL search_path=public
+C length=8 payload_hex=53455400 payload=b'SET\x00'
+S length=23 payload_hex=7365617263685f70617468007075626c696300 payload=b'search_path\x00public\x00'
+Z length=5 payload_hex=54 payload=b'T'
+PARAMETER_STATUS_NAMES=["search_path"]
+
+CYCLE ROLLBACK
+C length=13 payload_hex=524f4c4c4241434b00 payload=b'ROLLBACK\x00'
+S length=35 payload_hex=7365617263685f706174680070675f636174616c6f672c207075626c696300 payload=b'search_path\x00pg_catalog, public\x00'
+Z length=5 payload_hex=49 payload=b'I'
+PARAMETER_STATUS_NAMES=["search_path"]
+
+CYCLE RESET search_path
+C length=10 payload_hex=524553455400 payload=b'RESET\x00'
+S length=32 payload_hex=7365617263685f7061746800707269766174652c207075626c696300 payload=b'search_path\x00private, public\x00'
+Z length=5 payload_hex=49 payload=b'I'
+PARAMETER_STATUS_NAMES=["search_path"]
+
+CYCLE SELECT set_config('search_path','public',false)
+T length=35 payload_hex=00017365745f636f6e6669670000000000000000000019ffffffffffff0000 payload=b'\x00\x01set_config\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x19\xff\xff\xff\xff\xff\xff\x00\x00'
+D length=16 payload_hex=0001000000067075626c6963 payload=b'\x00\x01\x00\x00\x00\x06public'
+C length=13 payload_hex=53454c454354203100 payload=b'SELECT 1\x00'
+S length=23 payload_hex=7365617263685f70617468007075626c696300 payload=b'search_path\x00public\x00'
+Z length=5 payload_hex=49 payload=b'I'
+PARAMETER_STATUS_NAMES=["search_path"]
+
+CYCLE RESET ALL
+C length=10 payload_hex=524553455400 payload=b'RESET\x00'
+S length=32 payload_hex=7365617263685f7061746800707269766174652c207075626c696300 payload=b'search_path\x00private, public\x00'
+Z length=5 payload_hex=49 payload=b'I'
+PARAMETER_STATUS_NAMES=["search_path"]
+
+CYCLE DISCARD ALL
+C length=16 payload_hex=4449534341524420414c4c00 payload=b'DISCARD ALL\x00'
+Z length=5 payload_hex=49 payload=b'I'
+PARAMETER_STATUS_NAMES=[]
+
+CYCLE SHOW search_path
+T length=36 payload_hex=00017365617263685f706174680000000000000000000019ffffffffffff0000 payload=b'\x00\x01search_path\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x19\xff\xff\xff\xff\xff\xff\x00\x00'
+D length=25 payload_hex=00010000000f707269766174652c207075626c6963 payload=b'\x00\x01\x00\x00\x00\x0fprivate, public'
+C length=9 payload_hex=53484f5700 payload=b'SHOW\x00'
+Z length=5 payload_hex=49 payload=b'I'
+PARAMETER_STATUS_NAMES=[]

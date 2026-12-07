@@ -1,0 +1,35 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.58s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/varux-db-guard/0c80c610a8cbc813/out/varux_db_guard-0c80c610a8cbc813)
+
+running 25 tests
+test gate::pg_catalog::tests::fk_closure_switch_off_breaks_cascade_pairs ... ok
+test gate::pg_catalog::tests::fk_closure_gap_keeps_dependency_unknown ... ok
+test gate::pg_catalog::tests::foreign_table_and_missing_relations_keep_unknown ... ok
+test gate::pg_catalog::tests::ddl_targets_keep_dependency_unknown ... ok
+test gate::pg_catalog::tests::base_table_read_clears_catalog_unknowns_to_allow ... ok
+test gate::pg_catalog::tests::blocking_unknowns_are_never_removed ... ok
+test gate::pg_catalog::tests::fk_cascade_closure_adds_transitive_write_pairs ... ok
+test gate::pg_catalog::tests::scan_ignores_multi_statement_and_unparseable_sql ... ok
+test gate::pg_catalog::tests::cached_snapshot_never_touches_write_facts ... ok
+test gate::pg_catalog::tests::rewrite_rule_on_write_target_adds_unknown ... ok
+test gate::pg_catalog::tests::security_definer_records_evidence_for_opaque_call ... ok
+test gate::pg_catalog::tests::inheritance_children_added_to_write_closure ... ok
+test gate::pg_catalog::tests::shadowed_native_name_becomes_opaque_unknown ... ok
+test gate::pg_catalog::tests::shadow_check_switch_can_be_disabled_for_negative_control ... ok
+test gate::pg_catalog::tests::trigger_keeps_dependency_unknown_with_function_evidence ... ok
+test gate::pg_catalog::tests::read_only_statements_reuse_ttl_snapshot ... ok
+test gate::pg_catalog::tests::unavailable_catalog_never_clears_and_adds_catalog_unavailable ... ok
+test gate::pg_catalog::tests::scan_finds_unqualified_native_and_opaque_names ... ok
+test gate::pg_catalog::tests::rls_is_evidence_only ... ok
+test gate::pg_catalog::tests::fk_restrict_adds_no_effect ... ok
+test gate::pg_catalog::tests::view_and_matview_keep_resolution_unknown_and_retag_kind ... ok
+test gate::pg_catalog::tests::write_without_triggers_clears_trigger_unknown ... ok
+test gate::pg_catalog::tests::success_resets_consecutive_failures ... ok
+test gate::pg_catalog::tests::unconfigured_client_is_catalog_unavailable ... ok
+test gate::pg_catalog::tests::breaker_trips_on_consecutive_failures_and_fast_fails ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 444 filtered out; finished in 0.06s
+

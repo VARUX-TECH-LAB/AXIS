@@ -1,0 +1,130 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.58s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/pg_ir_cutover_catalog.rs (target/debug/build/varux-db-guard/ab4f26df223f2105/out/pg_ir_cutover_catalog-ab4f26df223f2105)
+
+running 2 tests
+SQL=DELETE FROM public.rule_parent WHERE id=1
+RESULT=Resolution {
+    effects: EffectSet {
+        effects: {
+            EffectPair {
+                target: Target {
+                    kind: Table,
+                    db: Some(
+                        "axis_shadow",
+                    ),
+                    schema: Some(
+                        "public",
+                    ),
+                    name: Some(
+                        "rule_child",
+                    ),
+                },
+                effect: Write,
+            },
+            EffectPair {
+                target: Target {
+                    kind: Table,
+                    db: Some(
+                        "axis_shadow",
+                    ),
+                    schema: Some(
+                        "public",
+                    ),
+                    name: Some(
+                        "rule_parent",
+                    ),
+                },
+                effect: Write,
+            },
+        },
+        unknown: {},
+        source: Catalog,
+    },
+    evidence: [
+        "fk public.rule_parent -> public.rule_child ON DELETE c ON UPDATE a",
+        "write_closure + public.rule_child",
+    ],
+    cleared: {
+        "dependency_closure_not_queried": 1,
+        "trigger_dependency": 1,
+        "view_resolution_required": 1,
+    },
+    added: {
+        "write_pair_added": 1,
+    },
+    catalog_failed: false,
+}
+SQL=DELETE FROM public.cascade_parent WHERE id=1
+
+thread 'a2_cascade_child_rule_is_reported' (28466) panicked at tests/pg_ir_cutover_catalog.rs:16:5:
+RewriteRule must survive catalog refinement
+RESULT=Resolution {
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    effects: EffectSet {
+        effects: {
+            EffectPair {
+                target: Target {
+                    kind: Table,
+                    db: Some(
+                        "axis_shadow",
+                    ),
+                    schema: Some(
+                        "public",
+                    ),
+                    name: Some(
+                        "cascade_child",
+                    ),
+                },
+                effect: Write,
+            },
+            EffectPair {
+                target: Target {
+                    kind: Table,
+                    db: Some(
+                        "axis_shadow",
+                    ),
+                    schema: Some(
+                        "public",
+                    ),
+                    name: Some(
+                        "cascade_parent",
+                    ),
+                },
+                effect: Write,
+            },
+        },
+        unknown: {},
+        source: Catalog,
+    },
+    evidence: [
+        "fk public.cascade_parent -> public.cascade_child ON DELETE c ON UPDATE a",
+        "write_closure + public.cascade_child",
+    ],
+    cleared: {
+        "dependency_closure_not_queried": 1,
+        "trigger_dependency": 1,
+        "view_resolution_required": 1,
+    },
+    added: {
+        "write_pair_added": 1,
+    },
+    catalog_failed: false,
+}
+
+thread 'a2_cascade_child_trigger_is_not_cleared' (28467) panicked at tests/pg_ir_cutover_catalog.rs:16:5:
+TriggerDependency must survive catalog refinement
+test a2_cascade_child_rule_is_reported ... FAILED
+test a2_cascade_child_trigger_is_not_cleared ... FAILED
+
+failures:
+
+failures:
+    a2_cascade_child_rule_is_reported
+    a2_cascade_child_trigger_is_not_cleared
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `--test pg_ir_cutover_catalog`

@@ -1,0 +1,142 @@
+[
+  {
+    "message": "unused import: `protocol_mysql::observed_event::ObservedEvent`",
+    "location": "crates/protocol-mysql/tests/framing_vectors.rs:18:5"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "crates/protocol-mysql/tests/byte_conservation.rs:8:9"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "crates/protocol-mysql/tests/byte_conservation.rs:49:5"
+  },
+  {
+    "message": "`format!` in `format!` args",
+    "location": "tests/pg_effects_shadow.rs:751:27"
+  },
+  {
+    "message": "`format!` in `format!` args",
+    "location": "tests/pg_effects_shadow.rs:760:25"
+  },
+  {
+    "message": "variable does not need to be mutable",
+    "location": "crates/protocol-mysql/tests/framing_vectors.rs:32:9"
+  },
+  {
+    "message": "variable does not need to be mutable",
+    "location": "crates/protocol-mysql/tests/framing_vectors.rs:33:9"
+  },
+  {
+    "message": "unused variable: `consumed_total`",
+    "location": "crates/protocol-mysql/tests/framing_vectors.rs:32:9"
+  },
+  {
+    "message": "unused variable: `result`",
+    "location": "crates/protocol-mysql/tests/framing_vectors.rs:33:9"
+  },
+  {
+    "message": "variable does not need to be mutable",
+    "location": "crates/protocol-mysql/tests/framing_vectors.rs:60:9"
+  },
+  {
+    "message": "unused variable: `decoder`",
+    "location": "crates/protocol-mysql/tests/framing_vectors.rs:60:9"
+  },
+  {
+    "message": "variable does not need to be mutable",
+    "location": "crates/protocol-mysql/tests/framing_vectors.rs:102:9"
+  },
+  {
+    "message": "variable does not need to be mutable",
+    "location": "crates/protocol-mysql/tests/framing_vectors.rs:119:9"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "crates/protocol-mysql/tests/golden_decision_corpus.rs:47:9"
+  },
+  {
+    "message": "redundant pattern matching",
+    "location": "crates/protocol-mysql/tests/framing_vectors.rs:37:13"
+  },
+  {
+    "message": "redundant pattern matching",
+    "location": "crates/protocol-mysql/tests/framing_vectors.rs:40:13"
+  },
+  {
+    "message": "redundant pattern matching",
+    "location": "crates/protocol-mysql/tests/framing_vectors.rs:43:13"
+  },
+  {
+    "message": "redundant pattern matching",
+    "location": "crates/protocol-mysql/tests/framing_vectors.rs:122:13"
+  },
+  {
+    "message": "useless use of `vec!`",
+    "location": "crates/protocol-mysql/tests/framing_vectors.rs:65:28"
+  },
+  {
+    "message": "useless use of `vec!`",
+    "location": "crates/protocol-mysql/tests/framing_vectors.rs:68:33"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "crates/protocol-mysql/tests/part2_com_query.rs:148:5"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "crates/protocol-mysql/tests/part2_com_query.rs:165:5"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "src/pgwire/session.rs:4901:9"
+  },
+  {
+    "message": "slow zero-filling initialization",
+    "location": "src/pgwire/tests.rs:3767:31"
+  },
+  {
+    "message": "fields `client_cert`, `client_key`, `client_untrusted_cert`, and `client_untrusted_key` are never read",
+    "location": "crates/protocol-mysql/src/test_pki.rs:24:9"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "crates/protocol-mysql/src/com_query.rs:220:9"
+  },
+  {
+    "message": "statement with no effect",
+    "location": "crates/protocol-mysql/src/connection_state.rs:773:9"
+  },
+  {
+    "message": "unnecessary use of `to_vec`",
+    "location": "crates/protocol-mysql/src/connection_state.rs:774:33"
+  },
+  {
+    "message": "items after a test module",
+    "location": "crates/protocol-mysql/src/prepared_enforce.rs:258:1"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "crates/protocol-mysql/src/prepared_enforce.rs:302:9"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "crates/protocol-mysql/src/prepared_enforce.rs:318:9"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "crates/protocol-mysql/src/session.rs:450:9"
+  },
+  {
+    "message": "field assignment outside of initializer for an instance created with Default::default()",
+    "location": "crates/protocol-mysql/src/tap.rs:4499:9"
+  },
+  {
+    "message": "useless use of `vec!`",
+    "location": "crates/protocol-mysql/src/connection_state.rs:772:24"
+  },
+  {
+    "message": "useless use of `vec!`",
+    "location": "crates/protocol-mysql/src/connection_state.rs:775:33"
+  }
+]

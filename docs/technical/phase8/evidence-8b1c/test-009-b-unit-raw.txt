@@ -1,0 +1,44 @@
+    Blocking waiting for file lock on build directory
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.70s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/varux-db-guard/0c80c610a8cbc813/out/varux_db_guard-0c80c610a8cbc813)
+
+running 19 tests
+test gate::pg_effects::tests::unparseable_input_fails_closed_without_leak ... ok
+test gate::pg_effects::tests::red_effect_semantics_cover_every_red_function_name ... ok
+test gate::pg_effects::tests::select_into_emits_ddl_on_new_table_and_read_on_source ... ok
+test gate::pg_effects::tests::insert_values_and_returning_positions_are_walked ... ok
+test gate::pg_effects::tests::qualified_and_catalog_qualified_names_resolve ... ok
+test gate::pg_effects::tests::scalar_select_is_expression_read ... ok
+test gate::pg_effects::tests::data_modifying_ctes_each_get_write_pairs ... ok
+test gate::pg_effects::tests::set_search_path_records_schema_pair ... ok
+test gate::pg_effects::tests::insert_select_source_is_read ... ok
+test gate::pg_effects::tests::recursive_cte_self_reference_is_not_a_base_relation ... ok
+test gate::pg_effects::tests::transaction_and_prepare_map_to_session_state ... ok
+test gate::pg_effects::tests::select_reads_every_relation_position ... ok
+test gate::pg_effects::tests::update_from_and_delete_using_are_reads ... ok
+test gate::pg_effects::tests::explain_analyze_inner_effects_stay_visible ... ok
+test gate::pg_effects::tests::write_cte_targets_base_table_not_alias ... ok
+test gate::pg_effects::tests::set_config_maps_to_session_state ... ok
+
+thread 'gate::pg_effects::tests::function_classes_map_to_effects' (31906) panicked at src/gate/pg_effects.rs:1028:9:
+assertion failed: has(&red_setval, relation("s", Effect::Write))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'gate::pg_effects::tests::ddl_shapes_emit_ddl_pairs' (31904) panicked at src/gate/pg_effects.rs:1114:9:
+assertion failed: has(&drop, relation("e2e_archive", Effect::Ddl))
+test gate::pg_effects::tests::unsupported_shapes_fail_closed ... ok
+test gate::pg_effects::tests::function_classes_map_to_effects ... FAILED
+test gate::pg_effects::tests::ddl_shapes_emit_ddl_pairs ... FAILED
+
+failures:
+
+failures:
+    gate::pg_effects::tests::ddl_shapes_emit_ddl_pairs
+    gate::pg_effects::tests::function_classes_map_to_effects
+
+test result: FAILED. 17 passed; 2 failed; 0 ignored; 0 measured; 450 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

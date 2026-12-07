@@ -1,0 +1,56 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.58s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/pg_ir_cutover_effects.rs (target/debug/build/varux-db-guard/63186967d1bccb2e/out/pg_ir_cutover_effects-63186967d1bccb2e)
+
+running 6 tests
+
+thread 'b3_persistent_search_path_is_a_setting_effect' (30018) panicked at tests/pg_ir_cutover_effects.rs:94:9:
+ALTER DATABASE db SET search_path TO private,public: EffectSet { effects: {EffectPair { target: Target { kind: Schema, db: None, schema: None, name: Some("db") }, effect: Ddl }}, unknown: {}, source: ParseTree }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'b2_unqualified_schema_is_unresolved' (30017) panicked at tests/pg_ir_cutover_effects.rs:72:9:
+assertion `left == right` failed
+  left: Some("public")
+ right: None
+test b3_persistent_search_path_is_a_setting_effect ... FAILED
+test b2_unqualified_schema_is_unresolved ... FAILED
+
+thread 'b1_cte_scope_does_not_hide_outer_relation' (30013) panicked at tests/pg_ir_cutover_effects.rs:15:5:
+assertion `left == right` failed
+  left: []
+ right: ["payments"]
+
+thread 'b1_with_in_dml_preserves_write_and_outer_read' (30016) panicked at tests/pg_ir_cutover_effects.rs:52:5:
+assertion `left == right` failed
+  left: []
+ right: ["payments"]
+test b1_cte_scope_does_not_hide_outer_relation ... FAILED
+test b1_with_in_dml_preserves_write_and_outer_read ... FAILED
+
+thread 'b1_recursive_and_nonrecursive_visibility' (30015) panicked at tests/pg_ir_cutover_effects.rs:33:5:
+assertion `left == right` failed
+  left: []
+ right: ["payments"]
+test b1_recursive_and_nonrecursive_visibility ... FAILED
+
+thread 'b1_nested_with_and_reused_names' (30014) panicked at tests/pg_ir_cutover_effects.rs:27:5:
+assertion `left == right` failed
+  left: []
+ right: ["payments"]
+test b1_nested_with_and_reused_names ... FAILED
+
+failures:
+
+failures:
+    b1_cte_scope_does_not_hide_outer_relation
+    b1_nested_with_and_reused_names
+    b1_recursive_and_nonrecursive_visibility
+    b1_with_in_dml_preserves_write_and_outer_read
+    b2_unqualified_schema_is_unresolved
+    b3_persistent_search_path_is_a_setting_effect
+
+test result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test pg_ir_cutover_effects`

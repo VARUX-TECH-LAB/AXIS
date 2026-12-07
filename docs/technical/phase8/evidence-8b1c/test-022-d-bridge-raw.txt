@@ -1,0 +1,35 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.71s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/pg_ir_cutover_bridge.rs (target/debug/build/varux-db-guard/2616a42df4d52392/out/pg_ir_cutover_bridge-2616a42df4d52392)
+
+running 5 tests
+
+thread 'cutover_preserves_stricter_legacy_and_tightens_for_unknown_ir' (47691) panicked at tests/pg_ir_cutover_bridge.rs:16:156:
+called `Result::unwrap()` on an `Err` value: Error("invalid type: string \"parent\", expected a sequence", line: 0, column: 0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'referential_writes_evaluate_update_and_delete' (47694) panicked at tests/pg_ir_cutover_bridge.rs:16:156:
+called `Result::unwrap()` on an `Err` value: Error("invalid type: string \"UPDATE\", expected a sequence", line: 0, column: 0)
+
+thread 'every_target_has_its_own_policy_projection' (47692) panicked at tests/pg_ir_cutover_bridge.rs:16:156:
+called `Result::unwrap()` on an `Err` value: Error("invalid type: string \"secret\", expected a sequence", line: 0, column: 0)
+test referential_writes_evaluate_update_and_delete ... FAILED
+test every_target_has_its_own_policy_projection ... FAILED
+test cutover_preserves_stricter_legacy_and_tightens_for_unknown_ir ... FAILED
+HARD_DENY SQL=SELECT pg_read_file('/tmp/x') PgEvaluation { legacy: EvaluationResult { decision: Block, policy_decision: Block, reason_code: "unsupported_sql_shape", policy_version: "test", policy_id: None, policy_sha256: None, effective_policy_id: None, matched_rule: "pg.invariant.classifier", risk_level: Critical, explanation: "PostgreSQL effect proof imposes a policy-independent decision floor.", classification: DecisionClassification { operation: Read, query_type: Read, scope: Unknown, env: "production", actor_type: None, target: SqlTarget { db: Some("db"), schema: None, table: None }, risk_signals: [] }, risk_tags: [], matched_rule_id: Some("pg.invariant.classifier"), approval: None, operating_mode: Enforce }, ir: EvaluationResult { decision: Block, policy_decision: Block, reason_code: "unsupported_sql_shape", policy_version: "test", policy_id: None, policy_sha256: None, effective_policy_id: None, matched_rule: "pg.invariant.classifier", risk_level: Critical, explanation: "PostgreSQL effect proof imposes a policy-independent decision floor.", classification: DecisionClassification { operation: Read, query_type: Read, scope: Unknown, env: "production", actor_type: None, target: SqlTarget { db: Some("db"), schema: Some("public"), table: Some("dest") }, risk_signals: [] }, risk_tags: [], matched_rule_id: Some("pg.invariant.classifier"), approval: None, operating_mode: Enforce }, cutover: EvaluationResult { decision: Block, policy_decision: Block, reason_code: "unsupported_sql_shape", policy_version: "test", policy_id: None, policy_sha256: None, effective_policy_id: None, matched_rule: "pg.invariant.classifier", risk_level: Critical, explanation: "PostgreSQL effect proof imposes a policy-independent decision floor.", classification: DecisionClassification { operation: Read, query_type: Read, scope: Unknown, env: "production", actor_type: None, target: SqlTarget { db: Some("db"), schema: None, table: None }, risk_signals: [] }, risk_tags: [], matched_rule_id: Some("pg.invariant.classifier"), approval: None, operating_mode: Enforce } }
+test all_ten_production_sites_use_the_bridge ... ok
+HARD_DENY SQL=INSERT INTO dest WITH d AS (DELETE FROM parent RETURNING id) SELECT id FROM d PgEvaluation { legacy: EvaluationResult { decision: Block, policy_decision: Block, reason_code: "unsupported_sql_shape", policy_version: "test", policy_id: None, policy_sha256: None, effective_policy_id: None, matched_rule: "pg.invariant.classifier", risk_level: Critical, explanation: "PostgreSQL effect proof imposes a policy-independent decision floor.", classification: DecisionClassification { operation: Read, query_type: Read, scope: Unknown, env: "production", actor_type: None, target: SqlTarget { db: Some("db"), schema: None, table: None }, risk_signals: [] }, risk_tags: [], matched_rule_id: Some("pg.invariant.classifier"), approval: None, operating_mode: Enforce }, ir: EvaluationResult { decision: Block, policy_decision: Block, reason_code: "unsupported_sql_shape", policy_version: "test", policy_id: None, policy_sha256: None, effective_policy_id: None, matched_rule: "pg.invariant.classifier", risk_level: Critical, explanation: "PostgreSQL effect proof imposes a policy-independent decision floor.", classification: DecisionClassification { operation: Read, query_type: Read, scope: Unknown, env: "production", actor_type: None, target: SqlTarget { db: Some("db"), schema: Some("public"), table: Some("dest") }, risk_signals: [] }, risk_tags: [], matched_rule_id: Some("pg.invariant.classifier"), approval: None, operating_mode: Enforce }, cutover: EvaluationResult { decision: Block, policy_decision: Block, reason_code: "unsupported_sql_shape", policy_version: "test", policy_id: None, policy_sha256: None, effective_policy_id: None, matched_rule: "pg.invariant.classifier", risk_level: Critical, explanation: "PostgreSQL effect proof imposes a policy-independent decision floor.", classification: DecisionClassification { operation: Read, query_type: Read, scope: Unknown, env: "production", actor_type: None, target: SqlTarget { db: Some("db"), schema: None, table: None }, risk_signals: [] }, risk_tags: [], matched_rule_id: Some("pg.invariant.classifier"), approval: None, operating_mode: Enforce } }
+test red_and_unsupported_insert_with_select_are_hard_denied_after_allow_policy ... ok
+
+failures:
+
+failures:
+    cutover_preserves_stricter_legacy_and_tightens_for_unknown_ir
+    every_target_has_its_own_policy_projection
+    referential_writes_evaluate_update_and_delete
+
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test pg_ir_cutover_bridge`

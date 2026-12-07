@@ -1,0 +1,8 @@
+SQL=SELECT n.nspname,c.relname,c.relkind FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname IN ('payments','orders','accounts','customer_feedback') ORDER BY c.relname
+ nspname |      relname      | relkind 
+---------+-------------------+---------
+ public  | accounts          | r
+ public  | customer_feedback | r
+(2 rows)
+
+EXIT=0

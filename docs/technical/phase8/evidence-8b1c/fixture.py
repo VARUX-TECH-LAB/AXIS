@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""Reproduce the throwaway PG 18.7 fixture. No production credentials."""
+from pathlib import Path
+import argparse,json,subprocess,tempfile
+p=Path(__file__).resolve().parent;repo=Path(__file__).resolve().parents[4]
+a=argparse.ArgumentParser();a.add_argument('action',choices=['start','stop']);args=a.parse_args()
+def run(cmd,name):
+    result=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    (p/name).write_bytes(result.stdout)
+    if result.returncode:raise SystemExit(f'{name}: exit {result.returncode}')
+if args.action=='start':
+    version=subprocess.check_output(['postgres','--version'],text=True)
+    if '18.7' not in version:raise SystemExit('PG 18.7 required: '+version)
+    base=Path(tempfile.mkdtemp(prefix='axis-8b1c-'));data=base/'data';sock=base/'sock';sock.mkdir()
+    run(['initdb','-D',str(data),'-A','trust','-U','axis_owner','--no-locale','-E','UTF8'],'repro-initdb.txt')
+    run(['pg_ctl','-D',str(data),'-l',str(base/'server.log'),'-o',f"-k {sock} -p 5498 -c listen_addresses=''",'-w','start'],'repro-start.txt')
+    (p/'fixture-runtime.json').write_text(json.dumps(dict(data=str(data),socket=str(sock),port=5498),indent=2)+'\n')
+    psql=['psql','-h',str(sock),'-p','5498','-U','axis_owner','-v','ON_ERROR_STOP=1']
+    run(psql+['-d','postgres','-c','CREATE DATABASE axis_shadow'],'repro-createdb.txt')
+    for sql in [repo/'docs/technical/phase8/evidence-8b1b/fixture-schema.sql',p/'fixture-a.sql',p/'fixture-c.sql']:
+        run(psql+['-d','axis_shadow','-f',str(sql)],'repro-'+sql.stem+'-load.txt')
+    print('Fixture started. Run probe-wire.py and run-test.py; then fixture.py stop.')
+else:
+    fixture=json.loads((p/'fixture-runtime.json').read_text())
+    run(['pg_ctl','-D',fixture['data'],'-m','fast','-w','stop'],'repro-stop.txt')
+    print('Fixture stopped. Temporary data retained at '+fixture['data'])

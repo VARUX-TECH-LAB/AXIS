@@ -1,0 +1,206 @@
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.67s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/pg_ir_cutover_catalog.rs (target/debug/build/varux-db-guard/ab4f26df223f2105/out/pg_ir_cutover_catalog-ab4f26df223f2105)
+
+running 4 tests
+SQL=INSERT INTO public.always_target VALUES (1)
+RESULT=Resolution {
+    effects: EffectSet {
+        effects: {
+            EffectPair {
+                target: Target {
+                    kind: Table,
+                    db: Some(
+                        "axis_shadow",
+                    ),
+                    schema: Some(
+                        "public",
+                    ),
+                    name: Some(
+                        "always_target",
+                    ),
+                },
+                effect: Write,
+            },
+        },
+        unknown: {},
+        source: Catalog,
+    },
+    evidence: [],
+    cleared: {
+        "dependency_closure_not_queried": 1,
+        "trigger_dependency": 1,
+        "view_resolution_required": 1,
+    },
+    added: {},
+    catalog_failed: false,
+}
+SQL=SELECT * FROM public.foreign_parent
+
+thread 'a1_always_trigger_is_not_cleared' (24149) panicked at tests/pg_ir_cutover_catalog.rs:16:5:
+TriggerDependency must survive catalog refinement
+RESULT=Resolution {
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    effects: EffectSet {
+        effects: {
+            EffectPair {
+                target: Target {
+                    kind: Table,
+                    db: Some(
+                        "axis_shadow",
+                    ),
+                    schema: Some(
+                        "public",
+                    ),
+                    name: Some(
+                        "foreign_parent",
+                    ),
+                },
+                effect: Read,
+            },
+        },
+        unknown: {},
+        source: Catalog,
+    },
+    evidence: [
+        "inherits public.foreign_parent -> public.foreign_child",
+    ],
+    cleared: {
+        "dependency_closure_not_queried": 1,
+        "view_resolution_required": 1,
+    },
+    added: {},
+    catalog_failed: false,
+}
+SQL=DELETE FROM public.rule_parent WHERE id=1
+
+thread 'a3_foreign_inheritance_child_is_not_proven' (24152) panicked at tests/pg_ir_cutover_catalog.rs:16:5:
+DependencyClosureNotQueried must survive catalog refinement
+RESULT=Resolution {
+    effects: EffectSet {
+        effects: {
+            EffectPair {
+                target: Target {
+                    kind: Table,
+                    db: Some(
+                        "axis_shadow",
+                    ),
+                    schema: Some(
+                        "public",
+                    ),
+                    name: Some(
+                        "rule_child",
+                    ),
+                },
+                effect: Write,
+            },
+            EffectPair {
+                target: Target {
+                    kind: Table,
+                    db: Some(
+                        "axis_shadow",
+                    ),
+                    schema: Some(
+                        "public",
+                    ),
+                    name: Some(
+                        "rule_parent",
+                    ),
+                },
+                effect: Write,
+            },
+        },
+        unknown: {},
+        source: Catalog,
+    },
+    evidence: [
+        "fk public.rule_parent -> public.rule_child ON DELETE c ON UPDATE a",
+        "write_closure + public.rule_child",
+    ],
+    cleared: {
+        "dependency_closure_not_queried": 1,
+        "trigger_dependency": 1,
+        "view_resolution_required": 1,
+    },
+    added: {
+        "write_pair_added": 1,
+    },
+    catalog_failed: false,
+}
+
+thread 'a2_cascade_child_rule_is_reported' (24150) panicked at tests/pg_ir_cutover_catalog.rs:16:5:
+RewriteRule must survive catalog refinement
+SQL=DELETE FROM public.cascade_parent WHERE id=1
+RESULT=Resolution {
+    effects: EffectSet {
+        effects: {
+            EffectPair {
+                target: Target {
+                    kind: Table,
+                    db: Some(
+                        "axis_shadow",
+                    ),
+                    schema: Some(
+                        "public",
+                    ),
+                    name: Some(
+                        "cascade_child",
+                    ),
+                },
+                effect: Write,
+            },
+            EffectPair {
+                target: Target {
+                    kind: Table,
+                    db: Some(
+                        "axis_shadow",
+                    ),
+                    schema: Some(
+                        "public",
+                    ),
+                    name: Some(
+                        "cascade_parent",
+                    ),
+                },
+                effect: Write,
+            },
+        },
+        unknown: {},
+        source: Catalog,
+    },
+    evidence: [
+        "fk public.cascade_parent -> public.cascade_child ON DELETE c ON UPDATE a",
+        "write_closure + public.cascade_child",
+    ],
+    cleared: {
+        "dependency_closure_not_queried": 1,
+        "trigger_dependency": 1,
+        "view_resolution_required": 1,
+    },
+    added: {
+        "write_pair_added": 1,
+    },
+    catalog_failed: false,
+}
+
+thread 'a2_cascade_child_trigger_is_not_cleared' (24151) panicked at tests/pg_ir_cutover_catalog.rs:16:5:
+TriggerDependency must survive catalog refinement
+test a3_foreign_inheritance_child_is_not_proven ... FAILED
+test a1_always_trigger_is_not_cleared ... FAILED
+test a2_cascade_child_rule_is_reported ... FAILED
+test a2_cascade_child_trigger_is_not_cleared ... FAILED
+
+failures:
+
+failures:
+    a1_always_trigger_is_not_cleared
+    a2_cascade_child_rule_is_reported
+    a2_cascade_child_trigger_is_not_cleared
+    a3_foreign_inheritance_child_is_not_proven
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test pg_ir_cutover_catalog`

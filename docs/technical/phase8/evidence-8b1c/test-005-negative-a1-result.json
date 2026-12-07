@@ -1,0 +1,18 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--test",
+    "pg_ir_cutover_catalog",
+    "a1_always",
+    "--",
+    "--ignored",
+    "--nocapture"
+  ],
+  "exit_code": 101,
+  "elapsed_seconds": 5.32,
+  "passed": 0,
+  "failed": 1,
+  "ignored": 0
+}

@@ -1,0 +1,17 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--test",
+    "pg_function_gate",
+    "policy_allow_cannot_pierce_opaque_ir_floor",
+    "--",
+    "--nocapture"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 8.74,
+  "passed": 1,
+  "failed": 0,
+  "ignored": 0
+}

@@ -1,0 +1,248 @@
+[
+  {
+    "id": "pg-security-e2e-delete-wildcard-allow",
+    "before": {
+      "decision": "ALLOW",
+      "load_error_code": null,
+      "load_error_path": null,
+      "matched_rule": "gt_e2e.delete.scoped_allow",
+      "policy_decision": "ALLOW",
+      "policy_version": "1.0.0",
+      "raw_sql_redacted": "delete from payments where tenant_id = $1 and id = $2",
+      "reason_code": "write_allowed_for_e2e",
+      "risk_level": "HIGH",
+      "risk_signals": [
+        "critical_table",
+        "prod_write",
+        "scope_has_id",
+        "scope_has_tenant_id"
+      ],
+      "sql_fingerprint": "e353d3542f0f7aa44e5ae69408fbea520583bfcd5097072de510604b5c1690ee",
+      "sql_normalized": "delete from payments where tenant_id = $1 and id = $2"
+    },
+    "after": {
+      "decision": "REQUIRE_APPROVAL",
+      "load_error_code": null,
+      "load_error_path": null,
+      "matched_rule": "pg.invariant.effect_set",
+      "policy_decision": "REQUIRE_APPROVAL",
+      "policy_version": "1.0.0",
+      "raw_sql_redacted": "delete from payments where tenant_id = $1 and id = $2",
+      "reason_code": "pg_effects_unknown",
+      "risk_level": "HIGH",
+      "risk_signals": [
+        "critical_table",
+        "prod_write",
+        "scope_has_id",
+        "scope_has_tenant_id"
+      ],
+      "sql_fingerprint": "e353d3542f0f7aa44e5ae69408fbea520583bfcd5097072de510604b5c1690ee",
+      "sql_normalized": "delete from payments where tenant_id = $1 and id = $2"
+    },
+    "fields": {
+      "decision": [
+        "ALLOW",
+        "REQUIRE_APPROVAL"
+      ],
+      "matched_rule": [
+        "gt_e2e.delete.scoped_allow",
+        "pg.invariant.effect_set"
+      ],
+      "policy_decision": [
+        "ALLOW",
+        "REQUIRE_APPROVAL"
+      ],
+      "reason_code": [
+        "write_allowed_for_e2e",
+        "pg_effects_unknown"
+      ]
+    }
+  },
+  {
+    "id": "pg-security-e2e-insert-wildcard-allow",
+    "before": {
+      "decision": "ALLOW",
+      "load_error_code": null,
+      "load_error_path": null,
+      "matched_rule": "gt_e2e.insert.user_allow",
+      "policy_decision": "ALLOW",
+      "policy_version": "1.0.0",
+      "raw_sql_redacted": "insert into payments(tenant_id, amount) values ($1, $2)",
+      "reason_code": "write_allowed_for_e2e",
+      "risk_level": "MEDIUM",
+      "risk_signals": [
+        "critical_table",
+        "insert_values",
+        "prod_write",
+        "scope_has_tenant_id"
+      ],
+      "sql_fingerprint": "320962418652044d17cd132b5a85a2d18b521817b210b60390c0d0c2b58feda0",
+      "sql_normalized": "insert into payments(tenant_id, amount) values ($1, $2)"
+    },
+    "after": {
+      "decision": "REQUIRE_APPROVAL",
+      "load_error_code": null,
+      "load_error_path": null,
+      "matched_rule": "pg.invariant.effect_set",
+      "policy_decision": "REQUIRE_APPROVAL",
+      "policy_version": "1.0.0",
+      "raw_sql_redacted": "insert into payments(tenant_id, amount) values ($1, $2)",
+      "reason_code": "pg_effects_unknown",
+      "risk_level": "HIGH",
+      "risk_signals": [
+        "critical_table",
+        "insert_values",
+        "prod_write",
+        "scope_has_tenant_id"
+      ],
+      "sql_fingerprint": "320962418652044d17cd132b5a85a2d18b521817b210b60390c0d0c2b58feda0",
+      "sql_normalized": "insert into payments(tenant_id, amount) values ($1, $2)"
+    },
+    "fields": {
+      "decision": [
+        "ALLOW",
+        "REQUIRE_APPROVAL"
+      ],
+      "matched_rule": [
+        "gt_e2e.insert.user_allow",
+        "pg.invariant.effect_set"
+      ],
+      "policy_decision": [
+        "ALLOW",
+        "REQUIRE_APPROVAL"
+      ],
+      "reason_code": [
+        "write_allowed_for_e2e",
+        "pg_effects_unknown"
+      ],
+      "risk_level": [
+        "MEDIUM",
+        "HIGH"
+      ]
+    }
+  },
+  {
+    "id": "pg-security-e2e-update-wildcard-allow",
+    "before": {
+      "decision": "ALLOW",
+      "load_error_code": null,
+      "load_error_path": null,
+      "matched_rule": "gt_e2e.update.scoped_allow",
+      "policy_decision": "ALLOW",
+      "policy_version": "1.0.0",
+      "raw_sql_redacted": "update payments set amount = $1 where tenant_id = $2 and id = $3",
+      "reason_code": "write_allowed_for_e2e",
+      "risk_level": "MEDIUM",
+      "risk_signals": [
+        "critical_table",
+        "prod_write",
+        "scope_has_id",
+        "scope_has_tenant_id"
+      ],
+      "sql_fingerprint": "9788427f48ef15977d9dd023e01d8bf8ada65751b1f551f7c3ac351cc97eff93",
+      "sql_normalized": "update payments set amount = $1 where tenant_id = $2 and id = $3"
+    },
+    "after": {
+      "decision": "REQUIRE_APPROVAL",
+      "load_error_code": null,
+      "load_error_path": null,
+      "matched_rule": "pg.invariant.effect_set",
+      "policy_decision": "REQUIRE_APPROVAL",
+      "policy_version": "1.0.0",
+      "raw_sql_redacted": "update payments set amount = $1 where tenant_id = $2 and id = $3",
+      "reason_code": "pg_effects_unknown",
+      "risk_level": "HIGH",
+      "risk_signals": [
+        "critical_table",
+        "prod_write",
+        "scope_has_id",
+        "scope_has_tenant_id"
+      ],
+      "sql_fingerprint": "9788427f48ef15977d9dd023e01d8bf8ada65751b1f551f7c3ac351cc97eff93",
+      "sql_normalized": "update payments set amount = $1 where tenant_id = $2 and id = $3"
+    },
+    "fields": {
+      "decision": [
+        "ALLOW",
+        "REQUIRE_APPROVAL"
+      ],
+      "matched_rule": [
+        "gt_e2e.update.scoped_allow",
+        "pg.invariant.effect_set"
+      ],
+      "policy_decision": [
+        "ALLOW",
+        "REQUIRE_APPROVAL"
+      ],
+      "reason_code": [
+        "write_allowed_for_e2e",
+        "pg_effects_unknown"
+      ],
+      "risk_level": [
+        "MEDIUM",
+        "HIGH"
+      ]
+    }
+  },
+  {
+    "id": "pg-security-prod-webapp-update-wildcard-allow",
+    "before": {
+      "decision": "ALLOW",
+      "load_error_code": null,
+      "load_error_path": null,
+      "matched_rule": "allow_webapp_single_order_update",
+      "policy_decision": "ALLOW",
+      "policy_version": "prod_main@2026-05-01.1",
+      "raw_sql_redacted": "update orders set total = $1 where tenant_id = $2 and id = $3",
+      "reason_code": "policy_allow",
+      "risk_level": "MEDIUM",
+      "risk_signals": [
+        "prod_write",
+        "scope_has_id",
+        "scope_has_tenant_id"
+      ],
+      "sql_fingerprint": "edc6ebfe7c40b7d74cf0d20c6b318a187f4cf42018ffae482283356769f8df87",
+      "sql_normalized": "update orders set total = $1 where tenant_id = $2 and id = $3"
+    },
+    "after": {
+      "decision": "BLOCK",
+      "load_error_code": null,
+      "load_error_path": null,
+      "matched_rule": "default.fail_closed",
+      "policy_decision": "BLOCK",
+      "policy_version": "prod_main@2026-05-01.1",
+      "raw_sql_redacted": "update orders set total = $1 where tenant_id = $2 and id = $3",
+      "reason_code": "policy_default_deny",
+      "risk_level": "HIGH",
+      "risk_signals": [
+        "prod_write",
+        "scope_has_id",
+        "scope_has_tenant_id"
+      ],
+      "sql_fingerprint": "edc6ebfe7c40b7d74cf0d20c6b318a187f4cf42018ffae482283356769f8df87",
+      "sql_normalized": "update orders set total = $1 where tenant_id = $2 and id = $3"
+    },
+    "fields": {
+      "decision": [
+        "ALLOW",
+        "BLOCK"
+      ],
+      "matched_rule": [
+        "allow_webapp_single_order_update",
+        "default.fail_closed"
+      ],
+      "policy_decision": [
+        "ALLOW",
+        "BLOCK"
+      ],
+      "reason_code": [
+        "policy_allow",
+        "policy_default_deny"
+      ],
+      "risk_level": [
+        "MEDIUM",
+        "HIGH"
+      ]
+    }
+  }
+]
