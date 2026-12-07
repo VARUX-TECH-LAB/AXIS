@@ -12,6 +12,7 @@ use crate::security::redaction::SecretString;
 pub use axis_contract::OperatingMode;
 
 pub mod audit;
+pub mod pg_catalog;
 pub mod policy;
 
 pub const DEFAULT_REQUEST_TIMEOUT_MS: u64 = 10_000;
@@ -274,6 +275,7 @@ pub struct Config {
     pub runtime: RuntimeConfig,
     pub auth: AuthConfig,
     pub pgwire: PgwireConfig,
+    pub pg_catalog: pg_catalog::PgCatalogConfig,
     pub tls: TlsConfig,
     pub pg_hba: PgHbaConfig,
     pub audit_checkpoint: AuditCheckpointConfig,
@@ -410,6 +412,7 @@ impl Config {
             runtime,
             auth,
             pgwire,
+            pg_catalog: pg_catalog::PgCatalogConfig::from_env()?,
             tls,
             pg_hba,
             audit_checkpoint,

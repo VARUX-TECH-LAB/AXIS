@@ -1337,7 +1337,7 @@ async fn fetch_queries(
 ) -> Result<CatalogSnapshot, CatalogError> {
     client
         .simple_query(&format!(
-            "SET statement_timeout = '{}ms'",
+            "SET search_path = pg_catalog; SET statement_timeout = '{}ms'",
             deadline
                 .saturating_duration_since(Instant::now())
                 .as_millis()
