@@ -689,7 +689,13 @@ def test_psycopg3_sql_prepare_execute_delete_denied(real_pgwire):
     }
 
 
-def test_function_call_body_is_opaque_to_policy_documented_limitation(real_pgwire):
+def test_opaque_function_body_hits_ir_approval_floor(real_pgwire):
+    """Approved 8B-1c expectation change (report §4): an opaque routine body is
+    not provable, so the IR decision floor (StoredRoutineBody) is REQUIRE_APPROVAL
+    and a policy without a routine-specific rule cannot pierce it. The call fails
+    closed with P0001, the DELETE inside the body never runs, and the connection
+    stays usable. This replaces the old documented limitation that expected the
+    side effect to execute under ALLOW."""
     restore_orders(real_pgwire)
     function_name = f"axis_opaque_delete_{unique_id()}"
     with psycopg.connect(real_pgwire["backend_dsn"]) as conn:
@@ -712,14 +718,18 @@ def test_function_call_body_is_opaque_to_policy_documented_limitation(real_pgwir
 
     try:
         with psycopg.connect(real_pgwire["proxy_dsn"], autocommit=True) as conn:
-            deleted = conn.execute(f"SELECT {function_name}()").fetchone()[0]
+            with pytest.raises(psycopg.errors.RaiseException) as denied:
+                conn.execute(f"SELECT {function_name}()")
+            assert denied.value.sqlstate == "P0001"
+            assert "requires approval" in str(denied.value)
             recovered = conn.execute("SELECT 1").fetchone()[0]
 
-        assert deleted == 1
         assert recovered == 1
-        with psycopg.connect(real_pgwire["backend_dsn"]) as conn:
-            rows = conn.execute("SELECT id FROM orders ORDER BY id").fetchall()
-        assert [row[0] for row in rows] == [1, 2]
+        assert all_order_statuses(real_pgwire) == {
+            1: "pending",
+            2: "pending",
+            3: "pending",
+        }
     finally:
         with psycopg.connect(real_pgwire["backend_dsn"]) as conn:
             conn.execute(f"DROP FUNCTION IF EXISTS {function_name}()")
