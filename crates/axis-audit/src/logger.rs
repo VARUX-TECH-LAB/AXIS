@@ -75,6 +75,8 @@ pub enum AuditEventType {
     PgwireAuthPassthroughObserved,
     #[serde(rename = "AXIS_READY_FOR_QUERY_OBSERVED")]
     PgwireReadyForQueryObserved,
+    #[serde(rename = "AXIS_SEARCH_PATH_PROBED")]
+    PgwireSearchPathProbed,
     #[serde(rename = "AXIS_QUERY_RECEIVED")]
     PgwireQueryReceived,
     #[serde(rename = "AXIS_POLICY_EVALUATED")]
