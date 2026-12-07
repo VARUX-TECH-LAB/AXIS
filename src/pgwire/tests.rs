@@ -4918,3 +4918,114 @@ async fn pg_function_red_ignores_unconditional_allow_policy() {
     assert_eq!(rejected["matched_rule"], "parser.unsupported_sql_shape");
     assert_ne!(rejected["matched_rule"], "allow_everything");
 }
+
+// The direct target orders is ALLOW in legacy; only catalog FK closure adds
+// payments, whose policy is BLOCK. These must fail with a legacy-only EXECUTE.
+#[tokio::test]
+async fn prepared_execute_catalog_proof_simple() {
+    prepared_execute_catalog_proof(false).await;
+}
+
+#[tokio::test]
+async fn prepared_execute_catalog_proof_extended() {
+    prepared_execute_catalog_proof(true).await;
+}
+
+async fn prepared_execute_catalog_proof(extended: bool) {
+    let legacy =
+        axis_policy::evaluator::PolicyEvaluator::new(&crate::gate::test_catalog::cascade_policy())
+            .evaluate(
+                &crate::gate::test_catalog::proof_context("DELETE FROM orders WHERE id=1"),
+                OperatingMode::Enforce,
+            );
+    assert_eq!(legacy.decision, Decision::Allow);
+    println!(
+        "PREPARED_EXECUTE_LEGACY extended={extended} decision={:?}",
+        legacy.decision
+    );
+    let mut fixture = Fixture::new(crate::gate::test_catalog::cascade_policy());
+    fixture.services.pg_catalog = Some(crate::gate::test_catalog::cascade_resolver());
+    let mut session = fixture.session(PgSessionState::Idle);
+    let prepare = "PREPARE risky_delete AS DELETE FROM orders WHERE id = 1";
+    let mut backend = RecordingBackend::with_frames(if extended {
+        vec![
+            backend_frame(b'1', b""),
+            backend_frame(b'2', b""),
+            backend_frame(b'C', b"PREPARE\0"),
+            backend_frame(b'Z', b"I"),
+        ]
+    } else {
+        vec![backend_frame(b'C', b"PREPARE\0"), backend_frame(b'Z', b"I")]
+    });
+    let (mut client, mut peer) = tokio::io::duplex(16384);
+    if extended {
+        for raw in [
+            build_parse_frame("prepare_stmt", prepare, &[]),
+            build_bind_frame("prepare_portal", "prepare_stmt", &[], &[], &[]),
+            build_execute_frame("prepare_portal", 0),
+            build_sync_frame(),
+        ] {
+            session
+                .handle_frontend_frame(&mut client, &mut backend, frontend_frame(raw))
+                .await
+                .unwrap();
+        }
+    } else {
+        let frame = simple_query(prepare);
+        session
+            .handle_simple_query(&mut client, &mut backend, query_message(prepare, &frame))
+            .await
+            .unwrap();
+    }
+    let _ = read_available(&mut peer).await;
+    assert!(session.has_prepared_sql("risky_delete"));
+    backend.written.clear();
+    backend.frames.clear();
+    if extended {
+        backend.frames.extend([
+            backend_frame(b'1', b""),
+            backend_frame(
+                b'E',
+                &backend_error_payload("34000", "portal does not exist"),
+            ),
+            backend_frame(b'Z', b"I"),
+        ]);
+        for raw in [
+            build_parse_frame("exec_stmt", "EXECUTE risky_delete", &[]),
+            build_bind_frame("exec_portal", "exec_stmt", &[], &[], &[]),
+            build_execute_frame("exec_portal", 0),
+            build_sync_frame(),
+        ] {
+            session
+                .handle_frontend_frame(&mut client, &mut backend, frontend_frame(raw))
+                .await
+                .unwrap();
+        }
+        assert_eq!(frontend_tags(&backend.written), vec![b'P', b'E', b'S']);
+    } else {
+        let sql = "EXECUTE risky_delete";
+        let frame = simple_query(sql);
+        session
+            .handle_simple_query(&mut client, &mut backend, query_message(sql, &frame))
+            .await
+            .unwrap();
+        assert!(backend.written.is_empty());
+    }
+    let frames = split_frames(&read_available(&mut peer).await);
+    let fields = frames
+        .iter()
+        .find(|f| f.first() == Some(&b'E'))
+        .map(|f| parse_error_response_fields(f))
+        .expect("policy error");
+    assert_eq!(fields.get(&b'C'), Some(&"42501".to_string()));
+    let events = fixture.events();
+    let evaluated = events
+        .iter()
+        .find(|e| {
+            e["event_type"] == "AXIS_POLICY_EVALUATED"
+                && e["reason_code"] == "cascade_child_blocked"
+        })
+        .expect("catalog closure policy decision");
+    println!("PREPARED_EXECUTE_CATALOG extended={extended} policy={evaluated}");
+    assert_eq!(evaluated["decision"], "BLOCK");
+}

@@ -76,7 +76,10 @@ use crate::policy::types::{DecisionClassification, DecisionExplain, RiskLevel};
 use crate::policy::validator::{validate_policy as validate_loaded_policy, validate_policy_value};
 use crate::policy::{
     diff::diff_policies,
-    dry_run::{dry_run_policy as preview_policy_decision, PolicyDryRunMode, PolicyDryRunPayload},
+    dry_run::{
+        dry_run_policy_with_catalog as preview_policy_decision, PolicyDryRunMode,
+        PolicyDryRunPayload, PreviewCatalog,
+    },
 };
 use crate::runtime::logs::{
     RuntimeLogCategory, RuntimeLogDraft, RuntimeLogLevel, RuntimeLogListQuery, RuntimeLogStore,
@@ -2099,6 +2102,11 @@ pub async fn dry_run_policy(
                 request,
                 state.operating_mode,
                 &state.default_db,
+                PreviewCatalog {
+                    resolver: state.pg_catalog.as_deref(),
+                    parameter_status: http_session_parameters(&state).0,
+                    role: http_session_parameters(&state).1,
+                },
             );
             result.policy_id = Some(active.policy_id().to_string());
             result.policy_sha256 = Some(active.policy_sha256().to_string());
@@ -2133,6 +2141,11 @@ pub async fn dry_run_policy(
                     request,
                     state.operating_mode,
                     &state.default_db,
+                    PreviewCatalog {
+                        resolver: state.pg_catalog.as_deref(),
+                        parameter_status: http_session_parameters(&state).0,
+                        role: http_session_parameters(&state).1,
+                    },
                 ),
                 Err(_) => {
                     return structured_error_for_state(
@@ -7747,6 +7760,114 @@ mod tests {
         let body = json_from_response(response).await;
         assert_eq!(body["source"], "runtime");
         assert!(body["logs"].as_array().unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn prepared_execute_catalog_proof_http() {
+        let wal = temp_audit_log();
+        let mut state = test_visibility_state(wal.path.clone(), wal.path.clone());
+        let policy = Arc::new(crate::gate::test_catalog::cascade_policy());
+        state.policy = Arc::new(RwLock::new(test_active_policy_arc(&policy)));
+        state.pg_catalog = Some(crate::gate::test_catalog::cascade_resolver());
+        let legacy = axis_policy::evaluator::PolicyEvaluator::new(&policy).evaluate(
+            &crate::gate::test_catalog::proof_context("DELETE FROM orders WHERE id=1"),
+            OperatingMode::Enforce,
+        );
+        assert_eq!(legacy.decision, Decision::Allow);
+        let app = query_app(state);
+        let prepared = json_from_response(
+            app.clone()
+                .oneshot(query_request_with_session(
+                    "PREPARE risky_delete AS DELETE FROM orders WHERE id=1",
+                    Some("catalog-proof"),
+                ))
+                .await
+                .unwrap(),
+        )
+        .await;
+        println!("PREPARED_HTTP_REGISTRATION {prepared}");
+        assert_eq!(prepared["decision"], "ALLOW");
+        let response = app
+            .oneshot(query_request_with_session(
+                "EXECUTE risky_delete",
+                Some("catalog-proof"),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::FORBIDDEN);
+        let body = json_from_response(response).await;
+        println!(
+            "PREPARED_EXECUTE_CATALOG_HTTP legacy={:?} response={body}",
+            legacy.decision
+        );
+        assert_eq!(body["decision"], "BLOCK");
+        assert_eq!(body["reason_code"], "cascade_child_blocked");
+        assert!(!read_events(&wal.path)
+            .iter()
+            .any(|e| e["event_type"] == "AXIS_BACKEND_DISPATCHED"));
+    }
+
+    #[tokio::test]
+    async fn preview_matches_http_final_with_identical_catalog_and_session() {
+        let wal = temp_audit_log();
+        let mut state = test_visibility_state(wal.path.clone(), wal.path.clone());
+        let policy = Arc::new(crate::gate::test_catalog::cascade_policy());
+        state.policy = Arc::new(RwLock::new(test_active_policy_arc(&policy)));
+        state.pg_catalog = Some(crate::gate::test_catalog::cascade_resolver());
+        let app = Router::new()
+            .route("/query", post(handle_query))
+            .route("/policy/dry-run", post(super::dry_run_policy))
+            .with_state(state);
+        for (i, (sql, expected)) in [
+            ("DELETE FROM orders WHERE id=1", "BLOCK"),
+            ("SELECT * FROM orders LIMIT 1", "ALLOW"),
+            (
+                "PREPARE preview_delete AS DELETE FROM orders WHERE id=1",
+                "ALLOW",
+            ),
+        ]
+        .iter()
+        .enumerate()
+        {
+            for mode in ["current", "candidate"] {
+                let request = json!({"actor":"alice","actor_type":"human","app":"unit-test",
+                    "tenant":"tenant-a","role":"dba","host":"localhost","env":"prod",
+                    "session_id":format!("preview-{i}-{mode}"),"sql":sql});
+                let preview = app
+                    .clone()
+                    .oneshot(
+                        Request::builder()
+                            .method("POST")
+                            .uri("/policy/dry-run")
+                            .header("content-type", "application/json")
+                            .body(Body::from(
+                                json!({"mode":mode,"policy": &*policy,"request":request})
+                                    .to_string(),
+                            ))
+                            .unwrap(),
+                    )
+                    .await
+                    .unwrap();
+                assert_eq!(preview.status(), StatusCode::OK);
+                let preview = json_from_response(preview).await;
+                let actual = json_from_response(
+                    app.clone()
+                        .oneshot(raw_query_request(request, None))
+                        .await
+                        .unwrap(),
+                )
+                .await;
+                println!(
+                    "PREVIEW_HTTP_EQUALITY mode={mode} sql={sql} preview={preview} actual={actual}"
+                );
+                assert_eq!(preview["decision"], *expected);
+                assert_eq!(preview["decision"], actual["decision"]);
+                assert_eq!(preview["reason_code"], actual["reason_code"]);
+                assert_eq!(preview["matched_rule"], actual["matched_rule"]);
+                assert_eq!(preview["would_execute"], false);
+                assert_eq!(preview["audit_written"], false);
+            }
+        }
     }
 
     #[tokio::test]

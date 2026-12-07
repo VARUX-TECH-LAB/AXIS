@@ -150,7 +150,22 @@ fn all_twelve_policy_sites_use_the_bridge() {
         .split("#[cfg(test)]")
         .next()
         .unwrap();
-    assert!(!preview.contains("evaluator.evaluate("));
+    assert_eq!(
+        preview.matches("evaluator.evaluate(context, mode)").count(),
+        1
+    );
+    assert!(preview.contains("Evaluation::PolicyOnly => evaluate_policy_only("));
+    let manifest = include_str!("../src/policy/manifest.rs");
+    let activation = manifest
+        .split("pub fn dry_run_activation_corpus(")
+        .nth(1)
+        .unwrap()
+        .split("pub fn active_policy_from_store_policy(")
+        .next()
+        .unwrap();
+    assert!(activation.contains("dry_run_policy_only("));
+    assert!(!activation.contains("dry_run_policy("));
+    assert!(!activation.contains("evaluate_pg"));
     assert_eq!(
         preview
             .matches("crate::gate::pg_policy_bridge::evaluate_pg_with_evaluator(")

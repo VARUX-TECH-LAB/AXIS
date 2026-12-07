@@ -8,7 +8,7 @@ use thiserror::Error;
 
 use crate::config::OperatingMode;
 use crate::gate::types::ActorType;
-use crate::policy::dry_run::{dry_run_policy, PolicyDryRunMode, PolicyDryRunSqlRequest};
+use crate::policy::dry_run::{dry_run_policy_only, PolicyDryRunMode, PolicyDryRunSqlRequest};
 use crate::policy::loader::Policy;
 use crate::policy::types::Decision;
 use crate::policy::validator::{validate_policy, validate_policy_value, PolicyValidationIssue};
@@ -317,7 +317,7 @@ pub fn dry_run_activation_corpus(
     let mut failures = Vec::new();
 
     for case in &cases {
-        let result = dry_run_policy(
+        let result = dry_run_policy_only(
             &active_policy.policy,
             &PolicyDryRunMode::Candidate,
             case.request.clone(),
