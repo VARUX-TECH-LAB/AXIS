@@ -97,8 +97,10 @@ async fn phase_d_init_db_success() {
 #[tokio::test]
 async fn phase_d_com_init_db_mock() {
     // Unit-level test of pending logic: directly test session and is_database_allowed
-    let mut sess = protocol_mysql::session::MySqlSessionState::default();
-    sess.active_database = Some("testdb".to_string());
+    let mut sess = protocol_mysql::session::MySqlSessionState {
+        active_database: Some("testdb".to_string()),
+        ..Default::default()
+    };
     // Simulate COM_INIT_DB with allowed db
     let db_allowed = "otherdb";
     assert!(protocol_mysql::tap::is_database_allowed(db_allowed));
@@ -109,16 +111,17 @@ async fn phase_d_com_init_db_mock() {
     ));
     // Simulate server OK -> apply
     let pending = queue.pop_front().unwrap();
-    match pending {
-        protocol_mysql::tap::PendingKind::InitDb(db) => sess.apply_scope_transition(db),
-        _ => {}
+    if let protocol_mysql::tap::PendingKind::InitDb(db) = pending {
+        sess.apply_scope_transition(db)
     }
     assert_eq!(sess.active_database, Some("otherdb".to_string()));
     println!("MOCK COM_INIT_DB scope transition applied correctly after OK");
 
     // Also test denied case - ensure queue not applied on ERR
-    let mut sess2 = protocol_mysql::session::MySqlSessionState::default();
-    sess2.active_database = Some("testdb".to_string());
+    let sess2 = protocol_mysql::session::MySqlSessionState {
+        active_database: Some("testdb".to_string()),
+        ..Default::default()
+    };
     let db_blocked = "mysql";
     assert!(!protocol_mysql::tap::is_database_allowed(db_blocked));
     // Simulate denied: no queue push, no transition
@@ -307,15 +310,18 @@ async fn phase_d_transaction_state() {
         // The spec says Phase D does not yet create policy difference, just correct tracking
         let insert_res = conn.query_drop("INSERT INTO tx_test (id) VALUES (1)").await;
         println!("INSERT result (expected BLOCK due to WRITE policy): {:?}", insert_res);
-        if insert_res.is_ok() {
-            println!("INSERT was allowed (unexpected with current policy) - but transaction still active");
-        } else {
-            println!("INSERT correctly blocked by AXIS policy, but transaction_active remains true");
-            // Ensure it's blocked not due to transaction
-            let msg = format!("{:?}", insert_res.unwrap_err());
-            assert!(msg.contains("BLOCKED") || msg.contains("1142") || msg.contains("42000"));
-            // transaction_active should still be true even though INSERT blocked
-            assert!(sess.transaction_active);
+        match insert_res {
+            Ok(_) => {
+                println!("INSERT was allowed (unexpected with current policy) - but transaction still active");
+            }
+            Err(err) => {
+                println!("INSERT correctly blocked by AXIS policy, but transaction_active remains true");
+                // Ensure it's blocked not due to transaction
+                let msg = format!("{err:?}");
+                assert!(msg.contains("BLOCKED") || msg.contains("1142") || msg.contains("42000"));
+                // transaction_active should still be true even though INSERT blocked
+                assert!(sess.transaction_active);
+            }
         }
 
         // ROLLBACK - should set transaction_active=false after OK

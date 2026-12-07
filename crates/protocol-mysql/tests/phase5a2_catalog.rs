@@ -247,6 +247,8 @@ fn describe_reply(payload: &[u8]) -> String {
 }
 
 /// Forward bytes unchanged and record each command with its first reply.
+// Test-only loopback proxy relays sockets it accepted itself, not the guarded upstream connection.
+#[allow(clippy::disallowed_methods)]
 async fn record(
     client: TcpStream,
     server: TcpStream,

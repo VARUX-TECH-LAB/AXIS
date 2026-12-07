@@ -5027,8 +5027,10 @@ mod startup_options_tests {
 
     #[test]
     fn replication_startup_is_still_rejected() {
-        let mut params = StartupParams::default();
-        params.replication = Some("database".to_string());
+        let params = StartupParams {
+            replication: Some("database".to_string()),
+            ..Default::default()
+        };
         assert!(validate_startup_params(&params).is_err());
     }
 }

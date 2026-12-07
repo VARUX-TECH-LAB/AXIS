@@ -32,7 +32,6 @@ use tokio_rustls::{TlsAcceptor, TlsConnector};
 
 use protocol_mysql::framing::encode_packet;
 use protocol_mysql::security::CLIENT_SSL;
-use protocol_mysql::session::CLIENT_LOCAL_FILES;
 use protocol_mysql::tap::{relay_session, TapConfig};
 use protocol_mysql::tls::{TapTlsConfig, TapTlsSpec};
 
@@ -692,6 +691,8 @@ async fn tls_pipelined_client_hello_completes_without_another_client_write() {
             )
             .await
     });
+    // Test-only duplex relay onto a locally-accepted socket, not the guarded upstream connection.
+    #[allow(clippy::disallowed_methods)]
     let forwarding = tokio::spawn(async move {
         let mut header = [0u8; 5];
         timeout(STEP, forwarding_io.read_exact(&mut header))

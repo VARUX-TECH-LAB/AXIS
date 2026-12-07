@@ -144,10 +144,12 @@ async fn part2_charset_latin1_vector() {
     );
 
     // Also test via com_query with latin1 session
-    let mut sess = protocol_mysql::session::MySqlSessionState::default();
-    sess.charset_client = 8;
-    sess.character_set_client_str = "latin1".to_string();
-    sess.effective_capabilities = 0;
+    let sess = protocol_mysql::session::MySqlSessionState {
+        charset_client: 8,
+        character_set_client_str: "latin1".to_string(),
+        effective_capabilities: 0,
+        ..Default::default()
+    };
     let mut payload = vec![0x03];
     payload.extend_from_slice(&[0x53, 0x45, 0x4C, 0x45, 0x43, 0x54, 0x20, 0x27, 0xE9, 0x27]); // SELECT 'é'
     let dec = protocol_mysql::com_query::decide_com_query(&payload, &sess, "testdb").unwrap();
@@ -161,8 +163,10 @@ async fn part2_mutation_bypass_attempt() {
     // Mutation test: try to bypass denied statement by splitting differently
     // The tap should still block even if we try to hide OUTFILE inside string that is actually not string
     // This is already covered by tokenizer test, but we test via com_query
-    let mut sess = protocol_mysql::session::MySqlSessionState::default();
-    sess.effective_capabilities = protocol_mysql::session::CLIENT_MULTI_STATEMENTS;
+    let sess = protocol_mysql::session::MySqlSessionState {
+        effective_capabilities: protocol_mysql::session::CLIENT_MULTI_STATEMENTS,
+        ..Default::default()
+    };
     let sql = "SELECT 'a;b' FROM t; SELECT * FROM t INTO OUTFILE '/tmp/x'; SELECT 1";
     let mut payload = vec![0x03];
     payload.extend_from_slice(sql.as_bytes());

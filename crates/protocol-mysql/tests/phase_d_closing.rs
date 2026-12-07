@@ -73,8 +73,10 @@ async fn mock_upstream_counter_test(db_name: &str, should_forward: bool) -> usiz
     use protocol_mysql::session::MySqlSessionState;
     use std::collections::VecDeque;
 
-    let mut session = MySqlSessionState::default();
-    session.active_database = Some("testdb".to_string());
+    let mut session = MySqlSessionState {
+        active_database: Some("testdb".to_string()),
+        ..Default::default()
+    };
     let mut pending: VecDeque<PendingKind> = VecDeque::new();
     let allowed = is_database_allowed(db_name);
     assert_eq!(
@@ -93,11 +95,11 @@ async fn mock_upstream_counter_test(db_name: &str, should_forward: bool) -> usiz
         }
         assert_eq!(session.active_database, Some(db_name.to_string()));
         // Wire would have been forwarded, upstream bytes >0
-        return 1; // simulated 1 packet forwarded
+        1 // simulated 1 packet forwarded
     } else {
         assert!(pending.is_empty());
         assert_eq!(session.active_database, Some("testdb".to_string()));
-        return 0; // 0 bytes forwarded
+        0 // 0 bytes forwarded
     }
 }
 
@@ -409,7 +411,7 @@ async fn item3_proves_isolation_global_still_blocked() {
     support::require_mysql(upstream).await;
     let tap_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let tap_addr = tap_listener.local_addr().unwrap().to_string();
-    let (tx, mut rx) = mpsc::channel(4096);
+    let (tx, _rx) = mpsc::channel(4096);
     let cfg = TapConfig {
         log_events: false,
         ..Default::default()

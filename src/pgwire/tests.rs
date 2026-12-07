@@ -3817,8 +3817,7 @@ async fn cancel_error_is_relayed_to_client_and_session_recovers() {
             .await
             .expect("write ReadyForQuery");
 
-        let mut query_frame = Vec::new();
-        query_frame.resize(1024, 0);
+        let mut query_frame = vec![0; 1024];
         let mut read_len = 0;
         while read_len < 8 {
             let n = session_stream

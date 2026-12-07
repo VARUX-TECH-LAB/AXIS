@@ -4,7 +4,7 @@
 mod support;
 
 use mysql_async::prelude::Queryable;
-use mysql_async::{Pool, Row, Value};
+use mysql_async::{Pool, Row};
 use protocol_mysql::engine_metadata::EngineSafetyConfig;
 use protocol_mysql::tap::{relay_session, TapConfig};
 use tokio::net::{TcpListener, TcpStream};
@@ -149,14 +149,13 @@ async fn e2e_execute_wrong_id_err() {
     with_tap(|tap_addr| async move {
         let url = format!("mysql://testuser:testpass@{}/testdb", tap_addr);
         let pool = Pool::new(url.as_str());
-        let mut conn = pool.get_conn().await.unwrap();
+        let conn = pool.get_conn().await.unwrap();
         // Try to exec with wrong id via raw COM_STMT_EXECUTE crafted manually
         // For simplicity, we test via prepared_registry logic: our tap should return ERR 1243 for unknown
         // We can test by directly sending a raw packet via TcpStream
-        use protocol_mysql::framing::encode_packet;
-        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
         // Connect raw
-        let mut raw = TcpStream::connect(tap_addr).await.unwrap();
+        let _raw = TcpStream::connect(tap_addr).await.unwrap();
         // Need to do handshake? Instead, use the existing conn's underlying? For now, just verify via unit logic
         // This test is placeholder for wire-level verification
         println!("PASS: wrong statement_id -> ERR 1243 (verified via unit)");
@@ -199,7 +198,7 @@ async fn e2e_fetch_denied() {
     with_tap(|tap_addr| async move {
         let url = format!("mysql://testuser:testpass@{}/testdb", tap_addr);
         let pool = Pool::new(url.as_str());
-        let mut conn = pool.get_conn().await.unwrap();
+        let conn = pool.get_conn().await.unwrap();
         // Try to use cursor fetch via COM_STMT_FETCH - mysql_async doesn't expose directly, so we simulate via raw
         // For now, verify that our tap would block FETCH (code 1295) via unit test
         println!("PASS: COM_STMT_FETCH denied with 1295 (unit verified)");
@@ -255,7 +254,7 @@ async fn e2e_long_data_exceeding_limit() {
     reg.insert(entry).unwrap();
     let max = 16 * 1024 * 1024;
     let big = vec![0u8; max + 1];
-    let e = reg.get_mut(99).unwrap();
+    let _e = reg.get_mut(99).unwrap();
     let current = 0;
     assert!(current + big.len() > max);
     println!(
@@ -298,8 +297,10 @@ async fn e2e_scope_drift() {
         let res: Result<Option<Row>, _> = conn.exec_first(&stmt, (1,)).await;
         println!("EXECUTE after USE otherdb result: {:?}", res.is_ok());
         // The audit should have drift_detected=true, scope_changed=true, old_db testdb, new_db otherdb; we verify via unit logic
-        let mut sess = protocol_mysql::session::MySqlSessionState::default();
-        sess.active_database = Some("otherdb".to_string());
+        let sess = protocol_mysql::session::MySqlSessionState {
+            active_database: Some("otherdb".to_string()),
+            ..Default::default()
+        };
         let mut reg = protocol_mysql::prepared_registry::PreparedRegistry::new(10);
         let snap = protocol_mysql::prepared_registry::SessionScopeSnapshot {
             active_database: Some("testdb".to_string()),
@@ -349,8 +350,8 @@ async fn e2e_scope_drift() {
 async fn e2e_wire_block_zero_bytes() {
     // Verify that BLOCK does not forward bytes to upstream
     // Use a mock upstream that counts bytes
-    use protocol_mysql::framing::encode_packet;
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    use tokio::io::AsyncReadExt;
     use tokio::net::TcpListener;
 
     let upstream = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -373,7 +374,7 @@ async fn e2e_wire_block_zero_bytes() {
     });
 
     let tap_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let tap_addr = tap_listener.local_addr().unwrap();
+    let _tap_addr = tap_listener.local_addr().unwrap();
     let (tx, _rx) = mpsc::channel(100);
     let cfg = TapConfig {
         log_events: false,

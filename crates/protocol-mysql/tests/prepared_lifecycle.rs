@@ -11,9 +11,10 @@ use std::collections::HashMap;
 use std::time::Instant;
 
 fn make_session(db: Option<&str>) -> MySqlSessionState {
-    let mut s = MySqlSessionState::default();
-    s.active_database = db.map(|d| d.to_string());
-    s
+    MySqlSessionState {
+        active_database: db.map(|d| d.to_string()),
+        ..Default::default()
+    }
 }
 
 #[test]
@@ -408,7 +409,7 @@ fn session_scope_drift_detection() {
         prepared_at_seq: 0,
     };
     // No drift
-    let mut entry = PreparedStatementEntry {
+    let entry = PreparedStatementEntry {
         statement_id: 1,
         canonical_sql: "SELECT * FROM t WHERE id = ?".to_string(),
         parameter_count: 1,

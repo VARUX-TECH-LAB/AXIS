@@ -53,7 +53,7 @@ fn mutation_parameter_hashing_must_exist() {
         v
     };
     let exec = decode_execute_params(&payload, 1).unwrap();
-    assert_eq!(exec.params[0].is_null, false);
+    assert!(!exec.params[0].is_null);
     assert!(!exec.params[0].hash_hex.is_empty());
     assert!(!exec.params[0].hash_hex.contains("42"));
     // Raw value 42 should not be in hash
@@ -62,8 +62,10 @@ fn mutation_parameter_hashing_must_exist() {
 
 #[test]
 fn mutation_scope_drift_must_be_detected() {
-    let mut sess = MySqlSessionState::default();
-    sess.active_database = Some("db2".to_string());
+    let sess = MySqlSessionState {
+        active_database: Some("db2".to_string()),
+        ..Default::default()
+    };
     let snap = SessionScopeSnapshot {
         active_database: Some("db1".to_string()),
         charset_client: 45,
@@ -102,8 +104,10 @@ fn mutation_scope_drift_must_be_detected() {
 fn mutation_execute_time_policy_must_be_re_evaluated() {
     // If execute used prepare-time scope only, it would miss drift
     // Already proven by previous test: drift_detected true means re-evaluation with current scope
-    let mut sess = MySqlSessionState::default();
-    sess.active_database = Some("otherdb".to_string());
+    let sess = MySqlSessionState {
+        active_database: Some("otherdb".to_string()),
+        ..Default::default()
+    };
     let snap = SessionScopeSnapshot {
         active_database: Some("testdb".to_string()),
         charset_client: 45,

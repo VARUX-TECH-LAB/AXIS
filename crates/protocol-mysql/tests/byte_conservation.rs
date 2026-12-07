@@ -4,9 +4,11 @@ use protocol_mysql::session::CLIENT_MULTI_STATEMENTS;
 fn seven_row_byte_conservation_gate() {
     let policy = MysqlPolicyRuntime::from_engine(MysqlPolicyEngine::from_bytes(br#"{"schema_version":"1.0","policy_version":"c-baseline","defaults":{"read":"ALLOW","write":"ALLOW","ddl":"ALLOW"},"write_rules":[]}"#).unwrap());
     for multi in [false, true] {
-        let mut session = protocol_mysql::MySqlSessionState::default();
-        session.charset_client = 45;
-        session.effective_capabilities = if multi { CLIENT_MULTI_STATEMENTS } else { 0 };
+        let session = protocol_mysql::MySqlSessionState {
+            charset_client: 45,
+            effective_capabilities: if multi { CLIENT_MULTI_STATEMENTS } else { 0 },
+            ..Default::default()
+        };
         for (sql, expected) in [
             ("SELECT 1", "ALLOW"),
             ("SELECT 1 trailing garbage", "BLOCK"),
@@ -45,8 +47,10 @@ fn seven_row_byte_conservation_gate() {
 fn residual_multi_statement_drop_is_blocked_without_capability_and_fully_committed() {
     use protocol_mysql::{com_query::decide_com_query_with_policy, framing::encode_packet};
     let policy = MysqlPolicyRuntime::from_engine(MysqlPolicyEngine::from_bytes(br#"{"schema_version":"1.0","policy_version":"7c","defaults":{"read":"ALLOW","write":"ALLOW","ddl":"ALLOW"},"write_rules":[]}"#).unwrap());
-    let mut session = protocol_mysql::MySqlSessionState::default();
-    session.charset_client = 45;
+    let session = protocol_mysql::MySqlSessionState {
+        charset_client: 45,
+        ..Default::default()
+    };
     let payload = b"\x03SELECT 1; DROP TABLE t";
     let decision = decide_com_query_with_policy(
         payload,

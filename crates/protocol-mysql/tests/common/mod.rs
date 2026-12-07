@@ -15,6 +15,8 @@ use rcgen::{
 };
 
 #[derive(Clone)]
+// Shared fixture generates the full FAZ H leaf set; each test crate reads only the paths its scenario needs.
+#[allow(dead_code)]
 pub struct TestPki {
     pub dir: PathBuf,
     pub ca_cert: PathBuf,

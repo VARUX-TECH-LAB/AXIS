@@ -753,7 +753,7 @@ async fn g1_downstream_strip_preferred_sends_no_sslrequest() {
 print("PY DBG connecting PREFERRED to 127.0.0.1:{port}", flush=True)
 try:
     conn = pymysql.connect(host='127.0.0.1', port={port}, user='u', password='p', database='testdb', connect_timeout=4, read_timeout=4, write_timeout=4, charset='utf8mb4')
-    print("PY NOTE: connected (mock completed auth?) secure={}", conn._secure, flush=True)
+    print("PY NOTE: connected (mock completed auth?) secure={{}}", conn._secure, flush=True)
 except Exception as e:
     print(f"PY RAW client gave up: {{type(e).__name__}}: {{e}}", flush=True)
 "#,
