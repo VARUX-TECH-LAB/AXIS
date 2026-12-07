@@ -2,6 +2,9 @@
 
 ## 8B-1c kapandı — açık sınırlar sürüm notuna taşınacak
 
+**CI takip durumu (§13.10):** katalog hesabı düzeltildi; gerçek driver suite’inde
+13 kırmızı kaldı, beklentiler değiştirilmeden duruldu.
+
 **8B-1c kapandı.** Son kapanış sonuçları **§13.9**'dadır. Onaylı PG kimlik
 beklentisi `/4 + IR 1` olarak güncellendi; MySQL beklentileri, tarihsel
 println satırları ve diğer test/fixture/beklentiler aynı kaldı.
@@ -1227,3 +1230,134 @@ Sürüm notu aşağıdaki sınırları açıkça taşımalıdır; kapanış bunl
 [Makine okunur kapanış özeti](evidence-8b1c/validation-13-9-summary.json).
 Kaynak/test commit'i `619b37a`; rapor/kanıtlar ayrı takip commit'indedir.
 Push/PR yok. Author/committer istenen kimliktedir, Co-Authored-By yok.
+
+### §13.10 CI düzeltmesi — serde_json ve gerçek PG driver kataloğu
+
+7 Aralık 2026. Dal `faz8/pg-ir-cutover`, başlangıç HEAD `c3851bf`, PR #10.
+Başlangıç çalışma ağacı temizdi. Lockfile-only güvenlik commit’i `ee1ad54`.
+Author/committer Selman Vural <vuralselman00@gmail.com>; Co-Authored-By yok.
+Bu bölüm §13.9'un gerçek driver suite'ini
+8B-1c üzerinde doğruladığı anlamına gelmediğini açıklar; aşağıdaki koşum
+kesme sonrası ilk driver doğrulamasıdır. Push yapılmadı.
+
+#### §13.10.1 CI kırmızısının nedenleri ve değişiklikler
+
+- `serde_json` 1.0.154, RUSTSEC-2026-0649/0650 güvenlik duyurularına takılıyordu.
+  `cargo update -p serde_json` ile 1.0.157 seçildi. Komutun mevcut bindgen
+  bağımlılık kenarında yaptığı ilgisiz `syn 3.0.10 → 2.0.119` yeniden seçimi
+  geri alındı; son Cargo.lock farkı yalnız serde_json sürüm/checksum satırlarıdır.
+  Cargo.toml ve deny.toml değişmedi.
+- `postgres-drivers` harness'i enforce başlangıcına `AXIS_PG_CATALOG_URL`
+  vermiyordu. `src/config/pg_catalog.rs::validate_startup` bunu listener'lar
+  açılmadan reddeder; lab modu muafiyeti yoktur. Harness artık Docker PG'de
+  `axis_catalog LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT
+  NOREPLICATION NOBYPASSRLS` oluşturur ve yalnız database CONNECT verir.
+  Varsayılan pg_catalog SELECT/EXECUTE yeterlidir; kullanıcı tablolarında
+  SELECT/DML/DDL veya writer rol üyeliği verilmez. AXIS_PG_CATALOG_URL ayrı
+  katalog hesabını, DATABASE_URL mevcut uygulama hesabını kullanır.
+  Kaynak: [minimum katalog hesabı](../../operations/PG_CATALOG_ACCOUNT.md).
+- Enforce başlangıç kapısı, lab davranışı, policy, fixture ve test beklentileri
+  değiştirilmedi. RELEASE_STATUS.md'ye istenen upgrade notu eklendi.
+
+Ham çıktılar [ci-13-10](evidence-8b1c/ci-13-10/) altında, komut/exit/süre
+kayıtları [runs.json](evidence-8b1c/ci-13-10/runs.json) içindedir.
+Rust CI ile aynı **1.95.0**; Python yerelde **3.14.10** (CI 3.12), pytest 9.2.0,
+psycopg 3.3.9 ve asyncpg 0.32.0. Cargo komutları ve pytest argümanları workflow
+ile aynıdır. Önceki koşumlardaki gibi `AXIS_PG_CATALOG_SOCKET` ortamdan kaldırıldı;
+canlı olmayan workspace golden testleri mevcut frozen fixture'ı kullandı.
+İlk fmt/clippy girişimleri eksik 1.95.0 bileşenleri yüzünden başlamadı; rustfmt
+ve clippy kurulduktan sonraki final koşumları aşağıda ayrıca belirtilir.
+
+#### §13.10.2 Kontrol — cargo audit ve cargo deny advisories
+
+`cargo audit`: **exit 0**, serde_json açıkları yok. Mevcut chrono/proc-macro-error2,
+lru ve iki yanked crate uyarısı ham çıktıda korunur; “temiz” burada vulnerability
+hatası olmaması anlamındadır. [Ham audit](evidence-8b1c/ci-13-10/audit-raw.txt).
+
+`cargo deny check advisories`: **exit 0**, `advisories ok`.
+Üç `advisory-not-detected` ignore uyarısı ve yanked uyarıları korunur; ignore'lar
+silinmedi veya değiştirilmedi. [Ham deny](evidence-8b1c/ci-13-10/deny-raw.txt).
+
+#### §13.10.3 Kontrol — fmt
+
+`cargo fmt --all -- --check`: **exit 0** (bileşen kurulumu sonrası).
+[Final ham çıktı](evidence-8b1c/ci-13-10/fmt-final-raw.txt).
+
+#### §13.10.4 Kontrol — CI'ın birebir clippy komutu
+
+`cargo clippy --locked --workspace -- -D warnings`: **exit 0**.
+[Final ham çıktı](evidence-8b1c/ci-13-10/clippy-final-raw.txt),
+[final kontrol kaydı](evidence-8b1c/ci-13-10/final-checks.json).
+
+#### §13.10.5 Kontrol — build ve provenance
+
+`cargo build --locked --bins`: **exit 0**.
+`python3 scripts/testing/check_build_provenance.py`: **exit 0**, üç PASS.
+[Ham build](evidence-8b1c/ci-13-10/build-raw.txt),
+[ham provenance](evidence-8b1c/ci-13-10/provenance-raw.txt).
+
+#### §13.10.6 Kontrol — workspace --no-fail-fast
+
+`cargo test --locked --workspace --no-fail-fast`:
+**928 passed / 0 failed / 105 ignored**, **exit 0**.
+Mevcut venv'de PyMySQL bulunduğu için önceki tek çevresel kırmızı da yoktur.
+Beklenti/fixture değiştirilmedi. [Ham workspace](evidence-8b1c/ci-13-10/workspace-raw.txt).
+
+#### §13.10.7 Kontrol — PG ve MySQL golden hash'leri
+
+`cargo test --locked -p varux-db-guard -p protocol-mysql --test golden_decision_corpus -- --nocapture`:
+**11 passed / 0 failed**, **exit 0**.
+UTF-8 byte sıralama + LF + son newline yok; §13.9 kanonik dosyalarıyla bayt eşitliği:
+
+| Protokol | Satır | SHA-256 | Bayt eşit |
+|---|---:|---|---|
+| PG | 50 | `f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9` | evet |
+| MySQL | 12 | `42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90` | evet |
+
+[Ham golden](evidence-8b1c/ci-13-10/golden-raw.txt),
+[hash/bayt doğrulaması](evidence-8b1c/ci-13-10/golden-verification.json).
+
+#### §13.10.8 Kontrol — gerçek postgres-drivers ve zorunlu durma
+
+CI ile birebir komut:
+
+```sh
+python -m pytest tests/integration/test_pgwire_real_drivers.py -k 'not jdbc and not prisma' -q
+```
+
+**13 failed / 11 passed / 21 deselected**, **exit 1**, 13.87 saniye.
+AXIS katalog hesabıyla başladı; artık hata fixture startup kapısında değil,
+sorgu kararlarındadır. JDBC/Prisma çalıştırılmadı.
+[Ham suite](evidence-8b1c/ci-13-10/drivers-raw.txt),
+[makine okunur karar listesi](evidence-8b1c/ci-13-10/driver-decision-stop.json).
+
+Aşağıdaki “eski” sütunu değiştirilmemiş testin beklediği davranıştır; eski commit
+üzerinde yeni bir karşılaştırma koşumu yapıldığı iddia edilmez. “Yeni” bu koşumun
+ilk başarısız sorgusunun gözlenen kararıdır. Her test ayrı listelenmiştir:
+
+| Test | Eski beklenti | Yeni karar | Sebep / ilk kırılma |
+|---|---|---|---|
+| `test_psycopg3_mid_query_cancel_reaches_backend_and_connection_recovers` | ALLOW → pg_sleep çalışır, cancel 57014, bağlantı toparlanır | REQUIRE_APPROVAL | pg_sleep çalıştırılmadan approval hatası geldi; QueryCanceled yerine RaiseException. Ham traceback DETAIL alanını kısaltıyor; kesin reason_code bu çıktıda görünmüyor. |
+| `test_psycopg3_parameterized_insert_through_proxy` | ALLOW → INSERT ve commit | BLOCK | policy_default_deny: INSERT allow kuralı son karar yolunda eşleşmiyor; ilk yazmada 42501. |
+| `test_psycopg3_parameterized_update_through_proxy` | ALLOW → UPDATE 1 ve commit | BLOCK | policy_default_deny: UPDATE allow kuralı son karar yolunda eşleşmiyor; ilk yazmada 42501. |
+| `test_psycopg3_repeated_prepared_execution` | ALLOW → altı UPDATE, counter=7 | BLOCK | policy_default_deny: ilk prepared UPDATE 42501; tekrar yürütme aşaması doğrulanamadı. |
+| `test_psycopg3_no_raw_parameter_leakage` | ALLOW SELECT/INSERT, DELETE BLOCK, audit gizliliği | BLOCK (INSERT) | policy_default_deny: INSERT aşamasında 42501; sonraki DELETE/audit assertion aşamasına ulaşılmadı. |
+| `test_psycopg3_transaction_abort_semantics_after_policy_deny` | İlk UPDATE ALLOW; DELETE BLOCK; sonra 25P02/rollback | BLOCK (ilk UPDATE) | real_driver_batch_update_blocked: yalnız id=1 koşulu batch sınıflanıp mevcut batch deny kuralına takılıyor; transaction-abort senaryosuna ulaşılmadı. |
+| `test_function_call_body_is_opaque_to_policy_documented_limitation` | ALLOW → fonksiyon bir satır siler | REQUIRE_APPROVAL | pg_effects_unknown: opaque routine gövdesi kanıtlanmıyor; eski test bu yan etkinin gerçekleşmesini bekliyor. |
+| `test_psycopg3_savepoint_recovery_after_policy_deny` | İlk UPDATE ALLOW; DELETE BLOCK; savepoint ile toparlanma | BLOCK (ilk UPDATE) | real_driver_batch_update_blocked: yalnız id=1 koşullu başlangıç UPDATE batch deny alıyor; savepoint senaryosu başlamadı. |
+| `test_asyncpg_fetch_with_parameters` | ALLOW → seed satırı [100] | BLOCK | pg_effects_unknown: ilişki okumasının IR/katalog kanıtı bilinmez kalıyor ve extended Bind 42501 veriyor. Ham çıktı alt Unknown listesini içermiyor. |
+| `test_asyncpg_repeated_prepared_execution` | ALLOW → prepared UPDATE counter=2, sonra 3 | BLOCK | policy_default_deny: ilk prepared UPDATE allow eşleşmesi yok, 42501. |
+| `test_asyncpg_no_raw_parameter_leakage` | ALLOW SELECT/INSERT, DELETE BLOCK, audit gizliliği | BLOCK (INSERT) | policy_default_deny: INSERT 42501; sonraki DELETE/audit assertion aşamasına ulaşılmadı. |
+| `test_asyncpg_transaction_abort_semantics_after_policy_deny` | İlk UPDATE ALLOW; DELETE BLOCK; sonra 25P02/rollback | BLOCK (ilk UPDATE) | real_driver_batch_update_blocked: yalnız id=1 UPDATE batch deny alıyor; simple-query bağlantısı kapanınca driver ConnectionDoesNotExistError gösteriyor. |
+| `test_asyncpg_savepoint_recovery_after_policy_deny` | İlk UPDATE ALLOW; DELETE BLOCK; savepoint ile toparlanma | BLOCK (ilk UPDATE) | real_driver_batch_update_blocked: yalnız id=1 UPDATE batch deny alıyor; simple-query bağlantısı kapanınca driver ConnectionDoesNotExistError gösteriyor. |
+
+`policy_default_deny` ve `pg_effects_unknown` satırları için daha derin kök neden,
+örneğin projeksiyonun hangi hedefte eşleşmediği veya kalan Unknown alt türü,
+bu traceback'ten tek başına kanıtlanmaz. Sebep kodları gözlenen haliyle kaydedildi;
+bir katalog yetki hatası olduğu varsayılıp ek yetki verilmedi.
+
+**DURULDU:** Katalog kurulumundan sonra kalan 13 kırmızı için test beklentileri,
+policy ve üretim karar yolu değiştirilmedi. CI bütünü yeşil değildir; önceki
+“8B-1c kapandı” ifadesi gerçek-driver CI doğrulamasının geçtiği anlamına gelmez.
+Yeni koşumla kararları kabul ettirme veya kapsamı genişletme yapılmadı.
+Upgrade notu: enforce modunda AXIS_PG_CATALOG_URL zorunlu; yoksa AXIS başlamaz.

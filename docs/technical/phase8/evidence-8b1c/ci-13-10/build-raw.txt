@@ -1,0 +1,20 @@
+   Compiling serde_json v1.0.157
+   Compiling bindgen v0.73.2
+   Compiling bindgen v0.66.1
+   Compiling regex-automata v0.4.19
+   Compiling mysql-common-derive v0.31.2
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling tracing-subscriber v0.3.23
+   Compiling axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+   Compiling jsonwebtoken v9.3.1
+   Compiling reqwest v0.12.28
+   Compiling axum v0.7.9
+   Compiling regex v1.13.2
+   Compiling axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
+   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling pg_query v6.2.1
+   Compiling mysql_common v0.32.4
+   Compiling mysql_async v0.34.2
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 29.26s

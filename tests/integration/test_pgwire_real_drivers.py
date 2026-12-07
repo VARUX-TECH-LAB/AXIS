@@ -24,6 +24,8 @@ PG_IMAGE = os.environ.get("AXIS_TEST_POSTGRES_IMAGE", "postgres:16-alpine")
 PG_USER = "axis_real_driver"
 PG_PASSWORD = "axis_real_driver_pw"
 PG_DB = "axis_real_driver"
+PG_CATALOG_USER = "axis_catalog"
+PG_CATALOG_PASSWORD = "axis_catalog_test_pw"
 APP_NAME = "pgwire-lab-client"
 TENANT = "tenant_real_driver"
 
@@ -248,6 +250,10 @@ def start_axis(tmp: Path, pg_port: int, pgwire_port: int, http_port: int):
                 f"host=127.0.0.1 port={pg_port} user={PG_USER} "
                 f"password={PG_PASSWORD} dbname={PG_DB}"
             ),
+            "AXIS_PG_CATALOG_URL": (
+                f"host=127.0.0.1 port={pg_port} user={PG_CATALOG_USER} "
+                f"password={PG_CATALOG_PASSWORD} dbname={PG_DB} connect_timeout=2"
+            ),
             "DB_NAME": PG_DB,
             "AXIS_POLICY_DIR": str(policy_dir),
             "AXIS_POLICY_MANIFEST": str(manifest_path),
@@ -307,6 +313,23 @@ def real_pgwire():
         )
         wait_for_postgres(backend_dsn)
         with psycopg.connect(backend_dsn) as conn:
+            # Catalog-only LOGIN: docs/operations/PG_CATALOG_ACCOUNT.md.
+            # No user-table privileges or membership in the writer role.
+            conn.execute(
+                psycopg.sql.SQL(
+                    "CREATE ROLE {} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE "
+                    "NOINHERIT NOREPLICATION NOBYPASSRLS PASSWORD {}"
+                ).format(
+                    psycopg.sql.Identifier(PG_CATALOG_USER),
+                    psycopg.sql.Literal(PG_CATALOG_PASSWORD),
+                )
+            )
+            conn.execute(
+                psycopg.sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(
+                    psycopg.sql.Identifier(PG_DB),
+                    psycopg.sql.Identifier(PG_CATALOG_USER),
+                )
+            )
             conn.execute(
                 """
                 CREATE TABLE axis_driver_items (

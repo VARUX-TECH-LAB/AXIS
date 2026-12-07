@@ -1,0 +1,19 @@
+{
+  "starting_head": "c3851bff376de67a331ec8d7c5fb0972e0343807",
+  "branch": "faz8/pg-ir-cutover",
+  "serde_json": "1.0.157",
+  "deny_toml_unchanged": true,
+  "workspace": {
+    "passed": 928,
+    "failed": 0,
+    "ignored": 105
+  },
+  "drivers": {
+    "passed": 11,
+    "failed": 13,
+    "deselected": 21,
+    "expectations_unchanged": true,
+    "stopped": true
+  },
+  "push_performed": false
+}

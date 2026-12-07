@@ -94,6 +94,10 @@ raw checks and explicit legacy fixture opt-outs are in the
 [Phase 6.1.2 report](phase6/PHASE6_1_2_ENGINE_SAFETY.md).
 Phase 6.2 upstream-write limits below remain open.
 
+## PostgreSQL upgrade note
+
+Upgrade notu: enforce modunda AXIS_PG_CATALOG_URL zorunlu; yoksa AXIS başlamaz.
+
 ## Known limitations and compatibility gaps
 
 The numbered compatibility gaps below fail **closed**. The following Phase 6

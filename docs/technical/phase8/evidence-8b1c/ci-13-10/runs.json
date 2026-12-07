@@ -1,0 +1,101 @@
+[
+  {
+    "name": "audit",
+    "command": "cargo audit",
+    "exit_code": 0,
+    "seconds": 2.29,
+    "rust_toolchain": "1.95.0",
+    "python": "3.14.10",
+    "removed_environment": [
+      "AXIS_PG_CATALOG_SOCKET"
+    ]
+  },
+  {
+    "name": "deny",
+    "command": "cargo deny check advisories",
+    "exit_code": 0,
+    "seconds": 0.97,
+    "rust_toolchain": "1.95.0",
+    "python": "3.14.10",
+    "removed_environment": [
+      "AXIS_PG_CATALOG_SOCKET"
+    ]
+  },
+  {
+    "name": "fmt",
+    "command": "cargo fmt --all -- --check",
+    "exit_code": 1,
+    "seconds": 0.08,
+    "rust_toolchain": "1.95.0",
+    "python": "3.14.10",
+    "removed_environment": [
+      "AXIS_PG_CATALOG_SOCKET"
+    ]
+  },
+  {
+    "name": "clippy",
+    "command": "cargo clippy --locked --workspace -- -D warnings",
+    "exit_code": 1,
+    "seconds": 0.08,
+    "rust_toolchain": "1.95.0",
+    "python": "3.14.10",
+    "removed_environment": [
+      "AXIS_PG_CATALOG_SOCKET"
+    ]
+  },
+  {
+    "name": "build",
+    "command": "cargo build --locked --bins",
+    "exit_code": 0,
+    "seconds": 29.3,
+    "rust_toolchain": "1.95.0",
+    "python": "3.14.10",
+    "removed_environment": [
+      "AXIS_PG_CATALOG_SOCKET"
+    ]
+  },
+  {
+    "name": "workspace",
+    "command": "cargo test --locked --workspace --no-fail-fast",
+    "exit_code": 0,
+    "seconds": 106.26,
+    "rust_toolchain": "1.95.0",
+    "python": "3.14.10",
+    "removed_environment": [
+      "AXIS_PG_CATALOG_SOCKET"
+    ]
+  },
+  {
+    "name": "provenance",
+    "command": "python3 scripts/testing/check_build_provenance.py",
+    "exit_code": 0,
+    "seconds": 0.57,
+    "rust_toolchain": "1.95.0",
+    "python": "3.14.10",
+    "removed_environment": [
+      "AXIS_PG_CATALOG_SOCKET"
+    ]
+  },
+  {
+    "name": "golden",
+    "command": "cargo test --locked -p varux-db-guard -p protocol-mysql --test golden_decision_corpus -- --nocapture",
+    "exit_code": 0,
+    "seconds": 0.34,
+    "rust_toolchain": "1.95.0",
+    "python": "3.14.10",
+    "removed_environment": [
+      "AXIS_PG_CATALOG_SOCKET"
+    ]
+  },
+  {
+    "name": "drivers",
+    "command": "python -m pytest tests/integration/test_pgwire_real_drivers.py -k 'not jdbc and not prisma' -q",
+    "exit_code": 1,
+    "seconds": 14.26,
+    "rust_toolchain": "1.95.0",
+    "python": "3.14.10",
+    "removed_environment": [
+      "AXIS_PG_CATALOG_SOCKET"
+    ]
+  }
+]

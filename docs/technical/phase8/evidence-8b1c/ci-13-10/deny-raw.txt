@@ -1,0 +1,259 @@
+warning[yanked]: detected yanked crate (try `cargo update -p pin-project-lite`)
+    ┌─ /home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/Cargo.lock:200:1
+    │
+200 │ pin-project-lite 0.2.18 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ yanked version
+    │
+    ├ pin-project-lite v0.2.18
+      ├── axum v0.7.9
+      │   └── varux-db-guard v0.1.0
+      │       └── (dev) protocol-mysql v0.1.0
+      │           └── varux-db-guard v0.1.0 (*)
+      ├── axum-core v0.4.5
+      │   └── axum v0.7.9 (*)
+      ├── futures-util v0.3.34
+      │   ├── axum v0.7.9 (*)
+      │   ├── axum-core v0.4.5 (*)
+      │   ├── bb8 v0.8.6
+      │   │   ├── bb8-postgres v0.8.1
+      │   │   │   └── varux-db-guard v0.1.0 (*)
+      │   │   └── varux-db-guard v0.1.0 (*)
+      │   ├── hyper-util v0.1.21
+      │   │   ├── axum v0.7.9 (*)
+      │   │   ├── hyper-rustls v0.27.10
+      │   │   │   └── reqwest v0.12.28
+      │   │   │       └── varux-db-guard v0.1.0 (*)
+      │   │   └── reqwest v0.12.28 (*)
+      │   ├── js-sys v0.3.107
+      │   │   ├── chrono v0.4.45
+      │   │   │   ├── axis-audit v0.1.0
+      │   │   │   │   ├── axis-policy v0.1.0
+      │   │   │   │   │   ├── protocol-mysql v0.1.0 (*)
+      │   │   │   │   │   └── varux-db-guard v0.1.0 (*)
+      │   │   │   │   ├── protocol-mysql v0.1.0 (*)
+      │   │   │   │   └── (dev) varux-db-guard v0.1.0 (*)
+      │   │   │   ├── axis-contract v0.1.0
+      │   │   │   │   ├── axis-audit v0.1.0 (*)
+      │   │   │   │   ├── axis-policy v0.1.0 (*)
+      │   │   │   │   ├── protocol-mysql v0.1.0 (*)
+      │   │   │   │   └── varux-db-guard v0.1.0 (*)
+      │   │   │   ├── protocol-mysql v0.1.0 (*)
+      │   │   │   └── varux-db-guard v0.1.0 (*)
+      │   │   ├── getrandom v0.2.17
+      │   │   │   ├── rand_core v0.6.4
+      │   │   │   │   ├── rand v0.8.8
+      │   │   │   │   │   ├── mysql_async v0.34.2
+      │   │   │   │   │   │   ├── protocol-mysql v0.1.0 (*)
+      │   │   │   │   │   │   └── varux-db-guard v0.1.0 (*)
+      │   │   │   │   │   ├── mysql_common v0.32.4
+      │   │   │   │   │   │   └── mysql_async v0.34.2 (*)
+      │   │   │   │   │   └── twox-hash v1.6.3
+      │   │   │   │   │       └── mysql_async v0.34.2 (*)
+      │   │   │   │   └── rand_chacha v0.3.1
+      │   │   │   │       └── rand v0.8.8 (*)
+      │   │   │   ├── ring v0.17.14
+      │   │   │   │   ├── jsonwebtoken v9.3.1
+      │   │   │   │   │   ├── axis-identity v0.1.0
+      │   │   │   │   │   │   ├── protocol-mysql v0.1.0 (*)
+      │   │   │   │   │   │   └── varux-db-guard v0.1.0 (*)
+      │   │   │   │   │   └── varux-db-guard v0.1.0 (*)
+      │   │   │   │   ├── rcgen v0.14.10
+      │   │   │   │   │   ├── (dev) protocol-mysql v0.1.0 (*)
+      │   │   │   │   │   └── (dev) varux-db-guard v0.1.0 (*)
+      │   │   │   │   ├── rustls v0.23.46
+      │   │   │   │   │   ├── hyper-rustls v0.27.10 (*)
+      │   │   │   │   │   ├── (dev) protocol-mysql v0.1.0 (*)
+      │   │   │   │   │   ├── reqwest v0.12.28 (*)
+      │   │   │   │   │   ├── tokio-postgres-rustls v0.14.0
+      │   │   │   │   │   │   └── varux-db-guard v0.1.0 (*)
+      │   │   │   │   │   ├── tokio-rustls v0.26.6
+      │   │   │   │   │   │   ├── hyper-rustls v0.27.10 (*)
+      │   │   │   │   │   │   ├── (dev) protocol-mysql v0.1.0 (*)
+      │   │   │   │   │   │   ├── reqwest v0.12.28 (*)
+      │   │   │   │   │   │   ├── tokio-postgres-rustls v0.14.0 (*)
+      │   │   │   │   │   │   └── varux-db-guard v0.1.0 (*)
+      │   │   │   │   │   └── varux-db-guard v0.1.0 (*)
+      │   │   │   │   └── rustls-webpki v0.103.17
+      │   │   │   │       └── rustls v0.23.46 (*)
+      │   │   │   └── varux-db-guard v0.1.0 (*)
+      │   │   ├── getrandom v0.4.3
+      │   │   │   ├── jobserver v0.1.35
+      │   │   │   │   └── cc v1.12.0
+      │   │   │   │       ├── (build) aws-lc-sys v0.47.0
+      │   │   │   │       │   └── aws-lc-rs v1.19.0
+      │   │   │   │       │       ├── rustls v0.23.46 (*)
+      │   │   │   │       │       └── rustls-webpki v0.103.17 (*)
+      │   │   │   │       ├── cmake v0.1.58
+      │   │   │   │       │   ├── (build) aws-lc-sys v0.47.0 (*)
+      │   │   │   │       │   └── (build) mysql_common v0.32.4 (*)
+      │   │   │   │       ├── (build) iana-time-zone-haiku v0.1.2
+      │   │   │   │       │   └── iana-time-zone v0.1.65
+      │   │   │   │       │       └── chrono v0.4.45 (*)
+      │   │   │   │       ├── (build) libsqlite3-sys v0.40.0
+      │   │   │   │       │   └── rusqlite v0.43.0
+      │   │   │   │       │       └── varux-db-guard v0.1.0 (*)
+      │   │   │   │       ├── (build) libz-sys v1.1.33
+      │   │   │   │       │   └── flate2 v1.1.11
+      │   │   │   │       │       ├── mysql_async v0.34.2 (*)
+      │   │   │   │       │       ├── mysql_common v0.32.4 (*)
+      │   │   │   │       │       └── zip v9.9.0
+      │   │   │   │       │           └── varux-db-guard v0.1.0 (*)
+      │   │   │   │       ├── (build) mysql_common v0.32.4 (*)
+      │   │   │   │       ├── (build) openssl-sys v0.9.118
+      │   │   │   │       │   ├── native-tls v0.2.18
+      │   │   │   │       │   │   ├── mysql_async v0.34.2 (*)
+      │   │   │   │       │   │   └── tokio-native-tls v0.3.1
+      │   │   │   │       │   │       └── mysql_async v0.34.2 (*)
+      │   │   │   │       │   └── openssl v0.10.82
+      │   │   │   │       │       └── native-tls v0.2.18 (*)
+      │   │   │   │       ├── (build) pg_query v6.2.1
+      │   │   │   │       │   └── varux-db-guard v0.1.0 (*)
+      │   │   │   │       ├── (build) ring v0.17.14 (*)
+      │   │   │   │       ├── (build) sqlite-wasm-rs v0.6.3
+      │   │   │   │       │   └── rusqlite v0.43.0 (*)
+      │   │   │   │       └── (build) zstd-sys v2.2.0+zstd.1.6.0
+      │   │   │   │           └── zstd-safe v7.4.2
+      │   │   │   │               └── zstd v0.13.6
+      │   │   │   │                   └── mysql_common v0.32.4 (*)
+      │   │   │   ├── rand v0.10.4
+      │   │   │   │   ├── postgres-protocol v0.6.12
+      │   │   │   │   │   ├── postgres-types v0.2.14
+      │   │   │   │   │   │   └── tokio-postgres v0.7.18
+      │   │   │   │   │   │       ├── bb8-postgres v0.8.1 (*)
+      │   │   │   │   │   │       ├── tokio-postgres-rustls v0.14.0 (*)
+      │   │   │   │   │   │       └── varux-db-guard v0.1.0 (*)
+      │   │   │   │   │   └── tokio-postgres v0.7.18 (*)
+      │   │   │   │   └── tokio-postgres v0.7.18 (*)
+      │   │   │   ├── tempfile v3.27.0
+      │   │   │   │   ├── native-tls v0.2.18 (*)
+      │   │   │   │   └── prost-build v0.13.5
+      │   │   │   │       └── (build) pg_query v6.2.1 (*)
+      │   │   │   ├── uuid v1.29.3
+      │   │   │   │   ├── axis-audit v0.1.0 (*)
+      │   │   │   │   ├── axis-contract v0.1.0 (*)
+      │   │   │   │   ├── (dev) axis-identity v0.1.0 (*)
+      │   │   │   │   ├── (dev) axis-policy v0.1.0 (*)
+      │   │   │   │   ├── mysql_common v0.32.4 (*)
+      │   │   │   │   ├── protocol-mysql v0.1.0 (*)
+      │   │   │   │   └── varux-db-guard v0.1.0 (*)
+      │   │   │   └── zip v9.9.0 (*)
+      │   │   ├── iana-time-zone v0.1.65 (*)
+      │   │   ├── jsonwebtoken v9.3.1 (*)
+      │   │   ├── reqwest v0.12.28 (*)
+      │   │   ├── wasm-bindgen-futures v0.4.80
+      │   │   │   └── reqwest v0.12.28 (*)
+      │   │   └── web-sys v0.3.107
+      │   │       ├── reqwest v0.12.28 (*)
+      │   │       └── whoami v2.1.3
+      │   │           └── tokio-postgres v0.7.18 (*)
+      │   ├── mysql_async v0.34.2 (*)
+      │   ├── (dev) protocol-mysql v0.1.0 (*)
+      │   ├── reqwest v0.12.28 (*)
+      │   ├── tokio-postgres v0.7.18 (*)
+      │   ├── tower v0.5.3
+      │   │   ├── axum v0.7.9 (*)
+      │   │   ├── reqwest v0.12.28 (*)
+      │   │   ├── tower-http v0.6.11
+      │   │   │   └── reqwest v0.12.28 (*)
+      │   │   └── (dev) varux-db-guard v0.1.0 (*)
+      │   └── tower-http v0.6.11 (*)
+      ├── http-body-util v0.1.5
+      │   ├── axum v0.7.9 (*)
+      │   ├── axum-core v0.4.5 (*)
+      │   └── reqwest v0.12.28 (*)
+      ├── hyper v1.13.0
+      │   ├── axum v0.7.9 (*)
+      │   ├── hyper-rustls v0.27.10 (*)
+      │   ├── hyper-util v0.1.21 (*)
+      │   └── reqwest v0.12.28 (*)
+      ├── hyper-util v0.1.21 (*)
+      ├── reqwest v0.12.28 (*)
+      ├── tokio v1.54.1
+      │   ├── axum v0.7.9 (*)
+      │   ├── bb8 v0.8.6 (*)
+      │   ├── bb8-postgres v0.8.1 (*)
+      │   ├── hyper v1.13.0 (*)
+      │   ├── hyper-rustls v0.27.10 (*)
+      │   ├── hyper-util v0.1.21 (*)
+      │   ├── mysql_async v0.34.2 (*)
+      │   ├── (dev) protocol-mysql v0.1.0 (*)
+      │   ├── reqwest v0.12.28 (*)
+      │   ├── tokio-native-tls v0.3.1 (*)
+      │   ├── tokio-postgres v0.7.18 (*)
+      │   ├── tokio-postgres-rustls v0.14.0 (*)
+      │   ├── tokio-rustls v0.26.6 (*)
+      │   ├── tokio-util v0.7.20
+      │   │   ├── mysql_async v0.34.2 (*)
+      │   │   └── tokio-postgres v0.7.18 (*)
+      │   ├── tower v0.5.3 (*)
+      │   ├── varux-db-guard v0.1.0 (*)
+      │   └── wasm-bindgen-futures v0.4.80 (*)
+      ├── tokio-postgres v0.7.18 (*)
+      ├── tokio-util v0.7.20 (*)
+      ├── tower v0.5.3 (*)
+      ├── tower-http v0.6.11 (*)
+      └── tracing v0.1.44
+          ├── axis-audit v0.1.0 (*)
+          ├── axum v0.7.9 (*)
+          ├── axum-core v0.4.5 (*)
+          ├── hyper-util v0.1.21 (*)
+          ├── protocol-mysql v0.1.0 (*)
+          ├── tower v0.5.3 (*)
+          ├── tracing-subscriber v0.3.23
+          │   ├── (dev) protocol-mysql v0.1.0 (*)
+          │   └── varux-db-guard v0.1.0 (*)
+          └── varux-db-guard v0.1.0 (*)
+
+warning[yanked]: detected yanked crate (try `cargo update -p sha2`)
+    ┌─ /home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/Cargo.lock:260:1
+    │
+260 │ sha2 0.11.2 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ yanked version
+    │
+    ├ sha2 v0.11.2
+      ├── ed25519-dalek v3.0.0
+      │   ├── axis-audit v0.1.0
+      │   │   ├── axis-policy v0.1.0
+      │   │   │   ├── protocol-mysql v0.1.0
+      │   │   │   │   └── varux-db-guard v0.1.0
+      │   │   │   │       └── (dev) protocol-mysql v0.1.0 (*)
+      │   │   │   └── varux-db-guard v0.1.0 (*)
+      │   │   ├── protocol-mysql v0.1.0 (*)
+      │   │   └── (dev) varux-db-guard v0.1.0 (*)
+      │   └── varux-db-guard v0.1.0 (*)
+      ├── postgres-protocol v0.6.12
+      │   ├── postgres-types v0.2.14
+      │   │   └── tokio-postgres v0.7.18
+      │   │       ├── bb8-postgres v0.8.1
+      │   │       │   └── varux-db-guard v0.1.0 (*)
+      │   │       ├── tokio-postgres-rustls v0.14.0
+      │   │       │   └── varux-db-guard v0.1.0 (*)
+      │   │       └── varux-db-guard v0.1.0 (*)
+      │   └── tokio-postgres v0.7.18 (*)
+      └── tokio-postgres-rustls v0.14.0 (*)
+
+warning[advisory-not-detected]: advisory was not encountered
+   ┌─ /home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/deny.toml:12:13
+   │
+12 │     { id = "RUSTSEC-2026-0002", reason = "lru 0.12.5 IterMut unsoundness not reachable: mysql_async 0.34.2 is the only dependent and never calls LruCache::iter_mut(); its non-test iteration is iter() only." },
+   │             ━━━━━━━━━━━━━━━━━             ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── ignore reason
+   │             │                              
+   │             no crate matched advisory criteria
+
+warning[advisory-not-detected]: advisory was not encountered
+   ┌─ /home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/deny.toml:11:13
+   │
+11 │     { id = "RUSTSEC-2026-0173", reason = "proc-macro-error2 2.0.1 unmaintained, no known vulnerability. Compile-time proc-macro only; not present in the shipped binary." },
+   │             ━━━━━━━━━━━━━━━━━             ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── ignore reason
+   │             │                              
+   │             no crate matched advisory criteria
+
+warning[advisory-not-detected]: advisory was not encountered
+   ┌─ /home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/deny.toml:13:13
+   │
+13 │     { id = "RUSTSEC-2026-0253", reason = "lru 0.12.5 pop() panic-safety not reachable: mysql_async pops Entry { Arc<StmtInner>, QueryString(Arc<[u8]>) }, and StmtInner has no Drop impl (only Arc/Box/plain data), so dropping a popped entry cannot panic." },
+   │             ━━━━━━━━━━━━━━━━━             ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── ignore reason
+   │             │                              
+   │             no crate matched advisory criteria
+
+advisories ok
