@@ -550,6 +550,10 @@ pub struct AppState {
     pub db_executor: Arc<dyn QueryExecutor>,
     pub operating_mode: OperatingMode,
     pub pg_catalog: Option<Arc<crate::gate::pg_catalog::CatalogResolver>>,
+    // Only the fake HTTP backend can inject ParameterStatus. Production has
+    // no verified execution-connection path and continues to pass None.
+    #[cfg(test)]
+    pub pg_test_session: Option<(&'static str, &'static str)>,
     pub default_db: String,
     pub operator_token: Option<SecretString>,
     pub operator_identity_secret: Option<SecretString>,
@@ -3028,6 +3032,15 @@ pub async fn require_request_auth(
     }
 }
 
+// HTTP production proof remains absent (see PHASE8B1C_REPORT §11).
+fn http_session_parameters(_state: &AppState) -> (Option<&str>, Option<&str>) {
+    #[cfg(test)]
+    if let Some((path, role)) = _state.pg_test_session {
+        return (Some(path), Some(role));
+    }
+    (None, None)
+}
+
 async fn handle_query_parsed(state: AppState, request: QueryRequest) -> axum::response::Response {
     let policy = active_policy_arc(&state);
     let request_id = Uuid::new_v4();
@@ -3192,8 +3205,8 @@ async fn handle_query_parsed(state: AppState, request: QueryRequest) -> axum::re
         &policy,
         state.operating_mode,
         state.pg_catalog.as_deref(),
-        None,
-        None,
+        http_session_parameters(&state).0,
+        http_session_parameters(&state).1,
     );
     let policy_decision = evaluation.policy_decision;
     let reason_code = evaluation.reason_code.clone();
@@ -4063,8 +4076,8 @@ async fn handle_prepare_command(
         &policy,
         state.operating_mode,
         state.pg_catalog.as_deref(),
-        None,
-        None,
+        http_session_parameters(state).0,
+        http_session_parameters(state).1,
     );
     let classification = context.classification_summary();
     let record = PreparedStatementRecord {
@@ -4248,8 +4261,8 @@ async fn handle_execute_command(
         &policy,
         state.operating_mode,
         state.pg_catalog.as_deref(),
-        None,
-        None,
+        http_session_parameters(state).0,
+        http_session_parameters(state).1,
     );
     let policy_decision = evaluation.policy_decision;
 
@@ -6385,7 +6398,11 @@ mod tests {
             session_store,
             db_executor: executor.clone(),
             operating_mode: OperatingMode::Enforce,
-            pg_catalog: None,
+            pg_catalog: Some(crate::gate::test_catalog::resolver()),
+            pg_test_session: Some((
+                crate::gate::test_catalog::PARAMETER_STATUS,
+                crate::gate::test_catalog::ROLE,
+            )),
             default_db: "prod_main".to_string(),
             operator_token: Some(SecretString::new("unit-test-operator-token")),
             operator_identity_secret: Some(SecretString::new("unit-test-identity-secret")),
@@ -6525,7 +6542,11 @@ mod tests {
             session_store,
             db_executor: executor.clone(),
             operating_mode: OperatingMode::Enforce,
-            pg_catalog: None,
+            pg_catalog: Some(crate::gate::test_catalog::resolver()),
+            pg_test_session: Some((
+                crate::gate::test_catalog::PARAMETER_STATUS,
+                crate::gate::test_catalog::ROLE,
+            )),
             default_db: "prod_main".to_string(),
             operator_token: Some(SecretString::new("unit-test-operator-token")),
             operator_identity_secret: Some(SecretString::new("unit-test-identity-secret")),
@@ -6624,7 +6645,11 @@ mod tests {
             session_store: Arc::new(SessionStore::new()),
             db_executor: executor.clone(),
             operating_mode: OperatingMode::Enforce,
-            pg_catalog: None,
+            pg_catalog: Some(crate::gate::test_catalog::resolver()),
+            pg_test_session: Some((
+                crate::gate::test_catalog::PARAMETER_STATUS,
+                crate::gate::test_catalog::ROLE,
+            )),
             default_db: "prod_main".to_string(),
             operator_token: Some(SecretString::new("unit-test-operator-token")),
             operator_identity_secret: Some(SecretString::new("unit-test-identity-secret")),
@@ -6703,7 +6728,11 @@ mod tests {
             session_store: Arc::new(SessionStore::new()),
             db_executor: executor.clone(),
             operating_mode: OperatingMode::Enforce,
-            pg_catalog: None,
+            pg_catalog: Some(crate::gate::test_catalog::resolver()),
+            pg_test_session: Some((
+                crate::gate::test_catalog::PARAMETER_STATUS,
+                crate::gate::test_catalog::ROLE,
+            )),
             default_db: "prod_main".to_string(),
             operator_token: Some(SecretString::new("unit-test-operator-token")),
             operator_identity_secret: Some(SecretString::new("unit-test-identity-secret")),
@@ -6784,7 +6813,11 @@ mod tests {
             session_store: Arc::new(SessionStore::new()),
             db_executor: Arc::new(RecordingExecutor::new(wal_log.path.clone())),
             operating_mode: OperatingMode::Enforce,
-            pg_catalog: None,
+            pg_catalog: Some(crate::gate::test_catalog::resolver()),
+            pg_test_session: Some((
+                crate::gate::test_catalog::PARAMETER_STATUS,
+                crate::gate::test_catalog::ROLE,
+            )),
             default_db: "prod_main".to_string(),
             operator_token: Some(SecretString::new("unit-test-operator-token")),
             operator_identity_secret: Some(SecretString::new("unit-test-identity-secret")),
@@ -7714,6 +7747,52 @@ mod tests {
         let body = json_from_response(response).await;
         assert_eq!(body["source"], "runtime");
         assert!(body["logs"].as_array().unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn query_missing_catalog_or_session_path_requires_approval() {
+        for missing_catalog in [true, false] {
+            let wal = temp_audit_log();
+            let mut state = test_visibility_state(wal.path.clone(), wal.path.clone());
+            // Keep this approval database's temporary directory alive through
+            // the request; the visibility-only helper drops its local guard.
+            let approvals = temp_audit_log();
+            state.approval_store =
+                Arc::new(ApprovalStore::new(&approvals.path).expect("approval store"));
+            if missing_catalog {
+                state.pg_catalog = None;
+            } else {
+                state.pg_test_session = None;
+            }
+            let response = handle_query(
+                State(state.clone()),
+                HeaderMap::new(),
+                Ok(Json(QueryRequest {
+                    actor: "alice".into(),
+                    actor_type: Some(crate::gate::types::ActorType::Human),
+                    app: "unit-test".into(),
+                    tenant: "tenant-a".into(),
+                    role: "dba".into(),
+                    host: "localhost".into(),
+                    env: Some("prod".into()),
+                    session_id: None,
+                    approval_id: None,
+                    sql: "SELECT * FROM orders LIMIT 5".into(),
+                    params: None,
+                    trusted_context: None,
+                    identity_conflicts: Vec::new(),
+                })),
+            )
+            .await
+            .into_response();
+            let body = json_from_response(response).await;
+            println!("HTTP_MISSING_PROOF missing_catalog={missing_catalog} response={body}");
+            assert_eq!(body["decision"], "REQUIRE_APPROVAL");
+            assert_eq!(body["reason_code"], "pg_effects_unknown");
+            assert!(!read_events(&wal.path)
+                .iter()
+                .any(|e| e["event_type"] == "AXIS_BACKEND_DISPATCHED"));
+        }
     }
 
     #[tokio::test]
@@ -8757,7 +8836,11 @@ mod tests {
             session_store: Arc::new(SessionStore::new()),
             db_executor: Arc::new(RecordingExecutor::new(wal_path)),
             operating_mode: OperatingMode::Enforce,
-            pg_catalog: None,
+            pg_catalog: Some(crate::gate::test_catalog::resolver()),
+            pg_test_session: Some((
+                crate::gate::test_catalog::PARAMETER_STATUS,
+                crate::gate::test_catalog::ROLE,
+            )),
             default_db: "prod_main".to_string(),
             operator_token: None,
             operator_identity_secret: None,

@@ -17,7 +17,7 @@ if args.action=='start':
     (p/'fixture-runtime.json').write_text(json.dumps(dict(data=str(data),socket=str(sock),port=5498),indent=2)+'\n')
     psql=['psql','-h',str(sock),'-p','5498','-U','axis_owner','-v','ON_ERROR_STOP=1']
     run(psql+['-d','postgres','-c','CREATE DATABASE axis_shadow'],'repro-createdb.txt')
-    for sql in [repo/'docs/technical/phase8/evidence-8b1b/fixture-schema.sql',p/'fixture-a.sql',p/'fixture-c.sql']:
+    for sql in [repo/'docs/technical/phase8/evidence-8b1b/fixture-schema.sql',p/'fixture-a.sql',p/'fixture-c.sql',p/'fixture-golden.sql']:
         run(psql+['-d','axis_shadow','-f',str(sql)],'repro-'+sql.stem+'-load.txt')
     print('Fixture started. Run probe-wire.py and run-test.py; then fixture.py stop.')
 else:

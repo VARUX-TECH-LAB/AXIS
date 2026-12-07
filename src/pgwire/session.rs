@@ -4391,6 +4391,12 @@ impl PgwireSession {
         }
     }
 
+    #[cfg(test)]
+    pub(super) fn fixture_backend_session(&mut self, role: &str, status: &BackendFrame) {
+        self.metadata.unauthenticated_claimed_db_user = Some(role.into());
+        self.observe_backend_parameter_status(status);
+    }
+
     fn evaluate_pg_context(
         &self,
         context: &RequestContext,

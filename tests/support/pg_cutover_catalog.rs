@@ -1,5 +1,5 @@
 //! Frozen facts for the PG golden fixture; the live harness uses the same
-//! accounts/customer_feedback tables. Missing objects remain unproven.
+//! golden corpus relations. Missing objects remain unproven.
 use varux_db_guard::gate::pg_catalog::*;
 struct GoldenFixture;
 impl CatalogClient for GoldenFixture {
@@ -9,7 +9,20 @@ impl CatalogClient for GoldenFixture {
             complete: true,
             ..Default::default()
         };
-        for name in ["accounts", "customer_feedback"] {
+        for name in [
+            "accounts",
+            "customer_feedback",
+            "payments",
+            "orders",
+            "archived_accounts",
+            "copied_accounts",
+            "ai_created_records",
+            "review_queue",
+            "e2e_archive",
+            "unsafe_e2e",
+            "prod_archive",
+            "secret_view",
+        ] {
             snapshot.relations.insert(
                 ("public".into(), name.into()),
                 RelationInfo {
