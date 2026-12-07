@@ -40,5 +40,23 @@
     "sha256": "8fabe8a35c7ea86d57e52b7d577d2ab67ab08aee369f3ecab87152b29064bff7",
     "source": "test-029-final-harness-raw.txt",
     "canonical": "ir-opaque-allow-canonical.txt"
+  },
+  "pg_restored_live": {
+    "count": 50,
+    "sha256": "f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9",
+    "source": "test-035-pg-golden-complete-fixture-raw.txt",
+    "canonical": "pg-restored-canonical.txt"
+  },
+  "pg_restored_fixture": {
+    "count": 50,
+    "sha256": "f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9",
+    "source": "test-042-pg-golden-frozen-fixture-raw.txt",
+    "canonical": "pg-restored-frozen-canonical.txt"
+  },
+  "mysql_continuation": {
+    "count": 12,
+    "sha256": "42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90",
+    "source": "test-043-mysql-golden-unchanged-raw.txt",
+    "canonical": "mysql-continuation-canonical.txt"
   }
 }

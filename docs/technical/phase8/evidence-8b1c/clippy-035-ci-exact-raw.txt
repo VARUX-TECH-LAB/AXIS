@@ -1,0 +1,37 @@
+    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+error: this expression creates a reference which is immediately dereferenced by the compiler
+    --> src/gate/listener.rs:4079:33
+     |
+4079 |         http_session_parameters(&state).0,
+     |                                 ^^^^^^ help: change this to: `state`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrow
+     = note: `-D clippy::needless-borrow` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_borrow)]`
+
+error: this expression creates a reference which is immediately dereferenced by the compiler
+    --> src/gate/listener.rs:4080:33
+     |
+4080 |         http_session_parameters(&state).1,
+     |                                 ^^^^^^ help: change this to: `state`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrow
+
+error: this expression creates a reference which is immediately dereferenced by the compiler
+    --> src/gate/listener.rs:4264:33
+     |
+4264 |         http_session_parameters(&state).0,
+     |                                 ^^^^^^ help: change this to: `state`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrow
+
+error: this expression creates a reference which is immediately dereferenced by the compiler
+    --> src/gate/listener.rs:4265:33
+     |
+4265 |         http_session_parameters(&state).1,
+     |                                 ^^^^^^ help: change this to: `state`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrow
+
+error: could not compile `varux-db-guard` (lib) due to 4 previous errors

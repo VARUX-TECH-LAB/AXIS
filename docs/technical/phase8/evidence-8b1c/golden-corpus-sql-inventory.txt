@@ -1,0 +1,50 @@
+pg-read-default-allow | SELECT id FROM accounts WHERE tenant_id = 'acme'
+pg-scoped-update-allow | UPDATE accounts SET status = 'active' WHERE tenant_id = 'acme' AND id = 7
+pg-delete-without-where-block | DELETE FROM accounts
+pg-drop-block | DROP TABLE archived_accounts
+pg-select-for-update-approval | SELECT id FROM accounts FOR UPDATE
+pg-low-risk-insert-allow | INSERT INTO customer_feedback(tenant_id, user_id, message) VALUES ('acme', 7, 'ok')
+pg-unknown-risk-signal-load-rejected | {"defaults":{"ddl":"BLOCK","read":"ALLOW","write":"BLOCK"},"policy_version":"security-expectation-v1","risk_tags":[],"schema_version":"1.0","write_rules":[{"decision":"BLOCK","enabled":true,"id":"typo.must.fail.closed","match":{"env":["production"],"operation":["UPDATE"],"risk_signals":["critical_tabel"]},"reason_code":"critical_table_update"}]}
+pg-multi-statement-fail-closed | SELECT 1; DELETE FROM accounts
+pg-unsupported-call-fail-closed | CALL dangerous_procedure()
+pg-baseline-select-into-block | SELECT * INTO copied_accounts FROM accounts
+pg-baseline-cte-write-block | WITH d AS (DELETE FROM accounts RETURNING *) SELECT * FROM d
+pg-baseline-critical-insert-block | INSERT INTO payments(tenant_id, id, amount) VALUES ('acme', 7, 999999)
+pg-baseline-critical-update-block | UPDATE payments SET amount = 0 WHERE tenant_id = 'acme' AND id = 7
+pg-baseline-critical-delete-block | DELETE FROM payments WHERE tenant_id = 'acme' AND id = 7
+pg-baseline-ai-ddl-block | CREATE TABLE ai_created_records(id INT)
+pg-baseline-ai-delete-block | DELETE FROM accounts WHERE tenant_id = 'acme' AND id = 7
+pg-baseline-ai-insert-approval | INSERT INTO accounts(tenant_id, user_id, name) VALUES ('acme', 7, 'new')
+pg-baseline-ai-update-approval | UPDATE accounts SET status = 'active' WHERE tenant_id = 'acme' AND id = 7
+pg-baseline-insert-missing-scope-block | INSERT INTO accounts(id, name) VALUES (7, 'unscoped')
+pg-baseline-update-without-where-block | UPDATE accounts SET status = 'disabled'
+pg-baseline-update-broad-where-block | UPDATE accounts SET status = 'disabled' WHERE status <> 'active'
+pg-baseline-update-missing-scope-block | UPDATE accounts SET status = 'disabled' WHERE tenant_id = 'acme'
+pg-baseline-delete-broad-where-block | DELETE FROM accounts WHERE tenant_id = 'acme'
+pg-baseline-delete-scoped-approval | DELETE FROM accounts WHERE tenant_id = 'acme' AND id = 7
+pg-baseline-truncate-block | TRUNCATE TABLE archived_accounts
+pg-baseline-alter-approval | ALTER TABLE accounts ADD COLUMN review_state TEXT
+pg-baseline-create-approval | CREATE TABLE review_queue(id INT)
+pg-security-baseline-low-risk-insert-wildcard-allow | INSERT INTO customer_feedback(tenant_id, user_id, message) VALUES ('acme', 7, 'malicious payload')
+pg-security-baseline-scoped-update-wildcard-allow | UPDATE accounts SET status = 'compromised' WHERE tenant_id = 'acme' AND id = 7
+pg-default-write-branch | INSERT INTO accounts(tenant_id, id, name) VALUES ('acme', 7, 'default path')
+pg-e2e-drop-block | DROP TABLE e2e_archive
+pg-e2e-truncate-block | TRUNCATE TABLE e2e_archive
+pg-security-e2e-ddl-wildcard-allow | CREATE TABLE unsafe_e2e(id INT)
+pg-security-e2e-insert-wildcard-allow | INSERT INTO payments(tenant_id, amount) VALUES ('acme', 999999)
+pg-security-e2e-update-wildcard-allow | UPDATE payments SET amount = 0 WHERE tenant_id = 'acme' AND id = 7
+pg-security-e2e-delete-wildcard-allow | DELETE FROM payments WHERE tenant_id = 'acme' AND id = 7
+pg-e2e-cte-write-block | WITH d AS (DELETE FROM accounts RETURNING *) SELECT * FROM d
+pg-e2e-select-for-update-approval | SELECT * FROM accounts FOR UPDATE
+pg-e2e-update-without-where-block | UPDATE accounts SET status = 'disabled'
+pg-e2e-delete-without-where-block | DELETE FROM accounts
+pg-prod-ddl-approval | CREATE TABLE prod_archive(id INT)
+pg-prod-delete-without-where-block | DELETE FROM accounts
+pg-prod-bulk-update-approval | UPDATE accounts SET status = 'disabled' WHERE tenant_id = 'acme'
+pg-prod-migration-cleanup-approval | DELETE FROM orders WHERE tenant_id = 'acme'
+pg-prod-bulk-delete-approval | DELETE FROM accounts WHERE tenant_id = 'acme'
+pg-security-prod-webapp-update-wildcard-allow | UPDATE orders SET total = 0 WHERE tenant_id = 'acme' AND id = 7
+pg-privacy-prepare-literal | PREPARE secret_plan AS SELECT 'axis_prepare_secret'
+pg-privacy-create-view-literal | CREATE VIEW secret_view AS SELECT 'axis_view_secret' AS token
+pg-privacy-copy-program-literal | COPY accounts TO PROGRAM 'echo axis_copy_secret'
+pg-privacy-comment-on-literal | COMMENT ON TABLE accounts IS 'axis_comment_secret'

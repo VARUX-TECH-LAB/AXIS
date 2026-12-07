@@ -16,6 +16,17 @@ hashes={
  'ir_baseline':canonical('test-029-final-harness-raw.txt','PG_IR_FINAL ','ir-baseline-canonical.txt','policy=baseline '),
  'ir_opaque_allow':canonical('test-029-final-harness-raw.txt','PG_IR_FINAL ','ir-opaque-allow-canonical.txt','policy=opaque_allow '),
 }
+# Keep the first-attempt hashes/deltas as historical evidence, and separately
+# assert the completed fixture reproduces every legacy stdout byte.
+hashes.update({
+ 'pg_restored_live':canonical('test-035-pg-golden-complete-fixture-raw.txt','GOLDEN_PG ','pg-restored-canonical.txt'),
+ 'pg_restored_fixture':canonical('test-042-pg-golden-frozen-fixture-raw.txt','GOLDEN_PG ','pg-restored-frozen-canonical.txt'),
+ 'mysql_continuation':canonical('test-043-mysql-golden-unchanged-raw.txt','GOLDEN_MYSQL ','mysql-continuation-canonical.txt'),
+})
+for key in ['pg_restored_live', 'pg_restored_fixture']:
+    assert hashes[key]['count'] == 50
+    assert (p/hashes[key]['canonical']).read_bytes() == (p/'pg-before-canonical.txt').read_bytes()
+assert (p/'mysql-continuation-canonical.txt').read_bytes() == (p/'mysql-before-canonical.txt').read_bytes()
 assert hashes['pg_before']['sha256']=='f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9'
 assert (p/'mysql-before-canonical.txt').read_bytes()==(p/'mysql-after-canonical.txt').read_bytes()
 (p/'golden-hashes.json').write_text(json.dumps(hashes,indent=2)+'\n')
@@ -38,4 +49,4 @@ for line in (p/'test-029-final-harness-raw.txt').read_text().splitlines():
         if 'policy=baseline ' in line and 'legacy=Allow ir=RequireApproval ' in line and 'routine_shadowing' in line:shadow.append(line)
 (p/'harness-summary.txt').write_text('\n'.join(summary)+'\nIR_LOOSER_ROWS='+str(len(looser))+'\n'+'\n'.join(looser)+'\n')
 (p/'shadowing-allow-to-approval.txt').write_text('\n'.join(shadow)+'\n')
-print(json.dumps(hashes,indent=2));print('changed_PG_rows='+str(len(changes)));print('ir_looser='+str(len(looser)));print('shadowing_allow_to_approval='+str(len(shadow)))
+print(json.dumps(hashes,indent=2));print('historical_changed_PG_rows='+str(len(changes)));print('restored_changed_PG_rows=0');print('ir_looser='+str(len(looser)));print('shadowing_allow_to_approval='+str(len(shadow)))

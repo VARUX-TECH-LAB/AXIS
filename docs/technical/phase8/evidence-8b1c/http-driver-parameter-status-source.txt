@@ -1,0 +1,70 @@
+tokio-postgres-0.7.18/src/connect_raw.rs sha256=2acee488ed3f4da7aac9cbbed0d584535080c3a8e1a11cfb68f4a6f9953c50a2
+345:     let mut parameters = HashMap::new();
+346: 
+347:     loop {
+348:         match stream.try_next().await.map_err(Error::io)? {
+349:             Some(Message::BackendKeyData(body)) => {
+350:                 process_id = body.process_id();
+351:                 secret_key = body.secret_key();
+352:             }
+353:             Some(Message::ParameterStatus(body)) => {
+354:                 parameters.insert(
+355:                     body.name().map_err(Error::parse)?.to_string(),
+356:                     body.value().map_err(Error::parse)?.to_string(),
+357:                 );
+358:             }
+359:             Some(msg @ Message::NoticeResponse(_)) => {
+360:                 stream.delayed.push_back(BackendMessage::Async(msg))
+361:             }
+362:             Some(Message::ReadyForQuery(_)) => return Ok((process_id, secret_key, parameters)),
+363:             Some(Message::ErrorResponse(body)) => return Err(Error::db(body)),
+364:             Some(_) => return Err(Error::unexpected_message()),
+365:             None => return Err(Error::closed()),
+366:         }
+367:     }
+368: }
+
+tokio-postgres-0.7.18/src/connection.rs sha256=c7dd2c8259d306144ba60e0acabd210eada65cd88631aaa9e8e350620d880e4d
+118:                         process_id: body.process_id(),
+119:                         channel: body.channel().map_err(Error::parse)?.to_string(),
+120:                         payload: body.message().map_err(Error::parse)?.to_string(),
+121:                     };
+122:                     return Ok(Some(AsyncMessage::Notification(notification)));
+123:                 }
+124:                 BackendMessage::Async(Message::ParameterStatus(body)) => {
+125:                     self.parameters.insert(
+126:                         body.name().map_err(Error::parse)?.to_string(),
+127:                         body.value().map_err(Error::parse)?.to_string(),
+128:                     );
+129:                     continue;
+130:                 }
+131:                 BackendMessage::Async(_) => unreachable!(),
+132:                 BackendMessage::Normal {
+133:                     messages,
+134:                     request_complete,
+
+tokio-postgres-0.7.18/src/connection.rs sha256=c7dd2c8259d306144ba60e0acabd210eada65cd88631aaa9e8e350620d880e4d
+296:     /// Returns the value of a runtime parameter for this connection.
+297:     pub fn parameter(&self, name: &str) -> Option<&str> {
+298:         self.parameters.get(name).map(|s| &**s)
+299:     }
+
+bb8-postgres-0.8.1/src/lib.rs sha256=5e748545585a50418f79c436f9979e22ef2964e4276f98b9ecd2e035a900a817
+56:     type Connection = Client;
+57:     type Error = Error;
+58: 
+59:     async fn connect(&self) -> Result<Self::Connection, Self::Error> {
+60:         let (client, connection) = self.config.connect(self.tls.clone()).await?;
+61:         // The connection object performs the actual communication with the database,
+62:         // so spawn it off to run on its own.
+63:         tokio::spawn(async move { connection.await.map(|_| ()) });
+64:         Ok(client)
+65:     }
+66: 
+67:     async fn is_valid(&self, conn: &mut Self::Connection) -> Result<(), Self::Error> {
+68:         conn.simple_query("").await.map(|_| ())
+69:     }
+70: 
+71:     fn has_broken(&self, conn: &mut Self::Connection) -> bool {
+72:         conn.is_closed()
+73:     }

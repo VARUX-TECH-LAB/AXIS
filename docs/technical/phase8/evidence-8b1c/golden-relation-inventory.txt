@@ -1,0 +1,18 @@
+      relname       | relkind | triggers | rules | fks |             columns              
+--------------------+---------+----------+-------+-----+----------------------------------
+ accounts           | r       |        0 |     0 |   0 | id,tenant_id,status,user_id,name
+ ai_created_records | r       |        0 |     0 |   0 | id
+ archived_accounts  | r       |        0 |     0 |   0 | id,tenant_id,status
+ copied_accounts    | r       |        0 |     0 |   0 | id,tenant_id,status,user_id,name
+ customer_feedback  | r       |        0 |     0 |   0 | id,tenant_id,user_id,message
+ e2e_archive        | r       |        0 |     0 |   0 | id
+ orders             | r       |        0 |     0 |   0 | id,tenant_id,total
+ payments           | r       |        0 |     0 |   0 | id,tenant_id,amount
+ prod_archive       | r       |        0 |     0 |   0 | id
+ review_queue       | r       |        0 |     0 |   0 | id
+ secret_view        | r       |        0 |     0 |   0 | token
+ unsafe_e2e         | r       |        0 |     0 |   0 | id
+(12 rows)
+
+
+exit=0

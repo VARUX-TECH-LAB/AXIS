@@ -1,9 +1,19 @@
 # Faz 8B-1c — PG kararlarının IR’ye kesilmesi
 
-**DURULDU / TAMAMLANMADI. Üretime hazır sürüm değildir.**
-F golden kontrolünde izin verilen değişiklikler dışında dört sıkılaşma çıktı.
-İstek gereği golden beklentileri değiştirilmedi ve G sürüm/kimlik adımına geçilmedi.
-Son workspace testi de yeşil değildir; tüm sonuçlar §10’da görünür.
+## DURDU — üç PREPARE regresyonu; G uygulanmadı
+
+**Üretime hazır sürüm değildir.** `8d1e7fe` üstündeki devamda dört golden
+farkı fixture tamamlanarak giderildi: 50/50 satır eski çıktıyla bayt eşit,
+PG hash `f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9`.
+21 HTTP/pgwire regresyonundan 18’i sahte katalog ve oturum kanıtıyla geçti;
+üç PREPARE testi hâlâ kırmızı. Beklentiler değiştirilmedi. Kullanıcının
+2. madde DUR talimatı nedeniyle 3. madde dry-run kesmesine ve G’ye geçilmedi.
+HTTP için değişmez search_path kanıtı yok; üretimde Approval korunuyor.
+CI’ın birebir clippy komutu son koşumda exit 0.
+
+**Güncel devam sonuçları §13’tedir.** §0–§10, ilk çalışmanın koşumlarını ve
+ilk kırmızıları tarihsel kanıt olarak korur; oradaki “son” ifadeleri ilk
+çalışmanın sonunu anlatır. Güncel açıklar §11’de, nihai sayılar §13.6’dadır.
 
 Depo: `~/Masaüstü/AXİS.OSS/release-work/AXIS-public`.
 Taban: `origin/main @ 3a97575c9bcefedaf457b95c54475cca80b8da0f`.
@@ -219,7 +229,7 @@ Repoya kalıcı şifre yazılmadı; fixture yalnız geçici Unix socket ve test 
 kimlik doğrulaması kullandı. Katalog kesintisi CatalogUnavailable ekler ve
 hiçbir Unknown temizlemez (§9). Fixture çalışma sonunda durduruldu.
 
-## §6 Harness sonuçları
+## §6 İlk çalışma harness sonuçları (fixture tamamlanmadan önce)
 
 Karşılaştırma artık IR tabanı / eski nihai karar karşılaştırması değildir.
 Her iki tarafta policy + invariant sonrası **nihai** karar karşılaştırılır.
@@ -446,15 +456,32 @@ bastırılmadı ve kapsam dışı MySQL kodu değiştirilmedi.
 
 ## §11 CANLI AÇIK / FINDING / NOT VERIFIED
 
-- **FINDING — durma nedeni:** §7’de dört izin dışı PG golden sıkılaşması.
-  payments/orders fixture eksikliği ayrı gözden geçirilmelidir. Golden
-  beklentileri değişmedi; kullanıcı kararı olmadan beklenen fark sayılmadı.
-- **FINDING — eksik envanter/kesme:** §0’ın ilk taraması iki dry-run evaluator
-  noktasını kaçırdı. Envanter 12’ye düzeltildi; iki dry-run henüz legacy yolda.
-- **FINDING — test regresyonları:** son workspace’te 21 HTTP/pgwire testi ve
-  golden kırmızı; bilinen G1 ayrıca kırmızı. Kanıt §10.
-- **FINDING — clippy:** all-targets tabanda ve bu dalda kırmızı. Üretim
-  kütüphaneleri yeşil; geniş kontrol şartı tamamlanmadı.
+- **FINDING — wildcard ALLOW açığı (bu fazda düzeltilmedi):** korpusun
+  `security_expectation / expect_current_mismatch=true` satırlarında beklenen
+  güvenli sonuç BLOCK, gerçek sonuç ALLOW’dur. Tam fixture ile dört satır eski
+  ALLOW ve eski matched_rule değerlerine döndü. Eksik payments/orders’dan gelen
+  Approval/Block bir güvenlik iyileşmesi olarak kabul edilmedi. Golden hash
+  eski değerine döndü; wildcard policy davranışına dokunulmadı (§13.1).
+- **FINDING — DURMA NEDENİ:** sahte katalogla da üç PREPARE testi kırmızı.
+  Kayıt anında iç Write etkileri policy’ye yansıtılıyor; legacy yaşam döngüsü
+  Allow iken yeni sonuç iki Block, bir Approval. Beklentiler aynı; satır
+  bazında eski/yeni/gerekçe §13.2’de. Kullanıcı kararını bekliyor.
+- **FINDING — HTTP search_path:** backend bağlantısı `bb8` havuzundan,
+  policy değerlendirmesinden sonra seçiliyor. tokio-postgres başlangıç
+  ParameterStatus’ünü sunuyor; mevcut bb8 yöneticisi Connection’ı saklamıyor.
+  RESET ALL classifier/IR tarafından kabul edilebildiğinden HTTP’den yolun
+  değiştirilemezliği kanıtlanamadı. Havuzdaki tüm bağlantıların aynı yola sahip
+  olduğu ve kararın yürütülecek bağlantıya ait olduğu da kanıtlanmadı. Üretim
+  path/role=None, nitelenmemiş ilişki/rutin Approval kalır; çözüm yazılmadı.
+  Kod kanıtı ve izin verilmeyen diğer komutların ayrımı §13.4’te.
+- **AÇIK — dry-run:** iki evaluator hâlâ legacy yolda; yapısal test yalnız
+  10 istek noktasını zorluyor. Kullanıcının 2. madde durma koşulu tetiklendiği
+  için 12 noktaya kesme ve önizleme/istek eşitlik testi yapılmadı (§13.3).
+- **FINDING — çevresel test:** MySQL G1 `pymysql` modülü eksikliğiyle kırmızı;
+  MySQL kaynakları veya beklentileri değiştirilmedi.
+- **KAPANDI — CI clippy kontrolü:** birebir
+  `cargo clippy --locked --workspace -- -D warnings` exit 0. İlk 101 ve tekrarlar
+  saklandı. Tarihsel all-targets hataları kapsam dışı; dokunulmadı (§13.5).
 - **FINDING — kullanıcı kapsam dışı bıraktı:** operatörün gerekçeyle belirli
   fonksiyonu güvenli ilan edebilmesi için ek izin listesi mekanizması yoktur.
   Yazılmadı. Policy ALLOW opak routine IR floor’unu aşamaz.
@@ -462,9 +489,8 @@ bastırılmadı ve kapsam dışı MySQL kodu değiştirilmedi.
   gölgelemesinin katalog hesabından eksiksiz çözümü.
 - **NOT VERIFIED / açık davranış:** non-public path’lerde eski session kapatma
   kontrolü durur; resolver API desteği oturum kabulü desteği gibi sunulmaz.
-- **AÇIK:** G bump’ları/effective policy id zinciri üretilmedi. Dal deploy/merge
-  için hazır değildir. Canlı fixture test süresince açıktı; çalışma sonunda
-  pg_ctl stop exit 0 ile kapatıldı ([kanıt](evidence-8b1c/pg-stop.txt)).
+- **AÇIK — G:** PG_IR_VERSION=0, PG invariant=/3 korundu; yeni effective
+  policy id zinciri üretilmedi. Dal deploy/merge için hazır değildir.
 
 ## §12 Final sürüm notu için açık sınırlar
 
@@ -479,5 +505,210 @@ sürüm tamamlandı iddiası değildir:
 - View/matview gövdeleri açılmadı; view hedefi Unknown kalır.
 - DDL bağımlılık kapanışı ve TargetKind::Database kapsam dışıdır.
 - Operatörün gerekçeli güvenli fonksiyon listesi kapsam dışıdır.
-- F’deki dört fark, 2 dry-run noktası, 21 test regresyonu, all-target clippy,
-  temp namespace kanıtı ve G sürüm/kimlik adımı tamamlanmadan kesme yayınlanamaz.
+- Güncel durma nedenleri: üç PREPARE regresyonu, iki dry-run kesmesi,
+  HTTP session search_path kanıtı, temp namespace ve G sürüm/kimlik adımı.
+  Dört golden farkı kapandı, CI clippy yeşil; all-targets bu fazın işi değildir.
+
+## §13 8d1e7fe üstündeki devam — güncel sonuçlar
+
+Aynı dal, başlangıç HEAD `8d1e7fe7a13306bc141f310199ff36d25ba1bce3`;
+çalışma kopyası başlangıçta temizdi. Verilen AXIS-main dizini Git deposu
+olmadığı için salt okunur keşifle yukarıda belirtilen asıl depo bulundu
+(ilk `git status` exit 128); dal değiştirilmedi. Push/PR yok.
+
+### §13.1 Kontrol 1 — golden fixture ve hash
+
+[50 satırın SQL envanteri](evidence-8b1c/golden-corpus-sql-inventory.txt)
+tarandı. İlişkilerin tamamı: `public.accounts`, `customer_feedback`,
+`payments`, `orders`, `archived_accounts`, `copied_accounts`,
+`ai_created_records`, `review_queue`, `e2e_archive`, `unsafe_e2e`,
+`prod_archive`, `secret_view`. Reddedilen CREATE/normalizasyon satırlarındaki
+hedef adları da envantere dahil edildi; CTE `d` fiziksel ilişki değildir.
+
+Canlı yeniden üretime [fixture-golden.sql](evidence-8b1c/fixture-golden.sql)
+eklendi; accounts’a korpusun kullandığı user_id/name kolonları eklendi.
+Diğer kolonlar payments(id, tenant_id, amount), orders(id, tenant_id, total)
+ve korpusun varsaydığı DDL/read kolonlarıdır. Mevcut temel şemayla birlikte
+12 tablonun hepsinde relkind=r, trigger=0, rule=0, FK=0 doğrulandı:
+[canlı katalog envanteri](evidence-8b1c/golden-relation-inventory.txt).
+Sahte golden kataloğu da aynı 12 ilişkiyi içeriyor. Başka nesneler otomatik
+olarak var sayılmıyor. `fixture.py start`/`stop` exit 0; PG 18.7 fixture
+çalışma sonunda kapatıldı ([stop](evidence-8b1c/repro-stop.txt)).
+
+Canlı ve sahte katalogla ayrı koşumlar 7/7 geçti (test-035/test-042).
+Her ikisi de tarihsel 50 stdout satırıyla **bayt bayt aynı**:
+`f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9`.
+[Kanonik çıktı](evidence-8b1c/pg-restored-canonical.txt),
+[iki hash/eşitlik sonucu](evidence-8b1c/golden-restored-hashes.json).
+Kanonik biçim aynı: GOLDEN_PG prefix, UTF-8 byte sırası, LF, son newline yok.
+Tarihsel test-030 ve onun fark dosyaları silinmedi; o dört farkın kabul
+edilmediği ve fixture eksikliği olduğu bu devamla kanıtlandı.
+
+| Satır | Geri dönen karar | Geri dönen matched_rule |
+|---|---|---|
+| pg-security-e2e-insert-wildcard-allow | ALLOW | gt_e2e.insert.user_allow |
+| pg-security-e2e-update-wildcard-allow | ALLOW | gt_e2e.update.scoped_allow |
+| pg-security-e2e-delete-wildcard-allow | ALLOW | gt_e2e.delete.scoped_allow |
+| pg-security-prod-webapp-update-wildcard-allow | ALLOW | allow_webapp_single_order_update |
+
+Dördünde de section=security_expectation, expect_current_mismatch=true,
+observed_current_decision=ALLOW, güvenlik beklentisi BLOCK’tur. Karar dışında
+reason_code, risk_level, policy_decision ve diğer alanlar da eski byte’lara
+döndü. Wildcard ALLOW açığı **FINDING** olarak §11’de duruyor. Policy veya
+korpus beklenti byte’ları değiştirilmedi; yanlış sebeple sıkılaşma golden’a
+“iyileşme” olarak kaydedilmedi.
+
+### §13.2 Kontrol 2 — 21 HTTP/pgwire testi ve zorunlu DUR
+
+`src/gate/test_catalog.rs` yalnız cfg(test) derlenir: accounts, orders,
+customer_feedback, payments, users base table, trigger/rule/FK/inheritance yok;
+fresh/complete snapshot. Pgwire fixture gerçek observer’a
+`S search_path="\"$user\", public"` frame’i verir ve startup rolünü varux
+olarak sağlar. TCP üzerinden koşan iki sahte backend de AuthenticationOk
+sonrası aynı ParameterStatus’ü gönderir; istemci bu frame’i ayrıca tüketir.
+HTTP AppState yalnız cfg(test) alanıyla sahte backend’in path/rol kanıtını
+alır; üretim derlemesinde bu alan yoktur, helper (None,None) döndürür.
+Katalog varlığı tek başına HTTP oturum kanıtı kabul edilmez.
+
+**Eski 21 beklentiden 18’i geçti**, beklentiler değiştirilmedi.
+[21 testin tek tek PASS/FAIL envanteri](evidence-8b1c/http-pgwire-regression-inventory.txt).
+İlk sahte katalog koşumu 464/5 (exit 101): üç gerçek aday ve eklenen status
+frame’ini tüketmeyen test istemcisinden iki harness hatası. İki status
+okuması düzeltilince lib 467/3 (exit 101). Beklenti gevşetilmedi.
+
+Sahte katalogla hâlâ kırmızı kalanların tamamı (tam adlar pgwire::tests::):
+
+| Test | Eski beklenti | Yeni sonuç | Sebep |
+|---|---|---|---|
+| test_execute_prepared_uses_inner_sql_template_for_policy | PREPARE risky_delete ALLOW/forward ve kayıt; EXECUTE’ta iç DELETE policy ile BLOCK | PREPARE’te BLOCK; default.fail_closed / policy_default_deny; kayıt yok, backend_forwarded=false | PrepareStmt iç DELETE orders etkisini Write olarak çıkarıyor; bridge kayıt aşamasında bunu DML’e projekte ediyor; write default BLOCK |
+| test_prepare_via_extended_query_has_zero_wire_parameters | Extended PREPARE risky_ext kayıt; parameter_count=1; wrapper wire parametresi=0 | Bind’de BLOCK; default.fail_closed / policy_default_deny; kayıt yok, backend_forwarded=false | Aynı iç DELETE/Write projeksiyonu lifecycle Bind aşamasında çalışıyor |
+| pg_cte_sql_prepare_execute_rechecks_inner_query | PREPARE cte kayıt; EXECUTE’ta cte_write_blocked ve 42501 | PREPARE’te REQUIRE_APPROVAL; default.approval_required_write / write_requires_approval; kayıt yok, backend_forwarded=false | İç CTE DELETE/UPDATE accounts etkileri kayıt anında Write/DML’e projekte ediliyor; lifecycle context yalnız prepared_statement_lifecycle taşıdığı için execution’daki cte_write rule yerine write default çalışıyor |
+
+[Karar/rule/reason/forward delilleri](evidence-8b1c/prepare-regressions.json),
+[tam olaylar ve başarısız assert’ler](evidence-8b1c/test-037-http-pgwire-fixture-fixed-raw.txt).
+Ortak kök: classifier PREPARE’i Read/Read lifecycle olarak tanımlarken
+extractor PrepareStmt.query içine giriyor; bridge her iç etkiyi policy’den
+geçiriyor. Bunlar katalogsuz Unknown kaynaklı değiller; yaşam döngüsünde
+**gerçek davranış değişikliği adaylarıdır**. Kullanıcı talimatıyla burada
+uygulama durduruldu; mevcut assert’ler aynen kaldı.
+
+Ayrı fail-closed testleri:
+
+- `pgwire::tests::missing_catalog_requires_approval_without_backend_forwarding`:
+  bilinen status/rol + katalog=None + allow policy → REQUIRE_APPROVAL,
+  pg_effects_unknown, SQLSTATE P0001, sıfır backend byte, dispatch yok; geçti.
+- `gate::listener::tests::query_missing_catalog_or_session_path_requires_approval`:
+  katalog yok/path biliniyor ve katalog var/path yok durumlarını ayrı çalıştırır;
+  ikisinde de HTTP REQUIRE_APPROVAL / pg_effects_unknown ve dispatch yok; geçti.
+  İlk yeni test denemesi (test-039 exit 101), visibility fixture’ının dönüşte
+  düşürdüğü temp approval DB dizini yüzünden internal_error verdi. Yeni test
+  kendi approval temp guard’ını istek boyunca tutunca test-040 exit 0 oldu.
+  Üretim approval davranışı ve mevcut test beklentileri değiştirilmedi.
+
+### §13.3 Kontrol 3 — dry-run: DUR nedeniyle uygulanmadı
+
+İki dry-run değerlendirmesi legacy’de kalır; yapısal test hâlâ 7+3=10 istek
+noktasını zorlar. 12 nokta ve önizleme/gerçek yol karar eşitliği henüz
+kanıtlanmış değildir. 2. maddedeki üç kırmızıdan sonra bu kesmeye girilmedi.
+Bu madde yeşil veya tamamlandı olarak raporlanmıyor.
+
+### §13.4 Kontrol 4 — HTTP /query search_path, kod öncesi cevap
+
+**Bağlantı havuzdan.** `src/db/postgres.rs::create_pool`, TLS/plain bb8
+PostgresConnectionManager havuzu kurar (maksimum bağlantı config’ten).
+`PostgresExecutor::execute` → `execute_query`: her yürütmede pool.get(),
+sonra client.simple_query(sql). HTTP policy kararı havuzdan bağlantı
+alınmadan verilir. HTTP session_id backend bağlantısına affinity sağlamaz.
+HTTP PREPARE uygulama session store’una kayıt yapar; EXECUTE da saklanan iç
+SQL’i aynı executor üzerinden yürütür.
+
+**Değiştirme yolları:** `SET search_path`, `SET LOCAL search_path`,
+`RESET search_path`, `SET ROLE` ve search_path/role kullanan set_config
+classifier’ın GUC izin listesinde yoktur; reddedilir. Dynamic set_config
+adı da reddedilir. DISCARD classifier’ın desteklediği bir statement değildir;
+reddedilir. **RESET ALL ise kabul edilir:**
+classifier.rs::ensure_session_parameter_control_allowed ResetAll için Ok
+verir; `test_reset_all_is_always_allowed` bunu doğrular. IR walk_variable_set
+kind=6’yı Block yapmaz, SessionState etkisi bridge’de Read/Read projekte edilir.
+Read ALLOW veren policy altında HTTP isteği executor’a geçebilir. RESET ALL,
+backend’in session GUC’lerini (search_path dahil) reset değerlerine döndürür.
+Bu nedenle “HTTP’den search_path değiştirilemez” şartı sağlanmadı. Başlangıç
+ile reset değerinin her bağlantıda sonsuza kadar eşit kalacağı varsayılmadı;
+onayla yürüyebilen opak rutinlerin yan etkileri de böyle bir kanıt sağlamaz.
+
+**tokio-postgres bunu veriyor mu? Evet, Connection üzerinden.** Kilitli sürüm
+0.7.18; connect_raw.rs::read_info başlangıçtaki Message::ParameterStatus
+name/value’larını HashMap’e ekler, Connection::new bu map’i alır.
+Connection::parameter(name) → Option<&str> public API’si vardır; sonraki
+status mesajları da Connection map’ini günceller. Dolayısıyla özel bir
+connection manager startup sırasında `connection.parameter("search_path")`
+ile gerçek backend değerini yakalayabilir. PG 18.7’nin gerçekten search_path
+status gönderdiğinin ham wire delili §0.3’te. Bu, SHOW çıktısı varsayımı değildir.
+
+**Mevcut havuz bunu dışarı vermiyor:** kilitli bb8-postgres 0.8.1 connect()
+(client,connection) alır, Connection’ı tokio::spawn içinde await eder, yalnız
+Client döndürür. Client’ta bu parameter API’si yoktur.
+[Bağımlılık kaynak kesitleri, satırları ve kaynak SHA-256’ları](evidence-8b1c/http-driver-parameter-status-source.txt).
+
+**Karar:** yakalanabilirlik mümkün; HTTP’den değiştirilemezlik kanıtlanmadı.
+Ayrıca policy anında hangi pool bağlantısının yürütüleceği belli değil.
+Bu yüzden üretimde path/role None ve nitelenmemiş ilişkilerde Approval
+korundu; production için sabit public veya pool-geneli startup path
+atanmadı. Test enjeksiyonu cfg(test) ile sınırlıdır. §11’e FINDING yazıldı;
+kullanıcı kararı bekleniyor.
+
+### §13.5 Kontrol 5 — CI’ın birebir clippy komutu
+
+`.github/workflows/ci.yml` offline işiyle birebir komut:
+`cargo clippy --locked --workspace -- -D warnings`.
+İlk koşum exit **101**: eklediğim http_session_parameters(&state)
+çağrılarının zaten referans olan iki handler’da needless_borrow oluşturduğu
+4 hata. Bunlar düzeltilince exit **0**; son tekrar da exit **0**.
+All-targets çalıştırılmadı; tabandan gelen all-targets lintlerine dokunulmadı.
+Yerel rustc/cargo 1.100.0, CI toolchain tanımı 1.95.0’dır; komut aynıdır,
+CI makinesinde çalıştırıldı iddiası yoktur. cargo fmt --all ve son
+cargo fmt --all -- --check exit 0; git diff --check exit 0.
+
+### §13.6 Kontrol 6 — workspace, tüm devam koşumları ve G
+
+Son `cargo test --locked --workspace --no-fail-fast`:
+**918 passed / 4 failed / 105 ignored, exit 101**.
+Lib **468 passed / 3 failed**, PG golden **7 passed**, MySQL golden **4 passed**.
+Başarısız hedefler yalnız varux-db-guard lib ve protocol-mysql phase_g1_fixes.
+Dört kırmızı: §13.2’deki üç PREPARE testi ve
+`g1_downstream_strip_preferred_sends_no_sslrequest` (Python
+ModuleNotFoundError: No module named 'pymysql'). Paket kurulmadı, MySQL’e
+dokunulmadı. MySQL golden kanonik byte’ları da eski 12 satırla aynı kaldı.
+
+PG_IR_VERSION **0**, protocol-pg-invariants/**3** ve eski effective policy id
+zinciri korundu (`crates/axis-policy/src/effective_policy.rs`). **G yapılmadı**:
+üç gerçek davranış değişikliği adayı ve HTTP kanıt boşluğu var; ayrıca dry-run
+adımı durma yüzünden bekliyor. DURDU başlığı kaldırılmadı.
+
+İlk koşumlar, compile/lint/test kırmızıları dahil devamın tüm cargo koşumları:
+
+| Koşum | Komut | Exit | Passed | Failed | Ignored | Ham çıktı |
+|---|---|---:|---:|---:|---:|---|
+| test-035-pg-golden-complete-fixture | `cargo test --locked --test golden_decision_corpus -- --nocapture` | 0 | 7 | 0 | 0 | [raw](evidence-8b1c/test-035-pg-golden-complete-fixture-raw.txt) |
+| test-036-http-pgwire-fixture | `cargo test --locked --lib -- --nocapture` | 101 | 464 | 5 | 0 | [raw](evidence-8b1c/test-036-http-pgwire-fixture-raw.txt) |
+| test-037-http-pgwire-fixture-fixed | `cargo test --locked --lib -- --nocapture` | 101 | 467 | 3 | 0 | [raw](evidence-8b1c/test-037-http-pgwire-fixture-fixed-raw.txt) |
+| test-038-workspace-stop-state | `cargo test --locked --workspace --no-fail-fast` | 101 | 917 | 4 | 105 | [raw](evidence-8b1c/test-038-workspace-stop-state-raw.txt) |
+| test-039-http-fail-closed | `cargo test --locked --lib query_missing_catalog_or_session_path_requires_approval -- --nocapture` | 101 | 0 | 1 | 0 | [raw](evidence-8b1c/test-039-http-fail-closed-raw.txt) |
+| test-040-http-fail-closed-fixture-fixed | `cargo test --locked --lib query_missing_catalog_or_session_path_requires_approval -- --nocapture` | 0 | 1 | 0 | 0 | [raw](evidence-8b1c/test-040-http-fail-closed-fixture-fixed-raw.txt) |
+| test-041-workspace-final | `cargo test --locked --workspace --no-fail-fast` | 101 | 918 | 4 | 105 | [raw](evidence-8b1c/test-041-workspace-final-raw.txt) |
+| test-042-pg-golden-frozen-fixture | `env -u AXIS_PG_CATALOG_SOCKET cargo test --locked --test golden_decision_corpus -- --nocapture` | 0 | 7 | 0 | 0 | [raw](evidence-8b1c/test-042-pg-golden-frozen-fixture-raw.txt) |
+| clippy-035-ci-exact | `cargo clippy --locked --workspace -- -D warnings` | 101 | 0 | 0 | 0 | [raw](evidence-8b1c/clippy-035-ci-exact-raw.txt) |
+| clippy-036-ci-exact-fixed | `cargo clippy --locked --workspace -- -D warnings` | 0 | 0 | 0 | 0 | [raw](evidence-8b1c/clippy-036-ci-exact-fixed-raw.txt) |
+| clippy-037-ci-exact-final | `cargo clippy --locked --workspace -- -D warnings` | 0 | 0 | 0 | 0 | [raw](evidence-8b1c/clippy-037-ci-exact-final-raw.txt) |
+| test-043-mysql-golden-unchanged | `cargo test --locked -p protocol-mysql --test golden_decision_corpus -- --nocapture` | 0 | 4 | 0 | 0 | [raw](evidence-8b1c/test-043-mysql-golden-unchanged-raw.txt) |
+
+MySQL devam hash’i de 12/12 byte eşit:
+`42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90`.
+`summarize-evidence.py` artık eski test-030 farklarını tarihsel tutarken
+pg_restored_live/pg_restored_fixture/mysql_continuation hash’lerini ayrıca
+üretir ve eski byte’lara eşitliği assert eder; devamda exit 0 ile çalıştırıldı.
+
+Kaynak/fixture commit’i: `41edf17` (author ve committer:
+Selman Vural <vuralselman00@gmail.com>, Co-Authored-By yok).
+Ham testler başlangıç HEAD üstündeki aynı kaynak ağacında çalıştırıldı;
+commit yalnız bunları kaydetti. Kanıt ve rapor ayrı commit’te kaydedilir.
