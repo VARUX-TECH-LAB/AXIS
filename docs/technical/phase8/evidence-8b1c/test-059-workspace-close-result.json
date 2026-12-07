@@ -1,0 +1,17 @@
+{
+  "command": [
+    "env",
+    "-u",
+    "AXIS_PG_CATALOG_SOCKET",
+    "cargo",
+    "test",
+    "--locked",
+    "--workspace",
+    "--no-fail-fast"
+  ],
+  "exit_code": 101,
+  "elapsed_seconds": 54.28,
+  "passed": 927,
+  "failed": 1,
+  "ignored": 105
+}

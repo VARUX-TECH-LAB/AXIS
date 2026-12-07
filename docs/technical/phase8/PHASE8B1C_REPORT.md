@@ -1,23 +1,28 @@
 # Faz 8B-1c — PG kararlarının IR’ye kesilmesi
 
-## DURDU — G sonrası tarihsel kimlik testi /3 bekliyor
+## 8B-1c kapandı — açık sınırlar sürüm notuna taşınacak
 
-**Üretime hazır sürüm değildir.** `cd75174` üstündeki son devamın güncel
-sonuçları **§13.8**'dedir. Aktivasyon policy-only legacy evaluator'a ayrıldı;
-önizleme nihai IR köprüsünde kaldı. Önceki 42 aktivasyon kırmızısı giderildi;
-mevcut üç PREPARE testi, üç yeni EXECUTE IR+katalog kanıtı, 96 kararın
-ir_looser=0 harness'i, üç kırmızı veren legacy negatif kontrolü ve altı
-HTTP önizleme/istek eşitliği kontrolü geçti. PG golden 50/50 ve MySQL golden
-12/12 satır eski byte'larla aynı. G uygulandı: PG IR=1, invariant=/4;
-MySQL kimlikleri değişmedi. Son workspace: **926 passed / 2 failed /
-105 ignored, exit 101**. İki kırmızı: eski `/3` kimlik beklentisi ve
-çevresel `pymysql` eksikliği. Kullanıcının yeni beklenti kırmızısında DUR
-koşulu nedeniyle eski kimlik assert'i değiştirilmedi. Birebir CI clippy exit 0.
+**8B-1c kapandı.** Son kapanış sonuçları **§13.9**'dadır. Onaylı PG kimlik
+beklentisi `/4 + IR 1` olarak güncellendi; MySQL beklentileri, tarihsel
+println satırları ve diğer test/fixture/beklentiler aynı kaldı.
+Son workspace **927 passed / 1 failed / 105 ignored, exit 101**:
+tek kırmızı beklenen çevresel `pymysql` eksikliğidir. Yeni kırmızı yok.
+Birebir CI clippy exit **0**. PG golden **50/50**, MySQL golden **12/12**
+eski byte'larla aynı. PG IR=1, invariant=/4; MySQL kimlikleri değişmedi.
 
-§0–§13.7 önceki koşumların tarihsel kanıtıdır; oralardaki güncel/son/açık
-ifadelerini son devam için §13.8 geçersiz kılar. Aktivasyon korpusu,
-unsafe_candidate beklentileri, mevcut PREPARE assert'leri, golden fixture
-byte'ları ve MySQL kaynakları bu devamda değiştirilmedi.
+**Sürüm notuna taşınacak açık sınırlar:**
+
+- HTTP nitelenmemiş isimler Approval; bağlantıya ait search_path çözümü **8B-2**.
+- UpstreamChannel/permit ve Execute yeniden değerlendirmesi **8B-2**.
+- `pg_temp` / örtük temp namespace çözümü **NOT VERIFIED**.
+- Non-public path'lerde mevcut oturum kapatma davranışı korunur.
+- View/matview gövdeleri açılmadı; view hedefi Unknown kalır.
+- DDL bağımlılık kapanışı kapsam dışıdır.
+- Wildcard ALLOW açığı **FINDING** olarak açıktır; bu fazda düzeltilmedi.
+
+§0–§13.8 önceki koşumların tarihsel kanıtıdır; oralardaki DURDU/güncel/son/açık
+ifadelerini kapanış için **§13.9** geçersiz kılar. Kapanış bu sınırların
+çözüldüğü veya çevresel workspace hatasının giderildiği iddiası değildir.
 
 Depo: `~/Masaüstü/AXİS.OSS/release-work/AXIS-public`.
 Taban: `origin/main @ 3a97575c9bcefedaf457b95c54475cca80b8da0f`.
@@ -33,7 +38,7 @@ Co-Authored-By veya ajan kimliği yok.
 | D tek köprü ve 10 istek yolunun kesilmesi | `b022154`; 2 ek dry-run noktası açık |
 | E config, başlatma kapısı, minimum yetki dokümanı | `7413248` |
 | F nihai karar harness’i ve golden farklarını görünür kılan test | `54ba246`; golden beklentileri onaylanmadı |
-| G sürüm/kimlik | Yapılmadı; F durma koşulu |
+| G sürüm/kimlik | `12224c7`; onaylı kimlik beklentisi `619b37a`, kapanış §13.9 |
 
 ## §0 Koda başlamadan cevaplar
 
@@ -1098,3 +1103,127 @@ aynı adlı `*-raw.txt` dosyasındadır):
 Kaynak commit'leri `e181686` ve `12224c7`; §13.8 ve ham kanıtlar ayrı
 dokümantasyon commit'ine kaydedilir. Commit'lerin tamamı istenen kimliktedir;
 push/PR yok. [Makine okunur son özet](evidence-8b1c/validation-13-8-summary.json).
+
+### §13.9 8B-1c kapanışı — onaylı kimlik beklentisi ve son doğrulamalar
+
+Başlangıç HEAD **`4034537`**, dal `faz8/pg-ir-cutover`, çalışma ağacı temizdi.
+7 Aralık 2026. Push/PR yok. Onaylı test değişikliği commit'i **`619b37a`**;
+author ve committer Selman Vural <vuralselman00@gmail.com>, Co-Authored-By yok.
+Bu bölüm ve son ham kanıtlar ayrı dokümantasyon commit'inde kaydedilir.
+
+#### §13.9.1 Kontrol 1 — yalnız onaylı identity beklentisi
+
+`crates/axis-policy/tests/phase5a3_identity.rs` dosyasında yalnız dört satır
+değişti:
+
+- `AXIS_PG_INVARIANT_VERSION` beklentisi `protocol-pg-invariants/4`.
+- `pg_before` önceki kimlik olan `/3 + "0"` girdisini kullanır.
+- `pg_after` beklentisi
+  `compute_effective_policy_id("bundle", &["protocol-pg-invariants/4"], "axis-decision-engine/1", "1")`.
+- `assert_ne!(pg_before, pg_after)` korunur.
+
+MySQL beklentileri ve tüm tarihsel `println!` satırları byte olarak aynıdır.
+Başka test, fixture veya beklenti değiştirilmedi; üretim kaynakları ve
+G kimlik sabitleri de değişmedi. Aktivasyon korpusu ve PREPARE kanıtları
+önceki haliyle korunur. [Dar kapsam doğrulaması](evidence-8b1c/scope-13-9-verification.json).
+
+`protocol_identity_tracks_mysql_history_and_pg_function_gate` son workspace'te
+**PASS**. Önceki §13.8 durma nedeni kullanıcı tarafından onaylanan bu
+beklenti değişikliğiyle kapandı.
+
+#### §13.9.2 Kontrol 2 — workspace --no-fail-fast
+
+Komut:
+
+```sh
+env -u AXIS_PG_CATALOG_SOCKET cargo test --locked --workspace --no-fail-fast
+```
+
+`run-test.py` önceki kapalı fixture soketini yeniden ortam değişkeni olarak
+atayabildiği için `env -u` doğrudan çalıştırılan komutun önündedir; böylece
+cargo temizlenmiş ortamı alır ve mevcut frozen golden fixture kullanılır.
+Canlı PG başlatılmadı; fixture veya beklenti değiştirilmedi.
+
+**927 passed / 1 failed / 105 ignored, exit 101**.
+Tek başarısız test:
+
+`protocol-mysql --test phase_g1_fixes` →
+`g1_downstream_strip_preferred_sends_no_sslrequest` →
+**ModuleNotFoundError: No module named 'pymysql'**.
+
+Bu bilinen çevresel hata kapsam dışında bırakıldı; paket kurulmadı,
+MySQL'e dokunulmadı. **Yeni kırmızı yok.** Diğer tüm workspace hedefleri,
+kimlik testi, mevcut PREPARE/CTE testleri, üç EXECUTE IR+katalog kanıtı,
+çift harness'i, önizleme eşitliği ve 12 noktalı yapısal test geçti.
+[Ham workspace](evidence-8b1c/test-059-workspace-close-raw.txt),
+[komut/süre/sayım](evidence-8b1c/test-059-workspace-close-result.json).
+
+#### §13.9.3 Kontrol 3 — CI'ın birebir clippy komutu
+
+CI ile birebir cargo komutu:
+
+```sh
+cargo clippy --locked --workspace -- -D warnings
+```
+
+**Exit 0.** Koşumda aynı ortam temizliği için komutun önüne
+`env -u AXIS_PG_CATALOG_SOCKET` eklendi; cargo argümanları değişmedi.
+[Ham çıktı](evidence-8b1c/clippy-041-ci-exact-close-raw.txt),
+[sonuç](evidence-8b1c/clippy-041-ci-exact-close-result.json).
+`cargo fmt --all -- --check` ve kaynak diff whitespace kontrolü exit 0.
+Ham test stdout/stderr dosyaları whitespace dahil değiştirilmeden korunur.
+
+#### §13.9.4 Kontrol 4 — iki golden hash'i
+
+Kapanışta iki protokol birlikte yeniden çalıştırıldı:
+
+```sh
+env -u AXIS_PG_CATALOG_SOCKET cargo test --locked -p varux-db-guard -p protocol-mysql --test golden_decision_corpus -- --nocapture
+```
+
+**11 passed / 0 failed** (PG 7, MySQL 4), **exit 0**.
+Kanonik biçim UTF-8 byte sıralama + LF + son newline yok; yalnız hash
+karşılaştırması değil eski kanonik dosyalarla **bayt eşitliği** de doğrulandı.
+
+| Protokol | Satır | SHA-256 | Eşitlik |
+|---|---:|---|---|
+| PG | **50/50** | `f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9` | byte eşit |
+| MySQL | **12/12** | `42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90` | byte eşit |
+
+[Ham golden](evidence-8b1c/test-060-both-golden-close-raw.txt),
+[sonuç](evidence-8b1c/test-060-both-golden-close-result.json),
+[hash ve eşitlik](evidence-8b1c/golden-13-9-verification.json),
+[PG kanonik](evidence-8b1c/pg-13-9-canonical.txt),
+[MySQL kanonik](evidence-8b1c/mysql-13-9-canonical.txt).
+
+#### §13.9.5 Kapanış ve sürüm notuna taşınacak açık sınırlar
+
+**8B-1c kapandı.** G, PG_IR_VERSION=1 ve protocol-pg-invariants/4 ile kalır;
+§13.8.7'deki yeni effective policy id zinciri geçerlidir. MySQL kimlikleri,
+contract IR ve shared engine aynı kalır. §13.8'deki zorunlu kanıtlar ve bu
+bölümdeki kapanış kontrolleri kaydedildi. Yeni test/fixture beklentisi
+gevşetilmedi; yalnız kullanıcının açıkça onayladığı identity değişikliği yapıldı.
+
+Sürüm notu aşağıdaki sınırları açıkça taşımalıdır; kapanış bunları çözmez:
+
+1. **HTTP nitelenmemiş isimler / 8B-2:** HTTP /query'de şema yazılmamış
+   sorgular Approval'a düşer; çözüm (HTTP'de RESET ALL kapatma + bağlantı
+   başına search_path yakalayan bb8 manager) **8B-2**'ye aittir. Daha sıkı
+   policy veya invariant Block kararı korunur. Üretimde path/role=None.
+2. **UpstreamChannel/permit ve Execute yeniden değerlendirmesi / 8B-2:**
+   mevcut portal/Bind izin davranışı korunur; Execute'ta yeniden policy
+   değerlendirmesi ve permit geçişi bu kapanışın kapsamında değildir.
+3. **pg_temp NOT VERIFIED:** örtük temp namespace ve session'a özgü temp
+   nesne gölgelemesinin katalog hesabından eksiksiz çözümü kanıtlanmadı.
+4. **Non-public path oturum kapatma:** eski public-assumption kontrolü
+   non-public backend yolunda oturumu kapatabilir; resolver API desteği bu
+   oturumların kabul edildiği anlamına gelmez.
+5. **View gövdeleri:** view/matview gövdeleri açılmadı; hedef Unknown kalır.
+6. **DDL kapanışı:** DDL bağımlılık kapanışı ve TargetKind::Database kapsam
+   dışıdır.
+7. **Wildcard ALLOW FINDING:** golden'ın belgelediği wildcard ALLOW açığı
+   bu fazda düzeltilmedi; byte eşit golden sonucu açığın kapanması değildir.
+
+[Makine okunur kapanış özeti](evidence-8b1c/validation-13-9-summary.json).
+Kaynak/test commit'i `619b37a`; rapor/kanıtlar ayrı takip commit'indedir.
+Push/PR yok. Author/committer istenen kimliktedir, Co-Authored-By yok.

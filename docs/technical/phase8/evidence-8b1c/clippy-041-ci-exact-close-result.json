@@ -1,0 +1,19 @@
+{
+  "command": [
+    "env",
+    "-u",
+    "AXIS_PG_CATALOG_SOCKET",
+    "cargo",
+    "clippy",
+    "--locked",
+    "--workspace",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 26.34,
+  "passed": 0,
+  "failed": 0,
+  "ignored": 0
+}
