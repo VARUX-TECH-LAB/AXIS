@@ -1,19 +1,21 @@
 # Faz 8B-1c — PG kararlarının IR’ye kesilmesi
 
-## DURDU — üç PREPARE regresyonu; G uygulanmadı
+## DURDU — dry-run kesmesi policy aktivasyon beklentisiyle çakıştı; G uygulanmadı
 
-**Üretime hazır sürüm değildir.** `8d1e7fe` üstündeki devamda dört golden
-farkı fixture tamamlanarak giderildi: 50/50 satır eski çıktıyla bayt eşit,
-PG hash `f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9`.
-21 HTTP/pgwire regresyonundan 18’i sahte katalog ve oturum kanıtıyla geçti;
-üç PREPARE testi hâlâ kırmızı. Beklentiler değiştirilmedi. Kullanıcının
-2. madde DUR talimatı nedeniyle 3. madde dry-run kesmesine ve G’ye geçilmedi.
-HTTP için değişmez search_path kanıtı yok; üretimde Approval korunuyor.
-CI’ın birebir clippy komutu son koşumda exit 0.
+**Üretime hazır sürüm değildir.** `000aac2` üstündeki son devamın güncel
+sonuçları **§13.7**'dedir. PREPARE kayıt etkileri lifecycle olarak ayrıldı;
+ikisi eski beklentileriyle geçti, CTE testi yeni aktivasyon hatası nedeniyle
+kurulumda durdu. Dry-run'ın iki noktası köprüye alınınca aktivasyon korpusunun
+`scoped_order_update_allowed` Allow beklentisi Block/Approval ile çakıştı.
+Beklentilere dokunulmadan kullanıcı DUR koşulu uygulandı. Workspace:
+879 passed / 43 failed / 105 ignored, exit 101. Birebir CI clippy exit 0.
+MySQL golden hash aynı; güncel PG golden aktivasyon hatası nedeniyle
+üretilemedi. PREPARE/EXECUTE yeni IR+katalog testleri, çift harness'i,
+negatif kontrol ve karar eşitliği testi tamamlanmadı; G yapılmadı.
 
-**Güncel devam sonuçları §13’tedir.** §0–§10, ilk çalışmanın koşumlarını ve
-ilk kırmızıları tarihsel kanıt olarak korur; oradaki “son” ifadeleri ilk
-çalışmanın sonunu anlatır. Güncel açıklar §11’de, nihai sayılar §13.6’dadır.
+§0–§13.6 önceki koşumların tarihsel kanıtıdır; oralardaki güncel/son/açık
+ifadelerini son devam için §13.7 geçersiz kılar. Beklentiler, golden fixture
+byte'ları ve MySQL kaynakları bu devamda değiştirilmedi.
 
 Depo: `~/Masaüstü/AXİS.OSS/release-work/AXIS-public`.
 Taban: `origin/main @ 3a97575c9bcefedaf457b95c54475cca80b8da0f`.
@@ -712,3 +714,146 @@ Kaynak/fixture commit’i: `41edf17` (author ve committer:
 Selman Vural <vuralselman00@gmail.com>, Co-Authored-By yok).
 Ham testler başlangıç HEAD üstündeki aynı kaynak ağacında çalıştırıldı;
 commit yalnız bunları kaydetti. Kanıt ve rapor ayrı commit’te kaydedilir.
+
+### §13.7 000aac2 üstündeki devam — yeni dry-run kırmızısında DUR
+
+Başlangıç HEAD `000aac2d31e552e4db21422308b24f424d4f0b05`, dal
+`faz8/pg-ir-cutover`, çalışma ağacı temizdi. 7 Aralık 2026 devamı; push/PR yok.
+Kaynak commit'i **`1cc530c`** bir **WIP/kırmızı durum kaydıdır**; tamamlanmış
+kesme veya üretime hazır sürüm değildir. Author/committer Selman Vural
+<vuralselman00@gmail.com>, Co-Authored-By yok.
+
+#### §13.7.1 Kontrol 1 — PREPARE lifecycle ve mevcut üç test
+
+`evaluate_effects_referential` PREPARE wrapper'ını veya prepared command=Prepare
+bağlamını Read/Read, yalnız db hedefi, Unknown scope ve
+`prepared_statement_lifecycle` sinyaliyle değerlendirir. İç SQL'in effect
+projeksiyonu ve IR floor'u kayıt aşamasında policy kararına katılmaz.
+EXECUTE bağlamı bu ayrımın dışında kalır; session.rs'deki iki SQL EXECUTE
+ve listener HTTP EXECUTE çağrıları köprüde kalmıştır. HTTP kayıt cevabının
+mevcut davranışı (iç sınıflandırma başarılıysa kayıt/Allow) değiştirilmedi.
+
+Mevcut üç testin assert'leri değiştirilmedi:
+
+| Test (`pgwire::tests::`) | Son lib koşumu |
+|---|---|
+| `test_execute_prepared_uses_inner_sql_template_for_policy` | PASS; PREPARE kayıt, EXECUTE reddi/42501 |
+| `test_prepare_via_extended_query_has_zero_wire_parameters` | PASS; kayıt ve wrapper parameter_count=0 |
+| `pg_cte_sql_prepare_execute_rechecks_inner_query` | FAIL; PREPARE'e ulaşmadan baseline policy yüklemesi `PolicyDryRunFailed` |
+
+Kayıt öncesi mevcut hard-deny korunur: pgwire
+`PreparedSqlState::new` (`src/pgwire/sql_prepared.rs:39`) iç SQL'i
+`analyze_sql` ile kontrol eder; HTTP `handle_prepare_command` ve dry-run
+`dry_run_prepare` da iç SQL analiz hatasında kayıt yapmaz. RED vb. mevcut
+classifier redleri kaldırılmadı; yeni kayıt invariant'ı/izin listesi eklenmedi.
+Bridge'in classifier invariant'ı da yerinde durur. Bu paragraf kaynak
+incelemesidir; kayıt hard-deny için yeni bir regresyon testi yazılmadı.
+
+**Eksik zorunlu kanıtlar:** Üç yolun EXECUTE'ta IR+katalog aldığını gösteren
+yeni test, PREPARE/EXECUTE çiftleri için ir_looser=0 harness'i ve EXECUTE
+köprüsünü geçici legacy yapıp kırmızı veren negatif kontrol **yapılmadı**.
+Eski risky_delete testinin geçmesi tek başına IR+katalog kanıtı sayılmıyor;
+legacy write default'u da onu reddedebilir. Üç eski testin tamamı yeşil
+ilan edilmedi. Önceki 450×2 harness'in ir_looser=0 sonucu yeni çiftler için
+kanıt olarak kullanılmadı.
+
+#### §13.7.2 Kontrol 2 — HTTP search_path sınırı
+
+Bu konuda kod yazılmadı. Üretim path/role=None davranışı korundu.
+
+**HTTP /query'de şema yazılmamış sorgular Approval'a düşer; çözüm (HTTP'de RESET ALL kapatma + bağlantı başına search_path yakalayan bb8 manager) 8B-2'ye ait.**
+
+Buradaki Approval, policy veya invariant'ın daha sıkı Block verdiği
+sorguları gevşetmez; eksik oturum kanıtının floor'unu ifade eder.
+
+#### §13.7.3 Kontrol 3 — dry-run kesmesi, yeni kırmızı ve DUR nedeni
+
+Önceki :222 ve :337 evaluator çağrıları artık
+`evaluate_pg_with_evaluator` üzerinden aynı resolver/projeksiyon/floor/
+invariant/max yoluna gider. Bu yardımcı evaluator alır; aktif istek yolu
+`evaluate_pg` de aynı yardımcıyı çağırır. Önizlemenin katalog/path/rol
+kanıtı yoktur; üçü None geçirilir. Yapısal test 7 session + 3 HTTP +
+2 dry-run = **12** noktayı ve dry-run'da doğrudan evaluate kalmadığını
+zorlayacak şekilde genişletildi; **5/5 geçti**.
+
+İlk lib koşumu **457 passed / 14 failed, exit 101** oldu. Yeni gerçek
+çakışma `src/policy/manifest.rs::dry_run_activation_corpus` üzerinden gelir:
+`activation_cases()` içindeki `scoped_order_update_allowed` sorgusu
+`UPDATE orders SET status = 'reviewed' WHERE id = 1 AND tenant_id = 'acme'`
+için `Some(Allow)` ister. Aynı final dry-run artık katalog/path kanıtı olmadan
+baseline'da **RequireApproval / pg_effects_unknown**, bazı test policy'lerinde
+schema'sız IR target projeksiyonunda **Block / policy_default_deny** üretir.
+Bu statik Allow kabulü yeni final önizleme kararıyla uyuşmaz.
+`unsafe_candidate_dry_run_fails` da artık IR floor'unun maskelediği
+ALLOW-all policy için `unsafe_policy_candidate_allowed` beklenen hatasını
+bulamaz. Bu, yalnız test assert'i değil policy yükleme/aktivasyon davranışıdır.
+
+Kullanıcının “beklenti değiştirmeyi gerektiren yeni bir kırmızı ... dur ve
+raporla” talimatı uygulandı. Aktivasyon beklentisi, korpus SQL'i veya
+fixture değiştirilmedi; fail-closed floor'a istisna yazılmadı; aktivasyon
+kontrolünü legacy'ye ayıran yeni bir tasarım uygulanmadı. **Normal SQL +
+PREPARE gerçek HTTP istek/önizleme karar eşitliği testi yazılmadı.**
+Fonksiyonların ortak köprü kullanması bu entegrasyon testinin yerine geçmez.
+
+#### §13.7.4 Kontrol 4 — workspace, CI clippy ve golden
+
+| Koşum | Komut | Exit | Passed / failed / ignored |
+|---|---|---:|---|
+| test-044 | `cargo test --locked --lib -- --nocapture` | 101 | 457 / 14 / 0 |
+| test-045 | `cargo test --locked --workspace --no-fail-fast` | 101 | **879 / 43 / 105** |
+| test-046 | `cargo test --locked --test golden_decision_corpus --test pg_ir_cutover_bridge -- --nocapture` | 101 | 2 / 5 / 0; ilk hedef kırmızı, bridge bu komutta çalışmadı |
+| test-047 | `cargo test --locked -p protocol-mysql --test golden_decision_corpus -- --nocapture` | 0 | 4 / 0 / 0 |
+| test-048 | `cargo test --locked --test pg_ir_cutover_bridge -- --nocapture` | 0 | 5 / 0 / 0 |
+| clippy-038 | **`cargo clippy --locked --workspace -- -D warnings`** | **0** | — |
+
+Komut/exit/süre ve sayılar her koşumun `*-result.json` dosyasında,
+stdout/stderr değiştirilmeden aynı adlı `*-raw.txt` dosyasındadır:
+[test-044](evidence-8b1c/test-044-lifecycle-dryrun-lib-raw.txt),
+[test-045 workspace](evidence-8b1c/test-045-workspace-stop-raw.txt),
+[test-046 PG golden](evidence-8b1c/test-046-pg-golden-bridge-stop-raw.txt),
+[test-047 MySQL golden](evidence-8b1c/test-047-mysql-golden-stop-raw.txt),
+[test-048 bridge](evidence-8b1c/test-048-twelve-sites-stop-raw.txt),
+[clippy-038](evidence-8b1c/clippy-038-ci-exact-stop-raw.txt).
+
+Workspace'te 8 hedef kırmızı; [hedef envanteri](evidence-8b1c/workspace-stop-failed-targets.json).
+43 test kırmızısının 42'si bu aktivasyon çakışmasıyla ilişkilidir
+(lib 14, audit_serde_fixture 1, PG golden 5, pg_dml_write_cte 16,
+pg_effects_shadow 1, pg_function_gate 4, policy_registry 1).
+Kalan tek MySQL kırmızısı aynı `g1_downstream_strip_preferred_sends_no_sslrequest`:
+`ModuleNotFoundError: No module named 'pymysql'`. Paket kurulmadı,
+MySQL koduna/beklentilerine dokunulmadı.
+
+Golden kanonik biçimi byte sort + LF + son newline yok olarak korundu:
+
+- **Güncel MySQL:** 12/12 satır,
+  `42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90`, aynı.
+- **Son doğrulanmış PG (`000aac2` öncesi test-042):** 50/50 satır,
+  `f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9`.
+- **Güncel PG:** 0/50 satır; policy yüklemesi başarısız olduğu için güncel
+  hash **üretilemedi**. Boş çıktının SHA-256'sı golden hash diye verilmedi;
+  eski hash'i bu WIP ağacında yeniden doğrulanmış saymak doğru değildir.
+  Golden fixture/beklentileri değiştirilmedi.
+
+[Satır sayıları ve hash doğrulama kaydı](evidence-8b1c/golden-stop-verification.json).
+`cargo fmt --all -- --check` ve kaynak değişiklikleri için `git diff --check`
+exit 0. Ham kanıtlar commit'e alındıktan sonra `git diff 000aac2 HEAD --check`
+exit 2: test-045/test-046 stdout'unda üç trailing whitespace, test-047/test-048
+stdout'unda iki EOF boş satırı. Ham çıktı değiştirilmediği için bunlar
+korundu; kaynak whitespace/lint hatası değildir.
+İlk `cargo check --locked -q` denemesinde evaluator wrapper türü ile
+axis_policy evaluator türü karıştı (E0308); import düzeltilerek derleme
+geçti. Bu derleme hatası beklenti değişikliğiyle giderilmedi.
+
+#### §13.7.5 Kontrol 5 — G ve commit durumu
+
+**G uygulanmadı.** `PG_IR_VERSION=0`, `protocol-pg-invariants/3`, shared
+engine ve MySQL invariant kimlikleri aynı. Yeni effective policy id zinciri
+üretilmedi; ilgili kaynak dosyası `000aac2` ile aynı. PREPARE kanıtları ve
+dry-run eşitliği tamamlanmadığı, aktivasyon kırmızıları bulunduğu için
+G kapısı yeşil değildir.
+
+Kaynak WIP commit'i `1cc530c`; bu bölüm ve ham kanıtlar ayrı takip
+commit'inde kayıtlıdır. Sonraki adım için açık karar alanı: aktivasyonun
+katalogsuz policy-only güvenlik kontrolü ile gerçek final önizleme kararının
+nasıl ayrılacağı/kanıtlanacağı; mevcut kabul beklentileri bu devamda
+gevşetilmedi. Bu karar alınmadan tamamlandı/deploy hazır denemez.

@@ -1,0 +1,49 @@
+    Blocking waiting for file lock on build directory
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.90s
+    Blocking waiting for file lock on package cache
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/golden_decision_corpus.rs (target/debug/build/varux-db-guard/bc4cc81bd32f31ac/out/golden_decision_corpus-bc4cc81bd32f31ac)
+
+running 7 tests
+test determinism_child_probe ... ok
+test every_dangerous_wildcard_allow_warning_has_a_security_expectation ... ok
+
+thread 'golden_pg_unsupported_inputs_fail_closed' (149105) panicked at tests/golden_decision_corpus.rs:33:6:
+load active policy for golden corpus: PolicyDryRunFailed { report: PolicyDryRunReport { passed: false, total_cases: 8, failed_cases: 1, policy_id: "prod_safety_baseline", policy_version: "1.0.0", policy_sha256: "b9040611f11c45bc038c0d1b3a29dc2e45d18d6aa0d8319c6abcc29ba2c91800", failures: [PolicyDryRunFailure { case: "scoped_order_update_allowed", reason_code: "unexpected_policy_decision", message: "expected Allow, got RequireApproval (pg_effects_unknown)" }] } }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test golden_pg_unsupported_inputs_fail_closed ... FAILED
+
+thread 'golden_pg_preserved_behavior' (149101) panicked at tests/golden_decision_corpus.rs:33:6:
+load active policy for golden corpus: PolicyDryRunFailed { report: PolicyDryRunReport { passed: false, total_cases: 8, failed_cases: 1, policy_id: "prod_safety_baseline", policy_version: "1.0.0", policy_sha256: "b9040611f11c45bc038c0d1b3a29dc2e45d18d6aa0d8319c6abcc29ba2c91800", failures: [PolicyDryRunFailure { case: "scoped_order_update_allowed", reason_code: "unexpected_policy_decision", message: "expected Allow, got RequireApproval (pg_effects_unknown)" }] } }
+
+thread 'golden_pg_security_expectations' (149102) panicked at tests/golden_decision_corpus.rs:33:6:
+load active policy for golden corpus: PolicyDryRunFailed { report: PolicyDryRunReport { passed: false, total_cases: 8, failed_cases: 1, policy_id: "prod_safety_baseline", policy_version: "1.0.0", policy_sha256: "b9040611f11c45bc038c0d1b3a29dc2e45d18d6aa0d8319c6abcc29ba2c91800", failures: [PolicyDryRunFailure { case: "scoped_order_update_allowed", reason_code: "unexpected_policy_decision", message: "expected Allow, got RequireApproval (pg_effects_unknown)" }] } }
+
+thread 'decision_path_is_deterministic_across_process_hash_seeds' (149097) panicked at tests/golden_decision_corpus.rs:535:9test golden_pg_preserved_behavior ... :
+FAILEDdeterminism child 0 failed: 
+thread 'determinism_child_probe' (149106) panicked at tests/golden_decision_corpus.rs:33:6:
+load active policy for golden corpus: PolicyDryRunFailed { report: PolicyDryRunReport { passed: false, total_cases: 8, failed_cases: 1, policy_id: "prod_safety_baseline", policy_version: "1.0.0", policy_sha256: "b9040611f11c45bc038c0d1b3a29dc2e45d18d6aa0d8319c6abcc29ba2c91800", failures: [PolicyDryRunFailure { case: "scoped_order_update_allowed", reason_code: "unexpected_policy_decision", message: "expected Allow, got RequireApproval (pg_effects_unknown)" }] } }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+test golden_pg_security_expectations ... FAILED
+test decision_path_is_deterministic_across_process_hash_seeds ... FAILED
+
+thread 'golden_pg_policy_rules_and_default_branches_are_covered' (149100) panicked at tests/golden_decision_corpus.rs:33:6:
+load active policy for golden corpus: PolicyDryRunFailed { report: PolicyDryRunReport { passed: false, total_cases: 8, failed_cases: 1, policy_id: "prod_safety_baseline", policy_version: "1.0.0", policy_sha256: "b9040611f11c45bc038c0d1b3a29dc2e45d18d6aa0d8319c6abcc29ba2c91800", failures: [PolicyDryRunFailure { case: "scoped_order_update_allowed", reason_code: "unexpected_policy_decision", message: "expected Allow, got RequireApproval (pg_effects_unknown)" }] } }
+test golden_pg_policy_rules_and_default_branches_are_covered ... FAILED
+
+failures:
+
+failures:
+    decision_path_is_deterministic_across_process_hash_seeds
+    golden_pg_policy_rules_and_default_branches_are_covered
+    golden_pg_preserved_behavior
+    golden_pg_security_expectations
+    golden_pg_unsupported_inputs_fail_closed
+
+test result: FAILED. 2 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test golden_decision_corpus`
