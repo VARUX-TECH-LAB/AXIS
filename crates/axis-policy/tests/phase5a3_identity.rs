@@ -6,12 +6,12 @@ use axis_policy::effective_policy::{
 #[test]
 fn protocol_identity_tracks_mysql_history_and_pg_function_gate() {
     assert_eq!(AXIS_DECISION_ENGINE_VERSION, "axis-decision-engine/1");
-    assert_eq!(AXIS_PG_INVARIANT_VERSION, "protocol-pg-invariants/3");
+    assert_eq!(AXIS_PG_INVARIANT_VERSION, "protocol-pg-invariants/4");
     assert_eq!(AXIS_MYSQL_INVARIANT_VERSION, "protocol-mysql-invariants/10");
     assert_eq!(axis_contract::IR_VERSION, "2");
     let pg_before = compute_effective_policy_id(
         "bundle",
-        &["protocol-pg-invariants/2"],
+        &["protocol-pg-invariants/3"],
         "axis-decision-engine/1",
         "0",
     );
@@ -29,9 +29,9 @@ fn protocol_identity_tracks_mysql_history_and_pg_function_gate() {
         pg_after,
         compute_effective_policy_id(
             "bundle",
-            &["protocol-pg-invariants/3"],
+            &["protocol-pg-invariants/4"],
             "axis-decision-engine/1",
-            "0"
+            "1"
         )
     );
     assert_ne!(mysql_before, mysql_after);
