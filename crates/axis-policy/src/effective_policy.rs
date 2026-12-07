@@ -17,13 +17,13 @@ use sha2::{Digest, Sha256};
 
 pub use axis_contract::IR_VERSION;
 
-const PG_IR_VERSION: &str = "0";
+const PG_IR_VERSION: &str = "1";
 
 /// Manually bumped only under the rule above.
 pub const AXIS_DECISION_ENGINE_VERSION: &str = "axis-decision-engine/1";
 
 /// Manually bumped when PostgreSQL invariant or hard-deny behavior changes.
-pub const AXIS_PG_INVARIANT_VERSION: &str = "protocol-pg-invariants/3";
+pub const AXIS_PG_INVARIANT_VERSION: &str = "protocol-pg-invariants/4";
 
 /// Manually bumped when MySQL invariant or hard-deny behavior changes.
 pub const AXIS_MYSQL_INVARIANT_VERSION: &str = "protocol-mysql-invariants/10";
@@ -133,5 +133,35 @@ mod tests {
             )
         );
         assert_ne!(AXIS_MYSQL_INVARIANT_VERSION, AXIS_PG_INVARIANT_VERSION);
+    }
+    #[test]
+    fn pg_cutover_identity_chain_preserves_mysql() {
+        let bundle = "b9040611f11c45bc038c0d1b3a29dc2e45d18d6aa0d8319c6abcc29ba2c91800";
+        let old = compute_effective_policy_id(
+            bundle,
+            &["protocol-pg-invariants/3"],
+            AXIS_DECISION_ENGINE_VERSION,
+            "0",
+        );
+        let new = super::active_pg_effective_policy_id(bundle);
+        let mysql = active_mysql_effective_policy_id(bundle);
+        assert_eq!(super::PG_IR_VERSION, "1");
+        assert_eq!(AXIS_PG_INVARIANT_VERSION, "protocol-pg-invariants/4");
+        assert_eq!(
+            old,
+            "ded817ca9d6cb86e1e0e6c1646107e8e3ece4f0e01721bbc9b81b5784e069b0f"
+        );
+        assert_eq!(
+            new,
+            "811597474a8ab87ff2b5e8c7518d84a0d7dc5a1dabcd525377432527c1d16f4a"
+        );
+        assert_eq!(
+            mysql,
+            "6d756d1a3abd84ae069c2e37c32aa36fc0bd9987c3d4d30ccb3e7de605046606"
+        );
+        assert_eq!(AXIS_MYSQL_INVARIANT_VERSION, "protocol-mysql-invariants/10");
+        assert_eq!(IR_VERSION, "2");
+        assert_ne!(old, new);
+        println!("PG_CUTOVER_IDENTITY bundle={bundle} old={old} new={new} mysql={mysql} pg_ir={} pg_invariant={AXIS_PG_INVARIANT_VERSION} mysql_ir={IR_VERSION}", super::PG_IR_VERSION);
     }
 }
