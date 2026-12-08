@@ -836,6 +836,12 @@ impl PgwireSession {
                     .await;
             }
 
+            // A RESET ALL inside this frame invalidates the probed session
+            // value before PostgreSQL has run it, so every later statement in
+            // the same batch loses its schema proof and fails closed.
+            if is_reset_all_sql(&built.context.sql) {
+                self.pending_search_path_reprobe = true;
+            }
             match evaluation.decision {
                 Decision::Allow => {
                     allowed.push((built, evaluation, explain, sealed));
@@ -3528,7 +3534,10 @@ impl PgwireSession {
                 if command_tag.is_some() {
                     self.apply_pending_simple_prepared_action();
                     self.apply_successful_transaction_action_from_sql(&context.sql);
-                    if is_reset_all_sql(&context.sql) {
+                    // A batch whose RESET ALL is not the first statement is not
+                    // caught by the frame-level test, so a pending re-probe is
+                    // honoured here too and clears the fail-closed window.
+                    if is_reset_all_sql(&context.sql) || self.pending_search_path_reprobe {
                         self.probe_backend_search_path(backend).await?;
                     }
                 } else {
@@ -4597,6 +4606,11 @@ impl PgwireSession {
         mutate(&mut self.extended);
     }
 
+    #[cfg(test)]
+    pub(super) fn pending_search_path_reprobe_for_tests(&self) -> bool {
+        self.pending_search_path_reprobe
+    }
+
     fn evaluate_pg_context(
         &self,
         context: &RequestContext,
@@ -4607,9 +4621,19 @@ impl PgwireSession {
             active,
             self.services.operating_mode,
             self.services.pg_catalog.as_deref(),
-            self.backend_search_path.as_deref(),
+            self.effective_search_path(),
             self.metadata.unauthenticated_claimed_db_user.as_deref(),
         )
+    }
+
+    /// A search_path that is known to be stale fails closed: while a RESET ALL
+    /// issued in this Sync cycle has not been re-probed, the session reports no
+    /// path at all, which drives unqualified names to SearchPathUnknown.
+    fn effective_search_path(&self) -> Option<&str> {
+        if self.pending_search_path_reprobe {
+            return None;
+        }
+        self.backend_search_path.as_deref()
     }
 
     fn observe_backend_parameter_status(&mut self, frame: &BackendFrame) {
@@ -4651,6 +4675,9 @@ impl PgwireSession {
             }
         }
         self.backend_search_path = probed.clone();
+        // A completed probe is what makes the path usable again: until this
+        // point any decision in the same cycle fails closed.
+        self.pending_search_path_reprobe = false;
         self.log_connection_event(
             AuditEventType::PgwireSearchPathProbed,
             json!({

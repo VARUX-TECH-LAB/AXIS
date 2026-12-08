@@ -1,0 +1,38 @@
+# NEGATIVE CONTROL nc-d1-stale-path-trusted
+# patch: sed -i 's|^        if self.pending_search_path_reprobe {|        if false {|' src/pgwire/session.rs
+# command: cargo test --lib -- reset_all
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.15s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/varux-db-guard/6c85b87ce4be875f/out/varux_db_guard-6c85b87ce4be875f)
+
+running 3 tests
+test gate::classifier::tests::test_reset_all_is_always_allowed ... ok
+test pgwire::tests::reset_all_inside_a_batch_fails_closed_for_later_statements ... FAILED
+test pgwire::tests::reset_all_in_same_sync_cycle_fails_closed_for_later_portals ... FAILED
+
+failures:
+
+---- pgwire::tests::reset_all_inside_a_batch_fails_closed_for_later_statements stdout ----
+
+thread 'pgwire::tests::reset_all_inside_a_batch_fails_closed_for_later_statements' (104695) panicked at src/pgwire/tests.rs:5771:5:
+assertion `left == right` failed
+  left: Close
+ right: Continue
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- pgwire::tests::reset_all_in_same_sync_cycle_fails_closed_for_later_portals stdout ----
+
+thread 'pgwire::tests::reset_all_in_same_sync_cycle_fails_closed_for_later_portals' (104694) panicked at src/pgwire/tests.rs:5725:5:
+the post-RESET ALL Bind must not be forwarded, got [[66, 0, 0, 0, 25, 112, 50, 0, 115, 50, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 0, 1, 0, 0]]
+
+
+failures:
+    pgwire::tests::reset_all_in_same_sync_cycle_fails_closed_for_later_portals
+    pgwire::tests::reset_all_inside_a_batch_fails_closed_for_later_statements
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 485 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--lib`
+EXIT=101

@@ -334,3 +334,77 @@ Parse ve Bind lifecycle adımıdır; **nihai karar Execute'ta** verilir:
 - Golden'lar: PG 50/50 `f3002a84…ee05b9`, MySQL 12/12 `42712847…90e90`,
   8B-1c kanonikleriyle bayt eşit
   ([golden-hash-comparison.json](evidence-8b2/golden-hash-comparison.json)).
+
+---
+
+## D — Aynı Sync içindeki RESET ALL penceresi
+
+### D.1 Pencere ve kapanış
+
+8B-1c §13.11.6 kalıcı sınır: bir pipeline'da `RESET ALL` Bind'inden sonra
+gelen ifadeler bind-öncesi `search_path` ile değerlendiriliyordu; yeniden
+probe yalnız ReadyForQuery'de oluyordu. C adımından sonra bu pencere
+Execute kararına da taşınmıştı, çünkü Execute portaşın bağlamını
+yeniden köprüye sokarken **aynı bayat değeri** okuyordu.
+
+Kapanış fail-closed yönünden yapıldı (probe enjekte etmek pipeline
+sırasını bozardı):
+
+- `effective_search_path()` tek okuma noktasıdır.
+  `pending_search_path_reprobe == true` iken **`None`** döner; `None`
+  katalog çözümleyicide SearchPathUnknown üretir ve karar tabanı
+  `pg_effects_unknown` ile **REQUIRE_APPROVAL**'a çeker.
+- Bayrak üç yerde kurulur: portaş `RESET ALL` Bind'i (`store_allowed_
+  extended_portal`, mevcut 8B-1c davranışı — C için genişletildi),
+  **aynı Simple Query frame'i içindeki** `RESET ALL` statement'ı
+  (batch döngüsü; 6.1/8B-1c'de hiç ele alınmamış ikinci pencere) ve
+  koruma olarak RFQ dalı.
+- Bayrak yalnız başarılı probe ile temizlenir
+  (`probe_backend_search_path` sonunda `false`). Yani "probe tamamlanana
+  kadar" şartı tip düzeyinde değil, tek yazım noktasiyla kurulur: bayat
+  değeri okuyan tek fonksiyon bayrağı kendisi düşürür.
+- Simple Query RFQ dalındaki koşul `is_reset_all_sql(&context.sql) ||
+  pending_search_path_reprobe` oldu. `context.sql` batch'te **ilk**
+  statement olduğu için eski tek başına koşul `RESET ALL; SELECT …`
+  turunda pencereyi sonsuza kadar açık bırakırdı; bayrak ikinci kapıdır.
+
+`RESET ALL`'ın kendi kararı etkilenmez: bayrak portaş **karar verildikten
+sonra** kurulur, dolayısıyla `RESET ALL`'ın kendisi eskisi gibi Allow
+yürür ve hiçbir mevcut beklenti gevşetilmez. Sadece sıkılaşma vardır.
+
+### D.2 Kanıtlar
+
+- `reset_all_in_same_sync_cycle_fails_closed_for_later_portals`:
+  `RESET ALL` Bind'inden sonra aynı Sync içindeki ikinci Bind backend'e
+  **gitmiyor**; giden tek frame `_*axis_policy_deny*` sentetik abortu;
+  karar `REQUIRE_APPROVAL` / `pg_effects_unknown`; `session
+  .pending_search_path_reprobe_for_tests()` portaş sonrası true.
+- `reset_all_inside_a_batch_fails_closed_for_later_statements`:
+  `RESET ALL; SELECT * FROM accounts` tek Q frame'inde **hiç bayt**
+  gitmiyor (ikinci statement şema kanıtını kaybediyor).
+- `execute_keeps_allow_when_nothing_changed_between_bind_and_execute`
+  bayrağın boş yere kurulmadığını da kanıtlıyor: normal turda ek karar
+  izi yok.
+- Negatif kontroller:
+
+| Kontrol | Kırılan şey | Sonuç |
+|---|---|---|
+| nc-d1 | `effective_search_path` bayata bakmıyor (bayat değer güveniliyor) | `reset_all` testleri **KIRMIZI** |
+| nc-d2 | Bind bayrağı kurmuyor | extended pencere testi **KIRMIZI** |
+| nc-d3 | batch kancası yok | batch testi **KIRMIZI** |
+
+- Koşum: `cargo test --lib` 488/0
+  ([test-lib-stage-d.txt](evidence-8b2/test-lib-stage-d.txt)), `--all-targets`
+  clippy exit 0 ([clippy-all-targets-stage-d.txt](evidence-8b2/clippy-all-targets-stage-d.txt)),
+  fmt exit 0 ([fmt-check-stage-d.txt](evidence-8b2/fmt-check-stage-d.txt)),
+  PG golden 50/50 ve MySQL 12/12 bayt eşit
+  ([golden-stage-d-raw.txt](evidence-8b2/golden-stage-d-raw.txt)).
+
+### D.3 Kapanmayan sınır
+
+`PIPELINING_SUPPORT = true` olduğu için AXIS, aynı Sync içinde `RESET ALL`
+ Execute'undan sonra probe enjekte edemiyor (backend sırasını bozardı).
+Sonuç: pencere **fail-closed** ile kapalı, probe ile değil. `RESET ALL`'dan
+sonra aynı Sync içinde nitelenmemiş isim kullanan bir ifade onay ister;
+Sync sınırını geçtikten sonra herkes yeniden-probe edilmiş değeri görür.
+Sürüm notuna bu şekilde yazılmalı.

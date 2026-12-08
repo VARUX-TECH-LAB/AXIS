@@ -5659,3 +5659,128 @@ async fn portal_without_admission_proof_cannot_execute() {
     assert!(is_reserved_policy_portal(&portal_of(&forwarded[0])));
     read_available(&mut client_peer).await;
 }
+
+#[tokio::test]
+async fn reset_all_in_same_sync_cycle_fails_closed_for_later_portals() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'1', b""),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame("rs", "RESET ALL", &[])),
+        )
+        .await
+        .expect("parse reset");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame("rp", "rs", &[], &[], &[])),
+        )
+        .await
+        .expect("bind reset");
+    assert_eq!(frontend_tags(&backend.written), vec![b'P', b'B']);
+    assert!(
+        session.pending_search_path_reprobe_for_tests(),
+        "RESET ALL must arm the re-probe before any later decision"
+    );
+
+    // Still inside the same Sync cycle: the session value is stale, so an
+    // unqualified relation can no longer be proven and must fail closed.
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "s2",
+                "SELECT * FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse select");
+    let before = backend.written.len();
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame("p2", "s2", &[0], &[Some(b"1")], &[0])),
+        )
+        .await
+        .expect("bind select");
+
+    let added = split_frames(&backend.written[before..]);
+    assert!(
+        !added.iter().any(|frame| frame.first() == Some(&b'B')),
+        "the post-RESET ALL Bind must not be forwarded, got {added:?}"
+    );
+    assert_eq!(
+        added
+            .iter()
+            .filter_map(|frame| frame.first().copied())
+            .collect::<Vec<_>>(),
+        vec![b'E'],
+        "only the AXIS synthetic abort may leave the proxy"
+    );
+    // The stale value is never trusted: the unqualified relation loses its
+    // schema proof, so the SearchPathUnknown floor lifts the decision to
+    // REQUIRE_APPROVAL and the Bind stops at the proxy.
+    let events = fixture.events();
+    let applied = event_all(&events, "AXIS_DECISION_APPLIED")
+        .into_iter()
+        .rev()
+        .find(|entry| entry["payload"]["reason"] == "pg_effects_unknown")
+        .expect("search-path-unknown decision floor");
+    assert_eq!(
+        applied["payload"]["decision"],
+        Value::from("REQUIRE_APPROVAL")
+    );
+    read_available(&mut client_peer).await;
+}
+
+#[tokio::test]
+async fn reset_all_inside_a_batch_fails_closed_for_later_statements() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::default();
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let sql = "RESET ALL; SELECT * FROM accounts";
+    let frame = build_simple_query_frame(sql);
+    let control = session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("batch");
+
+    assert_eq!(control, SessionControl::Continue);
+    assert!(
+        backend.written.is_empty(),
+        "a batch with an unprovable later statement must not be forwarded"
+    );
+    let events = fixture.events();
+    let floored = events
+        .iter()
+        .find(|entry| {
+            entry["payload"]["reason"] == "pg_effects_unknown"
+                && entry["payload"]["query_mode"] == "simple"
+        })
+        .unwrap_or_else(|| panic!("no pg_effects_unknown evaluation in {events:#?}"));
+    assert_eq!(floored["decision"], Value::from("REQUIRE_APPROVAL"));
+    read_available(&mut client_peer).await;
+}
