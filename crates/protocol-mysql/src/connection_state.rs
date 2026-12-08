@@ -769,10 +769,9 @@ mod tests {
         assert!(is_ssl_request(&payload));
         let payload2 = vec![0u8; 32];
         assert!(!is_ssl_request(&payload2));
-        let payload3 = vec![0u8; 33];
-        payload3[1];
-        assert!(!is_ssl_request(&payload3[..32].to_vec()));
-        assert!(!is_ssl_request(&vec![0u8; 33]));
+        let payload3 = [0u8; 33];
+        assert!(!is_ssl_request(&payload3[..32]));
+        assert!(!is_ssl_request(&[0u8; 33]));
     }
 
     #[test]

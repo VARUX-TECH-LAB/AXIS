@@ -1947,10 +1947,7 @@ async fn e3_breaker_connection_failure_still_trips() {
     let health = resolver.introspection_health_events();
     println!("E3B RAW health after trip: {:?}", health);
     assert_eq!(health.len(), 1);
-    assert_eq!(
-        health[0].to_json().contains("failure_threshold_reached"),
-        true
-    );
+    assert!(health[0].to_json().contains("failure_threshold_reached"));
 
     // While Open, next fresh table must be BreakerOpen
     let r4 = resolver.resolve("testdb", "e3_b_t4").await;

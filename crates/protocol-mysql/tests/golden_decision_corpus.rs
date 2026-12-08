@@ -43,10 +43,12 @@ fn run_section(section: &str) {
         let default_db = case["input"]["request_context"]["default_db"]
             .as_str()
             .expect("default database");
-        let mut session = MySqlSessionState::default();
-        session.charset_client = case["input"]["request_context"]["charset_client"]
-            .as_u64()
-            .expect("charset") as u8;
+        let session = MySqlSessionState {
+            charset_client: case["input"]["request_context"]["charset_client"]
+                .as_u64()
+                .expect("charset") as u8,
+            ..Default::default()
+        };
         let mut payload = vec![0x03];
         payload.extend_from_slice(sql.as_bytes());
         let decision = decide_com_query(&payload, &session, default_db)

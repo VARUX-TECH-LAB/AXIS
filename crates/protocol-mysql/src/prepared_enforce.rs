@@ -254,6 +254,31 @@ pub fn fingerprint_sql(sql: &str) -> String {
     result.iter().map(|b| format!("{:02x}", b)).collect()
 }
 
+pub(crate) async fn evaluate_prepared_catalog(
+    resolver: &crate::engine_metadata::EngineMetadataResolver,
+    policy: &MysqlPolicyRuntime,
+    options: &MysqlPolicyOptions,
+    phase: MysqlDecisionPhase,
+    sql: &str,
+    effects: &EffectSet,
+) -> Option<crate::policy_bridge::MysqlPolicyEvaluation> {
+    let catalog = crate::catalog_effects::CatalogSnapshot::resolve(resolver, effects).await;
+    let refined = catalog.refine(effects.clone());
+    if refined == *effects {
+        return None;
+    }
+    let classification = classify_mysql_sql(sql, "").ok()?;
+    let referential = catalog.referential_writes(&refined);
+    Some(policy.evaluate_effects_referential(
+        &classification,
+        sql,
+        phase,
+        options,
+        refined,
+        &referential,
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -298,8 +323,10 @@ mod tests {
 
     #[test]
     fn drift_detection() {
-        let mut sess = MySqlSessionState::default();
-        sess.active_database = Some("db1".to_string());
+        let mut sess = MySqlSessionState {
+            active_database: Some("db1".to_string()),
+            ..Default::default()
+        };
         let snapshot = SessionScopeSnapshot {
             active_database: Some("db1".to_string()),
             charset_client: 45,
@@ -314,8 +341,10 @@ mod tests {
 
     #[test]
     fn sql_mode_change_is_scope_drift() {
-        let mut sess = MySqlSessionState::default();
-        sess.sql_mode = "STRICT_TRANS_TABLES".to_string();
+        let mut sess = MySqlSessionState {
+            sql_mode: "STRICT_TRANS_TABLES".to_string(),
+            ..Default::default()
+        };
         let entry = create_entry_from_prepare(1, "SELECT ?".to_string(), 1, &sess);
         assert_eq!(entry.session_scope_snapshot.sql_mode, "STRICT_TRANS_TABLES");
         assert!(!is_scope_drift(&entry.session_scope_snapshot, &sess));
@@ -396,29 +425,4 @@ mod tests {
             assert_eq!(d.reason_code, reason, "{sql}");
         }
     }
-}
-
-pub(crate) async fn evaluate_prepared_catalog(
-    resolver: &crate::engine_metadata::EngineMetadataResolver,
-    policy: &MysqlPolicyRuntime,
-    options: &MysqlPolicyOptions,
-    phase: MysqlDecisionPhase,
-    sql: &str,
-    effects: &EffectSet,
-) -> Option<crate::policy_bridge::MysqlPolicyEvaluation> {
-    let catalog = crate::catalog_effects::CatalogSnapshot::resolve(resolver, effects).await;
-    let refined = catalog.refine(effects.clone());
-    if refined == *effects {
-        return None;
-    }
-    let classification = classify_mysql_sql(sql, "").ok()?;
-    let referential = catalog.referential_writes(&refined);
-    Some(policy.evaluate_effects_referential(
-        &classification,
-        sql,
-        phase,
-        options,
-        refined,
-        &referential,
-    ))
 }

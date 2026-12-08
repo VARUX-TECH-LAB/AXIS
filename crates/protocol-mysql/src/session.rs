@@ -446,8 +446,10 @@ mod tests {
 
     #[test]
     fn multi_statements_flag() {
-        let mut s = MySqlSessionState::default();
-        s.effective_capabilities = CLIENT_MULTI_STATEMENTS;
+        let mut s = MySqlSessionState {
+            effective_capabilities: CLIENT_MULTI_STATEMENTS,
+            ..Default::default()
+        };
         assert!(s.is_multi_statements_enabled());
         s.effective_capabilities = 0;
         assert!(!s.is_multi_statements_enabled());

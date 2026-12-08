@@ -216,19 +216,20 @@ mod tests {
     use crate::session::MySqlSessionState;
 
     fn session_with(multi: bool, charset: u8) -> MySqlSessionState {
-        let mut s = MySqlSessionState::default();
-        s.effective_capabilities = if multi {
-            crate::session::CLIENT_MULTI_STATEMENTS
-        } else {
-            0
-        };
-        s.charset_client = charset;
-        s.character_set_client_str = if charset == 8 {
-            "latin1".to_string()
-        } else {
-            "utf8mb4".to_string()
-        };
-        s
+        MySqlSessionState {
+            effective_capabilities: if multi {
+                crate::session::CLIENT_MULTI_STATEMENTS
+            } else {
+                0
+            },
+            charset_client: charset,
+            character_set_client_str: if charset == 8 {
+                "latin1".to_string()
+            } else {
+                "utf8mb4".to_string()
+            },
+            ..Default::default()
+        }
     }
 
     #[test]

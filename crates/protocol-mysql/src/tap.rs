@@ -4495,13 +4495,15 @@ mod tests {
 
     #[tokio::test]
     async fn session_apply_and_reset() {
-        let mut s = MySqlSessionState::default();
-        s.active_database = Some("testdb".to_string());
-        s.charset_client = 8;
-        s.character_set_client_str = "latin1".to_string();
-        s.sql_mode = "STRICT".to_string();
-        s.autocommit = false;
-        s.transaction_active = true;
+        let mut s = MySqlSessionState {
+            active_database: Some("testdb".to_string()),
+            charset_client: 8,
+            character_set_client_str: "latin1".to_string(),
+            sql_mode: "STRICT".to_string(),
+            autocommit: false,
+            transaction_active: true,
+            ..Default::default()
+        };
         // apply unified scope transition
         s.apply_scope_transition("otherdb".to_string());
         assert_eq!(s.active_database, Some("otherdb".to_string()));

@@ -1004,8 +1004,8 @@ async fn f3_replication_commands_blocked_synthetic() {
 }
 
 /// F3 DÜRÜST NOT (gerçek replikasyon client'ı kapsamı):
-/// `mysql_async` 0.34'te replikasyon için public API `Conn::get_binlog_stream`
-/// + `BinlogStreamRequest`'tir ve `binlog` cargo feature'ı gerektirir. Bu
+/// `mysql_async` 0.34'te replikasyon için public API `Conn::get_binlog_stream` +
+/// `BinlogStreamRequest`'tir ve `binlog` cargo feature'ı gerektirir. Bu
 /// crate `mysql_async`'i `features = ["minimal"]` ile bağımladığı için
 /// (`protocol-mysql/Cargo.toml`) bu API bu derlemede MEVCUT DEĞİLDİR
 /// (derleme kanıtı: `BinlogRequest`/`get_binlog_stream` minimal'de yok).

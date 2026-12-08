@@ -294,8 +294,10 @@ fn review_cte_forms_extraction_and_classification() {
 /// execution); the bypass opens under permissive allow-rules.
 #[test]
 fn review_multi_statement_packet_engine_safety_gap() {
-    let mut s = MySqlSessionState::default();
-    s.effective_capabilities = CLIENT_MULTI_STATEMENTS;
+    let s = MySqlSessionState {
+        effective_capabilities: CLIENT_MULTI_STATEMENTS,
+        ..Default::default()
+    };
     let mut payload = vec![0x03];
     payload.extend_from_slice(b"INSERT INTO innodb_t VALUES (1); INSERT INTO myisam_t VALUES (1)");
     let d = decide_com_query(&payload, &s, "testdb").unwrap();

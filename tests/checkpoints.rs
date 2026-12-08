@@ -315,6 +315,8 @@ fn wait_for_checkpoint_count(path: &Path, expected: usize) {
     panic!("checkpoint count {expected} was not reached");
 }
 
+// Test-local webhook receiver on its own std listener; never touches the guarded upstream DB socket.
+#[allow(clippy::disallowed_types, clippy::disallowed_methods)]
 fn read_http_request(stream: &mut std::net::TcpStream) -> String {
     let mut reader = BufReader::new(stream.try_clone().expect("clone stream"));
     let mut request = String::new();

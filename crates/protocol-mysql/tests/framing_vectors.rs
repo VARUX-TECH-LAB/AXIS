@@ -15,7 +15,6 @@ use protocol_mysql::connection_state::{
 use protocol_mysql::framing::{
     encode_packet, FrameDecoder, FrameError, MySqlPacket, MAX_PAYLOAD_PER_PACKET,
 };
-use protocol_mysql::observed_event::ObservedEvent;
 use protocol_mysql::tap::{relay_session, TapConfig};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
@@ -29,18 +28,18 @@ fn vector_split_packet_reassembly() {
     let full = encode_packet(payload, 0);
     // Simulate TCP split: send 2 bytes, then 2 bytes, then rest
     let mut buf: Vec<u8> = Vec::new();
-    let mut consumed_total = 0;
-    let mut result: Option<MySqlPacket> = None;
+    let _consumed_total = 0;
+    let _result: Option<MySqlPacket> = None;
 
     // first chunk: 2 bytes (incomplete header)
     buf.extend_from_slice(&full[..2]);
-    assert!(matches!(decoder.decode(&buf).unwrap(), None));
+    assert!(decoder.decode(&buf).unwrap().is_none());
     // second chunk: next 2 bytes => header complete but payload still incomplete (we have 0 payload bytes yet? Actually 4 bytes header, payload 8 bytes)
     buf.extend_from_slice(&full[2..4]);
-    assert!(matches!(decoder.decode(&buf).unwrap(), None));
+    assert!(decoder.decode(&buf).unwrap().is_none());
     // third chunk: 3 bytes of payload
     buf.extend_from_slice(&full[4..7]);
-    assert!(matches!(decoder.decode(&buf).unwrap(), None));
+    assert!(decoder.decode(&buf).unwrap().is_none());
     // final chunk: remaining payload
     buf.extend_from_slice(&full[7..]);
     let (pkt, consumed) = decoder.decode(&buf).unwrap().unwrap();
@@ -57,15 +56,15 @@ fn vector_max_payload_boundary() {
     // - payload_len == MAX should be allowed if max_logical >= MAX
     // - payload_len > MAX is impossible via 3-byte length but test error path via manual header
     // - payload_len == max_logical limit should be allowed, +1 should error
-    let mut decoder = FrameDecoder::new(MAX_PAYLOAD_PER_PACKET);
+    let _decoder = FrameDecoder::new(MAX_PAYLOAD_PER_PACKET);
     // craft header manually with len = 0xFFFFFF without allocating that much payload: decoder will return None waiting for payload if we claim buffer incomplete
     // Instead test that decoder correctly flags continuation if we could decode: we test via is_continuation logic with a smaller payload that equals limit
     // For boundary, test that max_logical_message_size = 100 => payload 100 ok, 101 error
     let mut d2 = FrameDecoder::new(100);
-    let ok = encode_packet(&vec![b'a'; 100], 0);
+    let ok = encode_packet(&[b'a'; 100], 0);
     assert!(d2.decode(&ok).unwrap().is_some());
     let mut d3 = FrameDecoder::new(100);
-    let err_pkt = encode_packet(&vec![b'a'; 101], 0);
+    let err_pkt = encode_packet(&[b'a'; 101], 0);
     assert_eq!(
         d3.decode(&err_pkt).unwrap_err(),
         FrameError::MaxLogicalMessageExceeded {
@@ -99,7 +98,7 @@ fn vector_malformed_length_no_panic() {
                                                // Need at least 4 bytes header, decoder will check payload_len > limit and return Err even though payload not fully present
                                                // Our implementation checks len > max_logical before checking buffer length complete? Actually we check after header but before full payload availability.
                                                // Let's ensure we have at least header bytes
-    let mut buf = header_claim_50.clone();
+    let buf = header_claim_50.clone();
     // add 1 byte to make it plausible but still incomplete payload - should still Err because length validation happens before incomplete check for total?
     // Our decode does: if payload_len > max => Err (before checking buf.len() < total). So we expect Err immediately.
     let res = decoder.decode(&buf);
@@ -116,10 +115,10 @@ fn vector_malformed_length_no_panic() {
     // This test just ensures no panic on large header
     let mut d2 = FrameDecoder::new(usize::MAX);
     let large_header = vec![0xFF, 0xFF, 0xFF, 0]; // len 0xFFFFFF
-    let mut buf2 = large_header.clone();
+    let buf2 = large_header.clone();
     // need to ensure decoder returns None waiting for payload if buffer not enough, not panic
     // Provide only header, should return Ok(None) because payload incomplete, and len == MAX is allowed if max_logical huge
-    assert!(matches!(d2.decode(&buf2).unwrap(), None));
+    assert!(d2.decode(&buf2).unwrap().is_none());
 }
 
 // ---------- Vector 4: sequence mismatch ----------
