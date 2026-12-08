@@ -9,6 +9,12 @@ disallowed-methods = [
   { path = "std::os::fd::IntoRawFd::into_raw_fd", reason = "Raw descriptors escape the permit boundary" },
   { path = "tokio::io::copy", reason = "Unclassified raw relays cannot enforce command permits" },
   { path = "tokio::io::copy_bidirectional", reason = "Unclassified raw relays cannot enforce command permits" },
+  { path = "tokio::io::copy_buf", reason = "Unclassified raw relays cannot enforce upstream permits" },
+  { path = "tokio::io::AsyncWriteExt::write_vectored", reason = "Upstream writes require a consumed permit" },
+  { path = "tokio::net::TcpStream::writable", reason = "TcpStreamRef escapes the sealed upstream channel" },
+  { path = "tokio::net::TcpStream::readable", reason = "TcpStreamRef escapes the sealed upstream channel" },
+  { path = "tokio::net::TcpStream::from_std", reason = "Do not reconstruct an upstream socket" },
+  { path = "std::os::fd::FromRawFd::from_raw_fd", reason = "Raw descriptors escape the permit boundary" },
 ]
 disallowed-types = [
   { path = "tokio::net::tcp::OwnedWriteHalf", reason = "Keep upstream socket ownership sealed" },

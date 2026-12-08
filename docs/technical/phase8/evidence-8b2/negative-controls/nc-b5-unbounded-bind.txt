@@ -1,0 +1,30 @@
+# NEGATIVE CONTROL nc-b5-unbounded-bind
+# patch: env -u PYTHONHOME -u PYTHONPATH python3 docs/technical/phase8/evidence-8b2/nc-b5.py
+# command: cargo test --lib -- extended_cycle_forwards
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.57s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/varux-db-guard/6c85b87ce4be875f/out/varux_db_guard-6c85b87ce4be875f)
+
+running 1 test
+test pgwire::tests::extended_cycle_forwards_every_stage_through_its_own_permit ... FAILED
+
+failures:
+
+---- pgwire::tests::extended_cycle_forwards_every_stage_through_its_own_permit stdout ----
+
+thread 'pgwire::tests::extended_cycle_forwards_every_stage_through_its_own_permit' (85504) panicked at src/pgwire/tests.rs:5438:5:
+assertion `left == right` failed
+  left: [80, 69, 83]
+ right: [80, 66, 68, 69, 72, 83]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    pgwire::tests::extended_cycle_forwards_every_stage_through_its_own_permit
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 482 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--lib`
+EXIT=101

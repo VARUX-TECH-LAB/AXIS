@@ -10,6 +10,7 @@ pub mod session;
 pub mod sql_prepared;
 pub mod state;
 pub mod upstream;
+pub mod upstream_permit;
 
 #[cfg(test)]
 mod tests;

@@ -2,6 +2,8 @@
 //! owned by their existing modules; this adapter owns projection and cutover.
 use std::collections::BTreeSet;
 
+use sha2::{Digest, Sha256};
+
 use crate::session::parser::{parse_prepared_command, PreparedCommand};
 use crate::session::types::PreparedCommandType;
 use axis_contract::{Decision, Effect, EffectSet, Operation, QueryType};
@@ -179,6 +181,51 @@ fn tighten(result: &mut EvaluationResult, floor: Decision, reason: &str, rule: &
     };
 }
 
+/// A bridge result that cannot be fabricated. Its fields are private to this
+/// module, so the only way to hold an `Allow` here is to have run the real
+/// PostgreSQL bridge on a real request context. The upstream permit mint is
+/// the consumer that acts on it and refuses anything below `Allow`.
+#[derive(Debug, Clone)]
+pub struct SealedPgDecision {
+    result: EvaluationResult,
+    sql: String,
+    digest: [u8; 32],
+}
+
+impl SealedPgDecision {
+    fn seal(result: EvaluationResult, sql: String) -> Self {
+        let mut hash = Sha256::new();
+        hash.update(b"axis-pg-sealed-decision-v1\0");
+        hash.update(sql.as_bytes());
+        hash.update([0]);
+        if let Ok(body) = serde_json::to_vec(&result) {
+            hash.update(body);
+        }
+        Self {
+            result,
+            sql,
+            digest: hash.finalize().into(),
+        }
+    }
+
+    pub fn result(&self) -> &EvaluationResult {
+        &self.result
+    }
+
+    pub fn decision(&self) -> Decision {
+        self.result.decision
+    }
+
+    /// The exact SQL text the bridge evaluated; permits bind frame bytes to it.
+    pub fn sql(&self) -> &str {
+        &self.sql
+    }
+
+    pub fn digest(&self) -> &[u8; 32] {
+        &self.digest
+    }
+}
+
 /// Resolve against the connected session before invoking the single bridge.
 pub fn evaluate_pg(
     context: &RequestContext,
@@ -196,6 +243,20 @@ pub fn evaluate_pg(
         parameter_status,
         role,
     )
+}
+
+/// Same resolution and final decision as `evaluate_pg`, additionally sealed so
+/// that minting an upstream permit requires having run the real bridge.
+pub fn evaluate_pg_sealed(
+    context: &RequestContext,
+    active: &ActivePolicy,
+    mode: OperatingMode,
+    resolver: Option<&CatalogResolver>,
+    parameter_status: Option<&str>,
+    role: Option<&str>,
+) -> SealedPgDecision {
+    let result = evaluate_pg(context, active, mode, resolver, parameter_status, role);
+    SealedPgDecision::seal(result, context.sql.clone())
 }
 
 /// Preview policies use the same resolution and final decision as active requests.

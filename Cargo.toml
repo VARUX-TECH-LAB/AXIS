@@ -57,5 +57,6 @@ axis-audit = { path = "crates/axis-audit", features = ["test-support"] }
 protocol-mysql = { path = "crates/protocol-mysql", features = ["test-support"] }
 axis-identity = { path = "crates/axis-identity", features = ["test-support"] }
 tower = { version = "0.5", features = ["util"] }
+trybuild = "1.0.126"
 rcgen = "0.14"
 time = "0.3"

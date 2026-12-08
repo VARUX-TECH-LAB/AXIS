@@ -36,9 +36,9 @@ use crate::pgwire::extended::abort::{
     policy_denied_error, redacted_backend_error,
 };
 use crate::pgwire::extended::messages::{
-    backend_error_sqlstate, build_execute_frame, decode_bind_payload, decode_close_payload,
-    decode_describe_payload, decode_execute_payload, decode_parse_payload, BindMessage,
-    CloseTarget, DescribeTarget, ExtendedProtocolError,
+    backend_error_sqlstate, decode_bind_payload, decode_close_payload, decode_describe_payload,
+    decode_execute_payload, decode_parse_payload, BindMessage, CloseTarget, DescribeTarget,
+    ExtendedProtocolError,
 };
 use crate::pgwire::extended::policy::ExtendedPolicyRequest;
 use crate::pgwire::extended::portal::PortalState;
@@ -49,7 +49,7 @@ use crate::pgwire::extended::state::{
 use crate::pgwire::extended::statement::StatementState;
 use crate::pgwire::extended::{PIPELINING_SUPPORT, POLICY_DENY_MESSAGE, POLICY_DENY_SQLSTATE};
 use crate::pgwire::forwarder::{
-    command_complete_tag, ready_for_query_status, BackendForwarder, BackendFrame, BackendTransport,
+    command_complete_tag, ready_for_query_status, BackendFrame, BackendTransport, UpstreamChannel,
 };
 use crate::pgwire::interceptor::{
     build_simple_query_frame, classify_frontend, classify_startup, extract_simple_query,
@@ -65,6 +65,11 @@ use crate::pgwire::sql_prepared::{
 use crate::pgwire::state::PgSessionState;
 use crate::pgwire::state::{parse_transaction_action, PendingTransactionAction, SavepointStack};
 use crate::pgwire::upstream::PgwireUpstreamConnector;
+use crate::pgwire::upstream_permit::{
+    mint_auth, mint_bind, mint_close, mint_describe, mint_empty_query, mint_execute, mint_flush,
+    mint_parse, mint_query, mint_safety_rollback, mint_search_path_probe, mint_startup, mint_sync,
+    mint_synthetic_abort, mint_terminate, QueryProof,
+};
 use crate::pgwire::PgwireServices;
 use crate::policy::evaluator::{Decision, EvaluationResult};
 use crate::policy::manifest::ActivePolicy;
@@ -378,7 +383,11 @@ impl PgwireSession {
                 self.handle_simple_query(client, backend, query).await
             }
             FrontendMessageKind::Terminate => {
-                let _ = backend.write_all(&frame.raw).await;
+                // Best effort, exactly as before: a frame AXIS cannot prove is
+                // simply not forwarded, and the session still closes.
+                if let Ok(permit) = mint_terminate(&frame.raw, backend.permits()) {
+                    let _ = backend.send(permit).await;
+                }
                 Ok(SessionControl::Close)
             }
             FrontendMessageKind::Unsupported(UnsupportedFrontendMessage::ExtendedQuery {
@@ -608,7 +617,8 @@ impl PgwireSession {
                 .emit_audit_fail_closed(client, &built.context, &error)
                 .await;
         }
-        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
+        let sealed = self.evaluate_pg_context(&built.context, &active_policy);
+        let evaluation = sealed.result().clone();
         let evaluation_explain = evaluation.explain();
         let policy_decision = evaluation.policy_decision;
         let decision = evaluation.decision;
@@ -658,6 +668,10 @@ impl PgwireSession {
                     &query.original_frame,
                     &evaluation,
                     &evaluation_explain,
+                    QueryProof {
+                        frame_sql: &query.sql,
+                        sealed: std::slice::from_ref(&sealed),
+                    },
                 )
                 .await
             }
@@ -802,7 +816,8 @@ impl PgwireSession {
                     .await;
             }
 
-            let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
+            let sealed = self.evaluate_pg_context(&built.context, &active_policy);
+            let evaluation = sealed.result().clone();
             let explain = evaluation.explain();
             if let Err(error) = self
                 .log_policy_evaluated(
@@ -823,7 +838,7 @@ impl PgwireSession {
 
             match evaluation.decision {
                 Decision::Allow => {
-                    allowed.push((built, evaluation, explain));
+                    allowed.push((built, evaluation, explain, sealed));
                 }
                 Decision::Block => {
                     if let Err(error) = self
@@ -884,11 +899,13 @@ impl PgwireSession {
             }
         }
 
-        let Some((first_built, first_evaluation, first_explain)) = allowed.first().cloned() else {
+        let Some((first_built, first_evaluation, first_explain, _)) = allowed.first().cloned()
+        else {
             return self
                 .forward_empty_simple_query(client, backend, query)
                 .await;
         };
+        let batch_sealed: Vec<_> = allowed.iter().map(|entry| entry.3.clone()).collect();
 
         self.forward_allowed_query(
             client,
@@ -898,6 +915,10 @@ impl PgwireSession {
             &query.original_frame,
             &first_evaluation,
             &first_explain,
+            QueryProof {
+                frame_sql: &query.sql,
+                sealed: &batch_sealed,
+            },
         )
         .await
     }
@@ -912,7 +933,20 @@ impl PgwireSession {
         W: AsyncWrite + Unpin + Send,
         B: BackendTransport,
     {
-        if let Err(error) = backend.write_all(&query.original_frame).await {
+        let default_db = self
+            .metadata
+            .target_database
+            .as_deref()
+            .unwrap_or(&self.services.default_db)
+            .to_string();
+        let permit = mint_empty_query(
+            &query.sql,
+            "prod",
+            &default_db,
+            &query.original_frame,
+            backend.permits(),
+        )?;
+        if let Err(error) = backend.send(permit).await {
             self.transaction_state = PgSessionState::ExecutionUnknown;
             let request_id = Uuid::new_v4().to_string();
             let err = pg_error(
@@ -1121,7 +1155,8 @@ impl PgwireSession {
 
         self.log_query_received(&built.context, &built.envelope, query.message_len_bytes)
             .await?;
-        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
+        let sealed = self.evaluate_pg_context(&built.context, &active_policy);
+        let evaluation = sealed.result().clone();
         let explain = evaluation.explain();
         self.log_policy_evaluated(
             &built.context,
@@ -1155,6 +1190,10 @@ impl PgwireSession {
                     &query.original_frame,
                     &evaluation,
                     &explain,
+                    QueryProof {
+                        frame_sql: &query.sql,
+                        sealed: std::slice::from_ref(&sealed),
+                    },
                 )
                 .await
             }
@@ -1257,7 +1296,8 @@ impl PgwireSession {
             &policy_request,
         )
         .await?;
-        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
+        let sealed = self.evaluate_pg_context(&built.context, &active_policy);
+        let evaluation = sealed.result().clone();
         let explain = evaluation.explain();
         self.log_sql_prepared_policy_evaluated(
             &built.context,
@@ -1292,6 +1332,10 @@ impl PgwireSession {
                     &query.original_frame,
                     &evaluation,
                     &explain,
+                    QueryProof {
+                        frame_sql: &query.sql,
+                        sealed: std::slice::from_ref(&sealed),
+                    },
                 )
                 .await
             }
@@ -1706,11 +1750,15 @@ impl PgwireSession {
             self.extended.parse_seen_in_cycle = true;
         }
 
+        let parsed_statement_name = parse.statement_name.clone();
         self.extended
             .queue_forward_until(BackendResponseBoundary::Parse {
                 statement_name: parse.statement_name,
             });
-        backend.write_all(&frame.raw).await?;
+        // Parse registers a statement upstream; it is lifecycle only. The
+        // authoritative decision for this statement is taken at Execute.
+        let permit = mint_parse(&parsed_statement_name, &frame.raw, backend.permits())?;
+        backend.send(permit).await?;
         Ok(SessionControl::Continue)
     }
 
@@ -1939,7 +1987,8 @@ impl PgwireSession {
             &policy_request,
         )
         .await?;
-        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
+        let sealed = self.evaluate_pg_context(&built.context, &active_policy);
+        let evaluation = sealed.result().clone();
         let explain = evaluation.explain();
         self.log_extended_policy_evaluated(
             &built.context,
@@ -1996,12 +2045,19 @@ impl PgwireSession {
         )
         .await?;
 
+        let permit = mint_bind(
+            &sealed,
+            &bind.portal_name,
+            &bind.statement_name,
+            &frame.raw,
+            backend.permits(),
+        )?;
         self.store_allowed_extended_portal(&statement, &bind, None);
         self.extended
             .queue_forward_until(BackendResponseBoundary::Bind {
                 portal_name: bind.portal_name,
             });
-        backend.write_all(&frame.raw).await?;
+        backend.send(permit).await?;
         Ok(SessionControl::Continue)
     }
 
@@ -2227,7 +2283,8 @@ impl PgwireSession {
             &policy_request,
         )
         .await?;
-        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
+        let sealed = self.evaluate_pg_context(&built.context, &active_policy);
+        let evaluation = sealed.result().clone();
         let explain = evaluation.explain();
         self.log_extended_policy_evaluated(
             &built.context,
@@ -2282,12 +2339,19 @@ impl PgwireSession {
             &policy_request,
         )
         .await?;
+        let permit = mint_bind(
+            &sealed,
+            &bind.portal_name,
+            &bind.statement_name,
+            frame_raw,
+            backend.permits(),
+        )?;
         self.store_allowed_extended_portal(statement, bind, pending_action);
         self.extended
             .queue_forward_until(BackendResponseBoundary::Bind {
                 portal_name: bind.portal_name.clone(),
             });
-        backend.write_all(frame_raw).await?;
+        backend.send(permit).await?;
         Ok(SessionControl::Continue)
     }
 
@@ -2345,7 +2409,8 @@ impl PgwireSession {
             &policy_request,
         )
         .await?;
-        let evaluation = self.evaluate_pg_context(&built.context, &active_policy);
+        let sealed = self.evaluate_pg_context(&built.context, &active_policy);
+        let evaluation = sealed.result().clone();
         let explain = evaluation.explain();
         self.log_sql_prepared_policy_evaluated(
             &built.context,
@@ -2401,12 +2466,19 @@ impl PgwireSession {
             &policy_request,
         )
         .await?;
+        let permit = mint_bind(
+            &sealed,
+            &bind.portal_name,
+            &bind.statement_name,
+            frame_raw,
+            backend.permits(),
+        )?;
         self.store_allowed_extended_portal(statement, bind, None);
         self.extended
             .queue_forward_until(BackendResponseBoundary::Bind {
                 portal_name: bind.portal_name.clone(),
             });
-        backend.write_all(frame_raw).await?;
+        backend.send(permit).await?;
         Ok(SessionControl::Continue)
     }
 
@@ -2454,7 +2526,8 @@ impl PgwireSession {
                 .await;
         }
 
-        backend.write_all(&frame.raw).await?;
+        let permit = mint_execute(&execute.portal_name, &frame.raw, backend.permits())?;
+        backend.send(permit).await?;
         self.extended.mark_execute();
         let (transaction_action, sql_prepared_action) =
             self.extended.execution_actions(&execute.portal_name);
@@ -2507,7 +2580,8 @@ impl PgwireSession {
                 .await;
         }
 
-        backend.write_all(&frame.raw).await?;
+        let permit = mint_describe(&frame.raw, backend.permits())?;
+        backend.send(permit).await?;
         self.extended
             .queue_forward_until(BackendResponseBoundary::Describe);
         Ok(SessionControl::Continue)
@@ -2547,7 +2621,8 @@ impl PgwireSession {
             CloseTarget::Portal(name) => self.extended.remove_portal(name),
         }
 
-        backend.write_all(&frame.raw).await?;
+        let permit = mint_close(&frame.raw, backend.permits())?;
+        backend.send(permit).await?;
         self.extended
             .queue_forward_until(BackendResponseBoundary::Close);
         Ok(SessionControl::Continue)
@@ -2563,7 +2638,8 @@ impl PgwireSession {
         W: AsyncWrite + Unpin + Send,
         B: BackendTransport,
     {
-        backend.write_all(&frame.raw).await?;
+        let permit = mint_flush(&frame.raw, backend.permits())?;
+        backend.send(permit).await?;
         if self.extended.has_pending_frontend_responses() {
             self.drain_extended_backend_until(
                 client,
@@ -2585,7 +2661,8 @@ impl PgwireSession {
         W: AsyncWrite + Unpin + Send,
         B: BackendTransport,
     {
-        backend.write_all(&frame.raw).await?;
+        let permit = mint_sync(&frame.raw, backend.permits())?;
+        backend.send(permit).await?;
         self.drain_extended_backend_until(client, backend, ExtendedDrainTarget::ReadyForQuery)
             .await?;
         self.extended.reset_after_sync();
@@ -2632,8 +2709,8 @@ impl PgwireSession {
                 error,
             });
 
-        let abort = build_execute_frame(&fake_portal_name, 0);
-        backend.write_all(&abort).await?;
+        let permit = mint_synthetic_abort(&fake_portal_name, backend.permits())?;
+        backend.send(permit).await?;
         Ok(SessionControl::Continue)
     }
 
@@ -2766,7 +2843,7 @@ impl PgwireSession {
         &mut self,
         client: &mut PgwireClientStream,
         config: &PgwireSessionConfig,
-    ) -> anyhow::Result<Option<BackendForwarder>> {
+    ) -> anyhow::Result<Option<UpstreamChannel>> {
         let startup = loop {
             let packet = read_startup_packet(client, DEFAULT_STARTUP_MAX_BYTES)
                 .await?
@@ -2850,7 +2927,12 @@ impl PgwireSession {
             }
         };
 
-        let mut backend = match BackendForwarder::connect(&config.upstream_connector).await {
+        let mut backend = match UpstreamChannel::connect(
+            &config.upstream_connector,
+            self.metadata.session_id.clone(),
+        )
+        .await
+        {
             Ok(backend) => backend,
             Err(error) => {
                 let request_id = Uuid::new_v4().to_string();
@@ -2906,7 +2988,8 @@ impl PgwireSession {
                 .await?;
             return Err(error);
         }
-        backend.write_startup_packet(&startup.raw).await?;
+        let permit = mint_startup(&startup.raw, backend.permits())?;
+        backend.send(permit).await?;
 
         loop {
             tokio::select! {
@@ -2959,9 +3042,12 @@ impl PgwireSession {
                                 .await?;
                             return Err(error);
                         }
-                        backend.write_all(&frame.raw).await?;
+                        let permit = mint_auth(&frame.raw, backend.permits())?;
+                        backend.send(permit).await?;
                     } else if frame.tag == b'X' {
-                        backend.write_all(&frame.raw).await.ok();
+                        if let Ok(permit) = mint_terminate(&frame.raw, backend.permits()) {
+                            let _ = backend.send(permit).await.ok();
+                        }
                         bail!("client terminated during startup/auth pass-through");
                     } else {
                         bail!("unsupported frontend message during startup/auth pass-through");
@@ -2969,6 +3055,10 @@ impl PgwireSession {
                 }
             }
         }
+
+        // Authentication is complete: startup/auth permits stop being accepted
+        // and query permits start.
+        backend.note_authenticated();
 
         // Session search_path sync (FINDING-1): PostgreSQL <= 17 never sends a
         // search_path ParameterStatus, so without this probe every unqualified
@@ -3216,6 +3306,7 @@ impl PgwireSession {
         original_frame: &[u8],
         evaluation: &EvaluationResult,
         explain: &DecisionExplain,
+        proof: QueryProof<'_>,
     ) -> anyhow::Result<SessionControl>
     where
         W: AsyncWrite + Unpin + Send,
@@ -3242,7 +3333,8 @@ impl PgwireSession {
             return self.emit_audit_fail_closed(client, context, &error).await;
         }
 
-        if let Err(error) = backend.write_all(original_frame).await {
+        let permit = mint_query(proof, original_frame, backend.permits())?;
+        if let Err(error) = backend.send(permit).await {
             self.transaction_state = PgSessionState::ExecutionUnknown;
             self.try_log(pgwire_event(
                 context,
@@ -3354,9 +3446,6 @@ impl PgwireSession {
                     self.apply_pending_simple_prepared_action();
                     self.apply_successful_transaction_action_from_sql(&context.sql);
                     if is_reset_all_sql(&context.sql) {
-                        // RESET ALL restored role/cluster defaults without a
-                        // ParameterStatus on PostgreSQL <= 17; re-read the
-                        // session value before the next decision.
                         self.probe_backend_search_path(backend).await?;
                     }
                 } else {
@@ -3728,8 +3817,8 @@ impl PgwireSession {
             }),
         ))?;
 
-        let rollback = build_simple_query_frame("ROLLBACK");
-        if let Err(error) = backend.write_all(&rollback).await {
+        let permit = mint_safety_rollback(backend.permits())?;
+        if let Err(error) = backend.send(permit).await {
             self.transaction_state = PgSessionState::ExecutionUnknown;
             self.try_log(create_audit_event(
                 context,
@@ -4421,8 +4510,8 @@ impl PgwireSession {
         &self,
         context: &RequestContext,
         active: &ActivePolicy,
-    ) -> EvaluationResult {
-        crate::gate::pg_policy_bridge::evaluate_pg(
+    ) -> crate::gate::pg_policy_bridge::SealedPgDecision {
+        crate::gate::pg_policy_bridge::evaluate_pg_sealed(
             context,
             active,
             self.services.operating_mode,
@@ -4450,9 +4539,8 @@ impl PgwireSession {
     where
         B: BackendTransport,
     {
-        backend
-            .write_all(&build_simple_query_frame("SHOW search_path"))
-            .await?;
+        let permit = mint_search_path_probe(backend.permits())?;
+        backend.send(permit).await?;
         let mut probed: Option<String> = None;
         loop {
             let frame =

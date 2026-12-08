@@ -115,3 +115,150 @@ HTTP tarafı ayrıca ele alınır.
 
 Fark +1 semantik nokta, ±3 eşiğinin altında, sınıf dağılımı bozulmamış,
 fiziksel sink sayısı aynı. **A sonrası durma gerekçesi yok** — B'ye geçilir.
+
+---
+
+## B — PG UpstreamChannel ve permit
+
+### B.1 Kurulan tipler
+
+**`src/pgwire/upstream_permit.rs`** (yeni): `UpstreamPermit`, `PermitGrant`,
+`PermitKind`, `ChannelPhase`, `PermitError` ve on dört `mint_*` fonksiyonu.
+
+- `UpstreamPermit` move-only ve `#[must_use]`: `Clone`/`Copy`/`Default`/
+  `Deserialize` yok; alanlar modül-özel; baytlar **yalnız `into_grant` ile
+  tüketilerek** alınabiliyor (`into_grant` `pub(in crate::pgwire)`).
+- `PermitGrant`'ın tek üreticisi `into_grant` olduğu için izin dışı bayt
+  kaynağı yok. `BackendStream::write_grant` bu tipten başkasını kabul etmez.
+- `Debug` elle yazıldı ve **payload'u basmaz** (permit client SQL'i taşır).
+- Her mint kendi sınıfını doğrular: tek-frame uzunluk kontrolü, doğru tag,
+  StartupMessage'ta protokol sürümü 196608 (CancelRequest/GSSENC burada
+  reddedilir), Query'de **bayt↔karar bağ** (frame'in cstring'i köprüye
+  giden metnin aynısı), Bind/Execute'te portal/statement adlarının
+  baytlardan tekrar okunması.
+- Karar taşıyan türler (`Bind`, `Query`, `Execute`) yalnız
+  `SealedPgDecision` ile yenilir. `SealedPgDecision`'ın alanları
+  `src/gate/pg_policy_bridge.rs` içinde privatizedir; tek üreticisi
+  `evaluate_pg_sealed`dir. Yani **köprüyü çalıştırmadan Allow taşıyan bir
+  nesne elde edilemez**, ve `EvaluationResult` elle kurularak geçilemez.
+- Proxy üretimi üç tür (`SyntheticAbort`, `SafetyRollback`,
+  `SearchPathProbe`) baytları **içerde kurar**; çağıran bayt veremez.
+  `SyntheticAbort` yalnız `_*axis_policy_deny*` önekli portalı kabul eder.
+- `Exempt listesi boş`: hiçbir dispatch noktası permitsiz bırakılmadı;
+  A tablosundaki 19 noktanın 19'u permit taşır (Q01–Q19).
+
+**`src/pgwire/forwarder.rs`**: `BackendForwarder` → **`UpstreamChannel`**.
+`write_all(&[u8])` ve `write_startup_packet(&[u8])` silindi; yerine
+`send(permit)` ve `permits() -> &mut PermitSession` geldi. Kanal ayrıca
+`session_id` (izin bağlama), `last_seq` (monoton tek kullanım),
+`phase` (typestate muadili koşum-zamanı kapısı) ve `sent: Vec<SentFrame>`
+tutar; `SentFrame` her gönderimin `kind`/`seq`/`bytes`/`decision_digest`
+kayıtıdır. Sıra **IO'dan önce** yakılır, kısmi yazma permit'i geri vermez.
+
+`PermitSession`/`PermitEpochs` MySQL ile aynı `axis_policy::gate` tipi;
+epoch'lar MySQL'de olduğu gibi kanal başına sabit — anti-TOCTOU garantisi
+epoch tazeliğinden değil, C adımındaki forward-anı yeniden kararından gelir.
+
+**`src/pgwire/upstream.rs`**: `BackendStream` supertrait'i artık
+`AsyncWrite` **taşımıyor**; tek yazma yüzeyi `write_grant(PermitGrant)`.
+`PgwireUpstreamConnector::connect` hâlâ `pub`, ama döndürdüğü kutu dışarıya
+yazma kabiliyeti vermez. SSLRequest yazımı argümansız `send_ssl_request`
+içine hapsedildi (sabit 8 bayt; çağıran bayt veremez).
+
+**`src/pgwire/cancel.rs`**: iptal bağlantısı da aynı `UpstreamChannel`
+tipini kullanır ve `mint_cancel` ile **içerde kurulan** 16 baytlık
+CancelRequest'i gönderir. Depoda PostgreSQL backend soketine yazan tek tip
+`UpstreamChannel`dır.
+
+MySQL kodu ve davranışı değişmedi (`crates/protocol-mysql` diff'i yok).
+
+### B.2 Faz A envanteriyle nokta eşleşmesi
+
+| A noktası | Permit türü | Doğrulanan şey |
+|---|---|---|
+| Q01, Q14 Terminate | `mint_terminate` | `X` tag + tek frame |
+| Q02 boş `Q` | `mint_empty_query` | bayt↔SQL + classifier'la sıfır statement kanıtı |
+| Q03 `P` | `mint_parse` | `P` tag + statement adı |
+| Q04–Q06 `B` | `mint_bind` | Allow mührü + portal ve statement adları |
+| Q07 `E` | `mint_execute` | portal adı (B aşamasında Bind izni; C'de yeniden karar) |
+| Q08–Q11 `D`/`C`/`H`/`S` | `mint_describe/close/flush/sync` | tag + tek frame |
+| Q12 StartupMessage | `mint_startup` | uzunluk + protokol sürümü 196608 |
+| Q13 `p`/`d` | `mint_auth` | auth tag + tek frame |
+| Q15 `Q` | `mint_query` | bayt↔SQL + tüm statement mührü Allow |
+| Q16 sahte Execute | `mint_synthetic_abort` | bayt içeride kurulur, portal AXIS önekli |
+| Q17 ROLLBACK | `mint_safety_rollback` | bayt içeride kurulur |
+| Q18 SHOW search_path | `mint_search_path_probe` | bayt içeride kurulur |
+| Q19 CancelRequest | `mint_cancel` | bayt içeride kurulur |
+| S01/S02 fiziksel sink | — | `write_startup_packet` silindi, ikisi de `write_grant`'a indi |
+| S03 SSLRequest | argümansız `send_ssl_request` | sabit 8 bayt |
+| S04/S05 teardown | `shutdown_write` | bayt yüzeyi yok |
+
+Fiziksel `stream.write_all` sayıları: **önce 4** (S01, S02, S03, Q19) →
+**sonra 1** (`send_ssl_request` içindeki sabit yazım). `UpstreamChannel`
+üzerinden geçen izinli yazma yüzeyi tektir.
+
+### B.3 Kanıtlar
+
+- **Compile-fail (trybuild)** — `tests/pg_upstream_channel.rs`,
+  `tests/ui_pg/channel/*.rs`: `UpstreamChannel: AsyncWrite` değil,
+  `&mut UpstreamChannel` üzerinden de yazılamıyor, `BoxedBackendStream`
+  üzerinde `write_all` yok, `PermitGrant` üretilemiyor,
+  `UpstreamPermit::from_bytes` diye bir kurucu yok, `mint_*` fonksiyonları
+  `crate::pgwire` dışından görünmüyor.
+  `tests/ui_pg/channel_pass/*.rs` okuma ve teardown yollarının **hâlâ
+  çalıştığını** doğrular (kısıt hedefli, topyekün değil).
+  Ham çıktı: [trybuild.txt](evidence-8b2/trybuild.txt).
+- **Koşum-zamanı koşum eşitliği** —
+  `extended_cycle_forwards_every_stage_through_its_own_permit`: Parse/Bind/
+  Describe/Execute/Flush/Sync turunda backend'e giden baytlar
+  `split_frames == istemcinin gönderdiği altı frame` olarak birebir doğrulanır;
+  başka hiçbir bayt gitmez.
+- **Kanal güvenlik koşumları**: `channel_forwards_permit_bytes_verbatim_…`
+  (gerkle TCP loopback üzerinde bayt birebirliği), `channel_rejects_stale_
+  and_foreign_permits_without_writing_bytes` (reddedilen permit sıfır bayt),
+  `channel_phase_rejects_startup_permit_after_authentication`,
+  `channel_sends_are_recorded_per_kind_with_decision_digest`.
+- **Negatif kontroller** ([evidence-8b2/negative-controls/](evidence-8b2/),
+  betik: [run-negative-controls.sh](evidence-8b2/run-negative-controls.sh)):
+
+| Kontrol | Kırılan şey | Sonuç |
+|---|---|---|
+| nc-b1 | `mint_*` içindeki `require_allow` kaldırıldı | `non_allow_bridge_decisions…` + `mints_refuse…` KIRMIZI |
+| nc-b2 | `admit` içindeki monoton sıra kontrolü kaldırıldı | `channel_rejects_stale…` KIRMIZI |
+| nc-b3 | `admit` içindeki faz kontrolü kaldırıldı | `channel_phase_rejects…` KIRMIZI |
+| nc-b4 | `BackendStream` süpertrait'ine `AsyncWrite` geri eklendi | trybuild KIRMIZI (mühür gerçekten yük taşıyor) |
+| nc-b5 | Bind'in permit+send bloğu kaldırıldı | koşum eşitliği testi KIRMIZI |
+
+- **Clippy**: `clippy.toml` genişletildi (`copy_buf`, `write_vectored`,
+  `TcpStream::writable/readable/from_std`, `FromRawFd::from_raw_fd`).
+  `tokio::net::tcp::OwnedReadHalf` denendi ve **geri alındı**: mevcut
+  `protocol-mysql` testini (`phase5a2_catalog.rs:223`) kırıyor, yazma
+  mührüyle (`OwnedWriteHalf`) ilgisi yok.
+  CI'ın birebir komutu ve `--all-targets` koşumu exit 0:
+  [clippy-ci-exact.txt](evidence-8b2/clippy-ci-exact.txt),
+  [clippy-all-targets.txt](evidence-8b2/clippy-all-targets.txt).
+- **Golden'lar**: PG `f3002a84…ee05b9` 50 satır, MySQL `42712847…90e90`
+  12 satır — 8B-1c kanonik dosyalarıyla **bayt eşit**
+  ([golden-hash-comparison.json](evidence-8b2/golden-hash-comparison.json)).
+- **Testler**: `cargo test --lib` 483/0 ([test-lib-stage-b.txt](evidence-8b2/test-lib-stage-b.txt));
+  PG entegrasyon koşumları (`golden_decision_corpus`, `mtls`, `pg_effects_shadow`,
+  `pg_function_gate`, `pg_ir_cutover_*`, `evasion_corpus`,
+  `masking_conformance_pg`, `pg_dml_write_cte`, `phase5a_pg_ir`,
+  `pg_hba_drift_audit`, `approval_receipt`) 0 başarısız.
+- `cargo fmt --all -- --check` exit 0 ([fmt-check.txt](evidence-8b2/fmt-check.txt)).
+
+### B.4 Bilinçli tasarım farkları (MySQL'e göre)
+
+1. MySQL derleme-zamanı typestate (`UpstreamChannel<Handshake>` /
+   `<Command>`) kullanıyor, çünkü TLS yükseltmesi soketi unsplit/renk
+   değiştirme gerektiriyor. PG'de backend akışı hiç split edilmiyor ve
+   kanal bir kez kuruluyor; faz **koşum-zamanında** ve tek noktada
+   (`admit`) doğrulanıyor. typestate yerine permit türünün faz matrisi
+   konulması, test dublünün (`RecordingBackend`) aynı sözleşmeyi
+   uygulayabilmesini de sağlıyor.
+2. PG'nin oturum task'ı handler'ları generic (`B: BackendTransport`)
+   çağırdığı için `permits()` trait üzerinde dışa açık. MySQL'de
+   `DrainClientCtx` benzer bir borrow taşır; her iki durumda da mint
+   doğrulama yapar ve yabancı permit `send`'de reddedilir.
+3. `PermitEpochs` sabit — 8B-1c'nin effective-policy-id zinciriyle
+   eşleştirme 8B-2'nin kapsamı dışı; sıkılaştırma C adımındadır.

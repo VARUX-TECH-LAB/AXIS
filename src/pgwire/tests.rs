@@ -20,6 +20,7 @@ use super::extended::messages::{
 };
 use super::forwarder::{
     backend_message, read_backend_frame, BackendFrame, BackendIoFuture, BackendTransport,
+    UpstreamChannel,
 };
 use super::interceptor::{
     build_simple_query_frame, classify_startup, FrontendFrame, StartupKind, StartupPacket,
@@ -33,11 +34,19 @@ use crate::approval::store::ApprovalStore;
 use crate::audit::logger::AuditLogger;
 use crate::audit::verifier::verify_audit_log;
 use crate::config::{OperatingMode, PgwireConfig, PgwireUpstreamTlsMode, TlsConfig};
+use crate::gate::pg_policy_bridge::SealedPgDecision;
+use crate::pgwire::envelope::build_envelope;
 use crate::pgwire::errors::{pg_error, PgwireErrorKind};
+use crate::pgwire::extended::abort::new_fake_policy_portal_name;
 use crate::pgwire::upstream::PgwireUpstreamConnector;
+use crate::pgwire::upstream_permit::{
+    mint_bind, mint_empty_query, mint_query, mint_startup, mint_synthetic_abort, mint_terminate,
+    ChannelPhase, PermitError, PermitKind, QueryProof, UpstreamPermit,
+};
 use crate::policy::evaluator::Decision;
 use crate::policy::loader::{Policy, PolicyDefaults};
 use crate::policy::manifest::{ActivePolicy, ActivePolicyMetadata};
+use axis_policy::gate::{PermitEpochs, PermitSession};
 
 #[test]
 fn backend_tcp_dial_is_centralized_in_upstream_connector() {
@@ -4380,6 +4389,8 @@ struct RecordingBackend {
     written: Vec<u8>,
     frames: VecDeque<BackendFrame>,
     fail_writes: bool,
+    phase: ChannelPhase,
+    permits: Option<PermitSession>,
 }
 
 impl RecordingBackend {
@@ -4398,16 +4409,37 @@ impl RecordingBackend {
     }
 }
 
+impl RecordingBackend {
+    fn permits_mut(&mut self) -> &mut PermitSession {
+        self.permits.get_or_insert_with(|| {
+            PermitSession::new(
+                "test-session",
+                PermitEpochs {
+                    policy: 0,
+                    session_state: 0,
+                },
+            )
+        })
+    }
+}
+
 impl BackendTransport for RecordingBackend {
-    fn write_all<'a>(&'a mut self, bytes: &'a [u8]) -> BackendIoFuture<'a, ()> {
+    fn permits(&mut self) -> &mut PermitSession {
+        self.permits_mut()
+    }
+
+    fn send<'a>(&'a mut self, permit: UpstreamPermit) -> BackendIoFuture<'a, ()> {
         Box::pin(async move {
+            // The mock keeps the permit contract visible: bytes arrive only by
+            // consuming a permit, and a consumed permit cannot be replayed.
+            let bytes = permit.into_grant().bytes().to_vec();
             if self.fail_writes {
                 return Err(io::Error::new(
                     io::ErrorKind::ConnectionRefused,
                     "injected backend write failure",
                 ));
             }
-            self.written.extend_from_slice(bytes);
+            self.written.extend_from_slice(&bytes);
             Ok(())
         })
     }
@@ -4418,6 +4450,14 @@ impl BackendTransport for RecordingBackend {
 
     fn bytes_written(&self) -> usize {
         self.written.len()
+    }
+
+    fn phase(&self) -> ChannelPhase {
+        self.phase
+    }
+
+    fn note_authenticated(&mut self) {
+        self.phase = ChannelPhase::Command;
     }
 
     fn shutdown_and_drain<'a>(
@@ -5027,4 +5067,383 @@ async fn prepared_execute_catalog_proof(extended: bool) {
         .expect("catalog closure policy decision");
     println!("PREPARED_EXECUTE_CATALOG extended={extended} policy={evaluated}");
     assert_eq!(evaluated["decision"], "BLOCK");
+}
+
+// ==========================================================================
+// Faz 8B-2 — UpstreamChannel permit mühürleri, sayım eşitliği, Execute
+// yeniden kararı ve aynı Sync içindeki RESET ALL penceresi.
+// ==========================================================================
+
+fn permit_session(id: &str) -> PermitSession {
+    PermitSession::new(
+        id,
+        PermitEpochs {
+            policy: 0,
+            session_state: 0,
+        },
+    )
+}
+
+fn metadata_for(session_id: &str) -> crate::pgwire::envelope::PgwireSessionMetadata {
+    crate::pgwire::envelope::PgwireSessionMetadata {
+        session_id: session_id.to_string(),
+        client_addr: "127.0.0.1:55000".to_string(),
+        target_database: Some("prod_main".to_string()),
+        unauthenticated_claimed_db_user: Some(crate::gate::test_catalog::ROLE.to_string()),
+        application_name_client_claimed: None,
+    }
+}
+
+/// Runs the real bridge so a permit test never hand-crafts an `Allow`.
+fn sealed_for(fixture: &Fixture, sql: &str) -> SealedPgDecision {
+    let built = build_envelope(
+        sql,
+        &metadata_for("permit-test"),
+        PgSessionState::Idle,
+        "prod_main",
+    )
+    .expect("envelope");
+    let active = fixture.services.policy.read().expect("policy lock").clone();
+    crate::gate::pg_policy_bridge::evaluate_pg_sealed(
+        &built.context,
+        &active,
+        OperatingMode::Enforce,
+        fixture.services.pg_catalog.as_deref(),
+        Some("\"$user\", public"),
+        Some(crate::gate::test_catalog::ROLE),
+    )
+}
+
+async fn loopback_peer() -> (String, tokio::net::TcpListener) {
+    let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let addr = listener.local_addr().expect("local addr").to_string();
+    (addr, listener)
+}
+
+#[tokio::test]
+async fn channel_forwards_permit_bytes_verbatim_and_accounts_every_frame() {
+    let (addr, listener) = loopback_peer().await;
+    let connector = plaintext_upstream_connector(&addr);
+    let mut channel = UpstreamChannel::connect(&connector, "session-a")
+        .await
+        .expect("channel");
+    let peer = tokio::spawn(async move {
+        let (mut socket, _) = listener.accept().await.expect("accept");
+        let mut sink = Vec::new();
+        let _ = tokio::io::AsyncReadExt::read_to_end(&mut socket, &mut sink).await;
+        sink
+    });
+
+    let startup = vec![0, 0, 0, 8, 0, 3, 0, 0];
+    let terminate = vec![b'X', 0, 0, 0, 4];
+    let first = mint_startup(&startup, channel.permits()).expect("startup permit");
+    channel.send(first).await.expect("send startup");
+    channel.note_authenticated();
+    let second = mint_terminate(&terminate, channel.permits()).expect("terminate permit");
+    channel.send(second).await.expect("send terminate");
+    drop(channel);
+
+    let received = tokio::time::timeout(Duration::from_secs(2), peer)
+        .await
+        .expect("peer")
+        .expect("peer join");
+    let mut expected = startup.clone();
+    expected.extend_from_slice(&terminate);
+    assert_eq!(
+        received, expected,
+        "permit bytes must reach the wire verbatim"
+    );
+}
+
+#[tokio::test]
+async fn channel_rejects_stale_and_foreign_permits_without_writing_bytes() {
+    let (addr, listener) = loopback_peer().await;
+    let connector = plaintext_upstream_connector(&addr);
+    let mut channel = UpstreamChannel::connect(&connector, "session-a")
+        .await
+        .expect("channel");
+    let mut peer_socket = {
+        let accept = tokio::spawn(async move { listener.accept().await.map(|(s, _)| s) });
+        accept.await.expect("join").expect("accept")
+    };
+
+    // A permit reserved on another channel's sequence owner is foreign.
+    let mut foreign = permit_session("session-b");
+    let foreign_permit = mint_startup(&[0, 0, 0, 8, 0, 3, 0, 0], &mut foreign).expect("mint");
+    assert_eq!(
+        channel
+            .send(foreign_permit)
+            .await
+            .expect_err("foreign permit must not write")
+            .kind(),
+        io::ErrorKind::InvalidInput
+    );
+
+    // Sending a newer sequence first makes the older one permanently stale:
+    // a consumed-looking permit can never be replayed onto the socket.
+    let older = mint_startup(&[0, 0, 0, 8, 0, 3, 0, 0], channel.permits()).expect("mint");
+    let newer = mint_terminate(&[b'X', 0, 0, 0, 4], channel.permits()).expect("mint");
+    channel.send(newer).await.expect("newer send");
+    assert_eq!(
+        channel
+            .send(older)
+            .await
+            .expect_err("stale permit must not write")
+            .kind(),
+        io::ErrorKind::InvalidInput
+    );
+
+    // Only the one accepted send may appear on the socket: the rejected permits
+    // must contribute zero bytes, so the stream holds exactly 5 bytes.
+    let mut observed = [0u8; 16];
+    let read = tokio::time::timeout(Duration::from_secs(2), peer_socket.read(&mut observed))
+        .await
+        .expect("one frame arrives")
+        .expect("read");
+    assert_eq!(read, 5, "only the accepted permit may reach the socket");
+    assert!(
+        tokio::time::timeout(
+            Duration::from_millis(150),
+            peer_socket.read(&mut observed[..1])
+        )
+        .await
+        .is_err(),
+        "a rejected permit must put no further bytes on the socket"
+    );
+}
+
+#[tokio::test]
+async fn channel_phase_rejects_startup_permit_after_authentication() {
+    let (addr, listener) = loopback_peer().await;
+    let connector = plaintext_upstream_connector(&addr);
+    let mut channel = UpstreamChannel::connect(&connector, "session-a")
+        .await
+        .expect("channel");
+    drop(tokio::spawn(async move { listener.accept().await }));
+
+    let permit = mint_startup(&[0, 0, 0, 8, 0, 3, 0, 0], channel.permits()).expect("mint");
+    channel.note_authenticated();
+    assert_eq!(channel.phase(), ChannelPhase::Command);
+    assert_eq!(
+        channel
+            .send(permit)
+            .await
+            .expect_err("startup after auth must be refused")
+            .kind(),
+        io::ErrorKind::PermissionDenied
+    );
+    assert_eq!(channel.bytes_written(), 0);
+    assert!(channel.sent_frames().is_empty());
+}
+
+#[tokio::test]
+async fn channel_sends_are_recorded_per_kind_with_decision_digest() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let (addr, listener) = loopback_peer().await;
+    let connector = plaintext_upstream_connector(&addr);
+    tokio::spawn(async move {
+        let (mut socket, _) = listener.accept().await.expect("accept");
+        let mut sink = Vec::new();
+        let _ = tokio::io::AsyncReadExt::read_to_end(&mut socket, &mut sink).await;
+    });
+    let mut channel = UpstreamChannel::connect(&connector, "session-a")
+        .await
+        .expect("channel");
+    channel.note_authenticated();
+    let sealed = sealed_for(&fixture, "SELECT 1");
+    let frame = build_simple_query_frame("SELECT 1");
+    let permit = mint_query(
+        QueryProof {
+            frame_sql: "SELECT 1",
+            sealed: std::slice::from_ref(&sealed),
+        },
+        &frame,
+        channel.permits(),
+    )
+    .expect("query permit");
+    use sha2::{Digest as _, Sha256};
+    let mut expected_digest = Sha256::new();
+    expected_digest.update(b"axis-pg-query-permit-v1\0");
+    expected_digest.update(sealed.digest());
+    channel.send(permit).await.expect("send");
+    let sent = channel.sent_frames().to_vec();
+    assert_eq!(sent.len(), 1);
+    assert_eq!(sent[0].kind, "query");
+    assert_eq!(sent[0].seq, 1);
+    assert_eq!(sent[0].bytes, frame.len());
+    assert_eq!(
+        sent[0].decision_digest,
+        Some(<[u8; 32]>::try_from(&expected_digest.finalize()[..]).expect("digest"))
+    );
+    assert_eq!(channel.sent_bytes(), channel.bytes_written());
+}
+
+#[test]
+fn mints_refuse_bytes_that_do_not_match_their_authorisation() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = permit_session("permit-test");
+
+    // Query: exact SQL binding.
+    let sealed = sealed_for(&fixture, "SELECT 1");
+    let wrong = build_simple_query_frame("DROP TABLE accounts");
+    assert!(matches!(
+        mint_query(
+            QueryProof {
+                frame_sql: "SELECT 1",
+                sealed: std::slice::from_ref(&sealed),
+            },
+            &wrong,
+            &mut session
+        ),
+        Err(PermitError::ByteMismatch)
+    ));
+    // A decision-free proof never yields a query permit.
+    assert!(matches!(
+        mint_query(
+            QueryProof {
+                frame_sql: "SELECT 1",
+                sealed: &[],
+            },
+            &build_simple_query_frame("SELECT 1"),
+            &mut session
+        ),
+        Err(PermitError::NotAllowed(_))
+    ));
+
+    // Bind: portal and statement names are re-read from the frame.
+    let bind = build_bind_frame("portal1", "stmt1", &[0], &[Some(b"1")], &[0]);
+    assert!(matches!(
+        mint_bind(&sealed, "other", "stmt1", &bind, &mut session),
+        Err(PermitError::ByteMismatch)
+    ));
+    assert!(mint_bind(&sealed, "portal1", "stmt1", &bind, &mut session).is_ok());
+
+    // Startup rejects a CancelRequest framed as a StartupMessage.
+    assert!(matches!(
+        mint_startup(
+            &[0, 0, 0, 16, 4, 210, 22, 142, 0, 0, 0, 0, 0, 0, 0, 0],
+            &mut session
+        ),
+        Err(PermitError::FrameShape(_))
+    ));
+
+    // Empty Query refuses a frame that carries real SQL.
+    let hidden = build_simple_query_frame("SELECT 1");
+    assert!(matches!(
+        mint_empty_query("SELECT 1", "prod", "prod_main", &hidden, &mut session),
+        Err(PermitError::FrameShape(_))
+    ));
+    let blank = build_simple_query_frame("/* only a comment */");
+    assert!(mint_empty_query(
+        "/* only a comment */",
+        "prod",
+        "prod_main",
+        &blank,
+        &mut session
+    )
+    .is_ok());
+
+    // The synthetic abort may only target the AXIS-reserved deny portal.
+    assert!(matches!(
+        mint_synthetic_abort("client_portal", &mut session),
+        Err(PermitError::FrameShape(_))
+    ));
+    let reserved = new_fake_policy_portal_name();
+    let abort = mint_synthetic_abort(&reserved, &mut session).expect("abort permit");
+    assert_eq!(abort.kind(), PermitKind::SyntheticAbort);
+    assert_eq!(abort.len(), build_execute_frame(&reserved, 0).len());
+}
+
+#[test]
+fn non_allow_bridge_decisions_cannot_mint_execution_permits() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = permit_session("permit-test");
+    let sealed = sealed_for(&fixture, "DELETE FROM accounts WHERE id = 1");
+    assert_eq!(sealed.decision(), Decision::Block);
+    let frame = build_simple_query_frame("DELETE FROM accounts WHERE id = 1");
+    assert!(matches!(
+        mint_query(
+            QueryProof {
+                frame_sql: "DELETE FROM accounts WHERE id = 1",
+                sealed: std::slice::from_ref(&sealed),
+            },
+            &frame,
+            &mut session
+        ),
+        Err(PermitError::NotAllowed(Decision::Block))
+    ));
+    // Bind is gated by the same rule: a denied bridge result is unmintable even
+    // when the frame bytes are perfectly well-formed.
+    let bind = build_bind_frame("p1", "s1", &[0], &[Some(b"1")], &[0]);
+    assert!(matches!(
+        mint_bind(&sealed, "p1", "s1", &bind, &mut session),
+        Err(PermitError::NotAllowed(Decision::Block))
+    ));
+    // Minting failure must not consume a sequence number.
+    assert_eq!(session.reserve_sequence().expect("seq"), 1);
+}
+
+#[tokio::test]
+async fn extended_cycle_forwards_every_stage_through_its_own_permit() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'T', b""),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let parse = build_parse_frame("stmt1", "SELECT * FROM accounts WHERE id = $1", &[23]);
+    let bind = build_bind_frame("portal1", "stmt1", &[0], &[Some(b"71001")], &[0]);
+    let describe = build_describe_portal_frame("portal1");
+    let execute = build_execute_frame("portal1", 0);
+    let flush = build_flush_frame();
+    let sync = build_sync_frame();
+    let sent = vec![
+        parse.clone(),
+        bind.clone(),
+        describe.clone(),
+        execute.clone(),
+        flush.clone(),
+        sync.clone(),
+    ];
+    for frame in sent.iter().cloned() {
+        session
+            .handle_frontend_frame(&mut axis_client, &mut backend, frontend_frame(frame))
+            .await
+            .expect("frame");
+    }
+
+    // Count equality: six dispatch stages, six frames, byte-identical to what
+    // the client sent. No stage is permitted to forward anything else.
+    assert_eq!(
+        frontend_tags(&backend.written),
+        vec![b'P', b'B', b'D', b'E', b'H', b'S']
+    );
+    assert_eq!(
+        split_frames(&backend.written),
+        sent,
+        "every forwarded frame must be the exact client bytes"
+    );
+    assert_eq!(backend.bytes_written(), backend.written.len());
+    read_available(&mut client_peer).await;
 }

@@ -1,0 +1,16 @@
+error[E0599]: the method `write_all` exists for struct `Box<dyn BackendStream>`, but its trait bounds were not satisfied
+ --> tests/ui_pg/channel/transport_write_all.rs:3:69
+  |
+3 | async fn forbidden(mut stream: BoxedBackendStream) { let _ = stream.write_all(b"bypass").await; }
+  |                                                                     ^^^^^^^^^
+  |
+ ::: src/pgwire/upstream.rs
+  |
+  | pub trait BackendStream: AsyncRead + Unpin + Send {
+  | ------------------------------------------------- doesn't satisfy `dyn BackendStream: AsyncWriteExt` or `dyn BackendStream: AsyncWrite`
+  |
+  = note: the following trait bounds were not satisfied:
+          `Box<dyn BackendStream>: AsyncWrite`
+          which is required by `Box<dyn BackendStream>: AsyncWriteExt`
+          `dyn BackendStream: AsyncWrite`
+          which is required by `dyn BackendStream: AsyncWriteExt`

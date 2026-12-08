@@ -1,0 +1,56 @@
+# NEGATIVE CONTROL nc-b1-mint-ignores-allow
+# patch: sed -i 's|require_allow(sealed)?;|/* NC: guard removed */;|' src/pgwire/upstream_permit.rs
+# command: cargo test --lib -- mints_refuse non_allow
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+warning: unnecessary trailing semicolon
+   --> src/pgwire/upstream_permit.rs:370:28
+    |
+370 |     /* NC: guard removed */;
+    |                            ^ help: remove this semicolon
+    |
+    = note: `#[warn(redundant_semicolons)]` (part of `#[warn(unused)]`) on by default
+
+warning: unnecessary trailing semicolon
+   --> src/pgwire/upstream_permit.rs:425:32
+    |
+425 |         /* NC: guard removed */;
+    |                                ^ help: remove this semicolon
+
+warning: function `require_allow` is never used
+   --> src/pgwire/upstream_permit.rs:468:4
+    |
+468 | fn require_allow(sealed: &SealedPgDecision) -> Result<(), PermitError> {
+    |    ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `varux-db-guard` (lib test) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.65s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/varux-db-guard/6c85b87ce4be875f/out/varux_db_guard-6c85b87ce4be875f)
+
+running 2 tests
+test pgwire::tests::non_allow_bridge_decisions_cannot_mint_execution_permits ... FAILED
+test pgwire::tests::mints_refuse_bytes_that_do_not_match_their_authorisation ... ok
+
+failures:
+
+---- pgwire::tests::non_allow_bridge_decisions_cannot_mint_execution_permits stdout ----
+
+thread 'pgwire::tests::non_allow_bridge_decisions_cannot_mint_execution_permits' (82333) panicked at src/pgwire/tests.rs:5376:5:
+assertion failed: matches!(mint_query(QueryProof
+    {
+        frame_sql: "DELETE FROM accounts WHERE id = 1", sealed:
+        std::slice::from_ref(&sealed),
+    }, &frame, &mut session), Err(PermitError::NotAllowed(Decision::Block)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    pgwire::tests::non_allow_bridge_decisions_cannot_mint_execution_permits
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 481 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+EXIT=101
