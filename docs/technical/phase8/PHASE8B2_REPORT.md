@@ -408,3 +408,62 @@ Sonuç: pencere **fail-closed** ile kapalı, probe ile değil. `RESET ALL`'dan
 sonra aynı Sync içinde nitelenmemiş isim kullanan bir ifade onay ister;
 Sync sınırını geçtikten sonra herkes yeniden-probe edilmiş değeri görür.
 Sürüm notuna bu şekilde yazılmalı.
+
+---
+
+## E — HTTP `/query` search_path (DUR: araştırma, uygulama yok)
+
+Görev kuralı: "Çözüm, havuz yönetimini ya da HTTP API sözleşmesini
+değiştiriyorsa uygulamadan önce dur, seçenekleri raporla." Kod
+değiştirilmedi. Kaynak kanıtları:
+[http-search-path-source-check.txt](evidence-8b2/http-search-path-source-check.txt).
+
+### E.1 Bağlantı başına search_path yakalanabilir mi? Evet — ama mevcut havuzla değil
+
+| Soru | Cevap | Kanıt |
+|---|---|---|
+| `tokio-postgres` değeri veriyor mu? | Evet, `Connection::parameter(&self, name) -> Option<&str>` | `tokio-postgres-0.7.18/src/connection.rs:297` |
+| `Client` veriyor mu? | **Hayır** — `Client` üzerinde `parameter` yok | `grep "pub fn parameter" src/client.rs` → boş (kanıt dosyasında "YOK") |
+| bb8 havuzu dışarı veriyor mu? | **Hayır** — `type Connection = Client`; `connect()` `Connection` future'ını `tokio::spawn` içine atıp **yalnız `Client` döndürüyor** | `bb8-postgres-0.8.1/src/lib.rs:56-63` |
+| AXIS HTTP bunu kullanıyor mu? | Evet, aynı havuz: `DbPool::Plain/Tls(Pool<PostgresConnectionManager<…>>)`, `pool.get()` → `client.simple_query(sql)` | `src/db/postgres.rs:17-19`, `:228-241` |
+| Üretimde karar ne görüyor? | `path=None, role=None` → nitelenmemiş ilişkiler SearchPathUnknown → Approval | `src/gate/listener.rs:3049-3055` (`http_session_parameters`, enjeksiyon yalnız `cfg(test)`), çağrılar `:3216`, `:4087`, `:4272` |
+
+Sonuç: yakalamak mümkün, ama ancak **kendi `bb8::ManageConnection`
+implementasyonuyla** (`connect` içinde `Client` + `Connection` birlikte
+tutulur, `parameter("search_path")` connect anında okunur, `is_valid` /
+`has_broken` yeniden yazılır). Bu doğrudan havuz yönetimi değişikliğidir.
+
+### E.2 HTTP'den search_path değiştirilebilir mi? Evet — tek bir izinli cümleyle
+
+`src/gate/classifier.rs:1468`:
+`SessionParameterControl::ResetAll | Show { .. } => Ok(())`.
+`SET/RESET search_path`, `SET ROLE`, dinamik `set_config` ve `DISCARD`
+`allowed_session_guc` listesinde **yok** (`disallowed_session_parameter:*`
+ile reddediliyor; liste: application_name, client_encoding,
+client_min_messages, datestyle, extra_float_digits, timezone,
+standard_conforming_strings, statement_timeout, lock_timeout,
+idle_in_transaction_session_timeout).
+
+Ama `RESET ALL` izinli ve backend'in session GUC'larını (search_path dahil)
+reset değerine döndürür. Yani "HTTP'den search_path değişmez" şartı
+**sağlanmıyor** — 8B-1c §13.4'ün bulgusu güncel kaynakta da doğru.
+
+Ek sorun: HTTP kararı `pool.get()`'ten **önce** veriliyor ve `session_id`
+havuz bağlantıya affinity sağlamıyor. Bu yüzden bağlantı başına yakalanan
+değer, karar anında hangi bağlantının yürütüleceği bilinmediği için tek
+başına doğru olmaz; ya karar acquire sonrasına taşınmalı ya da bağlantı
+oturuma sabitlenmeli. İkisi de HTTP API sözleşmesini değiştirir.
+
+### E.3 Seçenekler (karar bekliyor)
+
+| # | Çözüm | Etki alanı | Risk / maliyet |
+|---|---|---|---|
+| E-1 | **Mevcut fail-closed korunur** (üretimde path=None → Approval) | kod değişikliği yok | HTTP'de nitelenmemiş isimler hep onay ister; iş yükü, güvenlik değil. Sürüm notunda kalır. |
+| E-2 | Özel `ManageConnection` + connect-anı `parameter("search_path")` + **kararı acquire sonrası verme** | `src/db/postgres.rs` (havuz) **ve** `src/gate/listener.rs` (HTTP akış sırası) | Havuz yönetimi + HTTP sözleşmesi değişikliği → DUR. Ayrıca her oturum-sonrası değer değişimi (RESET ALL) yeniden-probe gerektirir. |
+| E-3 | HTTP'de `RESET ALL` reddedilir (kaynak-bazlı classifier kuralı) | `src/gate/classifier.rs`, invariant/version sabitleri | Yalnızca **değiştirilemezlik** kanıtı sağlanır, yakalama sağlanmaz; path yine None kalır. Hard-deny yüzeyi değiştiği için `protocol-pg-invariants` bump'ı ve beyanı şart. Davranışsal kırılma riski: `RESET ALL` kullanan HTTP istemcileri. |
+| E-4 | HTTP'yi pgwire gibi tek bağlantıya bağlamak (session affinity / bağlantı başına kanal) | havuz + HTTP API + ölçekleme | En büyük değişiklik; E-2'nin tam çözümü ama faz kapsamı dışı. |
+
+**DUR gerekçesi:** E-2 ve E-4 havuz yönetimini, E-3 classifier/hard-deny
+yüzeyini ve dolayısıyla `protocol-pg-invariants` kimliğini değiştiriyor.
+Görev kuralı gereği uygulamadan durdum; kullanıcı kararı bekleniyor.
+Bugünkü davranış (E-1) 8B-1c ile bayt bayt aynı; bu fazda gevşetilmedi.
