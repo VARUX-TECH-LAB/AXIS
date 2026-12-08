@@ -16,7 +16,7 @@ Dayanak: `crates/protocol-mysql/src/execution_gate.rs:32`, `crates/protocol-mysq
 | Koşum | Komut / ortam | Exit | passed / failed / ignored |
 |---|---|---:|---:|
 | İlk baseline | `cargo test --workspace` | **101** | **284 / 1 / 72**, tamamlanan harness'lerin kısmi toplamı |
-| Ortam düzeltilmiş tekrar | aynı komut, PATH başında `/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/bin` | **0** | **805 / 0 / 94** |
+| Ortam düzeltilmiş tekrar | aynı komut, PATH başında `~/Desktop/AXİS.OSS/release-work/venv/bin` | **0** | **805 / 0 / 94** |
 
 İlk koşum `g1_downstream_strip_preferred_sends_no_sslrequest` testinde `ModuleNotFoundError: No module named 'pymysql'` nedeniyle durdu. Beklenen 805/0/94 ilk koşuma mal edilmedi. Mevcut venv kullanıldı; paket kurulmadı, kod/test değiştirilmedi. Ham loglar `01-workspace-baseline.txt`, `04-workspace-venv.txt`; exit kodları ayrı `.exit` dosyalarında. Toplama yöntemi, ortam ve sonuç `09-baseline-summary.txt` içinde. İhmal edilen 94 test PASS sayılmadı; gerçek MySQL lab testleri bu çalışmada çalıştırılmadı.
 

@@ -1,6 +1,6 @@
 # AXIS Faz 6.2C — Devam: MySQL yapısal yürütme kapısı
 
-Ham kanıtlarda yerel yollar (`/home/vl3`, `/tmp/...`) değiştirilmeden korunmuştur; sır veya anahtar içermez.
+Ham kanıtlarda yerel yollar (`~`, `/tmp/...`) değiştirilmeden korunmuştur; sır veya anahtar içermez.
 
 2026-12-03–04, Europe/Istanbul. Rapor tercihi: bu ayrı final dosyasıdır;
 `PHASE6_2C_REPORT.md` içindeki durdurma raporu korunmuştur.

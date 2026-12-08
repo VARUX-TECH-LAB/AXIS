@@ -1,6 +1,6 @@
 # AXIS Faz 6.2B — UpstreamChannel sahipliği ve typestate
 
-2026-12-03, Europe/Istanbul. Depo: `~/Masaüstü/AXİS.OSS/release-work/AXIS-public`.
+2026-12-03, Europe/Istanbul. Depo: `<repo>`.
 Dal: `faz6/execution-gate`; başlangıç HEAD: `5dd60c2f84e5e443485bb13fd422333db7915cb9`.
 Başlangıç çalışma ağacı temizdi. [Önkontrol](evidence-6.2b/preflight.txt),
 [HEAD](evidence-6.2b/initial-head.txt), [yerel yönerge araması](evidence-6.2b/instructions.txt).

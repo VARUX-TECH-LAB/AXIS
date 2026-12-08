@@ -29,7 +29,7 @@ eski byte'larla aynı. PG IR=1, invariant=/4; MySQL kimlikleri değişmedi.
 ifadelerini kapanış için **§13.9** geçersiz kılar. Kapanış bu sınırların
 çözüldüğü veya çevresel workspace hatasının giderildiği iddiası değildir.
 
-Depo: `~/Masaüstü/AXİS.OSS/release-work/AXIS-public`.
+Depo: `<repo>`.
 Taban: `origin/main @ 3a97575c9bcefedaf457b95c54475cca80b8da0f`.
 Dal: `faz8/pg-ir-cutover`. Push yok, PR yok.
 Yeni commit’lerin author ve committer’ı Selman Vural <vuralselman00@gmail.com>;

@@ -1,6 +1,6 @@
 # AXIS Faz 6.2C — Receipt güven sınırında durdurma
 
-2026-12-03, Europe/Istanbul. Depo: `~/Masaüstü/AXİS.OSS/release-work/AXIS-public`.
+2026-12-03, Europe/Istanbul. Depo: `<repo>`.
 Dal: `faz6/execution-gate`; başlangıç HEAD:
 `35e04035daa67236a526bfc3533adbb0ea3526d7` (6.2B).
 İlk kontrolde çalışma ağacı temizdi. Kanıt dizini açıldıktan sonraki
