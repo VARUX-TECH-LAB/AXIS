@@ -6,16 +6,27 @@ use std::sync::Arc;
 
 use rustls::pki_types::ServerName;
 use rustls::ClientConfig;
-use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio_rustls::TlsConnector;
 
 use crate::config::{PgwireConfig, PgwireUpstreamTlsMode, TlsConfig};
+use crate::pgwire::upstream_permit::PermitGrant;
 use crate::security::tls::build_upstream_rustls_client_config;
 
 const POSTGRES_SSL_REQUEST: [u8; 8] = [0, 0, 0, 8, 4, 210, 22, 47];
 
-pub trait BackendStream: AsyncRead + AsyncWrite + Unpin + Send {
+/// Backend transport. Deliberately NOT an `AsyncWrite` implementor: the only
+/// write entry point takes a [`PermitGrant`], and a grant can only be produced
+/// by consuming an `UpstreamPermit` inside `crate::pgwire`. Nothing outside the
+/// pgwire module can put bytes on a backend socket, and nothing inside it can
+/// do so without a permit.
+pub trait BackendStream: AsyncRead + Unpin + Send {
+    /// Writes exactly the permitted bytes and flushes them.
+    fn write_grant<'a>(
+        &'a mut self,
+        grant: PermitGrant,
+    ) -> Pin<Box<dyn Future<Output = io::Result<()>> + Send + 'a>>;
     /// Gracefully shuts down the write side. For TLS streams this sends a
     /// proper TLS close_notify alert via the TLS layer's own shutdown, then
     /// half-closes the underlying TCP connection. Callers MUST drain inbound
@@ -27,6 +38,16 @@ pub trait BackendStream: AsyncRead + AsyncWrite + Unpin + Send {
 }
 
 impl BackendStream for TcpStream {
+    fn write_grant<'a>(
+        &'a mut self,
+        grant: PermitGrant,
+    ) -> Pin<Box<dyn Future<Output = io::Result<()>> + Send + 'a>> {
+        Box::pin(async move {
+            self.write_all(grant.bytes()).await?;
+            self.flush().await
+        })
+    }
+
     fn shutdown_write<'a>(
         &'a mut self,
     ) -> Pin<Box<dyn Future<Output = io::Result<()>> + Send + 'a>> {
@@ -35,6 +56,16 @@ impl BackendStream for TcpStream {
 }
 
 impl BackendStream for tokio_rustls::client::TlsStream<TcpStream> {
+    fn write_grant<'a>(
+        &'a mut self,
+        grant: PermitGrant,
+    ) -> Pin<Box<dyn Future<Output = io::Result<()>> + Send + 'a>> {
+        Box::pin(async move {
+            self.write_all(grant.bytes()).await?;
+            self.flush().await
+        })
+    }
+
     fn shutdown_write<'a>(
         &'a mut self,
     ) -> Pin<Box<dyn Future<Output = io::Result<()>> + Send + 'a>> {
@@ -43,6 +74,19 @@ impl BackendStream for tokio_rustls::client::TlsStream<TcpStream> {
 }
 
 pub type BoxedBackendStream = Box<dyn BackendStream>;
+
+/// Transport establishment, not a policy dispatch point: this is the only raw
+/// socket write left in the pgwire module and it takes no caller bytes at all —
+/// it can only ever emit the fixed 8-byte SSLRequest and read the one-byte
+/// answer. TLS records that follow are produced inside rustls, which owns the
+/// stream by value.
+async fn send_ssl_request(stream: &mut TcpStream) -> io::Result<[u8; 1]> {
+    stream.write_all(&POSTGRES_SSL_REQUEST).await?;
+    stream.flush().await?;
+    let mut response = [0u8; 1];
+    stream.read_exact(&mut response).await?;
+    Ok(response)
+}
 
 #[derive(Clone)]
 pub struct PgwireUpstreamConnector {
@@ -112,10 +156,7 @@ impl PgwireUpstreamConnector {
             return Ok(Box::new(stream));
         }
 
-        stream.write_all(&POSTGRES_SSL_REQUEST).await?;
-        stream.flush().await?;
-        let mut response = [0u8; 1];
-        stream.read_exact(&mut response).await?;
+        let response = send_ssl_request(&mut stream).await?;
         if response != *b"S" {
             return Err(io::Error::new(
                 io::ErrorKind::PermissionDenied,

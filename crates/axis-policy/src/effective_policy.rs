@@ -23,7 +23,11 @@ const PG_IR_VERSION: &str = "1";
 pub const AXIS_DECISION_ENGINE_VERSION: &str = "axis-decision-engine/1";
 
 /// Manually bumped when PostgreSQL invariant or hard-deny behavior changes.
-pub const AXIS_PG_INVARIANT_VERSION: &str = "protocol-pg-invariants/4";
+/// /5: Phase 8B-2 moved the authoritative PostgreSQL decision to Execute and
+/// closed the same-Sync RESET ALL search_path window, so decisions taken from
+/// a stale session path or a stale Bind admission changed. Both are
+/// tightenings; no decision became more permissive.
+pub const AXIS_PG_INVARIANT_VERSION: &str = "protocol-pg-invariants/5";
 
 /// Manually bumped when MySQL invariant or hard-deny behavior changes.
 pub const AXIS_MYSQL_INVARIANT_VERSION: &str = "protocol-mysql-invariants/10";
@@ -146,14 +150,14 @@ mod tests {
         let new = super::active_pg_effective_policy_id(bundle);
         let mysql = active_mysql_effective_policy_id(bundle);
         assert_eq!(super::PG_IR_VERSION, "1");
-        assert_eq!(AXIS_PG_INVARIANT_VERSION, "protocol-pg-invariants/4");
+        assert_eq!(AXIS_PG_INVARIANT_VERSION, "protocol-pg-invariants/5");
         assert_eq!(
             old,
             "ded817ca9d6cb86e1e0e6c1646107e8e3ece4f0e01721bbc9b81b5784e069b0f"
         );
         assert_eq!(
             new,
-            "811597474a8ab87ff2b5e8c7518d84a0d7dc5a1dabcd525377432527c1d16f4a"
+            "3219780a1fa643e6ff087e08dc818d8ebf8c5eda599807d93b333e1cc620a4f0"
         );
         assert_eq!(
             mysql,

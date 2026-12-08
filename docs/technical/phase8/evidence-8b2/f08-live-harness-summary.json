@@ -1,0 +1,16 @@
+{
+  "rows": 900,
+  "by_policy": {
+    "baseline": 450,
+    "opaque_allow": 450
+  },
+  "by_class": {
+    "equal": 803,
+    "ir_stricter": 97
+  },
+  "ir_looser": 0,
+  "catalog_unavailable_lines": 0,
+  "canlı_açık": 0,
+  "pg_ir_final_rows": 900,
+  "prepared_pair": []
+}

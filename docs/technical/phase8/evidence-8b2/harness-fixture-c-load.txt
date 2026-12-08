@@ -1,0 +1,13 @@
+CREATE ROLE
+CREATE SCHEMA
+CREATE TABLE
+CREATE SCHEMA
+CREATE TABLE
+GRANT
+REVOKE
+ALTER ROLE
+ rolname  |   datname   |            setconfig            
+----------+-------------+---------------------------------
+ axis_app | axis_shadow | {"search_path=private, public"}
+(1 satır)
+

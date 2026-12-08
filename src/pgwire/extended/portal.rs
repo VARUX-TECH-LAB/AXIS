@@ -1,5 +1,7 @@
+use crate::gate::types::RequestContext;
 use crate::pgwire::sql_prepared::PendingPreparedAction;
 use crate::pgwire::state::PendingTransactionAction;
+use axis_contract::Decision;
 
 #[derive(Debug, Clone)]
 pub struct PortalState {
@@ -12,6 +14,12 @@ pub struct PortalState {
     pub allowed_by_policy: bool,
     pub sql_prepared_action: Option<PendingPreparedAction>,
     pub transaction_action: Option<PendingTransactionAction>,
+    /// The exact request context Bind was decided on. Execute re-evaluates this
+    /// context against live policy, catalog and session state, so a change
+    /// between Bind and Execute cannot be smuggled through.
+    pub policy_context: Option<RequestContext>,
+    /// Bind-time decision. Execute may only tighten it, never relax it.
+    pub admitted: Option<Decision>,
 }
 
 impl PortalState {
@@ -33,7 +41,17 @@ impl PortalState {
             allowed_by_policy: true,
             sql_prepared_action: None,
             transaction_action: None,
+            policy_context: None,
+            admitted: None,
         }
+    }
+
+    /// Attaches the proof an Execute-time re-decision needs. A portal without it
+    /// cannot obtain an execution permit.
+    pub fn with_execution_proof(mut self, context: &RequestContext, admitted: Decision) -> Self {
+        self.policy_context = Some(context.clone());
+        self.admitted = Some(admitted);
+        self
     }
 
     pub fn with_sql_prepared_action(mut self, action: Option<PendingPreparedAction>) -> Self {

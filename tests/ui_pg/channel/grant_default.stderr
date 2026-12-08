@@ -1,0 +1,5 @@
+error[E0277]: the trait bound `PermitGrant: Default` is not satisfied
+ --> tests/ui_pg/channel/grant_default.rs:2:44
+  |
+2 | fn forbidden() { let _grant: PermitGrant = Default::default(); }
+  |                                            ^^^^^^^^^^^^^^^^^^ the trait `Default` is not implemented for `PermitGrant`

@@ -1,0 +1,14 @@
+error[E0603]: function `mint_startup` is private
+ --> tests/ui_pg/channel/permit_mint_private.rs:2:46
+  |
+2 | use varux_db_guard::pgwire::upstream_permit::mint_startup;
+  |                                              ^^^^^^^^^^^^ private function
+  |
+note: the function `mint_startup` is defined here
+ --> src/pgwire/upstream_permit.rs
+  |
+  | / pub(in crate::pgwire) fn mint_startup(
+  | |     bytes: &[u8],
+  | |     session: &mut PermitSession,
+  | | ) -> Result<UpstreamPermit, PermitError> {
+  | |________________________________________^

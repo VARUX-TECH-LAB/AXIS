@@ -1,0 +1,14 @@
+error[E0599]: the method `write_all` exists for struct `UpstreamChannel`, but its trait bounds were not satisfied
+ --> tests/ui_pg/channel/channel_write_all.rs:3:68
+  |
+3 | async fn forbidden(mut channel: UpstreamChannel) { let _ = channel.write_all(b"bypass").await; }
+  |                                                                    ^^^^^^^^^ method cannot be called on `UpstreamChannel` due to unsatisfied trait bounds
+  |
+ ::: src/pgwire/forwarder.rs
+  |
+  | pub struct UpstreamChannel {
+  | -------------------------- doesn't satisfy `UpstreamChannel: AsyncWriteExt` or `UpstreamChannel: AsyncWrite`
+  |
+  = note: the following trait bounds were not satisfied:
+          `UpstreamChannel: AsyncWrite`
+          which is required by `UpstreamChannel: AsyncWriteExt`

@@ -1,11 +1,22 @@
+//! The single PostgreSQL upstream writer.
+//!
+//! `UpstreamChannel` is the only type in this repository that owns a backend
+//! socket, and `send` is its only byte sink. Writing requires consuming an
+//! [`UpstreamPermit`]: the permit is checked (phase, session id, monotonic
+//! sequence) and burned *before* any IO is attempted, so a failed or replayed
+//! permit can never put bytes on the wire and a partially written frame can
+//! never be re-authorised. This mirrors
+//! `crates/protocol-mysql/src/upstream_channel.rs`.
 use std::future::Future;
 use std::io;
 use std::pin::Pin;
 use std::time::Duration;
 
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use axis_policy::gate::{PermitEpochs, PermitSession};
+use tokio::io::AsyncReadExt;
 
 use crate::pgwire::upstream::{BoxedBackendStream, PgwireUpstreamConnector};
+use crate::pgwire::upstream_permit::{ChannelPhase, UpstreamPermit};
 
 pub type BackendIoFuture<'a, T> = Pin<Box<dyn Future<Output = io::Result<T>> + Send + 'a>>;
 
@@ -16,10 +27,29 @@ pub struct BackendFrame {
     pub raw: Vec<u8>,
 }
 
+/// Transport seam used by the session handlers. `send` deliberately has no
+/// `&[u8]` form: a handler that wants bytes on the backend must first produce a
+/// permit, and producing a decision-bearing permit means running the policy
+/// bridge.
 pub trait BackendTransport: Send {
-    fn write_all<'a>(&'a mut self, bytes: &'a [u8]) -> BackendIoFuture<'a, ()>;
+    /// Sequence authority for minting permits bound to this channel. Handing it
+    /// out is safe: minting still validates the frame and the decision, and a
+    /// permit reserved elsewhere fails this channel's session check on `send`.
+    fn permits(&mut self) -> &mut PermitSession;
+
+    /// Sole byte sink. The permit is consumed before IO.
+    fn send<'a>(&'a mut self, permit: UpstreamPermit) -> BackendIoFuture<'a, ()>;
+
     fn read_frame<'a>(&'a mut self) -> BackendIoFuture<'a, Option<BackendFrame>>;
+
     fn bytes_written(&self) -> usize;
+
+    /// Backend connection phase; enforced against every permit kind.
+    fn phase(&self) -> ChannelPhase;
+
+    /// Promotion from startup/auth pass-through to command traffic.
+    fn note_authenticated(&mut self);
+
     /// Graceful upstream teardown. Half-closes the write side (so the backend
     /// sees EOF on its read side), then drains any bytes the backend still has
     /// in flight, bounded by `drain_timeout`. This ensures the connection ends
@@ -28,32 +58,115 @@ pub trait BackendTransport: Send {
     fn shutdown_and_drain<'a>(&'a mut self, drain_timeout: Duration) -> BackendIoFuture<'a, ()>;
 }
 
-pub struct BackendForwarder {
+pub struct UpstreamChannel {
     stream: BoxedBackendStream,
     bytes_written: usize,
+    session_id: String,
+    permits: PermitSession,
+    last_seq: u64,
+    phase: ChannelPhase,
+    sent: Vec<SentFrame>,
 }
 
-impl BackendForwarder {
-    pub async fn connect(connector: &PgwireUpstreamConnector) -> io::Result<Self> {
+/// One entry per accepted `send`. This makes the "every upstream write is a
+/// permit" claim observable at runtime rather than only in source.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentFrame {
+    pub kind: &'static str,
+    pub seq: u64,
+    pub bytes: usize,
+    pub decision_digest: Option<[u8; 32]>,
+}
+
+/// Epochs are pinned per channel, exactly as MySQL pins them: the anti-TOCTOU
+/// guarantee comes from re-deciding at forward time, not from epoch freshness.
+const CHANNEL_EPOCHS: PermitEpochs = PermitEpochs {
+    policy: 0,
+    session_state: 0,
+};
+
+impl UpstreamChannel {
+    pub async fn connect(
+        connector: &PgwireUpstreamConnector,
+        session_id: impl Into<String>,
+    ) -> io::Result<Self> {
         let stream = connector.connect().await?;
+        let session_id = session_id.into();
+        let permits = PermitSession::new(session_id.clone(), CHANNEL_EPOCHS);
         Ok(Self {
             stream,
             bytes_written: 0,
+            session_id,
+            permits,
+            last_seq: 0,
+            phase: ChannelPhase::Handshake,
+            sent: Vec::new(),
         })
     }
 
-    pub async fn write_startup_packet(&mut self, bytes: &[u8]) -> io::Result<()> {
-        self.stream.write_all(bytes).await?;
-        self.bytes_written += bytes.len();
-        Ok(())
+    pub fn session_id(&self) -> &str {
+        &self.session_id
+    }
+
+    pub fn last_seq(&self) -> u64 {
+        self.last_seq
+    }
+
+    /// Every frame this channel put on the backend socket, in send order.
+    pub fn sent_frames(&self) -> &[SentFrame] {
+        &self.sent
+    }
+
+    pub fn sent_bytes(&self) -> usize {
+        self.sent.iter().map(|frame| frame.bytes).sum()
+    }
+
+    /// Rejects a foreign, replayed or mistyped permit. Returns the payload size
+    /// so byte accounting happens against the exact bytes being written.
+    fn admit(&mut self, permit: &UpstreamPermit) -> io::Result<usize> {
+        if permit.session_id() != self.session_id || self.permits.session_id() != self.session_id {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "upstream permit belongs to another session",
+            ));
+        }
+        if permit.seq() <= self.last_seq {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "upstream permit sequence is not newer",
+            ));
+        }
+        if !permit.kind().allowed_in(self.phase) {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "upstream permit kind is not allowed in this connection phase",
+            ));
+        }
+        Ok(permit.len())
     }
 }
 
-impl BackendTransport for BackendForwarder {
-    fn write_all<'a>(&'a mut self, bytes: &'a [u8]) -> BackendIoFuture<'a, ()> {
+impl BackendTransport for UpstreamChannel {
+    fn permits(&mut self) -> &mut PermitSession {
+        &mut self.permits
+    }
+
+    fn send<'a>(&'a mut self, permit: UpstreamPermit) -> BackendIoFuture<'a, ()> {
         Box::pin(async move {
-            self.stream.write_all(bytes).await?;
-            self.bytes_written += bytes.len();
+            let written = self.admit(&permit)?;
+            let record = SentFrame {
+                kind: permit.kind().label(),
+                seq: permit.seq(),
+                bytes: written,
+                decision_digest: permit.decision_digest(),
+            };
+            let grant = permit.into_grant();
+            // Burn the sequence before IO: a partial write must never make this
+            // sequence reusable, even when the socket fails.
+            self.last_seq = record.seq;
+            self.stream.write_grant(grant).await?;
+            self.bytes_written += written;
+            self.sent.push(record);
             Ok(())
         })
     }
@@ -64,6 +177,14 @@ impl BackendTransport for BackendForwarder {
 
     fn bytes_written(&self) -> usize {
         self.bytes_written
+    }
+
+    fn phase(&self) -> ChannelPhase {
+        self.phase
+    }
+
+    fn note_authenticated(&mut self) {
+        self.phase = ChannelPhase::Command;
     }
 
     fn shutdown_and_drain<'a>(&'a mut self, drain_timeout: Duration) -> BackendIoFuture<'a, ()> {

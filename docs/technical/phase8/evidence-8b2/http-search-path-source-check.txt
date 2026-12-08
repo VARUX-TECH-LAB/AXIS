@@ -1,0 +1,127 @@
+# E adimi — HTTP /query search_path kaynak kontrolu (2026-12-08)
+
+## kilitli surumler (Cargo.lock)
+name = "bb8-postgres"
+version = "0.8.1"
+name = "tokio-postgres"
+version = "0.7.18"
+name = "bb8"
+version = "0.8.6"
+
+## kaynak dosya sha256
+5e748545585a50418f79c436f9979e22ef2964e4276f98b9ecd2e035a900a817  /home/vl3/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bb8-postgres-0.8.1/src/lib.rs
+c7dd2c8259d306144ba60e0acabd210eada65cd88631aaa9e8e350620d880e4d  /home/vl3/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-postgres-0.7.18/src/connection.rs
+f2f8cf1f87c5787cdc1b6cb3f862381954d8f7cd84b98c9b4070ce8d4ae16348  /home/vl3/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-postgres-0.7.18/src/client.rs
+
+## bb8-postgres 0.8.1 src/lib.rs — ManageConnection (satir 50-75)
+where
+    Tls: MakeTlsConnect<Socket> + Clone + Send + Sync + 'static,
+    <Tls as MakeTlsConnect<Socket>>::Stream: Send + Sync,
+    <Tls as MakeTlsConnect<Socket>>::TlsConnect: Send,
+    <<Tls as MakeTlsConnect<Socket>>::TlsConnect as TlsConnect<Socket>>::Future: Send,
+{
+    type Connection = Client;
+    type Error = Error;
+
+    async fn connect(&self) -> Result<Self::Connection, Self::Error> {
+        let (client, connection) = self.config.connect(self.tls.clone()).await?;
+        // The connection object performs the actual communication with the database,
+        // so spawn it off to run on its own.
+        tokio::spawn(async move { connection.await.map(|_| ()) });
+        Ok(client)
+    }
+
+    async fn is_valid(&self, conn: &mut Self::Connection) -> Result<(), Self::Error> {
+        conn.simple_query("").await.map(|_| ())
+    }
+
+    fn has_broken(&self, conn: &mut Self::Connection) -> bool {
+        conn.is_closed()
+    }
+}
+
+
+## tokio-postgres 0.7.18 src/connection.rs — parameter (satir 290-305)
+                trace!("poll_shutdown: waiting on socket");
+                Poll::Pending
+            }
+        }
+    }
+
+    /// Returns the value of a runtime parameter for this connection.
+    pub fn parameter(&self, name: &str) -> Option<&str> {
+        self.parameters.get(name).map(|s| &**s)
+    }
+
+    fn poll_message_inner(
+        &mut self,
+        cx: &mut Context<'_>,
+    ) -> Poll<Option<Result<AsyncMessage, Error>>> {
+        let message = self.poll_read(cx)?;
+
+## tokio-postgres 0.7.18 src/client.rs — Client uzerinde parameter API var mi?
+YOK: Client parameter() sunmuyor
+
+## AXIS: havuz ve yurutme (src/db/postgres.rs)
+3:use bb8_postgres::PostgresConnectionManager;
+17:pub enum DbPool {
+18:    Plain(Pool<PostgresConnectionManager<NoTls>>),
+19:    Tls(Pool<PostgresConnectionManager<MakeRustlsConnect>>),
+109:    pool: DbPool,
+117:    pub fn new(pool: DbPool, config: &Config) -> Self {
+144:pub async fn create_pool(config: &Config) -> Result<DbPool> {
+153:        let manager = PostgresConnectionManager::new(pg_config, tls_connector);
+163:        Ok(DbPool::Tls(pool))
+165:        let manager = PostgresConnectionManager::new(pg_config, NoTls);
+175:        Ok(DbPool::Plain(pool))
+200:pub async fn check_pool_connection(pool: &DbPool, connect_timeout: Duration) -> Result<()> {
+202:        DbPool::Plain(pool) => {
+203:            let _conn = timeout(connect_timeout, pool.get())
+208:        DbPool::Tls(pool) => {
+209:            let _conn = timeout(connect_timeout, pool.get())
+219:    pool: &DbPool,
+227:        DbPool::Plain(pool) => {
+228:            let client = match timeout(acquire_timeout, pool.get()).await {
+241:            match timeout(query_timeout, client.simple_query(sql)).await {
+
+## AXIS: HTTP karar noktasi path/role=None (src/gate/listener.rs)
+fn http_session_parameters(_state: &AppState) -> (Option<&str>, Option<&str>) {
+    #[cfg(test)]
+    if let Some((path, role)) = _state.pg_test_session {
+        return (Some(path), Some(role));
+    }
+    (None, None)
+}
+
+## AXIS: classifier RESET ALL/SET ROLESU (src/gate/classifier.rs)
+fn ensure_session_parameter_control_allowed(
+    control: &SessionParameterControl,
+) -> Result<(), ClassificationError> {
+    match control {
+        SessionParameterControl::Set { name } | SessionParameterControl::Reset { name } => {
+            if allowed_session_guc(name) {
+                Ok(())
+            } else {
+                Err(ClassificationError::Unsupported(format!(
+                    "disallowed_session_parameter:{name}"
+                )))
+            }
+        }
+        SessionParameterControl::ResetAll | SessionParameterControl::Show { .. } => Ok(()),
+    }
+}
+pub(crate) fn allowed_session_guc(name: &str) -> bool {
+    matches!(
+        name,
+        "application_name"
+            | "client_encoding"
+            | "client_min_messages"
+            | "datestyle"
+            | "extra_float_digits"
+            | "timezone"
+            | "standard_conforming_strings"
+            | "statement_timeout"
+            | "lock_timeout"
+            | "idle_in_transaction_session_timeout"
+    )
+}

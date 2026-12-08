@@ -1,0 +1,4 @@
+# NEGATIVE CONTROL: ncb1-mint-accepts-non-allow
+# command: cargo test --lib -- mints_refuse non_allow
+env: `eval': Böyle bir dosya ya da dizin yok
+EXIT=127

@@ -3684,6 +3684,7 @@ dependencies = [
  "tower",
  "tracing",
  "tracing-subscriber",
+ "trybuild",
  "unicode-normalization",
  "unicode-security",
  "uuid",

@@ -1,0 +1,40 @@
+# NEGATIVE CONTROL nc-b3-no-phase-guard
+# patch: perl -0pi -e 's/        if !permit\.kind\(\)\.allowed_in\(self\.phase\) \{.*?\n        \}\n//s' src/pgwire/forwarder.rs
+# command: cargo test --lib -- channel_phase_rejects
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+warning: method `allowed_in` is never used
+  --> src/pgwire/upstream_permit.rs:81:19
+   |
+57 | impl PermitKind {
+   | --------------- method in this implementation
+...
+81 |     pub(crate) fn allowed_in(self, phase: ChannelPhase) -> bool {
+   |                   ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `varux-db-guard` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.83s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/varux-db-guard/6c85b87ce4be875f/out/varux_db_guard-6c85b87ce4be875f)
+
+running 1 test
+test pgwire::tests::channel_phase_rejects_startup_permit_after_authentication ... FAILED
+
+failures:
+
+---- pgwire::tests::channel_phase_rejects_startup_permit_after_authentication stdout ----
+
+thread 'pgwire::tests::channel_phase_rejects_startup_permit_after_authentication' (82972) panicked at src/pgwire/tests.rs:5231:14:
+startup after auth must be refused: ()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    pgwire::tests::channel_phase_rejects_startup_permit_after_authentication
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 482 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+EXIT=101

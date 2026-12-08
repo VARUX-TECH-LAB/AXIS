@@ -6,10 +6,11 @@ use std::time::{Duration, Instant};
 
 use getrandom::getrandom;
 use sha2::{Digest, Sha256};
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::time::timeout;
 
+use crate::pgwire::forwarder::{BackendTransport, UpstreamChannel};
 use crate::pgwire::upstream::PgwireUpstreamConnector;
+use crate::pgwire::upstream_permit::mint_cancel;
 
 use crate::pgwire::forwarder::BackendFrame;
 use crate::pgwire::interceptor::{StartupPacket, CANCEL_REQUEST_CODE};
@@ -374,29 +375,21 @@ pub async fn forward_cancel_to_backend(
     connector: &PgwireUpstreamConnector,
 ) -> io::Result<()> {
     timeout(CANCEL_BACKEND_TIMEOUT, async {
-        let mut stream = connector.connect().await?;
-        stream
-            .write_all(&build_cancel_request(target.backend_key))
-            .await?;
+        // The cancel socket uses the same channel type as the session, so the
+        // repository has exactly one PostgreSQL writer. The CancelRequest is
+        // built inside the permit from the registry's backend key; no caller
+        // supplied bytes can reach this socket.
+        let mut channel = UpstreamChannel::connect(connector, target.session_id.clone()).await?;
+        let permit = mint_cancel(target.backend_key, channel.permits())
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, error.to_string()))?;
+        channel.send(permit).await?;
         // Drain inbound data FIRST: PostgreSQL's cancel handler will
         // acknowledge the CancelRequest and close. Consume all remaining
         // bytes before we signal our intent to tear down, so the peer
         // has nothing pending in its send buffer when it sees our FIN.
-        let mut drain_buffer = [0u8; 4096];
-        let _ = timeout(CANCEL_DRAIN_TIMEOUT, async {
-            loop {
-                match stream.read(&mut drain_buffer).await {
-                    Ok(0) | Err(_) => break,
-                    Ok(_) => continue,
-                }
-            }
-        })
-        .await;
-        // THEN send TLS close_notify via the TLS layer's own shutdown,
-        // which also half-closes the underlying TCP write side. With
-        // the receive buffer already empty, this produces a clean FIN
-        // instead of an RST.
-        let _ = stream.shutdown_write().await;
+        // THEN send TLS close_notify / TCP FIN; with the receive buffer
+        // already empty this produces a clean FIN instead of an RST.
+        let _ = channel.shutdown_and_drain(CANCEL_DRAIN_TIMEOUT).await;
         Ok(())
     })
     .await

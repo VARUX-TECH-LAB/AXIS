@@ -1,0 +1,30 @@
+# NEGATIVE CONTROL nc-d3-batch-hook-removed
+# patch: sed -i 's|            if is_reset_all_sql(&built.context.sql) {|            if false {|' src/pgwire/session.rs
+# command: cargo test --lib -- reset_all_inside
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.41s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/varux-db-guard/6c85b87ce4be875f/out/varux_db_guard-6c85b87ce4be875f)
+
+running 1 test
+test pgwire::tests::reset_all_inside_a_batch_fails_closed_for_later_statements ... FAILED
+
+failures:
+
+---- pgwire::tests::reset_all_inside_a_batch_fails_closed_for_later_statements stdout ----
+
+thread 'pgwire::tests::reset_all_inside_a_batch_fails_closed_for_later_statements' (105357) panicked at src/pgwire/tests.rs:5771:5:
+assertion `left == right` failed
+  left: Close
+ right: Continue
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    pgwire::tests::reset_all_inside_a_batch_fails_closed_for_later_statements
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 487 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--lib`
+EXIT=101
