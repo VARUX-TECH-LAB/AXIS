@@ -1,0 +1,29 @@
+{
+  "reason": "user-approved 8B-2 C+D decision-behaviour change",
+  "approved_by": "user message 2026-12-08",
+  "pg_invariant_version_before": "protocol-pg-invariants/4",
+  "pg_invariant_version_after": "protocol-pg-invariants/5",
+  "shared_engine_version": "axis-decision-engine/1 (unchanged)",
+  "pg_ir_version": "1 (unchanged)",
+  "axis_contract_ir_version": "2 (unchanged)",
+  "mysql_invariant_version": "protocol-mysql-invariants/10 (unchanged)",
+  "effective_policy_id_bundle_fixture": {
+    "bundle": "b9040611f11c45bc038c0d1b3a29dc2e45d18d6aa0d8319c6abcc29ba2c91800",
+    "before": "811597474a8ab87ff2b5e8c7518d84a0d7dc5a1dabcd525377432527c1d16f4a",
+    "after": "3219780a1fa643e6ff087e08dc818d8ebf8c5eda599807d93b333e1cc620a4f0"
+  },
+  "effective_policy_id_prod_main": {
+    "bundle_sha256": "bb52a53875920d9467b4f1933db3d530d2d14dd6462e51c416d4f9ae6fe4d2b2",
+    "before": "69bfeffa5b0bb225256949718a80622caca86bb7afb75bc073b24a981a19f265",
+    "after": "69a5ec32a31607c513819a0dc5ecb80d9de029bce1897d77f0734f350a51c001"
+  },
+  "test_expectations_changed": [
+    "crates/axis-policy/src/effective_policy.rs: AXIS_PG_INVARIANT_VERSION assert + `new` fixture hash (same /4->/5 identity)",
+    "crates/axis-policy/tests/phase5a3_identity.rs: AXIS_PG_INVARIANT_VERSION assert + the pg_after equivalence entry (same /4->/5 identity)"
+  ],
+  "unchanged_fixtures": [
+    "protocol-pg-invariants/3 historical id ded817ca...",
+    "protocol-mysql-invariants/10 id 6d756d1a.../cb160269..."
+  ],
+  "validation": "python reimplementation of compute_effective_policy_id reproduced both in-repo fixtures byte-for-byte before deriving the /5 values"
+}

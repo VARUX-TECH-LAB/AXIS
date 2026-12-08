@@ -2,7 +2,7 @@
 # patch: sed -i 's|    if admitted != Decision::Allow {|    if false {|' src/pgwire/upstream_permit.rs
 # command: cargo test --lib -- mints_refuse
    Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.62s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.10s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
      Running unittests src/lib.rs (target/debug/build/varux-db-guard/6c85b87ce4be875f/out/varux_db_guard-6c85b87ce4be875f)
@@ -14,7 +14,7 @@ failures:
 
 ---- pgwire::tests::mints_refuse_bytes_that_do_not_match_their_authorisation stdout ----
 
-thread 'pgwire::tests::mints_refuse_bytes_that_do_not_match_their_authorisation' (94997) panicked at src/pgwire/tests.rs:5351:5:
+thread 'pgwire::tests::mints_refuse_bytes_that_do_not_match_their_authorisation' (115077) panicked at src/pgwire/tests.rs:5351:5:
 assertion failed: matches!(mint_execute(&sealed, Decision::RequireApproval, "portal1", &execute,
     &mut session), Err(PermitError::NotAllowed(Decision::RequireApproval)))
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
@@ -23,7 +23,7 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 failures:
     pgwire::tests::mints_refuse_bytes_that_do_not_match_their_authorisation
 
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 485 filtered out; finished in 0.01s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 488 filtered out; finished in 0.00s
 
 error: test failed, to rerun pass `--lib`
 EXIT=101

@@ -27,12 +27,12 @@ run() {
 # C1: the re-decided bridge result stops gating the permit. The Bind-time Allow
 #     alone would then authorise the wire write, i.e. the Phase-8A finding lives
 #     again, so the re-decision test must go red.
-# Both halves have to go: the mint checks the fresh seal and the handler checks
-# the stricter-of-two floor, so removing only one leaves the deny intact
-# (defence in depth, itself worth recording).
-run nc-c1-execute-reevaluation-not-enforced \
-  "sed -i 's|    require_allow(revalidated)?;|    let _ = revalidated;|' src/pgwire/upstream_permit.rs && sed -i 's|let final_decision = if revalidated.decision.severity() >= admitted.severity() {|let final_decision = if false {|' src/pgwire/session.rs" \
-  "cargo test --lib -- execute_redecides"
+# C1: ONLY the Execute-time bridge result stops gating the permit. The Bind
+#     admission check, portal_allowed and the frame binding all stay in place,
+#     so this control isolates the re-decision itself.
+run nc-c1-execute-gate-only-removed \
+  "sed -i 's|    require_allow(revalidated)?;|    let _ = revalidated;|' src/pgwire/upstream_permit.rs" \
+  "cargo test --lib -- execute_blocks_when_only execute_redecides"
 
 # C2: the stricter-of-two floor is dropped, so a stricter Bind admission stops
 #     mattering at Execute.

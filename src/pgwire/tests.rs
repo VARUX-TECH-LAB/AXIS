@@ -5784,3 +5784,118 @@ async fn reset_all_inside_a_batch_fails_closed_for_later_statements() {
     assert_eq!(floored["decision"], Value::from("REQUIRE_APPROVAL"));
     read_available(&mut client_peer).await;
 }
+
+/// Isolates the Execute-time gate: Bind keeps admitting the portal, the
+/// Bind-time check stays in place, and only the session context changes
+/// (search_path becomes unprovable) between Bind and Execute. If Execute
+/// stopped re-running the bridge, this portal would reach the backend.
+#[tokio::test]
+async fn execute_blocks_when_only_the_session_context_changed_after_bind() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    // 1. The later statement is Bound and admitted while the path is proven.
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "sel",
+                "SELECT * FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse select");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame("psel", "sel", &[0], &[Some(b"1")], &[0])),
+        )
+        .await
+        .expect("bind select");
+    assert_eq!(frontend_tags(&backend.written), vec![b'P', b'B']);
+    let portal_proof = {
+        let mut proof = (None, None);
+        session.extended_for_tests(|extended| {
+            if let Some(portal) = extended.portals.get("psel") {
+                proof = (
+                    portal.admitted,
+                    portal.policy_context.as_ref().map(|_| true),
+                );
+            }
+        });
+        proof
+    };
+    assert_eq!(portal_proof, (Some(Decision::Allow), Some(true)));
+
+    // 2. Still inside the same Sync cycle a RESET ALL is admitted, which makes
+    //    the previously probed search_path stale. No policy or rule changed.
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame("rs", "RESET ALL", &[])),
+        )
+        .await
+        .expect("parse reset");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame("prs", "rs", &[], &[], &[])),
+        )
+        .await
+        .expect("bind reset");
+    assert!(session.pending_search_path_reprobe_for_tests());
+
+    // 3. Execute re-reads the session state: the unqualified relation lost its
+    //    schema proof, so the admitted portal may no longer be executed.
+    let before = backend.written.len();
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("psel", 0)),
+        )
+        .await
+        .expect("execute select");
+
+    let added = split_frames(&backend.written[before..]);
+    assert_eq!(
+        added
+            .iter()
+            .filter_map(|f| f.first().copied())
+            .collect::<Vec<_>>(),
+        vec![b'E'],
+        "only the synthetic abort may leave the proxy"
+    );
+    assert!(
+        is_reserved_policy_portal(&portal_of(&added[0])),
+        "the admitted portal must not be executed, got {}",
+        portal_of(&added[0])
+    );
+
+    let events = fixture.events();
+    let applied = event_all(&events, "AXIS_DECISION_APPLIED")
+        .into_iter()
+        .find(|entry| entry["payload"]["query_mode"] == "extended_execute_revalidation")
+        .expect("revalidation event");
+    assert_eq!(applied["payload"]["bind_decision"], "ALLOW");
+    assert_eq!(applied["payload"]["execute_decision"], "REQUIRE_APPROVAL");
+    assert_eq!(applied["payload"]["effective_decision"], "REQUIRE_APPROVAL");
+    assert_eq!(applied["payload"]["backend_forwarded"], false);
+    read_available(&mut client_peer).await;
+}

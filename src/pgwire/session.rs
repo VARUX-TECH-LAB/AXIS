@@ -2583,7 +2583,9 @@ impl PgwireSession {
         };
         let sealed = self.evaluate_pg_context(&admitted_context, &active_policy);
         let revalidated = sealed.result();
-        // Stricter of the two, never relaxed: Bind admitted, Execute decides.
+        // Stricter of the two, never relaxed. The mint demands Allow from BOTH
+        // proofs, which is exactly `max(bind, execute) == Allow`; keeping them
+        // as two independent gates also keeps each one individually testable.
         let final_decision = if revalidated.decision.severity() >= admitted.severity() {
             revalidated.decision
         } else {
@@ -2591,7 +2593,7 @@ impl PgwireSession {
         };
         let permit = match mint_execute(
             &sealed,
-            final_decision,
+            admitted,
             &execute.portal_name,
             &frame.raw,
             backend.permits(),
@@ -2601,6 +2603,7 @@ impl PgwireSession {
                 self.log_execute_revalidation_denied(
                     &admitted_context,
                     admitted,
+                    final_decision,
                     revalidated,
                     &execute.portal_name,
                     frame.raw.len(),
@@ -4753,6 +4756,7 @@ impl PgwireSession {
         &self,
         context: &RequestContext,
         admitted: Decision,
+        final_decision: Decision,
         revalidated: &EvaluationResult,
         portal_name: &str,
         message_len_bytes: usize,
@@ -4774,6 +4778,7 @@ impl PgwireSession {
                 "portal_name": portal_name,
                 "bind_decision": decision_label(admitted),
                 "execute_decision": decision_label(revalidated.decision),
+                "effective_decision": decision_label(final_decision),
                 "decision": decision_label(revalidated.decision),
                 "reason": revalidated.reason_code,
                 "matched_rule": revalidated.matched_rule,
