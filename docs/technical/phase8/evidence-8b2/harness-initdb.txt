@@ -1,0 +1,24 @@
+Bu veritabanı sistemine ait olan dosyaların sahibi "vl3" kullanıcısı olacaktır.
+Bu kullanıcı aynı zamanda sunucu sürecinin de sahibi olmalıdır.
+
+Veritabanı kümesi "C" yerel ayarları ile oluşturulacak.
+Öntanımlı metin arama yapılandırması "english" olarak ayarlanacak.
+
+Veri sayfası (data page) doğrulama etkinleştirilmiştir.
+
+/tmp/axis-8b2-harness-yhguq5cu/data dizini yaratılıyor ... tamam
+alt dizinler oluşturuluyor ... tamam
+dinamik paylaşılan bellek (shared memory) uygulaması seçimi ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... Turkey
+yapılandırma dosyaları yaratılıyor ... tamam
+önyükleme komut dosyası çalıştırılıyor ...tamam
+önyükleme sonrası başlatmayı gerçekleştirme ...tamam
+veriyi diske senkronize etme ...tamam
+
+İşlem başarılı. Veritabanı sunucusunu aşağıdaki gibi başlatabilirsiniz:
+
+   pg_ctl -D /tmp/axis-8b2-harness-yhguq5cu/data -l logfile start
+
+

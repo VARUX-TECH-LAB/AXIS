@@ -1,0 +1,5 @@
+# command: python -m pytest tests/integration/test_pgwire_real_drivers.py -k 'not jdbc and not prisma' -q
+# image: postgres:16-alpine
+........................                                                 [100%]
+24 passed, 21 deselected in 14.93s
+EXIT=0

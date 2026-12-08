@@ -1,0 +1,20 @@
+CREATE TABLE
+CREATE TRIGGER
+ALTER TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TRIGGER
+CREATE TABLE
+CREATE TABLE
+CREATE RULE
+CREATE EXTENSION
+CREATE SERVER
+CREATE TABLE
+CREATE FOREIGN TABLE
+    relname    |   tgname    | tgenabled 
+---------------+-------------+-----------
+ always_target | always_trg  | A
+ audit_log     | trg_audit   | O
+ cascade_child | cascade_trg | O
+(3 satır)
+

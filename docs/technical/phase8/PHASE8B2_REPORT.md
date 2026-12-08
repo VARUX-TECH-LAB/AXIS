@@ -467,3 +467,227 @@ oturuma sabitlenmeli. İkisi de HTTP API sözleşmesini değiştirir.
 yüzeyini ve dolayısıyla `protocol-pg-invariants` kimliğini değiştiriyor.
 Görev kuralı gereği uygulamadan durdum; kullanıcı kararı bekleniyor.
 Bugünkü davranış (E-1) 8B-1c ile bayt bayt aynı; bu fazda gevşetilmedi.
+
+---
+
+## F — Kapanış doğrulamaları
+
+Tüm ham çıktılar `evidence-8b2/` altında, komut satırları dosyaların
+başındadır. Fixtures: `git status` bu bölümün sonunda verilmiştir.
+
+| # | Komut | Sonuç | Kanıt |
+|---|---|---|---|
+| F1 | `cargo fmt --all -- --check` | **exit 0** | [f01-fmt.txt](evidence-8b2/f01-fmt.txt) |
+| F2 | `cargo clippy --locked --workspace -- -D warnings` (`.github/workflows/ci.yml:23` birebir) | **exit 0** | [f02-clippy-ci.txt](evidence-8b2/f02-clippy-ci.txt) |
+| F3 | `cargo clippy --workspace --all-targets -- -D warnings` | **exit 0** | [f03-clippy-all-targets.txt](evidence-8b2/f03-clippy-all-targets.txt) |
+| F4 | `cargo test --workspace --no-fail-fast` | **İLK KOŞUM exit 0** — 78 koşum, **942 passed / 0 failed / 105 ignored** | [f09-workspace-test.txt](evidence-8b2/f09-workspace-test.txt), [özet](evidence-8b2/f09-workspace-summary.json) |
+| F5 | Driver suite PG 16 (`postgres:16-alpine`) | **24 passed / 0 failed**, exit 0 | [f06-driver-suite-pg16.txt](evidence-8b2/f06-driver-suite-pg16.txt) |
+| F6 | Driver suite PG 18 (`postgres:18-alpine`, 18.7) | **24 passed / 0 failed**, exit 0 | [f07-driver-suite-pg18.txt](evidence-8b2/f07-driver-suite-pg18.txt) |
+| F7 | Canlı katalog harness'i (`pg_effects_shadow_harness_with_live_catalog`, geçici PG 18.7 kümesi, yalnız Unix socket) | **exit 0**, 900 satır: equal=803, **ir_stricter=97**, **ir_looser=0**, `unavailable=true` satırı=0, CANLI AÇIK=0 | [raw](evidence-8b2/f08-live-harness-raw.txt), [özet](evidence-8b2/f08-live-harness-summary.json) |
+| F8 | Golden'lar | PG **50/50** `f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9`, MySQL **12/12** `42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90`; 8B-1c kanonikleriyle **bayt eşit** | [comparison](evidence-8b2/golden-hash-comparison.json), stage B/C/D raw dosyaları |
+| F9 | Sürüm sabitleri | `protocol-pg-invariants/4` → **`/5`** (bump VAR, aşağıda) | [identity-chain-8b2.json](evidence-8b2/identity-chain-8b2.json), [f05-identity-chain.txt](evidence-8b2/f05-identity-chain.txt) |
+
+Notlar:
+
+- **F4 pymysql kırmızısı yok:** `cargo test --workspace` içindeki PyMySQL ve
+  geçici MySQL 8.4 fixture'ı isteyen koşumlar **failure değil `ignored`**
+  (message: "requires disposable MySQL fixture and PyMySQL on PYTHONPATH").
+  Bu ortamdaki 105 ignored satırının bir kısmı bu koşumlardır; kırmıza
+  dönüşmediler. Harness'in kendisi (F5–F7) Docker + geçici initdb kümesiyle
+  ayrıca ve tam koşuldu.
+- **ir_stricter 29 → 97:** 8B-1c kapanışındaki baseline'a göre artış gevşeme
+  değil, C ve D adımlarının beklenen sıkılaştırması + harness'in iki politika
+  (baseline, opaque_allow) üzerinden 450+450 satır üretmesi. `ir_looser=0`
+  şartı her iki politika için de sağlanıyor.
+- Driver suite 8B-1c §13.11.7 kuralı gereği her adım kapanışında değil, faz
+  kapanışında ve her iki sürümde koşuldu; B/C/D ara koşumlarında `cargo test
+  --lib` + PG entegrasyon koşumları + golden'lar kullanıldı.
+
+**F8 kapanış doğrulaması (bump sonrası):** bump yalnız kimlik metnini
+değiştirdiği için golden'lar sonra bir kez daha birlikte koşuldu:
+`cargo test --locked -p varux-db-guard -p protocol-mysql --test
+golden_decision_corpus -- --nocapture` → PG **50/50** `f3002a84…ee05b9`,
+MySQL **12/12** `42712847…90e90`, her ikisi de 8B-1c kanonik dosyalarıyla
+**bayt eşit** ([raw](evidence-8b2/golden-closing-raw.txt),
+[karşılaştırma](evidence-8b2/golden-hash-comparison.json)). Yani karar
+matrisi `protocol-pg-invariants/5` altında da değişmedi — sıkılaşmalar
+A/B/C/D senaryolarında (policy swap, session context change) ortaya çıkıyor,
+golden corpus'un statik envelope/classifier sıralarında değil.
+
+### F.9 Sürüm sabitleri ve effective id — BUMP VAR
+
+Kural: classifier, invariant veya hard-deny davranışı değişirse
+`AXIS_PG_INVARIANT_VERSION` bump edilir ve beyan edilir. 8B-2'de PG karar
+davranışı iki yerde değişti:
+
+1. **C:** Yetkili karar Bind'den Execute'a taşındı; Bind izni tek başına
+   upstream yazma yetkisi vermiyor.
+2. **D:** Aynı Sync / aynı frame içinde `RESET ALL`'dan sonraki ifadeler bayat
+   `search_path` ile karar veremiyor — SearchPathUnknown tabanı
+   REQUIRE_APPROVAL'a çekiyor.
+
+İkisi de sıkılaştırma; hiçbir satırın nihai kararı daha serbest olmadı
+(F7 `ir_looser=0`, F8 golden'lar bayt eşit). Kimliği sabit tutmak gerçek bir
+karar davranışı değişikliğini gizlemek olurdu, dolayısıyla **bump uygulandı**.
+
+| Sabit | Değer | Durum |
+|---|---|---|
+| `AXIS_PG_INVARIANT_VERSION` | `protocol-pg-invariants/4` → **`/5`** | **bump** |
+| `AXIS_DECISION_ENGINE_VERSION` | `axis-decision-engine/1` | değişmedi (paylaşılan semantik aynı) |
+| `PG_IR_VERSION` | `1` | değişmedi (IR üretimi/serde aynı) |
+| `axis_contract::IR_VERSION` | `2` | değişmedi |
+| `AXIS_MYSQL_INVARIANT_VERSION` | `protocol-mysql-invariants/10` | değişmedi (MySQL koduna dokunulmadı) |
+
+Effective id (bundle fixture `b9040611…1800`):
+
+- önce: `811597474a8ab87ff2b5e8c7518d84a0d7dc5a1dabcd525377432527c1d16f4a`
+- sonra: `3219780a1fa643e6ff087e08dc818d8ebf8c5eda599807d93b333e1cc620a4f0`
+
+Effective id (`policies/prod_main.json` sha256 = `bb52a538…4d2b2` bundle
+hash'i ile):
+
+- önce: `69bfeffa5b0bb225256949718a80622caca86bb7afb75bc073b24a981a19f265`
+- sonra: `69a5ec32a31607c513819a0dc5ecb80d9de029bce1897d77f0734f350a51c001`
+
+Tarih: hesap makinesi, repodaki iki mevcut fixture'ı (`/3 → ded817ca…`,
+`/4 → 811597474a…`) bayt bayt yeniden ürettikten sonra `/5` değerlerini
+verdi; yani türetme algoritmanın kendisi doğrulandı.
+
+**Onaylı beklenti değişikliği (8B-2 C+D karar davranışı):** bump yalnız şu
+dört satırın beklentisini taşıdı —
+`crates/axis-policy/src/effective_policy.rs` (assert + aynı kimliğin fixture
+hash'i) ve `crates/axis-policy/tests/phase5a3_identity.rs` (assert +
+`pg_after` eşdeğerlik girdisi). Tarihsel `/3` fixture'ı ve tüm MySQL
+kimlikleri değişmedi. Başka hiçbir test beklentisi değiştirilmedi.
+
+### F.10 Kalıcı doğrulama: mühürlü yapı bozulursa testler kızarılır
+
+| Adım | Negatif kontrol | Kırmızıya dönen test |
+|---|---|---|
+| B | nc-b1 mint Allow kapısı, nc-b2 sıra kapısı, nc-b3 faz kapısı | `non_allow_bridge_decisions…`, `channel_rejects_stale…`, `channel_phase_rejects…` |
+| B | nc-b4 `AsyncWrite` geri eklendi | trybuild `pg_upstream_transport_is_sealed` |
+| B | nc-b5 Bind permit'i kaldırıldı | `extended_cycle_forwards_every_stage…` |
+| C | **nc-c1 yalnız Execute kapısı kaldırıldı** (Bind kontrolü, `portal_allowed` ve bayt bağları yerinde) | `execute_blocks_when_only_the_session_context_changed_after_bind` + `execute_redecides…` |
+| C | nc-c2 yalnız Bind admission kapısı kaldırıldı | `mints_refuse_bytes…` |
+| C | nc-c3 Execute portal bayt bağı kaldırıldı | `mints_refuse_bytes…` |
+| D | nc-d1 bayat yola güveniliyor | her iki `reset_all…` testi |
+| D | nc-d2 Bind bayrağı kurmuyor | `reset_all_in_same_sync_cycle…` |
+| D | nc-d3 batch kancası yok | `reset_all_inside_a_batch…` |
+
+Ham çıktılar: [negative-controls/](evidence-8b2/negative-controls/),
+betikler: `run-negative-controls.sh`, `run-negative-controls-c.sh`,
+`run-negative-controls-d.sh`.
+
+---
+
+### F.11 Kapsam denetimi (diff kanıtı)
+
+`git diff --name-only main..HEAD`: 92 dosya, kod tarafı 29 dosya.
+**`crates/protocol-mysql` altında hiç dosya yok** (0) — MySQL kodu ve
+davranışı değişmedi; F3/F4/F5/F6/F8 bunu ayrıca doğruluyor.
+Kod tarafında dokunulanlar: `src/pgwire/` (upstream_permit yeni,
+forwarder, session, upstream, cancel, mod, tests, extended/portal),
+`src/gate/pg_policy_bridge.rs` (SealedPgDecision), `clippy.toml`,
+`Cargo.toml`/`Cargo.lock` (yalnız `trybuild` dev-dependency),
+`tests/pg_upstream_channel.rs` + `tests/ui_pg/**`,
+`crates/axis-policy/` (onaylı kimlik bump'ı ve onun iki beklenti satırı).
+
+## C adımı için ek izole kontrol (kullanıcı isteği üzerine)
+
+İlk C koşumunda `mint_execute` tek kapı gibi davranıyordu: handler
+`final_decision = max(bind, execute)` değerini minto "admitted" argümanı olarak
+geçiyordu, dolayısıyla taze Execute sonucunu **iki** yer aynı anda
+engelliyordu ve "yalnız Execute kapısı kaldırıldığında" izole edilemiyordu.
+Bu fazda kapılar ayrıldı:
+
+- `mint_execute(&sealed, admitted, …)` artık **Bind admission'ını**
+  (`admitted`) ve **taze köprü sonucunu** (`sealed`) ayrı ayrı kontrol eder.
+  İkisi de Allow olmadan permit yok; bu, `max(bind, execute) == Allow`
+  şartının birebir karşılığıdır (küme teorisinde sıkının Allow olması).
+- `final_decision` yalnız audit kaydında (`effective_decision` alanı)
+  kullanılır, kapıyı gevşetmez.
+
+Böylece **"Bind kontrolü yerinde dururken yalnız Execute-anı yeniden karar
+kaldırıldığında"** kırmızıya dönen bir koşum kurulabildi:
+
+- Test: `execute_blocks_when_only_the_session_context_changed_after_bind`.
+  Senaryo protokolde **kurulabilir**: Bind ile Execute arasında politika,
+  katalog ya da oturum durumu değişebiliyor. TestteBind Allow veriyor
+  (`admitted == Allow`, `policy_context` portaşta duruyor), sonra aynı Sync
+  içinde bir `RESET ALL` portaşı admit ediliyor ve bu, oturum bağlamını
+  (search_path kanıtı) Bayındır-Execute arasında bozuyor. Politika kuralları,
+  katalog ve `portal_allowed` kontrolü hiç değişmiyor — engelleyen tek şey
+  Execute'ta yeniden çalışan köprü.
+- Negatif kontrol **nc-c1** (yalnız `require_allow(revalidated)` kaldırıldı,
+  `admitted` kontrolü, `portal_allowed` ve bayt bağları yerinde):
+  `execute_blocks_when_only_the_session_context_changed_after_bind` ve
+  `execute_redecides_after_policy_change_and_blocks_the_frame` **KIRMIZI**
+  (`test result: FAILED. 0 passed; 2 failed`, exit 101).
+  Ham çıktı: [nc-c1-execute-gate-only-removed.txt](evidence-8b2/negative-controls/nc-c1-execute-gate-only-removed.txt).
+
+## Yapılanlar
+
+1. **A** — Güncel PG upstream yazma envanteri çıkarıldı, 6.1 ile karşılaştırıldı
+   (+1 AXIS üretimi nokta: search_path probe'u; istemci tarafı 15 nokta /
+   13 fonksiyon sabit). DUR eşiği aşılmadı.
+2. **B** — `UpstreamChannel` + `UpstreamPermit`: upstream'e yazan tek tip,
+   yazma yalnız tüketilen permit ile. 19 dispatch noktasının 19'u sarıldı,
+   iptal soketi de aynı tipi kullanıyor, `BackendStream` artık `AsyncWrite`
+   taşımıyor, SSLRequest argümansız sabite indi. Clippy yasakları genişletildi,
+   6 trybuild compile-fail + 2 compile-pass eklendi.
+3. **C** — Yetkili karar Execute'a taşındı: portaş Bind bağlamını ve
+   admission kararını taşıyor, Execute köprüyü taze politika/katalog/oturum
+   durumuyla yeniden çalıştırıyor, sıkı olan kazanıyor.
+4. **D** — Aynı Sync ve aynı frame içindeki `RESET ALL` penceresi fail-closed
+   ile kapatıldı; probe tamamlanana kadar yol kanıtı yok sayılıyor.
+5. **E** — HTTP `/query` araştırıldı ve **DUR** edildi (havuz yönetimi / HTTP
+   sözleşmesi değişimi gerekiyor); E-1..E-4 seçenekleri raporlandı.
+6. **F** — fmt, iki clippy koşumu, workspace (ilk koşum exit 0), driver suite
+   PG 16 + PG 18, canlı harness `ir_looser=0`, iki golden bayt eşit,
+   `protocol-pg-invariants/4 → /5` bump'ı ve effective id kaydı.
+7. 13 yeni test (B: 6, C: 4, D: 2 + izolasyon) ve 11 negatif kontrol.
+
+## Açık kalanlar (final sürüm notuna girecek sınırlar)
+
+1. **HTTP `/query` search_path:** üretimde `path=None, role=None`
+   (`http_session_parameters`, enjeksiyon yalnız `cfg(test)`) — HTTP'de
+   nitelenmemiş ilişkiler onay ister. Değiştirilemezlik şartı **sağlanmıyor**:
+   `RESET ALL` classifier'da izinli. Çözüm havuz/HTTP sözleşmesi değişikliği
+   gerektirdiği için uygulanmadı (E.3).
+2. **Aynı Sync RESET ALL penceresi probe ile değil fail-closed ile kapalı:**
+   `PIPELINING_SUPPORT = true` olduğu için AXIS, pipeline içinde `RESET ALL`
+   Execute'undan sonra probe enjekte edemiyor. Sonuç: `RESET ALL`'dan sonra
+   aynı Sync içindeki nitelenmemiş isimler onay ister; Sync sınırını geçince
+   herkes yeniden-probe edilmiş değeri görür.
+3. **`PermitEpochs` sabit:** permitler politika sürüm bağlamına değil
+   yalnız oturum + monoton sıraya bağlı (MySQL ile aynı durum). Politika
+   değişimi C adımındaki taze okumayla yakalanıyor; epoch tazeliği ayrı iş.
+4. **Faz dışı kalan 8B-1c sınırları değişmedi:** `pg_temp`/örtük temp
+   gölgelemesi NOT VERIFIED, view/matview gövdeleri açılmadı,
+   `TargetKind::Database` (DROP DATABASE) ve DDL bağımlılık kapanışı yok,
+   golden'ın belgelediği wildcard ALLOW açığı kapanmadı, non-public etkin
+   yolda oturum kapatma davranışı korundu.
+5. **Uzak CI:** push yapılmadı (`git-remote-https` bu makinede bozuk), dolayısıyla
+   tüm doğrulama lokal. Kapanış ifadesi **uzak CI doğrulanmadı**.
+6. **JDBC/Prisma driver'ları** `-k 'not jdbc and not prisma'` ile seçilmedi
+   (8B-1c kapanışıyla aynı koşul); bunlar ayrı koşulur.
+
+## git log --oneline
+
+```
+41361c9 docs(phase8): close 8B-2 with verification evidence and open limits
+6e2fbf3 chore(policy): bump protocol-pg-invariants to 5 for the 8B-2 decision changes
+3ef7cf8 docs(phase8): record the HTTP search_path investigation and stop on the DUR rule
+a337d1d fix(pg): fail closed on the same-Sync RESET ALL search_path window
+50a7578 feat(pg): take the authoritative decision at Execute and keep the stricter one
+f1719d5 feat(pg): route every upstream write through a sealed permit channel
+2ad52d9 docs(phase8): open 8B-2 with the current PG upstream write inventory
+<bu bölümü içeren kapanış commit'i>   docs(phase8): close 8B-2 with verification evidence and open limits
+```
+
+## git status
+
+Kapanış commit'inden sonra çalışma ağacı temiz:
+
+```
+## faz8/pg-upstream-permit
