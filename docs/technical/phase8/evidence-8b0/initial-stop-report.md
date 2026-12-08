@@ -6,8 +6,8 @@ Kapı, izin/RED listesi, sürüm bump'ı ve commit oluşturulmadı; push/PR yap�
 
 ## Taban ve çalışma alanı
 
-İlk verilen `/home/vl3/Masaüstü/AXIS-main` bir Git deposu değil.
-Gerçek depo `/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public`.
+İlk verilen `~/Desktop/AXIS-main` bir Git deposu değil.
+Gerçek depo `<repo>`.
 `git fetch origin` exit 0. `git merge-base --is-ancestor 6e23cb1 origin/main`
 exit 0. Taban `1a1af1c` (PR #5 merge), başlangıç çalışma ağacı temiz.
 Dal `faz8/pg-function-gate`, `origin/main` üzerinden oluşturuldu.

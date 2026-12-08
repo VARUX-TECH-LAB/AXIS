@@ -5,7 +5,7 @@ Adaptör entegrasyonu, upstream writer sarmalama ve sonraki aşamalar uygulanmad
 
 ## Başlangıç ve kapsam
 
-- Repo: `~/Masaüstü/AXİS.OSS/release-work/AXIS-public`.
+- Repo: `<repo>`.
 - Dal: `faz6/execution-gate`; başlangıç HEAD:
   `c1a8af77b652e10a530acb24bb20e8473e91c465`.
 - `main` / ortak ata: `276a7048007d0be21ecdeee8753a559cacd84837`.

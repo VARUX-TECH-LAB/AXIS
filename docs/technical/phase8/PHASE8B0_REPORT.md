@@ -20,7 +20,7 @@ Bu faz katalog doğrulaması veya permit eklemez.
 ## Taban, dal ve kapsam
 
 Verilen AXIS-main dizini Git deposu değildi. Gerçek repo:
-`/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public`.
+`<repo>`.
 `git fetch origin` exit 0; `git merge-base --is-ancestor 6e23cb1 origin/main`
 exit 0. Taban `1a1af1c2562b873599fbcdf5292f8aeb0eaf912c` (PR #5 merge),
 başlangıç çalışma ağacı temiz; dal `faz8/pg-function-gate` tabandan oluşturuldu.

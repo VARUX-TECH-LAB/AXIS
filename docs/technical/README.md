@@ -1,5 +1,7 @@
 # Technical reference
 
+The phase reports and evidence folders in this directory are development records: historical, mostly in Turkish, and kept as raw evidence. They describe how AXIS was built and verified, not current behavior. For current behavior see the repository README and https://docs.varuxcyber.com. Raw evidence files are not edited after the fact; absolute paths inside them refer to the original development machine.
+
 Read [release status](RELEASE_STATUS.md) and the [driver matrix](driver_matrix.md) first. The references below span earlier revisions; they do not extend the verified scope of the current developer preview.
 
 | Topic | Reference |

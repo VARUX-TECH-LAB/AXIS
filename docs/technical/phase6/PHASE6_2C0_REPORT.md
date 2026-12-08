@@ -1,6 +1,6 @@
 # AXIS Faz 6.2C0 — Audit çekirdeği ve somut ApprovalReceipt
 
-2026-12-03, Europe/Istanbul. Depo: `~/Masaüstü/AXİS.OSS/release-work/AXIS-public`.
+2026-12-03, Europe/Istanbul. Depo: `<repo>`.
 Dal: `faz6/execution-gate`; başlangıç HEAD:
 `36715785a1b5f50bc54484b4c56ce8f447ddce41`. İlk kontrolde ağaç temizdi.
 [Preflight](evidence-6.2c0/preflight.txt) kanıt dizini açıldıktan sonraki durumu
