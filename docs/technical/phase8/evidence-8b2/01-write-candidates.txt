@@ -1,0 +1,72 @@
+# command: git rev-parse HEAD
+git: /tmp/appimage_extracted_b51e10a48d4db88c5f2764c3a9fa4e80/usr/lib/libpcre2-8.so.0: no version information available (required by git)
+e565bd70929e6c00d5c4d45570062da422d10551
+
+# command: rg -n 'write_all|write_startup_packet|poll_write|shutdown_write|shutdown\(|\.flush\(' src/pgwire --glob '!tests.rs'
+src/pgwire/cancel.rs:379:            .write_all(&build_cancel_request(target.backend_key))
+src/pgwire/cancel.rs:399:        let _ = stream.shutdown_write().await;
+src/pgwire/forwarder.rs:20:    fn write_all<'a>(&'a mut self, bytes: &'a [u8]) -> BackendIoFuture<'a, ()>;
+src/pgwire/forwarder.rs:45:    pub async fn write_startup_packet(&mut self, bytes: &[u8]) -> io::Result<()> {
+src/pgwire/forwarder.rs:46:        self.stream.write_all(bytes).await?;
+src/pgwire/forwarder.rs:53:    fn write_all<'a>(&'a mut self, bytes: &'a [u8]) -> BackendIoFuture<'a, ()> {
+src/pgwire/forwarder.rs:55:            self.stream.write_all(bytes).await?;
+src/pgwire/forwarder.rs:88:            let _ = self.stream.shutdown_write().await;
+src/pgwire/responder.rs:40:    writer.write_all(&error.to_bytes()).await
+src/pgwire/responder.rs:53:        writer.write_all(&ready_for_query(status)).await?;
+src/pgwire/responder.rs:55:    writer.flush().await
+src/pgwire/upstream.rs:24:    fn shutdown_write<'a>(
+src/pgwire/upstream.rs:30:    fn shutdown_write<'a>(
+src/pgwire/upstream.rs:33:        Box::pin(async move { self.shutdown().await })
+src/pgwire/upstream.rs:38:    fn shutdown_write<'a>(
+src/pgwire/upstream.rs:41:        Box::pin(async move { AsyncWriteExt::shutdown(self).await })
+src/pgwire/upstream.rs:115:        stream.write_all(&POSTGRES_SSL_REQUEST).await?;
+src/pgwire/upstream.rs:116:        stream.flush().await?;
+src/pgwire/session.rs:134:    fn poll_write(
+src/pgwire/session.rs:140:            Self::Plain(stream) => Pin::new(stream).poll_write(cx, bytes),
+src/pgwire/session.rs:141:            Self::Tls(stream) => Pin::new(stream).poll_write(cx, bytes),
+src/pgwire/session.rs:160:    fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+src/pgwire/session.rs:162:            Self::Plain(stream) => Pin::new(stream).poll_shutdown(cx),
+src/pgwire/session.rs:163:            Self::Tls(stream) => Pin::new(stream).poll_shutdown(cx),
+src/pgwire/session.rs:381:                let _ = backend.write_all(&frame.raw).await;
+src/pgwire/session.rs:915:        if let Err(error) = backend.write_all(&query.original_frame).await {
+src/pgwire/session.rs:937:                client.write_all(&frame.raw).await.ok();
+src/pgwire/session.rs:938:                client.flush().await.ok();
+src/pgwire/session.rs:943:            client.write_all(&frame.raw).await?;
+src/pgwire/session.rs:944:            client.flush().await.ok();
+src/pgwire/session.rs:1713:        backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2004:        backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2290:        backend.write_all(frame_raw).await?;
+src/pgwire/session.rs:2409:        backend.write_all(frame_raw).await?;
+src/pgwire/session.rs:2457:        backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2510:        backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2550:        backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2566:        backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2588:        backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2636:        backend.write_all(&abort).await?;
+src/pgwire/session.rs:2717:                    client.write_all(&error.to_bytes()).await?;
+src/pgwire/session.rs:2718:                    client.flush().await?;
+src/pgwire/session.rs:2726:            client.write_all(&redacted.to_bytes()).await?;
+src/pgwire/session.rs:2727:            client.flush().await?;
+src/pgwire/session.rs:2733:        client.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2734:        client.flush().await?;
+src/pgwire/session.rs:2781:                    client.write_all(b"S").await?;
+src/pgwire/session.rs:2782:                    client.flush().await?;
+src/pgwire/session.rs:2795:                    client.write_all(b"N").await?;
+src/pgwire/session.rs:2909:        backend.write_startup_packet(&startup.raw).await?;
+src/pgwire/session.rs:2920:                        client.write_all(&proxy_frame).await?;
+src/pgwire/session.rs:2921:                        client.flush().await?;
+src/pgwire/session.rs:2937:                        client.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2938:                        client.flush().await?;
+src/pgwire/session.rs:2941:                    client.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2942:                    client.flush().await?;
+src/pgwire/session.rs:2962:                        backend.write_all(&frame.raw).await?;
+src/pgwire/session.rs:2964:                        backend.write_all(&frame.raw).await.ok();
+src/pgwire/session.rs:3245:        if let Err(error) = backend.write_all(original_frame).await {
+src/pgwire/session.rs:3334:                client.write_all(&frame.raw).await.ok();
+src/pgwire/session.rs:3335:                client.flush().await.ok();
+src/pgwire/session.rs:3345:            if client.write_all(&frame.raw).await.is_err() {
+src/pgwire/session.rs:3349:            client.flush().await.ok();
+src/pgwire/session.rs:3691:        client.flush().await?;
+src/pgwire/session.rs:3732:        if let Err(error) = backend.write_all(&rollback).await {
+src/pgwire/session.rs:4454:            .write_all(&build_simple_query_frame("SHOW search_path"))
+src/pgwire/session.rs:4514:        client.flush().await?;

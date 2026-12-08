@@ -1,0 +1,6 @@
+# git rev-parse HEAD
+e565bd70929e6c00d5c4d45570062da422d10551
+# git rev-parse --abbrev-ref HEAD
+faz8/pg-upstream-permit
+# git log --oneline -1 main
+e565bd7 Merge pull request #11 from VARUX-TECH-LAB/chore/clippy-all-targets

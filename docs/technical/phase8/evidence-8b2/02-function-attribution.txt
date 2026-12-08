@@ -1,0 +1,72 @@
+## src/pgwire/session.rs
+134	poll_write	fn poll_write(
+140	poll_write	Self::Plain(stream) => Pin::new(stream).poll_write(cx, bytes),
+141	poll_write	Self::Tls(stream) => Pin::new(stream).poll_write(cx, bytes),
+160	poll_shutdown	fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+162	poll_shutdown	Self::Plain(stream) => Pin::new(stream).poll_shutdown(cx),
+163	poll_shutdown	Self::Tls(stream) => Pin::new(stream).poll_shutdown(cx),
+381	handle_frontend_frame	let _ = backend.write_all(&frame.raw).await;
+915	forward_empty_simple_query	if let Err(error) = backend.write_all(&query.original_frame).await {
+937	forward_empty_simple_query	client.write_all(&frame.raw).await.ok();
+938	forward_empty_simple_query	client.flush().await.ok();
+943	forward_empty_simple_query	client.write_all(&frame.raw).await?;
+944	forward_empty_simple_query	client.flush().await.ok();
+1713	handle_extended_parse	backend.write_all(&frame.raw).await?;
+2004	handle_extended_bind	backend.write_all(&frame.raw).await?;
+2290	forward_extended_prepared_lifecycle_bind	backend.write_all(frame_raw).await?;
+2409	forward_extended_prepared_execute_bind	backend.write_all(frame_raw).await?;
+2457	handle_extended_execute	backend.write_all(&frame.raw).await?;
+2510	handle_extended_describe	backend.write_all(&frame.raw).await?;
+2550	handle_extended_close	backend.write_all(&frame.raw).await?;
+2566	handle_extended_flush	backend.write_all(&frame.raw).await?;
+2588	handle_extended_sync	backend.write_all(&frame.raw).await?;
+2636	start_extended_synthetic_abort	backend.write_all(&abort).await?;
+2717	forward_extended_backend_frame	client.write_all(&error.to_bytes()).await?;
+2718	forward_extended_backend_frame	client.flush().await?;
+2726	forward_extended_backend_frame	client.write_all(&redacted.to_bytes()).await?;
+2727	forward_extended_backend_frame	client.flush().await?;
+2733	forward_extended_backend_frame	client.write_all(&frame.raw).await?;
+2734	forward_extended_backend_frame	client.flush().await?;
+2781	startup_passthrough	client.write_all(b"S").await?;
+2782	startup_passthrough	client.flush().await?;
+2795	startup_passthrough	client.write_all(b"N").await?;
+2909	startup_passthrough	backend.write_startup_packet(&startup.raw).await?;
+2920	startup_passthrough	client.write_all(&proxy_frame).await?;
+2921	startup_passthrough	client.flush().await?;
+2937	startup_passthrough	client.write_all(&frame.raw).await?;
+2938	startup_passthrough	client.flush().await?;
+2941	startup_passthrough	client.write_all(&frame.raw).await?;
+2942	startup_passthrough	client.flush().await?;
+2962	startup_passthrough	backend.write_all(&frame.raw).await?;
+2964	startup_passthrough	backend.write_all(&frame.raw).await.ok();
+3245	forward_allowed_query	if let Err(error) = backend.write_all(original_frame).await {
+3334	forward_allowed_query	client.write_all(&frame.raw).await.ok();
+3335	forward_allowed_query	client.flush().await.ok();
+3345	forward_allowed_query	if client.write_all(&frame.raw).await.is_err() {
+3349	forward_allowed_query	client.flush().await.ok();
+3691	emit_startup_audit_fail_closed	client.flush().await?;
+3732	attempt_safety_rollback	if let Err(error) = backend.write_all(&rollback).await {
+4454	probe_backend_search_path	.write_all(&build_simple_query_frame("SHOW search_path"))
+4514	close_unsafe_search_path	client.flush().await?;
+## src/pgwire/forwarder.rs
+20	write_all	fn write_all<'a>(&'a mut self, bytes: &'a [u8]) -> BackendIoFuture<'a, ()>;
+45	write_startup_packet	pub async fn write_startup_packet(&mut self, bytes: &[u8]) -> io::Result<()> {
+46	write_startup_packet	self.stream.write_all(bytes).await?;
+53	write_all	fn write_all<'a>(&'a mut self, bytes: &'a [u8]) -> BackendIoFuture<'a, ()> {
+55	write_all	self.stream.write_all(bytes).await?;
+88	shutdown_and_drain	let _ = self.stream.shutdown_write().await;
+## src/pgwire/upstream.rs
+24	shutdown_write	fn shutdown_write<'a>(
+30	shutdown_write	fn shutdown_write<'a>(
+33	shutdown_write	Box::pin(async move { self.shutdown().await })
+38	shutdown_write	fn shutdown_write<'a>(
+41	shutdown_write	Box::pin(async move { AsyncWriteExt::shutdown(self).await })
+115	connect	stream.write_all(&POSTGRES_SSL_REQUEST).await?;
+116	connect	stream.flush().await?;
+## src/pgwire/cancel.rs
+379	forward_cancel_to_backend	.write_all(&build_cancel_request(target.backend_key))
+399	forward_cancel_to_backend	let _ = stream.shutdown_write().await;
+## src/pgwire/responder.rs
+40	write_error	writer.write_all(&error.to_bytes()).await
+53	write_error_and_ready	writer.write_all(&ready_for_query(status)).await?;
+55	write_error_and_ready	writer.flush().await
