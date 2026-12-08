@@ -262,3 +262,75 @@ Fiziksel `stream.write_all` sayıları: **önce 4** (S01, S02, S03, Q19) →
    doğrulama yapar ve yabancı permit `send`'de reddedilir.
 3. `PermitEpochs` sabit — 8B-1c'nin effective-policy-id zinciriyle
    eşleştirme 8B-2'nin kapsamı dışı; sıkılaştırma C adımındadır.
+
+---
+
+## C — Extended protokolde Execute anında yeniden karar
+
+### C.1 Davranış
+
+Parse ve Bind lifecycle adımıdır; **nihai karar Execute'ta** verilir:
+
+1. `PortalState` artık iki alan taşıyor: `policy_context: Option<RequestContext>`
+  (Bind'in karar verdiği tam bağlam) ve `admitted: Option<Decision>`. Üç Bind
+  yolu da kanıtı `with_execution_proof` ile portaşa iliştirir; kanıtsız portal
+  izin **yenileyemez**.
+2. `handle_extended_execute` taze `active_policy` okur, portaşí kanıtı
+  `evaluate_pg_context` ile **yeniden** köprüye sokar (IR + katalog + köprü,
+  o anki `backend_search_path` ve o anki katalog ile) ve sıkıyı seçer:
+  `final = max(severity(bind), severity(execute))`.
+3. `mint_execute(revalidated, final, portal, frame, session)` yalnız
+   **revalidated == Allow ve final == Allow** ise yenilir; aksi halde portal
+   izin alamaz, AXIS synthetic abort'a gider. Yani `nihai = max(eski, yeni)`
+  kuralı tip düzeyinde uygulanır, gevşeme yolu yoktur.
+
+### C.2 Asla gevşeme incelemesi
+
+- Bind Allow + Execute Allow → eskisi gibi forward (davranış aynı).
+- Bind Allow + Execute Block/Approval → **eskisinde forward vardı, şimdi yok**
+  (sıkılaşma; 8A bulgusunun kapandığı satır).
+- Bind Block/Approval → portal hiç oluşmuyor (değişmedi).
+- Kanıtsız portal (ör. eski bir çağıran) → eskisinde `portal_allowed`
+  yeterliydi, şimdi abort (sıkılaşma; `portal_without_admission_proof…` testi).
+- Basit sorgu yolu (`forward_allowed_query`) izin noktalarını korur;
+  `mint_query` baytları köprüye giden SQL'e bağlar, batch'te **her**
+  statement'ın mührü Allow olmak zorundadır.
+
+### C.3 Kanıtlar
+
+- `execute_redecides_after_policy_change_and_blocks_the_frame`: Bind Allow,
+  sonra aktif politika yazmayı reddedecek şekilde değişiyor, Execute
+  kararında `DELETE` içeren `E` frame'i backend'e **gitmiyor**; giden tek
+  `E` frame'i `_*axis_policy_deny*` portalının sentetik abortu. Audit
+  `query_mode=extended_execute_revalidation`, `bind_decision=ALLOW`,
+  `execute_decision=BLOCK`, `backend_forwarded=false`.
+- `execute_keeps_allow_when_nothing_changed_between_bind_and_execute`:
+  değişim yoksa `P,B,E` birebir forward edilir ve **yeni audit satırı
+  üretilmez** (mevcut karar izleri bayt düzeyinde korunur).
+- `portal_without_admission_proof_cannot_execute`: kanıtsız portaş yalnız
+  sentetik abort üretir.
+- `mints_refuse_bytes…`: Execute izni portal adına bağlıdır; `admitted`
+  Allow'dan sıkıysa `NotAllowed` veriyor (sıkı olan kazanır, testte
+  `RequireApproval` reddediliyor).
+- Negatif kontroller ([negative-controls/](evidence-8b2/negative-controls/),
+  [run-negative-controls-c.sh](evidence-8b2/run-negative-controls-c.sh)):
+
+| Kontrol | Kırılan şey | Sonuç |
+|---|---|---|
+| nc-c1 | `require_allow(revalidated)` + `final = max(...)` birlikte devre dışı (Execute yeniden karar vermiyor) | `execute_redecides…` **KIRMIZI** |
+| nc-c2 | yalnız Bind tabanı (`admitted != Allow`) kontrolü düşürülüyor | `mints_refuse…` **KIRMIZI** |
+| nc-c3 | Execute portal bayt bağları kaldırılıyor | `mints_refuse…` **KIRMIZI** |
+
+  nc-c1 notu: tek başına `require_allow(revalidated)` kaldırmak testi
+  **kırmızıya çevirmedi** — `final_decision` hâlâ Execute kararını seçiyordu.
+  Yani sıkılaştırma iki bağımsız kapıdan yürüyor; kontrol ancak ikisi
+  birlikte kaldırılınca kırılıyor. Bu savunma derinliği olarak kaydedildi.
+
+- Koşum: `cargo test --lib` 486/0
+  ([test-lib-stage-c.txt](evidence-8b2/test-lib-stage-c.txt)),
+  `--all-targets` clippy exit 0
+  ([clippy-all-targets-stage-c.txt](evidence-8b2/clippy-all-targets-stage-c.txt)),
+  fmt exit 0, `cargo test --workspace` kapanışta (F).
+- Golden'lar: PG 50/50 `f3002a84…ee05b9`, MySQL 12/12 `42712847…90e90`,
+  8B-1c kanonikleriyle bayt eşit
+  ([golden-hash-comparison.json](evidence-8b2/golden-hash-comparison.json)).

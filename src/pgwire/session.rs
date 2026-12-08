@@ -2052,7 +2052,13 @@ impl PgwireSession {
             &frame.raw,
             backend.permits(),
         )?;
-        self.store_allowed_extended_portal(&statement, &bind, None);
+        self.store_allowed_extended_portal(
+            &statement,
+            &bind,
+            None,
+            &built.context,
+            sealed.decision(),
+        );
         self.extended
             .queue_forward_until(BackendResponseBoundary::Bind {
                 portal_name: bind.portal_name,
@@ -2346,7 +2352,13 @@ impl PgwireSession {
             frame_raw,
             backend.permits(),
         )?;
-        self.store_allowed_extended_portal(statement, bind, pending_action);
+        self.store_allowed_extended_portal(
+            statement,
+            bind,
+            pending_action,
+            &built.context,
+            sealed.decision(),
+        );
         self.extended
             .queue_forward_until(BackendResponseBoundary::Bind {
                 portal_name: bind.portal_name.clone(),
@@ -2473,7 +2485,13 @@ impl PgwireSession {
             frame_raw,
             backend.permits(),
         )?;
-        self.store_allowed_extended_portal(statement, bind, None);
+        self.store_allowed_extended_portal(
+            statement,
+            bind,
+            None,
+            &built.context,
+            sealed.decision(),
+        );
         self.extended
             .queue_forward_until(BackendResponseBoundary::Bind {
                 portal_name: bind.portal_name.clone(),
@@ -2526,7 +2544,72 @@ impl PgwireSession {
                 .await;
         }
 
-        let permit = mint_execute(&execute.portal_name, &frame.raw, backend.permits())?;
+        // The authoritative PostgreSQL decision is taken here, at Execute.
+        // Bind stays a lifecycle admission: this re-runs the full IR + catalog
+        // + bridge path against the *current* active policy, catalog state and
+        // session search_path, and the stricter of the two decisions wins. A
+        // portal that carries no admission proof cannot obtain a permit.
+        let active_policy = match self.active_policy() {
+            Ok(policy) => policy,
+            Err(_) => {
+                return self
+                    .start_extended_synthetic_abort(
+                        client,
+                        backend,
+                        None,
+                        "policy_unavailable",
+                        None,
+                    )
+                    .await;
+            }
+        };
+        let Some((admitted_context, admitted)) = self.portal_execution_proof(&execute.portal_name)
+        else {
+            return self
+                .start_extended_synthetic_abort(
+                    client,
+                    backend,
+                    None,
+                    "portal_without_admission_proof",
+                    None,
+                )
+                .await;
+        };
+        let sealed = self.evaluate_pg_context(&admitted_context, &active_policy);
+        let revalidated = sealed.result();
+        // Stricter of the two, never relaxed: Bind admitted, Execute decides.
+        let final_decision = if revalidated.decision.severity() >= admitted.severity() {
+            revalidated.decision
+        } else {
+            admitted
+        };
+        let permit = match mint_execute(
+            &sealed,
+            final_decision,
+            &execute.portal_name,
+            &frame.raw,
+            backend.permits(),
+        ) {
+            Ok(permit) => permit,
+            Err(_) => {
+                self.log_execute_revalidation_denied(
+                    &admitted_context,
+                    admitted,
+                    revalidated,
+                    &execute.portal_name,
+                    frame.raw.len(),
+                )?;
+                return self
+                    .start_extended_synthetic_abort(
+                        client,
+                        backend,
+                        Some(admitted_context.request_id.to_string()),
+                        &revalidated.reason_code,
+                        None,
+                    )
+                    .await;
+            }
+        };
         backend.send(permit).await?;
         self.extended.mark_execute();
         let (transaction_action, sql_prepared_action) =
@@ -4506,6 +4589,14 @@ impl PgwireSession {
         self.observe_backend_parameter_status(status);
     }
 
+    #[cfg(test)]
+    pub(super) fn extended_for_tests(
+        &mut self,
+        mutate: impl FnOnce(&mut crate::pgwire::extended::state::ExtendedQueryState),
+    ) {
+        mutate(&mut self.extended);
+    }
+
     fn evaluate_pg_context(
         &self,
         context: &RequestContext,
@@ -4622,11 +4713,58 @@ impl PgwireSession {
         }
     }
 
+    /// The proof an Execute-time re-decision needs. `None` means the portal was
+    /// never admitted through the policy bridge, so no permit can be minted.
+    fn portal_execution_proof(&self, portal_name: &str) -> Option<(RequestContext, Decision)> {
+        let portal = self.extended.portals.get(portal_name)?;
+        Some((portal.policy_context.clone()?, portal.admitted?))
+    }
+
+    /// Only emitted when the Execute-time decision is stricter than Bind, so
+    /// existing Allow-through decision traces keep their exact event shape.
+    fn log_execute_revalidation_denied(
+        &self,
+        context: &RequestContext,
+        admitted: Decision,
+        revalidated: &EvaluationResult,
+        portal_name: &str,
+        message_len_bytes: usize,
+    ) -> anyhow::Result<()> {
+        let explain = revalidated.explain();
+        self.try_log(pgwire_event(
+            context,
+            AuditEventType::PgwireDecisionApplied,
+            Some(revalidated.decision),
+            Some(revalidated.policy_decision),
+            Some(revalidated.reason_code.clone()),
+            Some(revalidated.policy_version.clone()),
+            Some(&explain),
+            revalidated.risk_tags.clone(),
+            json!({
+                "source": "pgwire",
+                "query_mode": "extended_execute_revalidation",
+                "axis_request_id": context.request_id.to_string(),
+                "portal_name": portal_name,
+                "bind_decision": decision_label(admitted),
+                "execute_decision": decision_label(revalidated.decision),
+                "decision": decision_label(revalidated.decision),
+                "reason": revalidated.reason_code,
+                "matched_rule": revalidated.matched_rule,
+                "backend_forwarded": false,
+                "tcp_bytes_forwarded": 0,
+                "client_message_bytes": message_len_bytes,
+            }),
+        ))
+        .map(|_| ())
+    }
+
     fn store_allowed_extended_portal(
         &mut self,
         statement: &StatementState,
         bind: &BindMessage,
         pending_action: Option<PendingPreparedAction>,
+        policy_context: &RequestContext,
+        admitted: Decision,
     ) {
         let transaction_action = parse_transaction_action(&statement.sql_template);
         if is_reset_all_sql(&statement.sql_template) {
@@ -4645,7 +4783,8 @@ impl PgwireSession {
                 bind.parameters_hash.clone(),
             )
             .with_sql_prepared_action(pending_action)
-            .with_transaction_action(transaction_action),
+            .with_transaction_action(transaction_action)
+            .with_execution_proof(policy_context, admitted),
             true,
         );
     }

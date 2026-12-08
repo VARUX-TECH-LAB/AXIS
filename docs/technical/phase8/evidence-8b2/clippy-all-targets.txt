@@ -5,3 +5,19 @@
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
 EXIT=0
+# command: cargo clippy --locked --workspace --all-targets -- -D warnings (stage C)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+error: this creates an owned instance just for comparison
+    --> src/pgwire/tests.rs:5558:47
+     |
+5558 | ...ode"] == Value::from("extended_execute_revalidation")
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `"extended_execute_revalidation"`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#cmp_owned
+     = note: `-D clippy::cmp-owned` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::cmp_owned)]`
+
+error: could not compile `varux-db-guard` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+EXIT=101

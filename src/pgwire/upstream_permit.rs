@@ -387,16 +387,27 @@ pub(in crate::pgwire) fn mint_bind(
 /// admitted with is not stricter (stricter-of-the-two, never relaxed). The
 /// frame must target exactly the portal that was re-evaluated.
 pub(in crate::pgwire) fn mint_execute(
+    revalidated: &SealedPgDecision,
+    admitted: Decision,
     portal_name: &str,
     bytes: &[u8],
     session: &mut PermitSession,
 ) -> Result<UpstreamPermit, PermitError> {
+    require_allow(revalidated)?;
+    if admitted != Decision::Allow {
+        return Err(PermitError::NotAllowed(admitted));
+    }
     let body = frame_body(bytes, b'E')?;
     let (portal, _) = cstring(body)?;
     if ascii(portal) != Some(portal_name) {
         return Err(PermitError::ByteMismatch);
     }
-    reserve(PermitKind::Execute, bytes.to_vec(), session, None)
+    reserve(
+        PermitKind::Execute,
+        bytes.to_vec(),
+        session,
+        Some(*revalidated.digest()),
+    )
 }
 
 /// Proof behind a forwarded Simple Query. `frame_sql` is the exact text the

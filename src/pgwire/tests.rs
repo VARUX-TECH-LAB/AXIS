@@ -37,11 +37,11 @@ use crate::config::{OperatingMode, PgwireConfig, PgwireUpstreamTlsMode, TlsConfi
 use crate::gate::pg_policy_bridge::SealedPgDecision;
 use crate::pgwire::envelope::build_envelope;
 use crate::pgwire::errors::{pg_error, PgwireErrorKind};
-use crate::pgwire::extended::abort::new_fake_policy_portal_name;
+use crate::pgwire::extended::abort::{is_reserved_policy_portal, new_fake_policy_portal_name};
 use crate::pgwire::upstream::PgwireUpstreamConnector;
 use crate::pgwire::upstream_permit::{
-    mint_bind, mint_empty_query, mint_query, mint_startup, mint_synthetic_abort, mint_terminate,
-    ChannelPhase, PermitError, PermitKind, QueryProof, UpstreamPermit,
+    mint_bind, mint_empty_query, mint_execute, mint_query, mint_startup, mint_synthetic_abort,
+    mint_terminate, ChannelPhase, PermitError, PermitKind, QueryProof, UpstreamPermit,
 };
 use crate::policy::evaluator::Decision;
 use crate::policy::loader::{Policy, PolicyDefaults};
@@ -4700,6 +4700,14 @@ fn event<'a>(events: &'a [Value], event_type: &str) -> &'a Value {
         .unwrap_or_else(|| panic!("missing event type {event_type}"))
 }
 
+fn event_all(events: &[Value], event_type: &str) -> Vec<Value> {
+    events
+        .iter()
+        .filter(|event| event["event_type"].as_str() == Some(event_type))
+        .cloned()
+        .collect()
+}
+
 fn append_corrupt_wal_tail(path: &PathBuf) {
     let mut file = OpenOptions::new()
         .create(true)
@@ -5074,6 +5082,13 @@ async fn prepared_execute_catalog_proof(extended: bool) {
 // yeniden kararı ve aynı Sync içindeki RESET ALL penceresi.
 // ==========================================================================
 
+/// Reads the leading cstring of a frontend frame payload.
+fn portal_of(frame: &[u8]) -> String {
+    let payload = &frame[5..];
+    let end = payload.iter().position(|byte| *byte == 0).expect("cstring");
+    String::from_utf8_lossy(&payload[..end]).to_string()
+}
+
 fn permit_session(id: &str) -> PermitSession {
     PermitSession::new(
         id,
@@ -5326,6 +5341,24 @@ fn mints_refuse_bytes_that_do_not_match_their_authorisation() {
     ));
     assert!(mint_bind(&sealed, "portal1", "stmt1", &bind, &mut session).is_ok());
 
+    // Execute: portal binding plus the stricter-of-two floor.
+    let execute = build_execute_frame("portal1", 0);
+    assert!(matches!(
+        mint_execute(&sealed, Decision::Allow, "other", &execute, &mut session),
+        Err(PermitError::ByteMismatch)
+    ));
+    assert!(mint_execute(&sealed, Decision::Allow, "portal1", &execute, &mut session).is_ok());
+    assert!(matches!(
+        mint_execute(
+            &sealed,
+            Decision::RequireApproval,
+            "portal1",
+            &execute,
+            &mut session
+        ),
+        Err(PermitError::NotAllowed(Decision::RequireApproval))
+    ));
+
     // Startup rejects a CancelRequest framed as a StartupMessage.
     assert!(matches!(
         mint_startup(
@@ -5386,9 +5419,9 @@ fn non_allow_bridge_decisions_cannot_mint_execution_permits() {
     ));
     // Bind is gated by the same rule: a denied bridge result is unmintable even
     // when the frame bytes are perfectly well-formed.
-    let bind = build_bind_frame("p1", "s1", &[0], &[Some(b"1")], &[0]);
+    let denied_bind = build_bind_frame("p1", "s1", &[0], &[Some(b"1")], &[0]);
     assert!(matches!(
-        mint_bind(&sealed, "p1", "s1", &bind, &mut session),
+        mint_bind(&sealed, "p1", "s1", &denied_bind, &mut session),
         Err(PermitError::NotAllowed(Decision::Block))
     ));
     // Minting failure must not consume a sequence number.
@@ -5445,5 +5478,184 @@ async fn extended_cycle_forwards_every_stage_through_its_own_permit() {
         "every forwarded frame must be the exact client bytes"
     );
     assert_eq!(backend.bytes_written(), backend.written.len());
+    read_available(&mut client_peer).await;
+}
+
+#[tokio::test]
+async fn execute_redecides_after_policy_change_and_blocks_the_frame() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(
+            b'E',
+            &backend_error_payload("42501", "insufficient privilege"),
+        ),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    let sql = "DELETE FROM accounts WHERE id = $1";
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame("s1", sql, &[23])),
+        )
+        .await
+        .expect("parse");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame("p1", "s1", &[0], &[Some(b"1")], &[0])),
+        )
+        .await
+        .expect("bind");
+    assert_eq!(frontend_tags(&backend.written), vec![b'P', b'B']);
+
+    // Active policy changes after Bind: this is the TOCTOU window Bind-time
+    // permission used to leave open.
+    *fixture.services.policy.write().expect("policy lock") = Arc::new(active_policy(
+        policy_with_defaults(Some(Decision::Allow), Decision::Block, Decision::Block),
+    ));
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("p1", 0)),
+        )
+        .await
+        .expect("execute");
+
+    // The admitted portal's Execute frame never reached the backend; only the
+    // AXIS synthetic abort on the reserved deny portal did.
+    let forwarded = split_frames(&backend.written);
+    let last = forwarded.last().expect("abort frame");
+    assert_eq!(last[0], b'E');
+    assert!(
+        is_reserved_policy_portal(&portal_of(last)),
+        "expected the reserved deny portal, got {}",
+        portal_of(last)
+    );
+    assert!(
+        !forwarded
+            .iter()
+            .any(|frame| frame.first() == Some(&b'E') && portal_of(frame) == "p1"),
+        "the admitted portal's Execute frame must never reach the backend"
+    );
+
+    let events = fixture.events();
+    let applied = event_all(&events, "AXIS_DECISION_APPLIED")
+        .into_iter()
+        .find(|entry| entry["payload"]["query_mode"] == "extended_execute_revalidation")
+        .expect("revalidation decision event");
+    assert_eq!(applied["payload"]["bind_decision"], "ALLOW");
+    assert_eq!(applied["payload"]["execute_decision"], "BLOCK");
+    assert_eq!(applied["payload"]["backend_forwarded"], false);
+    read_available(&mut client_peer).await;
+}
+
+#[tokio::test]
+async fn execute_keeps_allow_when_nothing_changed_between_bind_and_execute() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Block,
+        Decision::Block,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'1', b""),
+        backend_frame(b'2', b""),
+        backend_frame(b'C', b"SELECT 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+    let execute = build_execute_frame("portal1", 0);
+
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_parse_frame(
+                "s1",
+                "SELECT * FROM accounts WHERE id = $1",
+                &[23],
+            )),
+        )
+        .await
+        .expect("parse");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_bind_frame(
+                "portal1",
+                "s1",
+                &[0],
+                &[Some(b"71001")],
+                &[0],
+            )),
+        )
+        .await
+        .expect("bind");
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(execute.clone()),
+        )
+        .await
+        .expect("execute");
+
+    assert_eq!(frontend_tags(&backend.written), vec![b'P', b'B', b'E']);
+    assert_eq!(split_frames(&backend.written)[2], execute);
+    assert!(
+        !serde_json::to_string(&fixture.events())
+            .expect("events")
+            .contains("extended_execute_revalidation"),
+        "an unchanged decision must not add decision-trace noise"
+    );
+    read_available(&mut client_peer).await;
+}
+
+#[tokio::test]
+async fn portal_without_admission_proof_cannot_execute() {
+    let fixture = Fixture::new(policy_with_defaults(
+        Some(Decision::Allow),
+        Decision::Allow,
+        Decision::Allow,
+    ));
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![backend_frame(b'Z', b"I")]);
+    let (mut axis_client, mut client_peer) = tokio::io::duplex(8192);
+
+    // Seed a portal the way an older admission would have: allowed, but with no
+    // policy context to re-run.
+    session.extended_for_tests(|extended| {
+        extended.store_portal(
+            super::extended::portal::PortalState::allowed("legacy", "s1", 0, vec![], vec![], "h"),
+            false,
+        );
+    });
+    session
+        .handle_frontend_frame(
+            &mut axis_client,
+            &mut backend,
+            frontend_frame(build_execute_frame("legacy", 0)),
+        )
+        .await
+        .expect("execute");
+
+    let forwarded = split_frames(&backend.written);
+    assert_eq!(forwarded.len(), 1, "only the synthetic abort may be sent");
+    assert_eq!(forwarded[0][0], b'E');
+    assert!(is_reserved_policy_portal(&portal_of(&forwarded[0])));
     read_available(&mut client_peer).await;
 }
