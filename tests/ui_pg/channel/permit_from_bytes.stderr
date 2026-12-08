@@ -1,8 +1,8 @@
-error[E0599]: no associated function or constant named `from_bytes` found for struct `UpstreamPermit` in the current scope
+error[E0599]: no function or associated item named `from_bytes` found for struct `UpstreamPermit` in the current scope
  --> tests/ui_pg/channel/permit_from_bytes.rs:2:48
   |
 2 | fn forbidden() { let _permit = UpstreamPermit::from_bytes(vec![0u8; 5]); }
-  |                                                ^^^^^^^^^^ associated function or constant not found in `UpstreamPermit`
+  |                                                ^^^^^^^^^^ function or associated item not found in `UpstreamPermit`
   |
 help: there is an associated function `from_ref` with a similar name
   |
