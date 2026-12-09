@@ -1,0 +1,29 @@
+{
+  "mysql_facts": [
+    "8.4.11",
+    "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+    ""
+  ],
+  "upstream_port": 32769,
+  "cases": [
+    {
+      "case": "global_nbe_gate_on",
+      "credentials_configured": true,
+      "global_sql_mode": "NO_BACKSLASH_ESCAPES,STRICT_TRANS_TABLES",
+      "session_rejected": true,
+      "error": "(1142, 'BLOCKED by AXIS policy: parse_state_startup_gate (mysql.invariant.parse_state_hard_deny)')"
+    },
+    {
+      "case": "global_nbe_gate_off",
+      "credentials_configured": true,
+      "global_sql_mode": "NO_BACKSLASH_ESCAPES,STRICT_TRANS_TABLES",
+      "session_allowed": true,
+      "select_1": [
+        1
+      ],
+      "session_sql_mode": "NO_BACKSLASH_ESCAPES,STRICT_TRANS_TABLES",
+      "engine_safety": "off",
+      "sql_sent": "SELECT 1; SELECT @@SESSION.sql_mode (separate read-only queries)"
+    }
+  ]
+}

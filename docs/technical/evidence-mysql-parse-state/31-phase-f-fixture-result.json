@@ -1,0 +1,1 @@
+{"command": ["cargo", "test", "--locked", "-p", "protocol-mysql", "--test", "phase_f_hardening"], "exit_code": 101}

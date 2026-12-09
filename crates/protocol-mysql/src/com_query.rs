@@ -341,6 +341,66 @@ mod tests {
         assert!(d.sql.contains('é'));
     }
 
+    fn gate_decision(sql: &str, multi: bool) -> ComQueryDecision {
+        let sess = session_with(multi, 45);
+        let mut payload = vec![0x03];
+        payload.extend_from_slice(sql.as_bytes());
+        decide_com_query(&payload, &sess, "testdb").expect("payload")
+    }
+
+    #[test]
+    fn parse_affecting_sql_mode_write_is_blocked() {
+        for sql in [
+            "SET sql_mode='NO_BACKSLASH_ESCAPES'",
+            "SET SESSION sql_mode='NO_BACKSLASH_ESCAPES'",
+            "SET LOCAL sql_mode='NO_BACKSLASH_ESCAPES'",
+            "SET sql_mode='ANSI'",
+            "SET sql_mode='PIPES_AS_CONCAT'",
+            "SET sql_mode='HIGH_NOT_PRECEDENCE'",
+            "SET sql_mode='IGNORE_SPACE'",
+            "SET sql_mode='STRICT_TRANS_TABLES,ANSI_QUOTES'",
+        ] {
+            let d = gate_decision(sql, false);
+            assert_eq!(d.decision, Decision::Block, "{sql}");
+            assert_eq!(
+                d.matched_rule,
+                crate::security::PARSE_STATE_HARD_DENY_RULE,
+                "{sql}"
+            );
+            assert_eq!(d.reason_code, "parse_affecting_sql_mode", "{sql}");
+        }
+    }
+
+    #[test]
+    fn parse_neutral_sql_mode_write_still_allowed() {
+        for sql in [
+            "SET sql_mode='STRICT_TRANS_TABLES'",
+            "SET SESSION sql_mode='STRICT_TRANS_TABLES,NO_ZERO_DATE'",
+            "SET sql_mode='TRADITIONAL'",
+            "SET sql_mode=''",
+        ] {
+            let d = gate_decision(sql, false);
+            assert_eq!(
+                d.decision,
+                Decision::Allow,
+                "{sql} got {:?}",
+                d.matched_rule
+            );
+        }
+    }
+
+    #[test]
+    fn sql_mode_write_in_a_batch_is_blocked() {
+        let d = gate_decision("SELECT 1; SET sql_mode='ANSI_QUOTES'", true);
+        assert_eq!(d.decision, Decision::Block);
+        assert_eq!(d.statements.len(), 2);
+        assert_eq!(
+            d.statement_decisions[1].decision,
+            Decision::Block,
+            "the sql_mode statement itself must carry the deny"
+        );
+    }
+
     #[test]
     fn charset_utf8_rejects_latin1_byte() {
         let sess = session_with(false, 45);

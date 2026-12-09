@@ -1,0 +1,5 @@
+rows before=62 after=62
+id_added=[] id_removed=[]
+GOLDEN_PG rows=50 ALLOW before=10 after=10
+GOLDEN_MYSQL rows=12 ALLOW before=2 after=2
+changed_lines=0

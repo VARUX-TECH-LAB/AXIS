@@ -1,0 +1,18 @@
+{
+  "tree": "patched",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "protocol-mysql",
+    "--test",
+    "prepared_mutation",
+    "mutation_write_prepare_only_cannot_skip_execute_policy",
+    "--",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "exit_code": 0
+}

@@ -1384,6 +1384,7 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                 //    plaintext-relay deployments working; semantics UNCHANGED
                 //    in Faz H, mTLS is a separate mechanism).
                 let mut tls_enforced_deny: Option<Vec<u8>> = None;
+                let mut charset_deny: Option<Vec<u8>> = None;
                 if matches!(
                     event,
                     crate::connection_state::ConnectionEvent::ClientSslRequest
@@ -1462,14 +1463,45 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                     )
                 {
                     if let Some((caps, charset, db)) = parse_handshake_response(&packet.payload) {
-                        session.client_capabilities = caps;
-                        session.effective_capabilities = caps; // simplified
-                        session.charset_client = charset;
-                        session.character_set_client_str = charset_id_to_name(charset).to_string();
-                        if let Some(db_name) = db {
-                            session.active_database = Some(db_name);
+                        // Parse-state gate: charset ids that AXIS does not decode
+                        // as their own family are re-labelled utf8mb4 by
+                        // charset_id_to_name, so the SQL bytes would be split and
+                        // quoted under a model the server does not use (the
+                        // 0xBF 0x5C class of bugs). The connection is refused
+                        // instead of being mislabelled.
+                        if crate::security::charset_family(charset).is_none() {
+                            let err_seq = packet.sequence_id.wrapping_add(1);
+                            let msg = format!(
+                                "BLOCKED by AXIS: handshake charset id {charset} is not a character set AXIS decodes (allowed families: latin1, utf8mb3, utf8mb4, binary)"
+                            );
+                            charset_deny = Some(crate::error::encode_err_packet(
+                                1047, "HY000", &msg, err_seq,
+                            ));
+                            if let Some(lks) = links {
+                                emit_audit(
+                                    lks,
+                                    AuditEvent::SecurityBlocked {
+                                        kind: "charset_unsupported".to_string(),
+                                        detail: msg.clone(),
+                                        statement_digest: None,
+                                        active_database: session.active_database.clone(),
+                                    },
+                                );
+                            }
+                            info!(decision = "BLOCK", close = true, charset = %charset,
+                                "parse-state gate: handshake charset refused (ERR+close, 0 bytes upstream)");
+                            *close_requested = true;
+                        } else {
+                            session.client_capabilities = caps;
+                            session.effective_capabilities = caps; // simplified
+                            session.charset_client = charset;
+                            session.character_set_client_str =
+                                charset_id_to_name(charset).to_string();
+                            if let Some(db_name) = db {
+                                session.active_database = Some(db_name);
+                            }
+                            info!(caps=%caps, charset=%charset, db=?session.active_database, "handshake response parsed");
                         }
-                        info!(caps=%caps, charset=%charset, db=?session.active_database, "handshake response parsed");
                     }
                     // FAZ F (F1 upstream leg, MUST): clear CLIENT_LOCAL_FILES
                     // before the bytes reach upstream, even when both ends
@@ -1671,6 +1703,25 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                         Some(CommandCode::Query) => {
                             let payload_with_cmd = &packet.payload;
                             let policy_options = mysql_policy_options(config);
+                            // Parse-state startup gate: prove once per session
+                            // that the session being relayed parses SQL the way
+                            // tokenizer.rs and effects.rs assume. A session can
+                            // inherit a parse-affecting state from the server
+                            // without ever issuing a SET (GLOBAL sql_mode,
+                            // init_connect), and AXIS cannot see that from the
+                            // wire. The proof needs the introspection
+                            // connection, so it follows the documented
+                            // AXIS_MYSQL_ENGINE_SAFETY=off opt-out; Unknown and
+                            // Unsafe both fail the session closed.
+                            let parse_state_gate = if config.engine_safety.enabled {
+                                links.map(|lks| lks.resolver.parse_state_gate())
+                            } else {
+                                None
+                            };
+                            let parse_state_gate = match parse_state_gate {
+                                Some(future) => Some(future.await),
+                                None => None,
+                            };
                             match decide_com_query_with_catalog(
                                 payload_with_cmd,
                                 session,
@@ -1683,6 +1734,34 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                             .await
                             {
                                 Ok(mut decision) => {
+                                    if let Some(gate) = parse_state_gate.filter(|gate| {
+                                        *gate != crate::engine_metadata::ParseStateGate::Safe
+                                    }) {
+                                        info!(
+                                            gate = gate.as_str(),
+                                            "PARSE STATE: startup gate failed closed (ERR+close)"
+                                        );
+                                        if let Some(lks) = links {
+                                            emit_audit(
+                                                lks,
+                                                AuditEvent::SecurityBlocked {
+                                                    kind: "parse_state_startup".to_string(),
+                                                    detail: format!(
+                                                        "session parse state is not provable as parse-neutral (gate={})",
+                                                        gate.as_str()
+                                                    ),
+                                                    statement_digest: None,
+                                                    active_database: session.active_database.clone(),
+                                                },
+                                            );
+                                        }
+                                        decision.decision = Decision::Block;
+                                        decision.reason_code =
+                                            "parse_state_startup_gate".to_string();
+                                        decision.matched_rule =
+                                            crate::security::PARSE_STATE_HARD_DENY_RULE.to_string();
+                                        *close_requested = true;
+                                    }
                                     // ---- Faz E.1: Engine Safety Contract ----
                                     // Placed AFTER every test/policy override so
                                     // nothing can flip it: O4/O7 hard denies are
@@ -2789,9 +2868,10 @@ async fn drain_client_buffer_active(ctx: DrainClientCtx<'_>) -> std::io::Result<
                             ));
                         }
                     }
-                } else if let Some(err_pkt) = tls_enforced_deny {
-                    // FAZ G.1.2: strict-mode handshake-leg deny (ERR+close,
-                    // 0 bytes upstream; `close_requested` already set above).
+                } else if let Some(err_pkt) = tls_enforced_deny.or(charset_deny) {
+                    // FAZ G.1.2: strict-mode handshake-leg deny, and the
+                    // parse-state charset refusal (ERR+close, 0 bytes upstream;
+                    // `close_requested` already set above).
                     should_forward = false;
                     synthesized_err = Some(err_pkt);
                 } else {

@@ -472,15 +472,43 @@ async fn mock_handshake_pair() -> (TcpStream, TcpStream, Arc<std::sync::atomic::
     let tap_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let tap_addr = tap_listener.local_addr().unwrap();
     let (obs_tx, _obs_rx) = mpsc::channel::<ObservedEvent>(8192);
+    struct NeutralParseState;
+    impl protocol_mysql::engine_metadata::ParseStateClient for NeutralParseState {
+        fn fetch(&self) -> Option<(String, Option<String>)> {
+            Some(("STRICT_TRANS_TABLES".into(), Some(String::new())))
+        }
+    }
     let cfg = TapConfig {
         log_events: false,
+        engine_safety: EngineSafetyConfig {
+            introspection_user: Some("fixture_meta".into()),
+            introspection_password: Some("fixture_password".into()),
+            ..Default::default()
+        },
         ..Default::default()
     };
-    // Tap relay task (no links: pure forwarding + hardening).
+    let resolver = EngineMetadataResolver::with_parse_state_client(
+        mock_upstream_addr.ip().to_string(),
+        mock_upstream_addr.port(),
+        &cfg.engine_safety,
+        Arc::new(NeutralParseState),
+    );
+    let links = TapSessionLinks {
+        resolver,
+        gate: Arc::new(ApprovalGate::new(
+            cfg.engine_safety.max_pending_approvals_per_connection,
+        )),
+        upstream_forward_bytes: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+        audit_tx: None,
+        audit_sink: None,
+        approval_writer: None,
+        config: cfg.engine_safety.clone(),
+    };
+    // Keep engine safety enabled; supply parse-neutral introspection facts.
     tokio::spawn(async move {
         let (client, _) = tap_listener.accept().await.unwrap();
         let up = TcpStream::connect(mock_upstream_addr).await.unwrap();
-        let _ = protocol_mysql::tap::relay_session(client, up, cfg, obs_tx).await;
+        let _ = relay_session_linked(client, up, cfg, obs_tx, Some(links)).await;
     });
     tokio::time::sleep(Duration::from_millis(100)).await;
     // Mock upstream task: handshake then stay open for the test driver.

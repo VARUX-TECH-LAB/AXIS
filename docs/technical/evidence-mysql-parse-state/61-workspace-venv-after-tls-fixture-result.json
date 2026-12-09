@@ -1,0 +1,10 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--workspace"
+  ],
+  "exit_code": 101,
+  "PyMySQL_venv_on_PATH": true
+}

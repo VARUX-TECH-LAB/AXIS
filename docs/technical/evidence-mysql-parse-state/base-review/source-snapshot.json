@@ -1,0 +1,13 @@
+{
+  "Cargo.lock": "7469f3c45ac971d58d3f5a45b201da665a102788c4206029e4940dd071b048ee",
+  "crates/axis-policy/src/effective_policy.rs": "d1e3968c6205ce3954be67fab575f4d49741b036c8acff0d9bcd1a9a606742e4",
+  "crates/axis-policy/tests/phase5a3_identity.rs": "36e21436711ad914581ddaa9c1388e1a0bf073c4dde625ee899809989bc2886b",
+  "crates/protocol-mysql/Cargo.toml": "fe229e36c767ebd58459bc14b7f944feeb7fcb26579a2092848becfbcadbdc5d",
+  "crates/protocol-mysql/src/com_query.rs": "570e221a12969af4b23708bf56ab98cd4e4ec78cd1ea96dcf9176f51201ddd48",
+  "crates/protocol-mysql/src/effects.rs": "bd79124db9836fab0a87a62b82ef8c3743dd28d30f1a4fb42178c1fb321df0ba",
+  "crates/protocol-mysql/src/engine_metadata.rs": "f64b3e7b48334fa26112a911052510c0336a07100e8f5f80afae43a63489e59d",
+  "crates/protocol-mysql/src/policy_bridge.rs": "c7dd92f27ceaab505186e56fc5cf4b39e5feada5984fab56798c7b814d329cff",
+  "crates/protocol-mysql/src/security.rs": "45c5f5fe1bda2fb50bc414d3055b9a7ec6bfde6f7a463e74b7b95357ee27b8c8",
+  "crates/protocol-mysql/src/tap.rs": "967d2494f1e92b9900a8d4c6a510e943703d3376d3ac95b6563aef7b55e54020",
+  "crates/protocol-mysql/tests/phase_f_hardening.rs": "7b3493c1cdda0e30a0387c27bf8b7b2ff1707d5a4e2fd355b1e782000ee8c167"
+}

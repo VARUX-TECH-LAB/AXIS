@@ -1,0 +1,31 @@
+{
+  "source_sha256": "082b4b08abc930e05fdd286a80171acc7a9155e296f3c04bc93fab3be59f0f30",
+  "fixture_sha256": "1fdab4d8bc0518b555da0259018943039ddd17a40ae714f119cac63c25151894",
+  "cases": [
+    {
+      "id": "A.2",
+      "source_tag": "A2-vls-multi-on",
+      "step_index": 1,
+      "sql_byte_equal": true
+    },
+    {
+      "id": "A.3",
+      "source_tag": "A3-read-hiding",
+      "step_index": 1,
+      "sql_byte_equal": true
+    },
+    {
+      "id": "A.4",
+      "source_tag": "A4-ansi-quotes",
+      "step_index": 1,
+      "sql_byte_equal": true
+    },
+    {
+      "id": "executable-comment",
+      "source_tag": "A5-version-comment",
+      "step_index": 0,
+      "sql_byte_equal": true
+    }
+  ],
+  "execution_scope": "extract_effects only; no database calls"
+}

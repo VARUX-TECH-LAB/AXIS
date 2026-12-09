@@ -1,0 +1,34 @@
+    Blocking waiting for file lock on artifact directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.19s
+     Running tests/phase_g_compat.rs (target/debug/deps/phase_g_compat-d80ba8bf4c5aac99)
+
+running 1 test
+test g3_pymysql_real_e2e ... G3 RAW tap addr 127.0.0.1:46537, script /tmp/g3_pymysql_run_116765_606527250.py
+[tap] client connected 127.0.0.1:58836
+[tap] relay session ended
+G3 RAW pymysql stdout:
+PY DBG connecting to 127.0.0.1:46537
+PY RAW connect+auth ok
+PY RAW SET NAMES ok
+PY RAW version: 8.4.11
+PY RAW SHOW VARIABLES rows: 1
+PY RAW SELECT 1 ok
+PY RAW INSERT ok
+PY RAW SELECT ok
+PY RAW prepared-style SELECT %s ok: (1, 'py-alice')
+PY RAW UPDATE ok
+PY RAW COMMIT ok
+PY RAW ROLLBACK ok
+PY RAW rollback-effective ok
+PY RAW DELETE+COMMIT ok
+PY RAW close ok
+PY REAL DRIVER PASS
+
+G3 RAW pymysql stderr:
+
+G3 RAW server-side total rows after PyMySQL run (must be 0): 0
+G3 RAW PyMySQL REAL driver PASS (connect+CRUD+prepared-style+txn+close through AXIS)
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.45s
+

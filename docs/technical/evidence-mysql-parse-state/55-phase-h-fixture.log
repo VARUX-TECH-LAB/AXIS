@@ -1,0 +1,63 @@
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.49s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/phase_h_tls.rs (target/debug/build/protocol-mysql/97a34f690e0d43bc/out/phase_h_tls-97a34f690e0d43bc)
+
+running 6 tests
+2026-12-09T17:04:37.371926Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-09T17:04:37.372100Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:04:37.372273Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+test default_profile_regression_ssl_request_still_denied ... 2026-12-09T17:04:37.372635Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-09T17:04:37.372643Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+ok
+2026-12-09T17:04:37.372726Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:04:37.372770Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:04:37.372975Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:04:37.373332Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-09T17:04:37.373366Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-09T17:04:37.373395Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:04:37.373438Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:04:37.373590Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:04:37.374091Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-09T17:04:37.374228Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:04:37.374409Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:04:37.374479Z  WARN protocol_mysql::tap: FAZ H: downstream TLS handshake failed - closing (fail-closed, no plaintext fallback) error=invalid peer certificate: UnknownIssuer
+2026-12-09T17:04:37.374517Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+test mtls_rejects_untrusted_client_certificate ... ok
+2026-12-09T17:04:37.374904Z  WARN protocol_mysql::tap: FAZ H: upstream TLS connect failed - denying session (fail-closed, no plaintext fallback) error=tls handshake eof
+2026-12-09T17:04:37.374931Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+test upstream_tls_failure_is_fail_closed_with_err_over_tls ... ok
+2026-12-09T17:04:37.376085Z  WARN protocol_mysql::tap: FAZ H: downstream TLS handshake failed - closing (fail-closed, no plaintext fallback) error=peer sent no certificates
+2026-12-09T17:04:37.376114Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+test mtls_rejects_client_without_certificate ... ok
+2026-12-09T17:04:37.377443Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:04:37.377487Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:04:37.377637Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:04:37.378287Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:04:37.378367Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+test tls_pipelined_client_hello_completes_without_another_client_write ... FAILED
+2026-12-09T17:04:37.379698Z  WARN protocol_mysql::tap: client read error error=peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+test tls_full_flow_and_classifier_block_over_tls ... ok
+
+failures:
+
+---- tls_pipelined_client_hello_completes_without_another_client_write stdout ----
+
+thread 'tls_pipelined_client_hello_completes_without_another_client_write' (29790) panicked at crates/protocol-mysql/tests/phase_h_tls.rs:724:5:
+assertion `left == right` failed
+  left: 255
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'tokio-rt-worker' (29792) panicked at crates/protocol-mysql/tests/phase_h_tls.rs:77:10:
+tls packet header: Custom { kind: UnexpectedEof, error: "peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof" }
+
+
+failures:
+    tls_pipelined_client_hello_completes_without_another_client_write
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p protocol-mysql --test phase_h_tls`

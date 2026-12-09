@@ -1,0 +1,11 @@
+[package]
+name = "axis-prepared-count-check"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+protocol-mysql = { path = "<repo>/../AXIS-base-check/crates/protocol-mysql", features = ["test-support"] }
+varux-db-guard = { path = "<repo>/../AXIS-base-check" }
+mysql_async = "0.34"
+tokio = { version = "1", features = ["full"] }
+uuid = { version = "1", features = ["v4"] }
+serde_json = "1"

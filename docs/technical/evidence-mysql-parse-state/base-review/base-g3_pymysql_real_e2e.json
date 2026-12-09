@@ -1,0 +1,23 @@
+{
+  "tree": "base",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "protocol-mysql",
+    "--test",
+    "phase_g_compat",
+    "g3_pymysql_real_e2e",
+    "--",
+    "--ignored",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "exit_code": 0,
+  "seconds": 0.56,
+  "AXIS_E2E": "1",
+  "venv_on_PATH": true,
+  "CARGO_TARGET_DIR": "<home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/base-check-target"
+}

@@ -1,0 +1,1 @@
+{"command": ["cargo", "run", "--offline", "--manifest-path", "work/prepared-count-check/Cargo.toml", "--", "<home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/prepared-count-evidence"], "exit_code": 101}

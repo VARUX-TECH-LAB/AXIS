@@ -1,0 +1,18 @@
+{
+  "before_sha256": "bd79124db9836fab0a87a62b82ef8c3743dd28d30f1a4fb42178c1fb321df0ba",
+  "scope": "Existing harmless SELECT-only unit regression; no live SQL; no Phase A attack payload replay",
+  "negative_exit_code": 101,
+  "negative_command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "protocol-mysql",
+    "--lib",
+    "parse_context_guard_tests",
+    "--",
+    "--nocapture"
+  ],
+  "restored_sha256": "bd79124db9836fab0a87a62b82ef8c3743dd28d30f1a4fb42178c1fb321df0ba",
+  "byte_equal_restoration": true
+}

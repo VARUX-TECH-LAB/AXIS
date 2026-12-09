@@ -1,0 +1,15 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "protocol-mysql",
+    "--lib",
+    "parse_context_guard_tests",
+    "--",
+    "--nocapture"
+  ],
+  "exit_code": 0,
+  "restored_sha256": "bd79124db9836fab0a87a62b82ef8c3743dd28d30f1a4fb42178c1fb321df0ba"
+}

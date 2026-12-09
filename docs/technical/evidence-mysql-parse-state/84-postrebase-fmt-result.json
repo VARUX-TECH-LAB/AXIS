@@ -1,0 +1,11 @@
+{
+  "command": [
+    "cargo",
+    "fmt",
+    "--all",
+    "--check"
+  ],
+  "exit_code": 0,
+  "PyMySQL_venv_on_PATH": true,
+  "CARGO_BUILD_JOBS": "2"
+}

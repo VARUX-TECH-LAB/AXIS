@@ -2267,6 +2267,7 @@ dependencies = [
  "chrono",
  "futures-util",
  "mysql_async",
+ "protocol-mysql",
  "rcgen",
  "rustls",
  "rustls-pki-types",

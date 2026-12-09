@@ -1,0 +1,16 @@
+{
+  "command": [
+    "cargo",
+    "+1.95.0",
+    "run",
+    "--offline",
+    "--locked",
+    "--manifest-path",
+    "work/prepared-count-check/Cargo.toml",
+    "--",
+    "<home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/postrebase-prepared-count-evidence"
+  ],
+  "exit_code": 0,
+  "rebased_on": "25034b5",
+  "rust": "1.95.0"
+}

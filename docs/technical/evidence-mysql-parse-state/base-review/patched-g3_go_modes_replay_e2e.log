@@ -1,0 +1,27 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.83s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/phase_g_compat.rs (<home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/base-check-target/debug/build/protocol-mysql/f05f8b1e6b271c93/out/phase_g_compat-f05f8b1e6b271c93)
+
+running 1 test
+test g3_go_modes_replay_e2e ... [tap] client connected 127.0.0.1:49964
+G3 RAW go DSN default SET NAMES utf8mb4 ok
+G3 RAW go interpolate=ON (COM_QUERY interpolated) => forwarded with allow-override
+
+thread 'g3_go_modes_replay_e2e' (230007) panicked at crates/protocol-mysql/tests/phase_g_compat.rs:1263:5:
+G3 RAW go interpolate=OFF prepared INSERT must BLOCK at PREPARE
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    g3_go_modes_replay_e2e
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.16s
+
+error: test failed, to rerun pass `-p protocol-mysql --test phase_g_compat`

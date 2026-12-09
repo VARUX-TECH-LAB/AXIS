@@ -1,0 +1,4 @@
+    Checking axis-policy v0.1.0 (<repo>/crates/axis-policy)
+    Checking protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+    Checking varux-db-guard v0.1.0 (<repo>)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.84s

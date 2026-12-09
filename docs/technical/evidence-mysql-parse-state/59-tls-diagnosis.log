@@ -1,0 +1,95 @@
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.71s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/phase_h_tls.rs (target/debug/build/protocol-mysql/97a34f690e0d43bc/out/phase_h_tls-97a34f690e0d43bc)
+
+running 1 test
+2026-12-09T17:06:04.927602Z  WARN protocol_mysql::tap: mysql signed audit transport unconfigured; observations unsigned and approval resolution fail-closed
+2026-12-09T17:06:04.927759Z  INFO protocol_mysql::tap: downstream greeting capability strip (upstream untouched) cleared=CLIENT_LOCAL_FILES
+2026-12-09T17:06:04.927803Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"SecurityBlocked","kind":"capability_stripped","detail":"downstream greeting cleared: CLIENT_LOCAL_FILES","statement_digest":null,"active_database":null}
+2026-12-09T17:06:04.927815Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:06:04.928101Z  INFO protocol_mysql::tap: FAZ H: SSLRequest accepted (TLS termination configured) - relaying upstream verbatim, starting dual TLS upgrade
+2026-12-09T17:06:04.928211Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"PermitDecision","session_id":"a1aee894-9386-45fc-94da-e3b74239aa7c","permit_seq":1,"permit_class":"Handshake","command":"AUTH","wire_hash":"3676ef034a53deca8f2fb4a9733eee3fdf640077e1aec5b965939fe1fbd4c270","decision_digest":null}
+2026-12-09T17:06:04.928231Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:06:04.931560Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"TlsEstablished","leg":"downstream","negotiated_version":"TLSv1_3","cipher_suite":"TLS13_AES_256_GCM_SHA384","client_cert_present":false,"server_name":null}
+2026-12-09T17:06:04.931582Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:06:04.931595Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"TlsEstablished","leg":"upstream","negotiated_version":"TLSv1_3","cipher_suite":"TLS13_AES_256_GCM_SHA384","client_cert_present":false,"server_name":"127.0.0.1"}
+2026-12-09T17:06:04.931599Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:06:04.931607Z  INFO protocol_mysql::tap: FAZ H: dual TLS upgrade complete (downstream + upstream re-encryption) client_cert=false
+2026-12-09T17:06:04.931723Z  INFO protocol_mysql::tap: handshake response parsed caps=559616 charset=45 db=None
+2026-12-09T17:06:04.931791Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"PermitDecision","session_id":"a1aee894-9386-45fc-94da-e3b74239aa7c","permit_seq":2,"permit_class":"Handshake","command":"AUTH","wire_hash":"0d4859db74cc4af870c95424410e71ff263dd47b2d32b08605f193bedee6a431","decision_digest":null}
+2026-12-09T17:06:04.931802Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:06:04.932423Z  INFO axis_mysql_policy_evidence: mysql statement policy evidence ir_version="2" wire_hash=9a55897f7c414975ed5e8b5c21f9c23bd69c467982761ab187949bdf0e5d4f76 packet_decision="ALLOW" packet_rule=default.allow_read statement_decisions=[{"statement_index":0,"decision":"ALLOW","reason_code":"read_allowed","matched_rule":"default.allow_read","effects":{"effects":[{"target":{"kind":"session","db":null,"schema":null,"name":"health_check"},"effect":"no_op"}],"unknown":[],"source":"parse_tree"}}]
+2026-12-09T17:06:04.932581Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"PermitDecision","session_id":"a1aee894-9386-45fc-94da-e3b74239aa7c","permit_seq":3,"permit_class":"Execution","command":"COM_QUERY","wire_hash":"9a55897f7c414975ed5e8b5c21f9c23bd69c467982761ab187949bdf0e5d4f76","decision_digest":"ffe27db7e0147aabf648f760922c06ab556aab672277ad5b8b0079b15953bf71"}
+2026-12-09T17:06:04.932598Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:06:04.932653Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"PermitConsumed","session_id":"a1aee894-9386-45fc-94da-e3b74239aa7c","permit_seq":3,"command":"COM_QUERY","forwarded":true}
+2026-12-09T17:06:04.932659Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:06:04.932992Z  INFO axis_mysql_policy_evidence: mysql statement policy evidence ir_version="2" wire_hash=fc43e4ec8e0360f6839862c66c109b15fd20dfd71dc9515c4329020abca4bfff packet_decision="BLOCK" packet_rule=mysql.file_io_block statement_decisions=[{"statement_index":0,"decision":"BLOCK","reason_code":"file_io_blocked","matched_rule":"mysql.file_io_block","effects":{"effects":[{"target":{"kind":"file","db":null,"schema":null,"name":"server_file"},"effect":"file_io"}],"unknown":[{"reason":"unsupported_syntax","severity":"block"}],"source":"parse_tree"}}]
+2026-12-09T17:06:04.933033Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"SecurityBlocked","kind":"file_io","detail":"file_io_blocked","statement_digest":"fc43e4ec8e0360f6839862c66c109b15fd20dfd71dc9515c4329020abca4bfff","active_database":null}
+2026-12-09T17:06:04.933040Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:06:04.933049Z  INFO protocol_mysql::tap: FAZ F: blocked FileIo/LOCAL INFILE upstream (COM_QUERY) decision="BLOCK" category="FILE_IO" is_local=false
+2026-12-09T17:06:04.933096Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"StatementBlocked","session_id":"a1aee894-9386-45fc-94da-e3b74239aa7c","command":"COM_QUERY","decision":"BLOCK","reason_code":"file_io_blocked","wire_hash":"fc43e4ec8e0360f6839862c66c109b15fd20dfd71dc9515c4329020abca4bfff","sql_masked":"select * from axis_t into outfile ?","active_database":null}
+2026-12-09T17:06:04.933101Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+2026-12-09T17:06:04.933138Z  INFO protocol_mysql::tap: blocked command synthesized ERR decision="BLOCK" raw_byte=Some(3)
+2026-12-09T17:06:04.933412Z  INFO axis_mysql_policy_evidence: mysql statement policy evidence ir_version="2" wire_hash=51767aaaef4824166eef025ee642909eb7ec0a9e3bc85d041f037a9b94bbd851 packet_decision="REQUIRE_APPROVAL" packet_rule=default.ddl_approval statement_decisions=[{"statement_index":0,"decision":"REQUIRE_APPROVAL","reason_code":"ddl_requires_approval","matched_rule":"default.ddl_approval","effects":{"effects":[{"target":{"kind":"table","db":null,"schema":null,"name":"axis_blocked_t"},"effect":"ddl"}],"unknown":[],"source":"parse_tree"}}]
+2026-12-09T17:06:04.933573Z  INFO axis_mysql_audit: phase_e_audit_event event={"event_type":"ApprovalRequested","approval_id":1,"reason_code":"ddl_requires_approval","statement_digest":"51767aaaef4824166eef025ee642909eb7ec0a9e3bc85d041f037a9b94bbd851","active_database":null,"transaction_active":false}
+2026-12-09T17:06:04.933591Z  WARN protocol_mysql::tap: mysql audit sink unconfigured; signed evidence unavailable
+
+thread 'tls_full_flow_and_classifier_block_over_tls' (31604) panicked at crates/protocol-mysql/tests/phase_h_tls.rs:76:10:
+timeout: tls packet header: Elapsed(())
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/panicking.rs:676:5
+   1: core::panicking::panic_fmt
+             at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/result.rs:1870:5
+   3: <core::result::Result<core::result::Result<usize, core::io::error::Error>, tokio::time::error::Elapsed>>::expect
+             at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/result.rs:1184:23
+   4: phase_h_tls::read_packet_tls::<tokio_rustls::client::TlsStream<tokio::net::tcp::stream::TcpStream>>::{closure#0}
+             at ./tests/phase_h_tls.rs:76:10
+   5: phase_h_tls::tls_full_flow_and_classifier_block_over_tls::{closure#0}
+             at ./tests/phase_h_tls.rs:460:69
+   6: <core::pin::Pin<&mut dyn core::future::future::Future<Output = ()>> as core::future::future::Future>::poll
+             at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/future/future.rs:133:9
+   7: <tokio::runtime::park::CachedParkThread>::block_on::<core::pin::Pin<&mut dyn core::future::future::Future<Output = ()>>>::{closure#0}
+             at <home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/park.rs:376:71
+   8: tokio::task::coop::with_budget::<core::task::poll::Poll<()>, <tokio::runtime::park::CachedParkThread>::block_on<core::pin::Pin<&mut dyn core::future::future::Future<Output = ()>>>::{closure#0}>
+             at <home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/task/coop/mod.rs:167:5
+   9: tokio::task::coop::budget::<core::task::poll::Poll<()>, <tokio::runtime::park::CachedParkThread>::block_on<core::pin::Pin<&mut dyn core::future::future::Future<Output = ()>>>::{closure#0}>
+             at <home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/task/coop/mod.rs:133:5
+  10: <tokio::runtime::park::CachedParkThread>::block_on::<core::pin::Pin<&mut dyn core::future::future::Future<Output = ()>>>
+             at <home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/park.rs:376:31
+  11: <tokio::runtime::context::blocking::BlockingRegionGuard>::block_on::<core::pin::Pin<&mut dyn core::future::future::Future<Output = ()>>>
+             at <home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context/blocking.rs:66:14
+  12: <tokio::runtime::scheduler::multi_thread::MultiThread>::block_on::<core::pin::Pin<&mut dyn core::future::future::Future<Output = ()>>>::{closure#0}
+             at <home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/multi_thread/mod.rs:90:22
+  13: tokio::runtime::context::runtime::enter_runtime::<<tokio::runtime::scheduler::multi_thread::MultiThread>::block_on<core::pin::Pin<&mut dyn core::future::future::Future<Output = ()>>>::{closure#0}, ()>
+             at <home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/context/runtime.rs:65:16
+  14: <tokio::runtime::scheduler::multi_thread::MultiThread>::block_on::<core::pin::Pin<&mut dyn core::future::future::Future<Output = ()>>>
+             at <home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/scheduler/multi_thread/mod.rs:89:9
+  15: <tokio::runtime::runtime::Runtime>::block_on_inner::<core::pin::Pin<&mut dyn core::future::future::Future<Output = ()>>>
+             at <home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/runtime.rs:381:50
+  16: <tokio::runtime::runtime::Runtime>::block_on::<core::pin::Pin<&mut dyn core::future::future::Future<Output = ()>>>
+             at <home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1/src/runtime/runtime.rs:348:18
+  17: phase_h_tls::tls_full_flow_and_classifier_block_over_tls
+             at ./tests/phase_h_tls.rs:477:43
+  18: phase_h_tls::tls_full_flow_and_classifier_block_over_tls::{closure#0}
+             at ./tests/phase_h_tls.rs:405:55
+  19: <phase_h_tls::tls_full_flow_and_classifier_block_over_tls::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ops/function.rs:250:5
+  20: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+test tls_full_flow_and_classifier_block_over_tls ... FAILED
+
+failures:
+
+failures:
+    tls_full_flow_and_classifier_block_over_tls
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 10.05s
+
+error: test failed, to rerun pass `-p protocol-mysql --test phase_h_tls`

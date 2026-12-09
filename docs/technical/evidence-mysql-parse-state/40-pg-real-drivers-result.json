@@ -1,0 +1,1 @@
+{"command": ["<home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/driver-venv/bin/python", "-m", "pytest", "tests/integration/test_pgwire_real_drivers.py", "-k", "not jdbc and not prisma", "-q"], "exit_code": 0}

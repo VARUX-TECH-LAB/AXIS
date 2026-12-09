@@ -1,0 +1,13 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "protocol-mysql",
+    "--test",
+    "phase_h_tls"
+  ],
+  "exit_code": 101,
+  "PyMySQL_venv_on_PATH": true
+}

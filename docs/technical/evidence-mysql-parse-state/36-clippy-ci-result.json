@@ -1,0 +1,1 @@
+{"command": ["cargo", "clippy", "--locked", "--workspace", "--", "-D", "warnings"], "exit_code": 101}
