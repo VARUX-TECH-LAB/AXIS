@@ -1,0 +1,21 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/lib.rs (target/debug/deps/varux_db_guard-f5e0d84bb2247894)
+
+running 1 test
+SCOPED_UPDATE_POLICY {"actor":"pgwire-unauthenticated:varux","app":"pgwire-lab-client","build_commit":"2b9768ac7a37b8e3bd86b47db782f286a8ecc934","classification":{"env":"prod","operation":"UPDATE","query_type":"WRITE","risk_signals":["prod_write","scope_has_id","scope_has_tenant_id"],"scope":"single","target":{"db":"prod_main","schema":"public","table":"orders"}},"decision":"ALLOW","effective_policy_id":"a09f18c3eb00d8105d29b06fd9622222462d5e729ff1fc3dcb5d032a0e4fd150","env":"prod","event_hash":"361509a9ee9879c08d977aae867e2eff93ee529358e19736def4ae24e8050cd2","event_id":"5cf33707-5608-422b-a31a-f1f81afa2331","event_type":"AXIS_POLICY_EVALUATED","explanation":"Policy allowed this request.","host":"127.0.0.1:55000","key_id":"f42ec32d-2e04-4880-b9a6-8293a4bb9b45","matched_rule":"baseline.update.scoped_allow","occurred_at":"2026-12-09T12:37:50.706993544+00:00","payload":{"application_name_client_claimed":null,"approval_required":false,"axis_request_id":"666d3f86-14e6-43b4-b055-7182cc289e85","backend_forwarded":true,"decision":"ALLOW","matched_rule":"baseline.update.scoped_allow","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"1.0.0","query_mode":"simple","reason":"scoped_update_requires_approval","source":"pgwire","sql_fingerprint":"edc6ebfe7c40b7d74cf0d20c6b318a187f4cf42018ffae482283356769f8df87","sql_hash":"sha256:cdabdb7d6fdba18eb9e1d7bec16510426135f8c95d044d5058745940488dbc13","target_database":null,"tcp_bytes_forwarded":0,"transaction_state":"Idle","unauthenticated_claimed_db_user":"varux"},"policy_decision":"ALLOW","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"1.0.0","previous_hash":"8126a288e714c8590c606818fe62da82ebc8f421378d543766a16f57cd2618b5","reason":"scoped_update_requires_approval","reason_code":"scoped_update_requires_approval","recorded_at":"2026-12-09T12:37:50.707311960+00:00","request_id":"666d3f86-14e6-43b4-b055-7182cc289e85","risk_level":"MEDIUM","risk_signals":["prod_write: Write attempt targets production environment","scope_has_id","scope_has_tenant_id"],"role":"varux","scope":"Single","sequence_number":1,"session_id":"pgwire-21266a5c-f0a9-4103-80c6-137e33fdb316","signature":"OIDiYCbBxxk4ippM1UxordV2Puxw4ybJFRuxS5w3NMg+yF/uFosaGPWepwHSNjczwbxJYQTuw0J57bzdtaZuDA==","sql":{"classifier":"Write","fingerprint":"edc6ebfe7c40b7d74cf0d20c6b318a187f4cf42018ffae482283356769f8df87","normalized":"update orders set total = $1 where tenant_id = $2 and id = $3","operation":"Update","params":null,"raw":"update orders set total = $1 where tenant_id = $2 and id = $3"},"sql_fingerprint":"edc6ebfe7c40b7d74cf0d20c6b318a187f4cf42018ffae482283356769f8df87","target":{"db":"prod_main","schema":"public","table":"orders"},"tenant":"unknown","timestamp":"2026-12-09T12:37:50.706993544+00:00"}
+
+thread 'pgwire::tests::baseline_scoped_update_requires_approval_without_actor_type' (43451) panicked at src/pgwire/tests.rs:4828:5:
+assertion `left == right` failed
+  left: String("ALLOW")
+ right: "REQUIRE_APPROVAL"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test pgwire::tests::baseline_scoped_update_requires_approval_without_actor_type ... FAILED
+
+failures:
+
+failures:
+    pgwire::tests::baseline_scoped_update_requires_approval_without_actor_type
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 489 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--lib`

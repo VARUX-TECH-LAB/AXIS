@@ -1,0 +1,39 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.36s
+     Running tests/pg_dml_write_cte.rs (target/debug/deps/pg_dml_write_cte-f86690f13868854d)
+
+running 18 tests
+test pg_write_cte_probe ... ignored, manual before/after evidence capture without asserting the fixed behavior
+test unsupported_sources_and_merge_stay_closed ... ok
+test select_insert_cte ... ok
+test nested_cte ... ok
+test select_subquery ... ok
+test update_from ... ok
+test insert_top_with ... ok
+test cte_dml_nested_with ... ok
+test bind_uses_fixed_analyzer_including_cache_hit ... ok
+test delete_top_with ... ok
+test recursive_cte ... ok
+test insert_values_subquery ... ok
+test delete_using ... ok
+test update_top_with ... ok
+test update_returning ... ok
+test select_update_cte ... ok
+test update_scalar ... ok
+test read_cte_controls ... ok
+
+test result: ok. 17 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/pg_function_gate.rs (target/debug/deps/pg_function_gate-7876ee61f9853752)
+
+running 7 tests
+test pg_function_probe ... ignored, manual before/after evidence
+test policy_allow_cannot_pierce_opaque_ir_floor ... ok
+test red_functions_and_disallowed_set_config_fail_closed ... ok
+test opaque_bind_is_checked_on_first_analysis_and_cache_hit ... ok
+test native_string_date_aggregate_and_catalog_controls ... ok
+test opaque_functions_require_approval_at_every_expression_position ... ok
+test native_controls_and_validated_set_config_remain_allowed ... ok
+
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

@@ -3,7 +3,7 @@
   "active_policy": "prod_safety_baseline_v1.json",
   "policy_id": "prod_safety_baseline",
   "policy_version": "1.0.0",
-  "sha256": "b9040611f11c45bc038c0d1b3a29dc2e45d18d6aa0d8319c6abcc29ba2c91800",
+  "sha256": "c6ffc0042aa83d1047ef9c3821e98d232a93ecad4c356628a5b7d91527bc7e46",
   "environment": "production",
   "created_at": "2026-08-11T00:00:00Z",
   "description": "Production safety baseline: read allowed, scoped writes require approval, DDL blocked"

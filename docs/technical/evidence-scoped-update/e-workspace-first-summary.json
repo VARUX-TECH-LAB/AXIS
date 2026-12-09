@@ -1,0 +1,12 @@
+{
+  "suites": 78,
+  "passed": 940,
+  "failed": 3,
+  "ignored": 105,
+  "exit_code": 101,
+  "failures": [
+    "phase_g1_fixes: missing PyMySQL in system Python",
+    "pg_dml_write_cte::read_cte_controls: old scoped UPDATE ALLOW expectation",
+    "pg_function_gate::native_controls_and_validated_set_config_remain_allowed: old scoped UPDATE ALLOW expectation"
+  ]
+}

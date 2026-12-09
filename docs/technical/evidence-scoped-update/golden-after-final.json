@@ -1,0 +1,15 @@
+{
+  "command": [
+    "cargo",
+    "+1.95.0",
+    "test",
+    "--locked",
+    "--workspace",
+    "--test",
+    "golden_decision_corpus",
+    "--",
+    "--nocapture"
+  ],
+  "exit_code": 0,
+  "seconds": 1.22
+}

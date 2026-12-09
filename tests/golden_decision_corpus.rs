@@ -414,7 +414,8 @@ fn every_dangerous_wildcard_allow_warning_has_a_security_expectation() {
         .filter(|rule| !covered.contains(rule.as_str()))
         .cloned()
         .collect();
-    assert_eq!(warned.len(), 7, "warning inventory changed: {warned:?}");
+    // The baseline scoped UPDATE now requires approval and no longer warns as ALLOW.
+    assert_eq!(warned.len(), 6, "warning inventory changed: {warned:?}");
     assert!(
         missing.is_empty(),
         "dangerous wildcard ALLOW rules missing security expectations: {}",

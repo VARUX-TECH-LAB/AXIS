@@ -1,0 +1,25 @@
+   Compiling mysql_common v0.32.4
+   Compiling mysql_async v0.34.2
+   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.51s
+     Running unittests src/lib.rs (target/debug/deps/varux_db_guard-f5e0d84bb2247894)
+
+running 1 test
+SCOPED_UPDATE_POLICY {"actor":"pgwire-unauthenticated:varux","app":"pgwire-lab-client","build_commit":"2b9768ac7a37b8e3bd86b47db782f286a8ecc934","classification":{"env":"prod","operation":"UPDATE","query_type":"WRITE","risk_signals":["prod_write","scope_has_id","scope_has_tenant_id"],"scope":"single","target":{"db":"prod_main","schema":"public","table":"orders"}},"decision":"ALLOW","effective_policy_id":"a09f18c3eb00d8105d29b06fd9622222462d5e729ff1fc3dcb5d032a0e4fd150","env":"prod","event_hash":"7eb7f56c67dd89a6e1c671d4181d63b4bfb30fbe04225473e951b6d618d50743","event_id":"c6b71ba8-2d43-486f-aabc-e097007a2e37","event_type":"AXIS_POLICY_EVALUATED","explanation":"Write matched an explicit allow rule.","host":"127.0.0.1:55000","key_id":"5c2166f3-40b5-4c45-867b-a7d999b7832c","matched_rule":"baseline.update.scoped_allow","occurred_at":"2026-12-09T12:28:25.635553832+00:00","payload":{"application_name_client_claimed":null,"approval_required":false,"axis_request_id":"f66e75ec-feaa-4845-ae25-e58c533e67f8","backend_forwarded":true,"decision":"ALLOW","matched_rule":"baseline.update.scoped_allow","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"1.0.0","query_mode":"simple","reason":"write_allowed","source":"pgwire","sql_fingerprint":"edc6ebfe7c40b7d74cf0d20c6b318a187f4cf42018ffae482283356769f8df87","sql_hash":"sha256:cdabdb7d6fdba18eb9e1d7bec16510426135f8c95d044d5058745940488dbc13","target_database":null,"tcp_bytes_forwarded":0,"transaction_state":"Idle","unauthenticated_claimed_db_user":"varux"},"policy_decision":"ALLOW","policy_id":"test-policy","policy_sha256":"test-sha256","policy_version":"1.0.0","previous_hash":"3a94594c9fee8dc87e7293978296e77a489e2e000fe45f0f1702cb2234227f07","reason":"write_allowed","reason_code":"write_allowed","recorded_at":"2026-12-09T12:28:25.635797222+00:00","request_id":"f66e75ec-feaa-4845-ae25-e58c533e67f8","risk_level":"MEDIUM","risk_signals":["prod_write: Write attempt targets production environment","scope_has_id","scope_has_tenant_id"],"role":"varux","scope":"Single","sequence_number":1,"session_id":"pgwire-cb3cbfa9-4e97-4967-9001-754cb17d87cd","signature":"u4jEw5AEgpayjF0fUUT0Q6SLtCgoMfRMwY0pFQXKTDXQ6+u07FM+NVfAaD+/e3ykXcsPhDaYnQuMg4V1o0V+Bw==","sql":{"classifier":"Write","fingerprint":"edc6ebfe7c40b7d74cf0d20c6b318a187f4cf42018ffae482283356769f8df87","normalized":"update orders set total = $1 where tenant_id = $2 and id = $3","operation":"Update","params":null,"raw":"update orders set total = $1 where tenant_id = $2 and id = $3"},"sql_fingerprint":"edc6ebfe7c40b7d74cf0d20c6b318a187f4cf42018ffae482283356769f8df87","target":{"db":"prod_main","schema":"public","table":"orders"},"tenant":"unknown","timestamp":"2026-12-09T12:28:25.635553832+00:00"}
+
+thread 'pgwire::tests::baseline_scoped_update_requires_approval_without_actor_type' (18280) panicked at src/pgwire/tests.rs:4828:5:
+assertion `left == right` failed
+  left: String("ALLOW")
+ right: "REQUIRE_APPROVAL"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test pgwire::tests::baseline_scoped_update_requires_approval_without_actor_type ... FAILED
+
+failures:
+
+failures:
+    pgwire::tests::baseline_scoped_update_requires_approval_without_actor_type
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 489 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--lib`

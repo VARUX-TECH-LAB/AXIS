@@ -1,0 +1,8 @@
+{
+  "old_bundle_hash": "b9040611f11c45bc038c0d1b3a29dc2e45d18d6aa0d8319c6abcc29ba2c91800",
+  "candidate_bundle_hash": "c6ffc0042aa83d1047ef9c3821e98d232a93ecad4c356628a5b7d91527bc7e46",
+  "old_pg_effective_id": "3219780a1fa643e6ff087e08dc818d8ebf8c5eda599807d93b333e1cc620a4f0",
+  "candidate_pg_effective_id": "dcfdcfa5b7cbd22bc9644a637c0e9456fd93babeeeafbac7d2ba0fdaf486abaa",
+  "status": "all three policies activation passed 8/8; pgwire 88/88 passed; negative control detected ALLOW; golden-after suite exit 0",
+  "method": "Python reproduction of effective_policy.rs length-prefixed SHA-256 algorithm"
+}

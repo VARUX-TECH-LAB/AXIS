@@ -1,0 +1,14 @@
+{
+  "prod_main.json": {
+    "unchanged_bytes": true,
+    "sha256": "bb52a53875920d9467b4f1933db3d530d2d14dd6462e51c416d4f9ae6fe4d2b2"
+  },
+  "gt_e2e_test.json": {
+    "unchanged_bytes": true,
+    "sha256": "20fb603f9ae26b00692279d30c98b8d5383ce5db7fd0e475abbc40bd901e15d5"
+  },
+  "mysql_baseline_v1.json": {
+    "unchanged_bytes": true,
+    "sha256": "9bece4c71b06c607ad265448a9ff6494d1a7cf0c2316857bd243c20c4c232623"
+  }
+}

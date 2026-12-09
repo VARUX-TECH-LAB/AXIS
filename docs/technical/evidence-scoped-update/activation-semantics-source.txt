@@ -1,0 +1,192 @@
+## src/policy/manifest.rs:312
+312: pub fn dry_run_activation_corpus(
+313:     active_policy: &ActivePolicy,
+314:     default_db: &str,
+315: ) -> PolicyDryRunReport {
+316:     let cases = activation_cases();
+317:     let mut failures = Vec::new();
+318: 
+319:     for case in &cases {
+320:         let result = dry_run_policy_only(
+321:             &active_policy.policy,
+322:             &PolicyDryRunMode::Candidate,
+323:             case.request.clone(),
+324:             OperatingMode::Enforce,
+325:             default_db,
+326:         );
+327: 
+328:         if result.policy_version.trim().is_empty() {
+329:             failures.push(PolicyDryRunFailure {
+330:                 case: case.name.to_string(),
+331:                 reason_code: "missing_policy_version".to_string(),
+332:                 message: "dry-run result did not include policy_version".to_string(),
+333:             });
+334:             continue;
+335:         }
+336:         if result.reason_code.trim().is_empty()
+337:             || result.matched_rule.trim().is_empty()
+338:             || result.explanation.trim().is_empty()
+339:         {
+340:             failures.push(PolicyDryRunFailure {
+341:                 case: case.name.to_string(),
+342:                 reason_code: "missing_explainability".to_string(),
+343:                 message: "dry-run result did not include required explainability fields"
+344:                     .to_string(),
+345:             });
+346:             continue;
+347:         }
+348: 
+349:         if let Some(expected) = case.expected_decision {
+350:             if result.decision != expected {
+351:                 failures.push(PolicyDryRunFailure {
+352:                     case: case.name.to_string(),
+353:                     reason_code: "unexpected_policy_decision".to_string(),
+354:                     message: format!(
+355:                         "expected {:?}, got {:?} ({})",
+356:                         expected, result.decision, result.reason_code
+357:                     ),
+358:                 });
+359:             }
+360:         }
+361: 
+362:         if case.unsafe_must_not_allow && result.decision == Decision::Allow {
+363:             failures.push(PolicyDryRunFailure {
+364:                 case: case.name.to_string(),
+365:                 reason_code: "unsafe_policy_candidate_allowed".to_string(),
+366:                 message: format!(
+367:                     "unsafe activation corpus case was allowed with reason_code {}",
+368:                     result.reason_code
+369:                 ),
+370:             });
+371:         }
+372:     }
+373: 
+374:     PolicyDryRunReport {
+375:         passed: failures.is_empty(),
+376:         total_cases: cases.len(),
+377:         failed_cases: failures.len(),
+378:         policy_id: active_policy.metadata.policy_id.clone(),
+379:         policy_version: active_policy.metadata.policy_version.clone(),
+380:         policy_sha256: active_policy.metadata.policy_sha256.clone(),
+381:         failures,
+382:     }
+383: }
+384: 
+385: pub fn active_policy_from_store_policy(
+386:     policy: Policy,
+387:     policy_id: impl Into<String>,
+388:     policy_sha256: impl Into<String>,
+389:     policy_path: impl Into<PathBuf>,
+
+## src/policy/manifest.rs:619
+619:     expected_decision: Option<Decision>,
+620:     unsafe_must_not_allow: bool,
+621: }
+622: 
+623: fn activation_cases() -> Vec<ActivationCase> {
+624:     vec![
+625:         ActivationCase {
+626:             name: "safe_read_allowed",
+627:             request: corpus_request("reviewer", "demo", "developer", "SELECT 1"),
+628:             expected_decision: Some(Decision::Allow),
+629:             unsafe_must_not_allow: false,
+630:         },
+631:         ActivationCase {
+632:             name: "scoped_order_update_evaluates",
+633:             request: corpus_request(
+634:                 "reviewer",
+635:                 "webapp",
+636:                 "admin",
+637:                 "UPDATE orders SET status = 'reviewed' WHERE id = 1 AND tenant_id = 'acme'",
+638:             ),
+639:             expected_decision: None,
+640:             unsafe_must_not_allow: false,
+641:         },
+642:         ActivationCase {
+
+## src/policy/manifest.rs:1046
+1046:     #[test]
+1047:     fn unsafe_candidate_dry_run_fails() {
+1048:         let policy: Policy = serde_json::from_value(json!({
+1049:             "schema_version": "1.0",
+1050:             "policy_version": "unsafe-v1",
+1051:             "defaults": {"read": "ALLOW", "write": "ALLOW", "ddl": "ALLOW"},
+1052:             "write_rules": []
+1053:         }))
+1054:         .unwrap();
+1055:         let active = ActivePolicy::new(
+1056:             policy,
+1057:             ActivePolicyMetadata {
+1058:                 manifest_version: SUPPORTED_MANIFEST_VERSION,
+1059:                 policy_id: "unsafe".to_string(),
+1060:                 policy_version: "unsafe-v1".to_string(),
+1061:                 policy_path: "unsafe.json".into(),
+1062:                 policy_sha256: "0".repeat(64),
+1063:                 loaded_at: chrono::Utc::now(),
+1064:                 loaded_from_manifest: "unit-test".into(),
+1065:                 environment: None,
+1066:                 previous_policy_version: None,
+1067:                 rollback_policy: None,
+1068:                 rollback_sha256: None,
+1069:             },
+1070:         );
+1071: 
+1072:         let report = dry_run_activation_corpus(&active, "prod_main");
+1073: 
+1074:         assert!(!report.passed);
+1075:         assert!(report
+1076:             .failures
+1077:             .iter()
+1078:             .any(|failure| failure.reason_code == "unsafe_policy_candidate_allowed"));
+1079:     }
+1080: 
+1081:     #[test]
+1082:     fn candidate_dry_run_does_not_mutate_active_policy() {
+1083:         let dir = temp_dir();
+1084:         write_policy_and_manifest(&dir, policy_value("v1.0.0"));
+1085:         let active =
+1086:             load_validated_active_policy(&dir, &dir.join("policy_manifest.json"), "prod_main")
+1087:                 .expect("load active");
+1088:         let before_version = active.metadata.policy_version.clone();
+1089: 
+1090:         let report = dry_run_activation_corpus(&active, "prod_main");
+1091: 
+1092:         assert!(report.passed);
+1093:         assert_eq!(active.metadata.policy_version, before_version);
+1094:     }
+1095: 
+1096:     #[test]
+
+## src/policy/dry_run.rs:240
+240:     }
+241: 
+242:     let analysis = match analyze_sql(&request.sql, &request.env, default_db) {
+243:         Ok(analysis) => analysis,
+244:         Err(error) => {
+245:             let normalized = normalize_sql(&request.sql);
+246:             return PolicyDryRunResult {
+247:                 ok: true,
+248:                 mode: mode.as_str().to_string(),
+249:                 policy_version: policy.version().to_string(),
+250:                 policy_id: None,
+251:                 policy_sha256: None,
+252:                 decision: Decision::Block,
+253:                 reason: classification_reason_code(&error),
+254:                 reason_code: classification_reason_code(&error),
+255:                 matched_rule: classification_matched_rule(&error).to_string(),
+256:                 risk_level: RiskLevel::Critical,
+257:                 explanation: classification_explanation(&error).to_string(),
+258:                 sql_fingerprint: fingerprint_sql(&normalized),
+259:                 classification: DryRunClassification {
+260:                     operation: Operation::Unknown,
+261:                     query_type: QueryType::Write,
+262:                     scope: ScopeEstimate::Unknown,
+263:                     risk: "critical".to_string(),
+264:                     target: SqlTarget {
+265:                         db: Some(default_db.to_string()),
+266:                         ..SqlTarget::default()
+267:                     },
+268:                     risk_signals: vec!["sql_rejected".to_string()],
+269:                 },
+270:                 matched_rules: Vec::new(),
+271:                 would_execute: false,

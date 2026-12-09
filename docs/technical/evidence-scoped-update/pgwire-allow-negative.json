@@ -1,0 +1,14 @@
+{
+  "command": [
+    "cargo",
+    "+1.95.0",
+    "test",
+    "--locked",
+    "--lib",
+    "baseline_scoped_update_requires_approval_without_actor_type",
+    "--",
+    "--nocapture"
+  ],
+  "exit_code": 101,
+  "seconds": 0.23
+}

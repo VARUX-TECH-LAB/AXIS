@@ -123,17 +123,17 @@ cte_cases! {
 
 #[test]
 fn read_cte_controls() {
-    for sql in [
-        "WITH r AS (SELECT 1) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7",
-        "WITH RECURSIVE r AS (SELECT 1 AS n UNION ALL SELECT n+1 FROM r WHERE n<3) SELECT * FROM r",
-        "SELECT 'WITH d AS (DELETE FROM accounts RETURNING id)'",
-        "INSERT INTO customer_feedback (tenant_id,user_id,message) VALUES ('acme',7,'ok')",
+    for (sql, expected) in [
+        ("WITH r AS (SELECT 1) UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7", Decision::RequireApproval),
+        ("WITH RECURSIVE r AS (SELECT 1 AS n UNION ALL SELECT n+1 FROM r WHERE n<3) SELECT * FROM r", Decision::Allow),
+        ("SELECT 'WITH d AS (DELETE FROM accounts RETURNING id)'", Decision::Allow),
+        ("INSERT INTO customer_feedback (tenant_id,user_id,message) VALUES ('acme',7,'ok')", Decision::Allow),
     ] {
         let analysis = analyze_sql(sql, "production", "prod_main").unwrap();
         assert!(!analysis.risk_signals.iter().any(|s| s == "cte_write"));
         assert_eq!(
             probe("read_control", sql).unwrap().decision,
-            Decision::Allow
+            expected
         );
     }
 }

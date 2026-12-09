@@ -1,0 +1,12 @@
+{
+  "command": [
+    "cargo",
+    "+1.95.0",
+    "run",
+    "--locked",
+    "--bin",
+    "axis-phase1-policy-report"
+  ],
+  "exit_code": 0,
+  "seconds": 3.43
+}

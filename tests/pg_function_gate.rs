@@ -224,10 +224,14 @@ fn native_controls_and_validated_set_config_remain_allowed() {
             );
         }
     }
-    for sql in ["INSERT INTO customer_feedback (tenant_id,user_id,message) VALUES ('acme',7,set_config('statement_timeout','5000',false))", "UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7 RETURNING set_config('statement_timeout','5000',false)"] {
-        let a=analyze_sql(sql,"production","prod_main").unwrap();
+    // Native set_config does not override the baseline scoped UPDATE approval.
+    for (sql, expected) in [
+        ("INSERT INTO customer_feedback (tenant_id,user_id,message) VALUES ('acme',7,set_config('statement_timeout','5000',false))", Decision::Allow),
+        ("UPDATE accounts SET status='ok' WHERE tenant_id='acme' AND id=7 RETURNING set_config('statement_timeout','5000',false)", Decision::RequireApproval),
+    ] {
+        let a = analyze_sql(sql, "production", "prod_main").unwrap();
         assert!(a.risk_signals.contains(&"session_parameter:statement_timeout".into()));
-        assert_eq!(evaluate(sql,a).decision,Decision::Allow);
+        assert_eq!(evaluate(sql, a).decision, expected);
     }
     for sql in [
         "SELECT public.set_config('statement_timeout','5',false)",
