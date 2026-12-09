@@ -591,3 +591,673 @@ mod tests {
         assert!(!is_replication_command(CommandCode::Ping));
     }
 }
+
+// ---------------------------------------------------------------------------
+// Parse-affecting session state (VLS gate)
+//
+// The statement splitter (tokenizer.rs) and the effect extractor always treat a
+// backslash as an escape and a double quote as a string delimiter. That model is
+// only correct while the session runs without the sql_mode flags below. AXIS
+// cannot re-derive the meaning of subsequent statements once the server parses
+// them differently, so enabling such a flag is denied at hard-deny level, where
+// no policy ALLOW can reach it, instead of being modelled.
+// ---------------------------------------------------------------------------
+
+/// sql_mode flags that change how the server tokenizes or parses SQL text.
+///
+/// ANSI is listed explicitly: the server expands it to
+/// REAL_AS_FLOAT,PIPES_AS_CONCAT,ANSI_QUOTES,IGNORE_SPACE,ONLY_FULL_GROUP_BY
+/// (verified against MySQL 8.4.11), so it implies three parse-affecting flags.
+pub const PARSE_AFFECTING_SQL_MODE_FLAGS: &[&str] = &[
+    "ANSI",
+    "ANSI_QUOTES",
+    "HIGH_NOT_PRECEDENCE",
+    "IGNORE_SPACE",
+    "NO_BACKSLASH_ESCAPES",
+    "PIPES_AS_CONCAT",
+];
+
+/// Mode names the server accepts that do not change tokenization or grammar.
+///
+/// Enumerated against MySQL 8.4.11 by assigning each candidate name. Anything
+/// outside this list and PARSE_AFFECTING_SQL_MODE_FLAGS is unresolvable and
+/// denied: an unknown mode name cannot be proven parse-neutral.
+pub const PROVEN_PARSE_NEUTRAL_SQL_MODE_FLAGS: &[&str] = &[
+    "ALLOW_INVALID_DATES",
+    "ERROR_FOR_DIVISION_BY_ZERO",
+    "NO_AUTO_VALUE_ON_ZERO",
+    "NO_ENGINE_SUBSTITUTION",
+    "NO_ZERO_DATE",
+    "NO_ZERO_IN_DATE",
+    "ONLY_FULL_GROUP_BY",
+    "PAD_CHAR_TO_FULL_LENGTH",
+    "REAL_AS_FLOAT",
+    "STRICT_ALL_TABLES",
+    "STRICT_TRANS_TABLES",
+    "TIME_TRUNCATE_FRACTIONAL",
+    "TRADITIONAL",
+];
+
+/// Deny reason codes for the parse-state gate (audit visible).
+pub const DENY_PARSE_AFFECTING_SQL_MODE: &str = "parse_affecting_sql_mode";
+pub const DENY_SQL_MODE_UNRESOLVED: &str = "sql_mode_value_unresolved";
+pub const DENY_GLOBAL_SQL_MODE_WRITE: &str = "global_sql_mode_write";
+
+/// Hard-deny rule id for the parse-state gate.
+pub const PARSE_STATE_HARD_DENY_RULE: &str = "mysql.invariant.parse_state_hard_deny";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SqlModeWrite {
+    /// Statement does not assign the sql_mode system variable.
+    NotSqlModeWrite,
+    /// Assigns sql_mode to a value proven free of parse-affecting flags.
+    ParseNeutral,
+    /// Must not reach the server. flags is non-empty only for
+    /// DENY_PARSE_AFFECTING_SQL_MODE.
+    Denied {
+        reason: &'static str,
+        flags: Vec<&'static str>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Piece {
+    /// Identifier, keyword or scoped variable suffix.
+    Word(String),
+    /// Single quoted string literal, quotes and escapes removed.
+    Literal(String),
+    /// One at-sign; a run of two addresses a system variable, one a user
+    /// variable, which must not be confused with the system one.
+    At,
+    Eq,
+    Comma,
+    Semi,
+    /// Anything else: parentheses, operators, double quoted and backtick
+    /// spans, which carry no comparable value.
+    Odd,
+}
+
+const QUOTE_SINGLE: u8 = 0x27;
+const QUOTE_DOUBLE: u8 = 0x22;
+const QUOTE_BACKTICK: u8 = 0x60;
+const BYTE_BACKSLASH: u8 = 0x5C;
+const BYTE_NEWLINE: u8 = 0x0A;
+const BYTE_CR: u8 = 0x0D;
+const BYTE_DASH: u8 = 0x2D;
+const BYTE_HASH: u8 = 0x23;
+const BYTE_SLASH: u8 = 0x2F;
+const BYTE_STAR: u8 = 0x2A;
+const BYTE_EQ: u8 = 0x3D;
+const BYTE_COLON: u8 = 0x3A;
+const BYTE_COMMA: u8 = 0x2C;
+const BYTE_SEMI: u8 = 0x3B;
+const BYTE_BANG: u8 = 0x21;
+const BYTE_PLUS: u8 = 0x2B;
+
+fn is_word_byte(c: u8) -> bool {
+    c.is_ascii_alphanumeric() || matches!(c, b'_' | b'$' | b'.')
+}
+
+fn is_line_break(c: u8) -> bool {
+    c == BYTE_NEWLINE || c == BYTE_CR
+}
+
+/// Split a statement into comparison pieces. Err on an unterminated string,
+/// backtick identifier or block comment: nothing about such a value can be
+/// proven, so the caller denies. Executable comment markers /*! and /*+ are
+/// skipped as markers only: their content is scanned like any other text.
+fn scan_pieces(sql: &str) -> Result<Vec<Piece>, ()> {
+    let bytes = sql.as_bytes();
+    let mut pieces: Vec<Piece> = Vec::new();
+    let mut i = 0usize;
+    while i < bytes.len() {
+        let c = bytes[i];
+        if c == QUOTE_SINGLE || c == QUOTE_DOUBLE {
+            let mut value = String::new();
+            let mut j = i + 1;
+            let mut closed = false;
+            while j < bytes.len() {
+                if bytes[j] == BYTE_BACKSLASH && j + 1 < bytes.len() {
+                    value.push(bytes[j + 1] as char);
+                    j += 2;
+                    continue;
+                }
+                if bytes[j] == c {
+                    if j + 1 < bytes.len() && bytes[j + 1] == c {
+                        value.push(c as char);
+                        j += 2;
+                        continue;
+                    }
+                    closed = true;
+                    j += 1;
+                    break;
+                }
+                value.push(bytes[j] as char);
+                j += 1;
+            }
+            if !closed {
+                return Err(());
+            }
+            // A double quoted span is a string only while ANSI_QUOTES is off,
+            // so it is never comparable here: keep it opaque.
+            pieces.push(if c == QUOTE_SINGLE {
+                Piece::Literal(value)
+            } else {
+                Piece::Odd
+            });
+            i = j;
+            continue;
+        }
+        if c == QUOTE_BACKTICK {
+            let mut j = i + 1;
+            loop {
+                if j >= bytes.len() {
+                    return Err(());
+                }
+                if bytes[j] == QUOTE_BACKTICK {
+                    if j + 1 < bytes.len() && bytes[j + 1] == QUOTE_BACKTICK {
+                        j += 2;
+                        continue;
+                    }
+                    break;
+                }
+                j += 1;
+            }
+            pieces.push(Piece::Odd);
+            i = j + 1;
+            continue;
+        }
+        if c == BYTE_DASH
+            && i + 1 < bytes.len()
+            && bytes[i + 1] == BYTE_DASH
+            && (i + 2 >= bytes.len() || (bytes[i + 2] as char).is_whitespace())
+        {
+            i += 2;
+            while i < bytes.len() && !is_line_break(bytes[i]) {
+                i += 1;
+            }
+            continue;
+        }
+        if c == BYTE_HASH {
+            i += 1;
+            while i < bytes.len() && !is_line_break(bytes[i]) {
+                i += 1;
+            }
+            continue;
+        }
+        if c == BYTE_SLASH && i + 1 < bytes.len() && bytes[i + 1] == BYTE_STAR {
+            if i + 2 < bytes.len() && (bytes[i + 2] == BYTE_BANG || bytes[i + 2] == BYTE_PLUS) {
+                // The server EXECUTES this text, so it is scanned instead of
+                // skipped: the version-comment form is a real sql_mode write.
+                i += 3;
+                continue;
+            }
+            match find_block_comment_end(bytes, i + 2) {
+                Some(end) => {
+                    i = end + 2;
+                    continue;
+                }
+                None => return Err(()),
+            }
+        }
+        if c == BYTE_EQ {
+            pieces.push(Piece::Eq);
+            i += 1;
+            continue;
+        }
+        if c == BYTE_COLON && i + 1 < bytes.len() && bytes[i + 1] == BYTE_EQ {
+            pieces.push(Piece::Eq);
+            i += 2;
+            continue;
+        }
+        if c == BYTE_COMMA {
+            pieces.push(Piece::Comma);
+            i += 1;
+            continue;
+        }
+        if c == BYTE_SEMI {
+            pieces.push(Piece::Semi);
+            i += 1;
+            continue;
+        }
+        if c == b'@' {
+            pieces.push(Piece::At);
+            i += 1;
+            continue;
+        }
+        if (c as char).is_ascii_whitespace() {
+            i += 1;
+            continue;
+        }
+        if is_word_byte(c) {
+            let start = i;
+            while i < bytes.len() && is_word_byte(bytes[i]) {
+                i += 1;
+            }
+            pieces.push(Piece::Word(sql[start..i].to_ascii_uppercase()));
+            continue;
+        }
+        pieces.push(Piece::Odd);
+        i += 1;
+    }
+    Ok(pieces)
+}
+
+fn find_block_comment_end(bytes: &[u8], mut i: usize) -> Option<usize> {
+    while i + 1 < bytes.len() {
+        if bytes[i] == BYTE_STAR && bytes[i + 1] == b'/' {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+
+fn contains_needle_ignore_case(haystack: &[u8], needle: &[u8]) -> bool {
+    haystack.len() >= needle.len()
+        && haystack.windows(needle.len()).any(|window| {
+            window
+                .iter()
+                .zip(needle.iter())
+                .all(|(a, b)| a.eq_ignore_ascii_case(b))
+        })
+}
+
+/// Resolve one left hand side into (variable name, is global scope).
+///
+/// at_count 0 means a bare system variable (sql_mode), 1 a user variable
+/// (@sql_mode) which is never the session sql_mode, 2 or more a system
+/// variable that may carry a SESSION/LOCAL/GLOBAL prefix.
+fn resolve_lhs(pieces: &[Piece]) -> Option<(&str, bool)> {
+    let mut at_count = 0usize;
+    let mut scope_word: Option<&str> = None;
+    let mut last_word: Option<&str> = None;
+    for piece in pieces {
+        match piece {
+            Piece::At => at_count += 1,
+            Piece::Word(word) => {
+                // SET GLOBAL sql_mode=... spells the scope as its own word.
+                if last_word.is_none() && matches!(word.as_str(), "SESSION" | "LOCAL" | "GLOBAL") {
+                    scope_word = Some(word.as_str());
+                }
+                last_word = Some(word.as_str());
+            }
+            _ => return None,
+        }
+    }
+    let word = last_word?;
+    if at_count == 1 {
+        // A user variable is never the session sql_mode.
+        return Some(("USER_VARIABLE", false));
+    }
+    let mut global = scope_word == Some("GLOBAL");
+    let mut name = word;
+    if let Some(dot) = word.find('.') {
+        // SET @@global.sql_mode=... spells it as GLOBAL.SQL_MODE.
+        let prefix = &word[..dot];
+        if matches!(prefix, "SESSION" | "LOCAL" | "GLOBAL") {
+            global = global || prefix == "GLOBAL";
+            name = &word[dot + 1..];
+        }
+    }
+    Some((name, global))
+}
+
+/// Classification of one quoted mode list.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ModeList {
+    Neutral,
+    Affecting(Vec<&'static str>),
+    /// Carries a mode name AXIS cannot prove parse-neutral.
+    Unprovable,
+}
+
+/// Classify a comma separated sql_mode list. Also used by the startup gate to
+/// judge the server default a new session inherits.
+///
+/// A parse-affecting name wins over an unprovable one: both deny, but the
+/// concrete flag is the accurate reason and is reported to the audit.
+pub fn classify_mode_list(value: &str) -> ModeList {
+    let mut affecting: Vec<&'static str> = Vec::new();
+    let mut unprovable = false;
+    for item in value.split(',') {
+        let flag = item.trim().to_ascii_uppercase();
+        if flag.is_empty() {
+            continue;
+        }
+        if PROVEN_PARSE_NEUTRAL_SQL_MODE_FLAGS
+            .iter()
+            .any(|known| *known == flag)
+        {
+            continue;
+        }
+        match PARSE_AFFECTING_SQL_MODE_FLAGS
+            .iter()
+            .find(|known| **known == flag)
+        {
+            Some(known) => affecting.push(*known),
+            None => unprovable = true,
+        }
+    }
+    if !affecting.is_empty() {
+        ModeList::Affecting(affecting)
+    } else if unprovable {
+        ModeList::Unprovable
+    } else {
+        ModeList::Neutral
+    }
+}
+
+fn literal_value(piece: &Piece) -> &str {
+    match piece {
+        Piece::Literal(value) => value,
+        _ => "",
+    }
+}
+
+fn deny(reason: &'static str) -> SqlModeWrite {
+    SqlModeWrite::Denied {
+        reason,
+        flags: Vec::new(),
+    }
+}
+
+/// Walk every SET assignment list in the piece stream and classify sql_mode.
+///
+/// Deny precedence: a global-scope write, then a parse-affecting flag (the
+/// accurate reason), then any shape that cannot be proven.
+fn scan_assignments(pieces: &[Piece]) -> SqlModeWrite {
+    let mut affecting: Vec<&'static str> = Vec::new();
+    let mut unprovable = false;
+    let mut global_write = false;
+    let mut saw_sql_mode = false;
+    let mut index = 0usize;
+    while index < pieces.len() {
+        if !matches!(&pieces[index], Piece::Word(word) if word == "SET") {
+            index += 1;
+            continue;
+        }
+        let list_end = pieces[index + 1..]
+            .iter()
+            .position(|piece| matches!(piece, Piece::Semi))
+            .map(|offset| index + 1 + offset)
+            .unwrap_or(pieces.len());
+        let mut cursor = index + 1;
+        while cursor < list_end {
+            let Some(offset) = pieces[cursor..list_end]
+                .iter()
+                .position(|piece| matches!(piece, Piece::Eq))
+            else {
+                break;
+            };
+            let eq_at = cursor + offset;
+            // A variable name starts after the previous item separator.
+            let lhs_start = (cursor..eq_at)
+                .rev()
+                .find(|at| matches!(&pieces[*at], Piece::Comma))
+                .map(|at| at + 1)
+                .unwrap_or(cursor);
+            let rhs_end = pieces[eq_at + 1..list_end]
+                .iter()
+                .position(|piece| matches!(piece, Piece::Comma))
+                .map(|offset| eq_at + 1 + offset)
+                .unwrap_or(list_end);
+            match resolve_lhs(&pieces[lhs_start..eq_at]) {
+                Some(("SQL_MODE", is_global)) => {
+                    saw_sql_mode = true;
+                    if is_global {
+                        global_write = true;
+                    } else if rhs_end != eq_at + 2
+                        || !matches!(&pieces[eq_at + 1], Piece::Literal(_))
+                    {
+                        // Anything but exactly one quoted literal: DEFAULT, a
+                        // function call, a variable, a double quoted span.
+                        unprovable = true;
+                    } else {
+                        match classify_mode_list(literal_value(&pieces[eq_at + 1])) {
+                            ModeList::Neutral => {}
+                            ModeList::Affecting(flags) => affecting.extend(flags),
+                            ModeList::Unprovable => unprovable = true,
+                        }
+                    }
+                }
+                Some(_) => {}
+                None => {
+                    if pieces[lhs_start..eq_at]
+                        .iter()
+                        .any(|piece| matches!(piece, Piece::Word(word) if word == "SQL_MODE"))
+                    {
+                        saw_sql_mode = true;
+                        unprovable = true;
+                    }
+                }
+            }
+            cursor = rhs_end;
+        }
+        index = cursor.max(index + 1);
+    }
+    if !saw_sql_mode {
+        return SqlModeWrite::NotSqlModeWrite;
+    }
+    if global_write {
+        return deny(DENY_GLOBAL_SQL_MODE_WRITE);
+    }
+    if !affecting.is_empty() {
+        return SqlModeWrite::Denied {
+            reason: DENY_PARSE_AFFECTING_SQL_MODE,
+            flags: affecting,
+        };
+    }
+    if unprovable {
+        return deny(DENY_SQL_MODE_UNRESOLVED);
+    }
+    SqlModeWrite::ParseNeutral
+}
+
+/// Detect an assignment of the sql_mode system variable and classify its value.
+///
+/// Deliberately narrow on the allow side: only a single-quoted literal whose
+/// every flag is proven parse-neutral yields ParseNeutral. Function calls,
+/// variables, DEFAULT, double quoted values, @@global writes, executable
+/// comments, unparseable text and unknown mode names all deny, so no spelling
+/// AXIS does not model can widen the gate.
+pub fn sql_mode_write(sql: &str) -> SqlModeWrite {
+    if !contains_needle_ignore_case(sql.as_bytes(), b"SQL_MODE") {
+        return SqlModeWrite::NotSqlModeWrite;
+    }
+    let pieces = match scan_pieces(sql) {
+        Ok(parts) => parts,
+        Err(()) => return deny(DENY_SQL_MODE_UNRESOLVED),
+    };
+    let direct = scan_assignments(&pieces);
+    if direct != SqlModeWrite::NotSqlModeWrite {
+        return direct;
+    }
+    // PREPARE stmt FROM 'SET sql_mode=...' stores the text for later execution.
+    // The payload of the assignment is a literal, so it is scanned one level
+    // deeper. Single level only: nesting is already denied as unresolvable.
+    if matches!(pieces.first(), Some(Piece::Word(word)) if word == "PREPARE" || word == "EXECUTE") {
+        for piece in &pieces {
+            if let Piece::Literal(inner) = piece {
+                if contains_needle_ignore_case(inner.as_bytes(), b"SQL_MODE") {
+                    if let Ok(inner_pieces) = scan_pieces(inner) {
+                        let nested = scan_assignments(&inner_pieces);
+                        if nested != SqlModeWrite::NotSqlModeWrite {
+                            return nested;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    SqlModeWrite::NotSqlModeWrite
+}
+
+/// Handshake collation id to a character set family AXIS decodes correctly.
+///
+/// Derived from MySQL 8.4.11 with
+/// SELECT CHARACTER_SET_NAME, GROUP_CONCAT(ID ORDER BY ID)
+///   FROM information_schema.COLLATIONS GROUP BY CHARACTER_SET_NAME
+/// restricted to the families whose bytes the relay decodes as that family and
+/// to the ids addressable by the one byte handshake charset field. ascii is
+/// deliberately absent: the relay does not decode it as ASCII, and this gate
+/// only tightens behaviour, it never widens it.
+pub fn charset_family(id: u8) -> Option<&'static str> {
+    match id {
+        5 | 8 | 15 | 31 | 47 | 48 | 49 | 94 => Some("latin1"),
+        33 | 76 | 83 | 192..=215 | 223 => Some("utf8mb3"),
+        45 | 46 | 224..=247 | 255 => Some("utf8mb4"),
+        63 => Some("binary"),
+        _ => None,
+    }
+}
+
+/// Charset names accepted by SET NAMES / SET CHARACTER SET.
+pub fn charset_name_is_parse_safe(name: &str) -> bool {
+    matches!(
+        name.to_ascii_lowercase().as_str(),
+        "utf8mb4" | "utf8mb3" | "utf8" | "latin1" | "binary"
+    )
+}
+
+#[cfg(test)]
+mod parse_state_tests {
+    use super::*;
+
+    fn denied_reason(sql: &str) -> Option<&'static str> {
+        match sql_mode_write(sql) {
+            SqlModeWrite::Denied { reason, .. } => Some(reason),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn parse_affecting_flags_are_denied_in_every_allowed_spelling() {
+        for sql in [
+            "SET sql_mode='NO_BACKSLASH_ESCAPES'",
+            "set sql_mode = 'NO_BACKSLASH_ESCAPES'",
+            "SET SESSION sql_mode='NO_BACKSLASH_ESCAPES'",
+            "SET LOCAL sql_mode='NO_BACKSLASH_ESCAPES'",
+            "SET sql_mode='STRICT_TRANS_TABLES,NO_BACKSLASH_ESCAPES'",
+            "SET sql_mode='ANSI_QUOTES'",
+            "SET sql_mode='ANSI'",
+            "SET sql_mode='PIPES_AS_CONCAT'",
+            "SET sql_mode='HIGH_NOT_PRECEDENCE'",
+            "SET sql_mode='IGNORE_SPACE'",
+            "SET autocommit=1, sql_mode='IGNORE_SPACE'",
+            "SET sql_mode := 'ANSI_QUOTES'",
+            "/* lead */ SET sql_mode='NO_BACKSLASH_ESCAPES'",
+            "SET@@sql_mode='ANSI_QUOTES'",
+        ] {
+            assert_eq!(
+                denied_reason(sql),
+                Some(DENY_PARSE_AFFECTING_SQL_MODE),
+                "must deny: {sql}"
+            );
+        }
+    }
+
+    #[test]
+    fn unresolved_values_are_denied_fail_closed() {
+        for sql in [
+            "SET sql_mode=CONCAT('NO_','BACKSLASH_ESCAPES')",
+            "SET sql_mode=DEFAULT",
+            "SET sql_mode=@@sql_mode",
+            "SET @@session.sql_mode='ANSI_QUOTES'",
+            "SET sql_mode='FUTURE_MODE_NAME'",
+            "SET sql_mode='NO_BACKSLASH_ESCAPES",
+            "/*!40101 SET sql_mode='ANSI_QUOTES' */",
+        ] {
+            assert!(
+                denied_reason(sql).is_some(),
+                "must deny, got {:?}",
+                sql_mode_write(sql)
+            );
+        }
+        assert_eq!(
+            denied_reason("SET GLOBAL sql_mode='STRICT_TRANS_TABLES'"),
+            Some(DENY_GLOBAL_SQL_MODE_WRITE)
+        );
+    }
+
+    #[test]
+    fn proven_parse_neutral_writes_stay_allowed() {
+        for sql in [
+            "SET sql_mode='STRICT_TRANS_TABLES'",
+            "SET SESSION sql_mode='STRICT_TRANS_TABLES,NO_ZERO_DATE'",
+            "SET sql_mode='TRADITIONAL'",
+            "SET sql_mode=''",
+            "SET sql_mode='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'",
+            "SET sql_mode = 'ALLOW_INVALID_DATES'",
+        ] {
+            assert_eq!(
+                sql_mode_write(sql),
+                SqlModeWrite::ParseNeutral,
+                "must stay allowed: {sql}"
+            );
+        }
+    }
+
+    #[test]
+    fn statements_that_do_not_write_sql_mode_are_ignored() {
+        for sql in [
+            "SELECT sql_mode FROM mysql.settings WHERE name='ANSI_QUOTES'",
+            "UPDATE cfg SET mode='ANSI_QUOTES'",
+            "INSERT INTO cfg SET mode='ANSI_QUOTES'",
+            "SHOW VARIABLES LIKE 'sql_mode'",
+            "SELECT @@session.sql_mode",
+            "SELECT * FROM t",
+            "CALL set_sql_mode('x')",
+            "SET @sql_mode='ANSI_QUOTES'",
+            "SET autocommit=1",
+        ] {
+            assert_eq!(
+                sql_mode_write(sql),
+                SqlModeWrite::NotSqlModeWrite,
+                "must not deny: {sql}"
+            );
+        }
+    }
+
+    #[test]
+    fn prepared_sql_mode_text_is_scanned_one_level_deeper() {
+        assert_eq!(
+            denied_reason("PREPARE p FROM 'SET sql_mode=''ANSI_QUOTES'''"),
+            Some(DENY_PARSE_AFFECTING_SQL_MODE)
+        );
+    }
+
+    #[test]
+    fn known_flag_sets_do_not_overlap() {
+        assert!(PROVEN_PARSE_NEUTRAL_SQL_MODE_FLAGS
+            .iter()
+            .all(|flag| !PARSE_AFFECTING_SQL_MODE_FLAGS.contains(flag)));
+        assert_eq!(
+            denied_reason("SET sql_mode='NO_BACKSLASH_ESCAPES,UNKNOWN_8_5'"),
+            Some(DENY_PARSE_AFFECTING_SQL_MODE)
+        );
+    }
+
+    #[test]
+    fn charset_family_covers_the_decodable_families_only() {
+        for id in [45u8, 46, 224, 245, 247, 255] {
+            assert_eq!(charset_family(id), Some("utf8mb4"), "id {id}");
+        }
+        for id in [33u8, 76, 83, 192, 215, 223] {
+            assert_eq!(charset_family(id), Some("utf8mb3"), "id {id}");
+        }
+        for id in [5u8, 8, 15, 31, 47, 48, 49, 94] {
+            assert_eq!(charset_family(id), Some("latin1"), "id {id}");
+        }
+        assert_eq!(charset_family(63), Some("binary"));
+        // gbk=28, big5=1, sjis=13, ucs2=35, utf16=54, ascii=11, utf8mb3=32:
+        // the relay cannot decode any of these as its own family.
+        for id in [1u8, 2, 11, 13, 28, 30, 32, 35, 54, 56, 92, 96, 222] {
+            assert_eq!(charset_family(id), None, "id {id} must be rejected");
+        }
+        assert!(charset_name_is_parse_safe("utf8mb4"));
+        assert!(charset_name_is_parse_safe("LATIN1"));
+        assert!(!charset_name_is_parse_safe("gbk"));
+        assert!(!charset_name_is_parse_safe("ascii"));
+    }
+}

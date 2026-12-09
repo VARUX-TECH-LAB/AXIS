@@ -572,6 +572,19 @@ pub(crate) fn mysql_security_hard_deny(
     category: MysqlCategory,
     sql: &str,
 ) -> Option<MysqlInvariantDeny> {
+    // Parse-state gate: a sql_mode write that changes how the server tokenizes
+    // or parses SQL makes every later AXIS parse untrustworthy, so enabling one
+    // is denied here instead of being modelled. Checked before the category
+    // match so no policy ALLOW and no other classification can bypass it; the
+    // same helper is reached from COM_QUERY, PREPARE and EXECUTE.
+    if let crate::security::SqlModeWrite::Denied { reason, flags: _ } =
+        crate::security::sql_mode_write(sql)
+    {
+        return Some(MysqlInvariantDeny {
+            reason_code: reason,
+            matched_rule: crate::security::PARSE_STATE_HARD_DENY_RULE,
+        });
+    }
     match category {
         MysqlCategory::FileIo => Some(MysqlInvariantDeny {
             reason_code: "mysql_file_io_hard_deny",
@@ -842,6 +855,87 @@ mod tests {
             println!(
                 "DATABASE_FIXTURE_MOVED_TO_TEST db={fixture} invariant=NONE decision=POLICY_OWNED"
             );
+        }
+    }
+
+    /// Parse-state gate: no policy may let a session enter a sql_mode that
+    /// changes how MySQL tokenizes or parses SQL, because AXIS would then be
+    /// reading subsequent traffic with a parse model the server does not use.
+    #[test]
+    fn allow_all_cannot_enable_parse_affecting_session_state() {
+        let engine = allow_all_policy();
+        for phase in [
+            MysqlDecisionPhase::ComQuery,
+            MysqlDecisionPhase::Prepare,
+            MysqlDecisionPhase::Execute,
+        ] {
+            // Gate-owned: these spellings reach the policy as ALLOW today, so
+            // only the parse-state hard deny can stop them.
+            for sql in [
+                "SET sql_mode='NO_BACKSLASH_ESCAPES'",
+                "SET SESSION sql_mode='ANSI_QUOTES'",
+                "SET LOCAL sql_mode='IGNORE_SPACE'",
+                "SET sql_mode='ANSI'",
+                "SET sql_mode='PIPES_AS_CONCAT'",
+                "SET sql_mode='HIGH_NOT_PRECEDENCE'",
+                "SET sql_mode='STRICT_TRANS_TABLES,NO_BACKSLASH_ESCAPES'",
+            ] {
+                let classification = classify_mysql_sql(sql, "testdb").unwrap();
+                let result =
+                    engine.evaluate(&classification, sql, phase, &MysqlPolicyOptions::default());
+                assert_eq!(result.decision, Decision::Block, "{phase:?} {sql}");
+                assert_eq!(
+                    result.matched_rule,
+                    crate::security::PARSE_STATE_HARD_DENY_RULE,
+                    "{phase:?} {sql}"
+                );
+                println!(
+                    "ALLOW_ALL_PARSE_STATE_DENY phase={phase:?} sql={sql:?} decision={} reason={} rule={}",
+                    result.decision.as_str(),
+                    result.reason_code,
+                    result.matched_rule
+                );
+            }
+            // Already fail-closed through the effect set; the gate adds a second
+            // independent deny, so the exact rule id may be either invariant.
+            for sql in [
+                "SET GLOBAL sql_mode='STRICT_TRANS_TABLES'",
+                "SET sql_mode=CONCAT('NO_','BACKSLASH_ESCAPES')",
+                "SET @@session.sql_mode='ANSI_QUOTES'",
+                "SET sql_mode='ANSI_QUOTES",
+            ] {
+                let classification = classify_mysql_sql(sql, "testdb")
+                    .unwrap_or_else(|_| panic!("classification must not fail: {sql}"));
+                let result =
+                    engine.evaluate(&classification, sql, phase, &MysqlPolicyOptions::default());
+                assert_eq!(result.decision, Decision::Block, "{phase:?} {sql}");
+                assert!(
+                    result.matched_rule.starts_with("mysql.invariant."),
+                    "{phase:?} {sql} rule={}",
+                    result.matched_rule
+                );
+                println!(
+                    "PARSE_STATE_DEFENCE_IN_DEPTH phase={phase:?} sql={sql:?} decision={} reason={} rule={}",
+                    result.decision.as_str(),
+                    result.reason_code,
+                    result.matched_rule
+                );
+            }
+            // Parse-neutral writes must not be caught by the gate: this is the
+            // no-relaxation counterpart of the assertion above.
+            for sql in [
+                "SET sql_mode='STRICT_TRANS_TABLES'",
+                "SET sql_mode='TRADITIONAL'",
+            ] {
+                let classification = classify_mysql_sql(sql, "testdb").unwrap();
+                let result =
+                    engine.evaluate(&classification, sql, phase, &MysqlPolicyOptions::default());
+                assert_ne!(
+                    result.matched_rule,
+                    crate::security::PARSE_STATE_HARD_DENY_RULE,
+                    "{phase:?} {sql}"
+                );
+            }
         }
     }
 

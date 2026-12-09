@@ -7,7 +7,7 @@ use axis_policy::effective_policy::{
 fn protocol_identity_tracks_mysql_history_and_pg_function_gate() {
     assert_eq!(AXIS_DECISION_ENGINE_VERSION, "axis-decision-engine/1");
     assert_eq!(AXIS_PG_INVARIANT_VERSION, "protocol-pg-invariants/5");
-    assert_eq!(AXIS_MYSQL_INVARIANT_VERSION, "protocol-mysql-invariants/10");
+    assert_eq!(AXIS_MYSQL_INVARIANT_VERSION, "protocol-mysql-invariants/11");
     assert_eq!(axis_contract::IR_VERSION, "2");
     let pg_before = compute_effective_policy_id(
         "bundle",

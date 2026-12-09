@@ -58,8 +58,13 @@ impl Extraction<'_> {
         use UnknownReason as Reason;
         use UnknownSeverity::{Approval, Block};
 
-        // These inputs can change meaning with server dialect/version or SQL mode.
-        // In particular, the third-party parser treats executable comments as comments.
+        // Load-bearing security boundary: extraction has no session sql_mode
+        // or server-version context. Backslashes and double quotes can tokenize
+        // differently on the server; executable comments are ignored by the
+        // third-party parser even though MySQL executes their contents. Keep
+        // this raw-text guard independent of the parse-state gate: removing it
+        // can hide server-side effects from policy. It deliberately also blocks
+        // mysqldump's executable-comment SET statements (restore limitation).
         if sql.contains("/*!")
             || sql.contains("/*M!")
             || sql.contains("/*+")
@@ -841,4 +846,22 @@ fn is_health_check(sql: &str) -> bool {
         normalized.as_str(),
         "SELECT 1" | "SELECT 1 AS HEALTH" | "SELECT 1 AS PING" | "SELECT 1 AS OK"
     )
+}
+
+#[cfg(test)]
+mod parse_context_guard_tests {
+    use super::*;
+
+    #[test]
+    fn ambiguous_parse_context_is_blocked_before_extraction() {
+        // Harmless statements isolate each raw-text trigger without writes.
+        for sql in [r"SELECT 'a\b'", r#"SELECT "value""#, "/*!40101 SELECT 1 */"] {
+            let effects = extract_effects(sql, "testdb");
+            assert_eq!(
+                effects.decision_floor(),
+                axis_contract::Decision::Block,
+                "{sql}"
+            );
+        }
+    }
 }

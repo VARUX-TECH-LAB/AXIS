@@ -298,6 +298,52 @@ impl CacheEntry {
     }
 }
 
+/// Outcome of the parse-state startup probe.
+///
+/// A new MySQL session inherits the GLOBAL sql_mode and runs init_connect
+/// before AXIS sees its first statement, so the server may already be parsing
+/// quotes and backslashes differently from the model in tokenizer.rs even when
+/// the client never issues a SET. The gate is proven once per connection; any
+/// result other than Safe fails the session closed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ParseStateGate {
+    /// Default mode list is parse-neutral and init_connect is empty.
+    Safe,
+    /// The inherited session state changes how the server parses SQL.
+    Unsafe,
+    /// Not provable: missing credentials, timeout, server error or no answer.
+    Unknown,
+}
+
+impl ParseStateGate {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Safe => "safe",
+            Self::Unsafe => "unsafe",
+            Self::Unknown => "unknown",
+        }
+    }
+}
+
+/// Injectable raw introspection facts for protocol fixtures. Production builds
+/// always query MySQL; fixtures still exercise the same parse-state classifier.
+#[cfg(feature = "test-support")]
+pub trait ParseStateClient: Send + Sync {
+    fn fetch(&self) -> Option<(String, Option<String>)>;
+}
+
+fn classify_parse_state(global_mode: &str, init_connect: Option<&str>) -> ParseStateGate {
+    if !matches!(
+        crate::security::classify_mode_list(global_mode),
+        crate::security::ModeList::Neutral
+    ) || init_connect.is_some_and(|value| !value.trim().is_empty())
+    {
+        ParseStateGate::Unsafe
+    } else {
+        ParseStateGate::Safe
+    }
+}
+
 /// Shared engine-metadata resolver (one per tap listener).
 pub struct EngineMetadataResolver {
     host: String,
@@ -312,6 +358,11 @@ pub struct EngineMetadataResolver {
     cache: Mutex<HashMap<(String, String), CacheEntry>>,
     /// E.2 (O9): resolver-global introspection circuit breaker.
     breaker: Mutex<BreakerInner>,
+    /// Parse-state startup gate result, probed once per session (the resolver is
+    /// per connection): None = not probed yet.
+    parse_state: Mutex<Option<ParseStateGate>>,
+    #[cfg(feature = "test-support")]
+    parse_state_client: Option<std::sync::Arc<dyn ParseStateClient>>,
     /// E.2 (O9): bounded raw log of IntrospectionHealth transitions (evidence).
     health_log: Mutex<VecDeque<AuditEvent>>,
     /// E.2 (O9): optional live forwarding of IntrospectionHealth into a session
@@ -355,11 +406,29 @@ impl EngineMetadataResolver {
             pool: tokio::sync::Mutex::new(None),
             cache: Mutex::new(HashMap::new()),
             breaker: Mutex::new(BreakerInner::default()),
+            parse_state: Mutex::new(None),
+            #[cfg(feature = "test-support")]
+            parse_state_client: None,
             health_log: Mutex::new(VecDeque::new()),
             audit_tx: Mutex::new(None),
             audit_sink: Mutex::new(None),
             stats: LiveStats::default(),
         })
+    }
+
+    /// Supply raw catalog facts without requiring a live server in fixtures.
+    #[cfg(feature = "test-support")]
+    pub fn with_parse_state_client(
+        host: String,
+        port: u16,
+        config: &EngineSafetyConfig,
+        client: std::sync::Arc<dyn ParseStateClient>,
+    ) -> std::sync::Arc<Self> {
+        let mut resolver = Self::new(host, port, config);
+        std::sync::Arc::get_mut(&mut resolver)
+            .expect("new resolver has one owner")
+            .parse_state_client = Some(client);
+        resolver
     }
 
     pub fn host(&self) -> &str {
@@ -901,6 +970,60 @@ impl EngineMetadataResolver {
         tokio::time::timeout(Duration::from_millis(500), probe)
             .await
             .is_ok_and(|result| result.is_ok())
+    }
+
+    /// Parse-state startup gate, probed and cached once per connection.
+    ///
+    /// Reads the two server facts that decide how a brand new session parses
+    /// SQL: the GLOBAL sql_mode the session inherits, and whether init_connect
+    /// can change session state at connect time. Fail-closed by construction:
+    /// no credentials, timeout, server error or no answer all yield Unknown,
+    /// and the caller treats Unknown exactly like Unsafe.
+    pub async fn parse_state_gate(&self) -> ParseStateGate {
+        if let Ok(guard) = self.parse_state.lock() {
+            if let Some(cached) = *guard {
+                return cached;
+            }
+        }
+        let gate = self.probe_parse_state().await;
+        if let Ok(mut guard) = self.parse_state.lock() {
+            *guard = Some(gate);
+        }
+        gate
+    }
+
+    async fn probe_parse_state(&self) -> ParseStateGate {
+        let (user, password) = match (&self.user, &self.password) {
+            (Some(u), Some(p)) => (u.clone(), p.clone()),
+            _ => return ParseStateGate::Unknown,
+        };
+        #[cfg(feature = "test-support")]
+        if let Some(client) = &self.parse_state_client {
+            return match client.fetch() {
+                Some((mode, init)) => classify_parse_state(&mode, init.as_deref()),
+                None => ParseStateGate::Unknown,
+            };
+        }
+        let pool = match self.get_pool(user, password).await {
+            Some(p) => p,
+            None => return ParseStateGate::Unknown,
+        };
+        self.stats
+            .introspection_queries
+            .fetch_add(1, Ordering::Relaxed);
+        let probe = async {
+            let mut conn = pool.get_conn().await?;
+            conn.query_first::<(String, Option<String>), _>(
+                "SELECT @@GLOBAL.sql_mode, @@GLOBAL.init_connect",
+            )
+            .await
+        };
+        let row = match tokio::time::timeout(Duration::from_millis(500), probe).await {
+            Ok(Ok(Some(row))) => row,
+            _ => return ParseStateGate::Unknown,
+        };
+        let (global_mode, init_connect) = row;
+        classify_parse_state(&global_mode, init_connect.as_deref())
     }
 
     async fn get_pool(&self, user: String, password: String) -> Option<mysql_async::Pool> {
@@ -1833,5 +1956,67 @@ mod tests {
         }
         drop(conn5);
         pool5.disconnect().await.ok();
+    }
+}
+
+#[cfg(all(test, feature = "test-support"))]
+mod parse_state_client_tests {
+    use super::*;
+    use std::sync::Arc;
+
+    struct Facts(Option<(String, Option<String>)>);
+    impl ParseStateClient for Facts {
+        fn fetch(&self) -> Option<(String, Option<String>)> {
+            self.0.clone()
+        }
+    }
+
+    #[tokio::test]
+    async fn injected_facts_use_the_production_classifier() {
+        let config = EngineSafetyConfig {
+            introspection_user: Some("fixture".into()),
+            introspection_password: Some("fixture".into()),
+            ..Default::default()
+        };
+        for (facts, expected) in [
+            (
+                Some(("STRICT_TRANS_TABLES".into(), Some(String::new()))),
+                ParseStateGate::Safe,
+            ),
+            (
+                Some(("NO_BACKSLASH_ESCAPES".into(), Some(String::new()))),
+                ParseStateGate::Unsafe,
+            ),
+            (
+                Some((
+                    "STRICT_TRANS_TABLES".into(),
+                    Some("SET autocommit=0".into()),
+                )),
+                ParseStateGate::Unsafe,
+            ),
+            (None, ParseStateGate::Unknown),
+        ] {
+            let resolver = EngineMetadataResolver::with_parse_state_client(
+                "fixture.invalid".into(),
+                3306,
+                &config,
+                Arc::new(Facts(facts)),
+            );
+            assert_eq!(resolver.parse_state_gate().await, expected);
+        }
+    }
+
+    #[tokio::test]
+    async fn missing_credentials_remain_unknown_with_injected_facts() {
+        let resolver = EngineMetadataResolver::with_parse_state_client(
+            "fixture.invalid".into(),
+            3306,
+            &EngineSafetyConfig::default(),
+            Arc::new(Facts(Some((
+                "STRICT_TRANS_TABLES".into(),
+                Some(String::new()),
+            )))),
+        );
+        assert_eq!(resolver.parse_state_gate().await, ParseStateGate::Unknown);
     }
 }

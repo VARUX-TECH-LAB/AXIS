@@ -30,7 +30,15 @@ pub const AXIS_DECISION_ENGINE_VERSION: &str = "axis-decision-engine/1";
 pub const AXIS_PG_INVARIANT_VERSION: &str = "protocol-pg-invariants/5";
 
 /// Manually bumped when MySQL invariant or hard-deny behavior changes.
-pub const AXIS_MYSQL_INVARIANT_VERSION: &str = "protocol-mysql-invariants/10";
+/// /11: added the parse-state hard deny. A sql_mode write that enables a flag
+/// changing how the server tokenizes or parses SQL (NO_BACKSLASH_ESCAPES,
+/// ANSI_QUOTES, ANSI, PIPES_AS_CONCAT, HIGH_NOT_PRECEDENCE, IGNORE_SPACE), an
+/// unresolvable mode value or a global-scope write is now BLOCKed
+/// independently of policy, and the tap refuses a session whose inherited
+/// server default is not provable parse-neutral. Statements that previously
+/// reached ALLOW as session control no longer do; nothing became more
+/// permissive.
+pub const AXIS_MYSQL_INVARIANT_VERSION: &str = "protocol-mysql-invariants/11";
 
 const DOMAIN: &[u8] = b"axis-effective-policy-id-v1";
 
@@ -161,9 +169,9 @@ mod tests {
         );
         assert_eq!(
             mysql,
-            "6d756d1a3abd84ae069c2e37c32aa36fc0bd9987c3d4d30ccb3e7de605046606"
+            "f60a3e7482ff1cbe09a56f2e9808b140a33a1d8771f4b45ae443ec2db6ddc002"
         );
-        assert_eq!(AXIS_MYSQL_INVARIANT_VERSION, "protocol-mysql-invariants/10");
+        assert_eq!(AXIS_MYSQL_INVARIANT_VERSION, "protocol-mysql-invariants/11");
         assert_eq!(IR_VERSION, "2");
         assert_ne!(old, new);
         println!("PG_CUTOVER_IDENTITY bundle={bundle} old={old} new={new} mysql={mysql} pg_ir={} pg_invariant={AXIS_PG_INVARIANT_VERSION} mysql_ir={IR_VERSION}", super::PG_IR_VERSION);
