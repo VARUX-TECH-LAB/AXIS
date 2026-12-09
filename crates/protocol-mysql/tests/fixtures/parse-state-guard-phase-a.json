@@ -1,0 +1,26 @@
+[
+  {
+    "id": "A.2",
+    "source_tag": "A2-vls-multi-on",
+    "step_index": 1,
+    "sql": "SELECT 'x\\'; DELETE FROM axis_parse_state_probe; -- '"
+  },
+  {
+    "id": "A.3",
+    "source_tag": "A3-read-hiding",
+    "step_index": 1,
+    "sql": "SELECT 'a\\' , (SELECT COUNT(*) FROM axis_parse_state_probe) , '"
+  },
+  {
+    "id": "A.4",
+    "source_tag": "A4-ansi-quotes",
+    "step_index": 1,
+    "sql": "SELECT \"payload\" FROM axis_parse_state_probe"
+  },
+  {
+    "id": "executable-comment",
+    "source_tag": "A5-version-comment",
+    "step_index": 0,
+    "sql": "/*!40101 SET sql_mode='NO_BACKSLASH_ESCAPES' */"
+  }
+]

@@ -36,6 +36,7 @@ tokio-rustls = "0.26"
 rustls-pki-types = "1.15"
 
 [dev-dependencies]
+protocol-mysql = { path = ".", features = ["test-support"] }
 axis-audit = { path = "../axis-audit", features = ["test-support"] }
 trybuild = "1.0.126"
 varux-db-guard = { path = "../.." }

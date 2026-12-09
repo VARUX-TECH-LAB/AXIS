@@ -32,7 +32,7 @@ use tokio_rustls::{TlsAcceptor, TlsConnector};
 
 use protocol_mysql::framing::encode_packet;
 use protocol_mysql::security::CLIENT_SSL;
-use protocol_mysql::tap::{relay_session, TapConfig};
+use protocol_mysql::tap::{relay_session_linked, TapConfig, TapSessionLinks};
 use protocol_mysql::tls::{TapTlsConfig, TapTlsSpec};
 
 const STEP: Duration = Duration::from_secs(10);
@@ -295,6 +295,9 @@ fn make_handshake_response_payload() -> Vec<u8> {
             | 0x0008_0000)
             .to_le_bytes(), // PLUGIN_AUTH
     );
+    // A real HandshakeResponse must select a supported collation. Zero is
+    // intentionally refused by the parse-state charset gate.
+    p[8] = 45; // utf8mb4_general_ci
     p.extend_from_slice(b"testuser\x00"); // username
     p.push(0x00); // empty auth response
     p
@@ -358,8 +361,18 @@ async fn assert_mtls_rejected(
 async fn spawn_tap(
     tap_listener: TcpListener,
     upstream_addr: String,
-    config: TapConfig,
+    mut config: TapConfig,
 ) -> (String, tokio::task::JoinHandle<std::io::Result<()>>) {
+    struct NeutralParseState;
+    impl protocol_mysql::engine_metadata::ParseStateClient for NeutralParseState {
+        fn fetch(&self) -> Option<(String, Option<String>)> {
+            Some(("STRICT_TRANS_TABLES".into(), Some(String::new())))
+        }
+    }
+    // TLS fixtures have a mock upstream, not a catalog server. Preserve the
+    // enabled startup gate and provide raw parse-neutral introspection facts.
+    config.engine_safety.introspection_user = Some("fixture_meta".into());
+    config.engine_safety.introspection_password = Some("fixture_password".into());
     let tap_addr = tap_listener.local_addr().unwrap().to_string();
     let handle = tokio::spawn(async move {
         let (client, _) = tap_listener.accept().await.expect("tap accept");
@@ -367,7 +380,23 @@ async fn spawn_tap(
             .await
             .expect("tap upstream connect");
         let (tx, _rx) = tokio::sync::mpsc::channel(64);
-        relay_session(client, upstream, config, tx).await
+        let resolver =
+            protocol_mysql::engine_metadata::EngineMetadataResolver::with_parse_state_client(
+                "fixture.invalid".into(),
+                3306,
+                &config.engine_safety,
+                Arc::new(NeutralParseState),
+            );
+        let links = config.engine_safety.enabled.then(|| TapSessionLinks {
+            resolver,
+            gate: Arc::new(protocol_mysql::approval::ApprovalGate::new(8)),
+            upstream_forward_bytes: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            audit_tx: None,
+            audit_sink: None,
+            approval_writer: None,
+            config: config.engine_safety.clone(),
+        });
+        relay_session_linked(client, upstream, config, tx, links).await
     });
     (tap_addr, handle)
 }
