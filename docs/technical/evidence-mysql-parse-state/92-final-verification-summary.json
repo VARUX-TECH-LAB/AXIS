@@ -1,0 +1,68 @@
+{
+  "target": "25034b56f15685344c16b8caffaf00adc96479e3",
+  "implementation_commit": "0f02c66109db8351c8dfe5f63ed0939b8e4e1beb",
+  "tests_commit": "165888ff65e3bb83acc7c10c1c8055f32589d03c",
+  "postrebase_results": {
+    "81-postrebase-workspace": 0,
+    "82-postrebase-clippy-ci": 0,
+    "83-postrebase-clippy-all-targets": 0,
+    "84-postrebase-fmt": 0,
+    "85-postrebase-golden": 0,
+    "87-postrebase-pg-drivers": 0,
+    "91-postrebase-pymysql": 0
+  },
+  "live_prepared_counts": [
+    {
+      "evidence": "52-prepared-count/go_modes_replay.json",
+      "path": "go_modes_replay",
+      "count_before": 1,
+      "count_after": 1,
+      "execute_blocked": true
+    },
+    {
+      "evidence": "52-prepared-count/jdbc_lifecycle_replay.json",
+      "path": "jdbc_lifecycle_replay",
+      "count_before": 1,
+      "count_after": 1,
+      "execute_blocked": true
+    },
+    {
+      "evidence": "80-base-prepared-count/go_modes_replay.json",
+      "path": "go_modes_replay",
+      "count_before": 1,
+      "count_after": 1,
+      "execute_blocked": true
+    },
+    {
+      "evidence": "80-base-prepared-count/jdbc_lifecycle_replay.json",
+      "path": "jdbc_lifecycle_replay",
+      "count_before": 1,
+      "count_after": 1,
+      "execute_blocked": true
+    },
+    {
+      "evidence": "90-postrebase-prepared-count/jdbc_lifecycle_replay.json",
+      "path": "jdbc_lifecycle_replay",
+      "count_before": 1,
+      "count_after": 1,
+      "execute_blocked": true
+    },
+    {
+      "evidence": "90-postrebase-prepared-count/go_modes_replay.json",
+      "path": "go_modes_replay",
+      "count_before": 1,
+      "count_after": 1,
+      "execute_blocked": true
+    }
+  ],
+  "source_test_patch_preserved_across_rebase": true,
+  "live_phase_a_attack_replay_performed": false,
+  "exact_phase_a_static_regression_positive_negative_restored_exit_codes": [
+    0,
+    101,
+    0
+  ],
+  "legacy_jdbc_go_prepare_expectations": "pre-existing mismatch, unchanged; not claimed green",
+  "push_performed": false,
+  "pr_created": false
+}

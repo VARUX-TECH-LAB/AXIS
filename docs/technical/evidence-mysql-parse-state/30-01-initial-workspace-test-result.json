@@ -1,0 +1,9 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--workspace"
+  ],
+  "exit_code": 101,
+  "finished_at": "2026-12-09T13:14:51.591425+00:00"
+}

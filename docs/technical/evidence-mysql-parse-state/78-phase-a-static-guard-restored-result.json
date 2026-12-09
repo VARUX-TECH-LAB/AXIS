@@ -1,0 +1,15 @@
+{
+  "command": [
+    "cargo",
+    "+1.95.0",
+    "test",
+    "--locked",
+    "-p",
+    "protocol-mysql",
+    "--test",
+    "parse_state_guard_regression",
+    "--",
+    "--nocapture"
+  ],
+  "exit_code": 0
+}

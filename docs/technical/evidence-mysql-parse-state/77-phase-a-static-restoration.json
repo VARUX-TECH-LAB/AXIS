@@ -1,0 +1,9 @@
+{
+  "before_sha256": "bd79124db9836fab0a87a62b82ef8c3743dd28d30f1a4fb42178c1fb321df0ba",
+  "scope": "Static extractor only; exact captured Phase A fixture strings; no SQL sent to a database",
+  "negative_exit_code": 101,
+  "regression_assertion_failed": true,
+  "compilation_failed": false,
+  "restored_sha256": "bd79124db9836fab0a87a62b82ef8c3743dd28d30f1a4fb42178c1fb321df0ba",
+  "byte_equal_restoration": true
+}

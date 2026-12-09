@@ -1,0 +1,44 @@
+{
+  "reason": "Raw command output and original evidence preserved verbatim, including trailing spaces and final blank lines. No raw-evidence normalization performed.",
+  "checks": {
+    "full_default": {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "25034b5..HEAD"
+      ],
+      "exit_code": 2,
+      "output": "docs/technical/evidence-mysql-parse-state/10-golden-before.txt:83: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/20-golden-after.txt:83: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/33-phase-f-fixture.log:24: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/34-workspace-after-fixture.log:679: trailing whitespace.\n+G1 RAW PyMySQL PREFERRED must resolve (connect or fail) through tap, stdout: \ndocs/technical/evidence-mysql-parse-state/51-golden-final.log:90: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/60-phase-h-neutral-fixture.log:45: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/69-guard-restored-harmless.log:12: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/70-workspace-rust195-first.log:2642: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/76-phase-a-static-guard-positive.log:10: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/78-phase-a-static-guard-restored.log:10: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/81-postrebase-workspace.log:1680: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/85-postrebase-golden.log:86: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/91-postrebase-pymysql.log:34: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/base-review/base-g3_pymysql_real_e2e.log:35: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/base-review/base-mutation_write_prepare_only_cannot_skip_execute_policy.log:13: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/base-review/base-write_prepare_only_frame_forwarded_execute_denied_with_zero_bytes.log:16: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/base-review/patched-g3_pymysql_real_e2e.log:37: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/base-review/patched-mutation_write_prepare_only_cannot_skip_execute_policy.log:13: new blank line at EOF.\ndocs/technical/evidence-mysql-parse-state/base-review/patched-write_prepare_only_frame_forwarded_execute_denied_with_zero_bytes.log:13: new blank line at EOF.\n"
+    },
+    "source_only": {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "25034b5..HEAD",
+        "--",
+        "crates",
+        "src",
+        "policies",
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    "all_except_verbatim_evidence": {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "25034b5..HEAD",
+        "--",
+        ".",
+        ":(exclude)docs/technical/evidence-mysql-parse-state/**"
+      ],
+      "exit_code": 0,
+      "output": ""
+    }
+  }
+}

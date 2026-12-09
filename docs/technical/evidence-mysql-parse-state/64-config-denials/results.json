@@ -1,0 +1,120 @@
+[
+  {
+    "sql": "SET sql_mode='NO_BACKSLASH_ESCAPES'",
+    "denied": true,
+    "error": "(1142, 'BLOCKED by AXIS policy: parse_affecting_sql_mode (mysql.invariant.parse_state_hard_deny)')",
+    "before": [
+      "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "utf8mb4"
+    ]
+  },
+  {
+    "sql": "SET SESSION sql_mode='ANSI_QUOTES'",
+    "denied": true,
+    "error": "(1142, 'BLOCKED by AXIS policy: parse_affecting_sql_mode (mysql.invariant.parse_state_hard_deny)')",
+    "before": [
+      "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "utf8mb4"
+    ]
+  },
+  {
+    "sql": "SET LOCAL sql_mode='IGNORE_SPACE'",
+    "denied": true,
+    "error": "(1142, 'BLOCKED by AXIS policy: parse_affecting_sql_mode (mysql.invariant.parse_state_hard_deny)')",
+    "before": [
+      "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "utf8mb4"
+    ]
+  },
+  {
+    "sql": "SET sql_mode='ANSI'",
+    "denied": true,
+    "error": "(1142, 'BLOCKED by AXIS policy: parse_affecting_sql_mode (mysql.invariant.parse_state_hard_deny)')",
+    "before": [
+      "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "utf8mb4"
+    ]
+  },
+  {
+    "sql": "SET sql_mode='PIPES_AS_CONCAT'",
+    "denied": true,
+    "error": "(1142, 'BLOCKED by AXIS policy: parse_affecting_sql_mode (mysql.invariant.parse_state_hard_deny)')",
+    "before": [
+      "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "utf8mb4"
+    ]
+  },
+  {
+    "sql": "SET sql_mode='HIGH_NOT_PRECEDENCE'",
+    "denied": true,
+    "error": "(1142, 'BLOCKED by AXIS policy: parse_affecting_sql_mode (mysql.invariant.parse_state_hard_deny)')",
+    "before": [
+      "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "utf8mb4"
+    ]
+  },
+  {
+    "sql": "SET sql_mode='STRICT_TRANS_TABLES,NO_BACKSLASH_ESCAPES'",
+    "denied": true,
+    "error": "(1142, 'BLOCKED by AXIS policy: parse_affecting_sql_mode (mysql.invariant.parse_state_hard_deny)')",
+    "before": [
+      "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "utf8mb4"
+    ]
+  },
+  {
+    "sql": "SET @@session.sql_mode='NO_BACKSLASH_ESCAPES'",
+    "denied": true,
+    "error": "(1142, 'BLOCKED by AXIS policy: mysql_effects_unknown (mysql.invariant.effect_set)')",
+    "before": [
+      "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "utf8mb4"
+    ]
+  },
+  {
+    "sql": "SET sql_mode=DEFAULT",
+    "denied": true,
+    "error": "(1142, 'BLOCKED by AXIS policy: mysql_effects_unknown (mysql.invariant.effect_set)')",
+    "before": [
+      "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "utf8mb4"
+    ]
+  },
+  {
+    "sql": "SET GLOBAL sql_mode='STRICT_TRANS_TABLES'",
+    "denied": true,
+    "error": "(1142, 'BLOCKED by AXIS policy: mysql_effects_unknown (mysql.invariant.effect_set)')",
+    "before": [
+      "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "utf8mb4"
+    ]
+  },
+  {
+    "sql": "SET NAMES gbk",
+    "denied": true,
+    "error": "(1142, 'BLOCKED by AXIS policy: mysql_effects_unknown (mysql.invariant.effect_set)')",
+    "before": [
+      "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "utf8mb4"
+    ]
+  },
+  {
+    "sql": "SET NAMES ascii",
+    "denied": true,
+    "error": "(1142, 'BLOCKED by AXIS policy: mysql_effects_unknown (mysql.invariant.effect_set)')",
+    "before": [
+      "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+      "utf8mb4"
+    ]
+  },
+  {
+    "handshake_charset": "gbk",
+    "denied": true,
+    "error": "(1047, 'BLOCKED by AXIS: handshake charset id 28 is not a character set AXIS decodes (allowed families: latin1, utf8mb3, utf8mb4, binary)')"
+  },
+  {
+    "handshake_charset": "ascii",
+    "denied": true,
+    "error": "(1047, 'BLOCKED by AXIS: handshake charset id 11 is not a character set AXIS decodes (allowed families: latin1, utf8mb3, utf8mb4, binary)')"
+  }
+]

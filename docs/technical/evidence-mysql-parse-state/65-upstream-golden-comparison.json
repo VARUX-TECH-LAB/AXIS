@@ -1,0 +1,55 @@
+{
+  "pg": {
+    "lines": 50,
+    "before_sha256": "f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9",
+    "after_sha256": "973ccdcc6c057e4316d01a810bf1a0bd52777dee2127c87d2c43ff95d0245eaa",
+    "allow_before": 10,
+    "allow_after": 8,
+    "changes": {
+      "pg-scoped-update-allow": {
+        "decision": {
+          "old": "ALLOW",
+          "new": "REQUIRE_APPROVAL"
+        },
+        "policy_decision": {
+          "old": "ALLOW",
+          "new": "REQUIRE_APPROVAL"
+        },
+        "reason_code": {
+          "old": "write_allowed",
+          "new": "scoped_update_requires_approval"
+        },
+        "risk_level": {
+          "old": "MEDIUM",
+          "new": "HIGH"
+        }
+      },
+      "pg-security-baseline-scoped-update-wildcard-allow": {
+        "decision": {
+          "old": "ALLOW",
+          "new": "REQUIRE_APPROVAL"
+        },
+        "policy_decision": {
+          "old": "ALLOW",
+          "new": "REQUIRE_APPROVAL"
+        },
+        "reason_code": {
+          "old": "write_allowed",
+          "new": "scoped_update_requires_approval"
+        },
+        "risk_level": {
+          "old": "MEDIUM",
+          "new": "HIGH"
+        }
+      }
+    }
+  },
+  "mysql": {
+    "lines": 12,
+    "before_sha256": "42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90",
+    "after_sha256": "42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90",
+    "allow_before": 2,
+    "allow_after": 2,
+    "changes": {}
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "pg": {
+    "rows": 50,
+    "sha256": "973ccdcc6c057e4316d01a810bf1a0bd52777dee2127c87d2c43ff95d0245eaa",
+    "target_sha256": "973ccdcc6c057e4316d01a810bf1a0bd52777dee2127c87d2c43ff95d0245eaa",
+    "changed_lines_vs_target": 0,
+    "allow_target": 8,
+    "allow_after": 8
+  },
+  "mysql": {
+    "rows": 12,
+    "sha256": "42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90",
+    "target_sha256": "42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90",
+    "changed_lines_vs_target": 0,
+    "allow_target": 2,
+    "allow_after": 2
+  }
+}

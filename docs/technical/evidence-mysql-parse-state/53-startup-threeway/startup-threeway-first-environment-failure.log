@@ -1,0 +1,19 @@
+missing_credentials {"case": "missing_credentials", "credentials_configured": false, "global_sql_mode": "STRICT_TRANS_TABLES", "exit_code": 1, "refused_before_listening": true, "error": "Error: MySQL engine safety is on: AXIS_MYSQL_INTROSPECTION_USER and AXIS_MYSQL_INTROSPECTION_PASSWORD are required; refusing to start"}
+Traceback (most recent call last):
+  File "<home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/startup-threeway.py", line 52, in <module>
+    conn=pymysql.connect(host='127.0.0.1',port=listen,user='testuser',password='testpass',database='testdb',autocommit=True,ssl_disabled=True,connect_timeout=3,read_timeout=3)
+  File "<home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/driver-venv/lib/python3.14/site-packages/pymysql/connections.py", line 378, in __init__
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "<home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/driver-venv/lib/python3.14/site-packages/pymysql/connections.py", line 712, in connect
+    self._request_authentication()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "<home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/driver-venv/lib/python3.14/site-packages/pymysql/connections.py", line 1073, in _request_authentication
+    auth_packet = _auth.caching_sha2_password_auth(self, auth_packet)
+  File "<home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/driver-venv/lib/python3.14/site-packages/pymysql/_auth.py", line 269, in caching_sha2_password_auth
+    data = sha2_rsa_encrypt(conn.password, conn.salt, conn.server_public_key)
+  File "<home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/driver-venv/lib/python3.14/site-packages/pymysql/_auth.py", line 142, in sha2_rsa_encrypt
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: 'cryptography' package is required for sha256_password or caching_sha2_password auth methods

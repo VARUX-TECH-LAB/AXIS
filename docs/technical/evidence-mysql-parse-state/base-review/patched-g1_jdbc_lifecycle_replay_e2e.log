@@ -1,0 +1,33 @@
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.43s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/phase_g_compat.rs (<home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/base-check-target/debug/build/protocol-mysql/f05f8b1e6b271c93/out/phase_g_compat-f05f8b1e6b271c93)
+
+running 1 test
+test g1_jdbc_lifecycle_replay_e2e ... [tap] client connected 127.0.0.1:35360
+G1 RAW: connect+auth via tap OK (mysql_async handshake through AXIS)
+G1 RAW handshake ALLOW ok: SET NAMES utf8mb4
+G1 RAW handshake ALLOW ok: SELECT @@version
+G1 RAW handshake ALLOW ok: SHOW VARIABLES LIKE 'max_allowed_packet'
+G1 RAW handshake ALLOW ok: SELECT 1
+G1 RAW handshake ALLOW ok: SELECT DATABASE()
+G1 RAW CRUD INSERT ok (allow-override models permissive policy)
+G1 RAW CRUD SELECT ok rows=1
+G1 RAW CRUD UPDATE ok
+G1 RAW PreparedStatement SELECT ? + ? => 42 ok
+
+thread 'g1_jdbc_lifecycle_replay_e2e' (229682) panicked at crates/protocol-mysql/tests/phase_g_compat.rs:759:5:
+G1 RAW prepared INSERT must BLOCK at PREPARE (Faz C invariant, explicit friction)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    g1_jdbc_lifecycle_replay_e2e
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.47s
+
+error: test failed, to rerun pass `-p protocol-mysql --test phase_g_compat`

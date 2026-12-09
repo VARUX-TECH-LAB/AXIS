@@ -1,0 +1,12 @@
+{
+  "count_after": 1,
+  "count_before": 1,
+  "driver": "mysql_async replay, as in phase_g_compat",
+  "execute_blocked": true,
+  "execute_error": "Server error: `ERROR 42000 (1142): BLOCKED by AXIS policy: write_blocked_at_execute (drift=false)'",
+  "path": "jdbc_lifecycle_replay",
+  "prepare_ok": true,
+  "row_delta": 0,
+  "sql": "INSERT INTO countcheck_bab090b792ff4b45bdd292cd68bc61f2 VALUES (?, ?)",
+  "table": "countcheck_bab090b792ff4b45bdd292cd68bc61f2"
+}

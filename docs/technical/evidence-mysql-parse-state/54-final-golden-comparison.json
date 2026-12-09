@@ -1,0 +1,20 @@
+{
+  "GOLDEN_PG": {
+    "rows": 50,
+    "sha256": "f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9",
+    "expected_sha256": "f3002a84d4258f0e466149a9bae9c902aa8d08c7aaa7256eacaffc9b41ee05b9",
+    "changed_lines": 0,
+    "byte_equal": true,
+    "allow_before": 10,
+    "allow_after": 10
+  },
+  "GOLDEN_MYSQL": {
+    "rows": 12,
+    "sha256": "42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90",
+    "expected_sha256": "42712847432d49b389fdc2808b013ed357f8a27005f79573e2235fc85e290e90",
+    "changed_lines": 0,
+    "byte_equal": true,
+    "allow_before": 2,
+    "allow_after": 2
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "tree": "patched",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "protocol-mysql",
+    "--test",
+    "execution_evidence",
+    "write_prepare_only_frame_forwarded_execute_denied_with_zero_bytes",
+    "--",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "exit_code": 0
+}

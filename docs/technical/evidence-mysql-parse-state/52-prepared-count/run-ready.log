@@ -1,0 +1,11 @@
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling axis-prepared-count-check v0.1.0 (<home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/prepared-count-check)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.87s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running `work/base-check-target/debug/axis-prepared-count-check <home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/prepared-count-evidence`
+MYSQL_FACTS ["8.4.11","ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",""]
+PREPARE_OK path=jdbc_lifecycle_replay sql="INSERT INTO countcheck_d76f28805fc446a5a59c47a054fe3ac5 VALUES (?, ?)" statement_id=1
+COUNT_CHECK {"count_after":1,"count_before":1,"driver":"mysql_async replay, as in phase_g_compat","execute_blocked":true,"execute_error":"Server error: `ERROR 42000 (1142): BLOCKED by AXIS policy: write_blocked_at_execute (drift=false)'","path":"jdbc_lifecycle_replay","prepare_ok":true,"row_delta":0,"sql":"INSERT INTO countcheck_d76f28805fc446a5a59c47a054fe3ac5 VALUES (?, ?)","table":"countcheck_d76f28805fc446a5a59c47a054fe3ac5"}
+PREPARE_OK path=go_modes_replay sql="INSERT INTO countcheck_ebadee9039a84375b3ff12b1a6c47714 VALUES (?, ?)" statement_id=1
+COUNT_CHECK {"count_after":1,"count_before":1,"driver":"mysql_async replay, as in phase_g_compat","execute_blocked":true,"execute_error":"Server error: `ERROR 42000 (1142): BLOCKED by AXIS policy: write_blocked_at_execute (drift=false)'","path":"go_modes_replay","prepare_ok":true,"row_delta":0,"sql":"INSERT INTO countcheck_ebadee9039a84375b3ff12b1a6c47714 VALUES (?, ?)","table":"countcheck_ebadee9039a84375b3ff12b1a6c47714"}

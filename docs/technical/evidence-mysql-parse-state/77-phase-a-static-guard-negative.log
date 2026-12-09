@@ -1,0 +1,22 @@
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.97s
+     Running tests/parse_state_guard_regression.rs (target/debug/deps/parse_state_guard_regression-6340614b02079509)
+
+running 1 test
+
+thread 'phase_a_payloads_are_rejected_before_ast_extraction' (94951) panicked at crates/protocol-mysql/tests/parse_state_guard_regression.rs:14:9:
+assertion `left == right` failed: A.2
+  left: Allow
+ right: Block
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test phase_a_payloads_are_rejected_before_ast_extraction ... FAILED
+
+failures:
+
+failures:
+    phase_a_payloads_are_rejected_before_ast_extraction
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p protocol-mysql --test parse_state_guard_regression`

@@ -1,0 +1,1259 @@
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling axis-identity v0.1.0 (<repo>/crates/axis-identity)
+   Compiling axis-contract v0.1.0 (<repo>/crates/axis-contract)
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
+   Compiling axis-audit v0.1.0 (<repo>/crates/axis-audit)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 37.39s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/axis-audit/75a4a76b739106f2/out/axis_audit-75a4a76b739106f2)
+
+running 1 test
+test logger::fixed_wal_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/receipt_ui.rs (target/debug/build/axis-audit/cf37a858bf1f17f5/out/receipt_ui-cf37a858bf1f17f5)
+
+running 1 test
+    Checking typenum v1.20.1
+    Checking cfg-if v1.0.5
+    Checking cpufeatures v0.3.1
+    Checking zeroize v1.9.2
+    Checking subtle v2.6.1
+    Checking serde_core v1.0.229
+    Checking libc v0.2.191
+    Checking zmij v1.0.23
+    Checking signature v3.0.0
+    Checking iana-time-zone v0.1.65
+    Checking memchr v2.8.3
+    Checking itoa v1.0.19
+    Checking num-traits v0.2.19
+    Checking once_cell v1.21.4
+    Checking cpufeatures v0.2.17
+    Checking pin-project-lite v0.2.18
+    Checking anyhow v1.0.105
+    Checking base64 v0.22.1
+    Checking ed25519 v3.0.0
+    Checking tracing-core v0.1.36
+    Checking tracing v0.1.44
+    Checking hybrid-array v0.4.15
+    Checking generic-array v0.14.7
+    Checking block-buffer v0.10.4
+    Checking crypto-common v0.1.7
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.1
+    Checking getrandom v0.4.3
+    Checking digest v0.10.7
+    Checking sha2 v0.10.9
+    Checking serde v1.0.229
+    Checking serde_json v1.0.157
+    Checking uuid v1.29.3
+    Checking digest v0.11.3
+    Checking sha2 v0.11.2
+    Checking curve25519-dalek v5.1.0
+    Checking chrono v0.4.45
+    Checking ed25519-dalek v3.0.0
+    Checking axis-contract v0.1.0 (<repo>/crates/axis-contract)
+    Checking axis-audit v0.1.0 (<repo>/crates/axis-audit)
+    Checking axis-audit-tests v0.0.0 (<repo>/target/tests/trybuild/axis-audit)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.70s
+
+
+test tests/ui/clone.rs ... ok
+test tests/ui/copy.rs ... ok
+test tests/ui/default.rs ... ok
+test tests/ui/deserialize.rs ... ok
+test tests/ui/fields.rs ... ok
+test tests/ui/literal.rs ... ok
+test tests/ui/flush_literal.rs ... ok
+test tests/ui/constructor.rs ... ok
+
+
+test sealed_fields_do_not_solve_ack_provenance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.03s
+
+     Running unittests src/lib.rs (target/debug/build/axis-contract/6eb7dcbffa776889/out/axis_contract-6eb7dcbffa776889)
+
+running 7 tests
+test effects::tests::phase8b1b_new_reasons_keep_existing_serde_representations ... ok
+test masking::tests::corpus_lines_parse ... ok
+test tests::shared_behavior_surface_preserves_both_protocols ... ok
+test tests::moved_phase3_types_preserve_serde_labels ... ok
+test effects::tests::phase5a_future_effect_cannot_deserialize_as_allow ... ok
+test masking::tests::empty_masked_text_fails_closed ... ok
+test masking::tests::placeholder_is_historical_value ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/axis-identity/3f7648975f538d21/out/axis_identity-3f7648975f538d21)
+
+running 2 tests
+test tests::proof_is_bound_to_one_approval_and_one_use ... ok
+test tests::proof_verification_rejects_tampering_and_expiry ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/axis-policy/46f15b1f3cac7c9d/out/axis_policy-46f15b1f3cac7c9d)
+
+running 22 tests
+test effective_policy::tests::declared_engine_version_changes_effective_policy_id ... ok
+test diff::tests::modified_action_is_detected ... ok
+test effective_policy::tests::same_inputs_produce_same_effective_policy_id ... ok
+test effective_policy::tests::mysql_identity_uses_its_own_invariant ... ok
+test effective_policy::tests::active_identity_is_independent_of_source_bytes_and_build_commit ... ok
+test diff::tests::removed_rule_is_detected ... ok
+test diff::tests::added_rule_is_detected ... ok
+test evaluator::tests::read_with_cte_write_signal_is_override_to_block ... ok
+test evaluator::tests::read_with_select_into_signal_is_overridden_to_block ... ok
+test evaluator::tests::plain_read_without_write_signal_is_not_overridden ... ok
+test risk_signals::tests::known_exact_and_family_signals_are_registered ... ok
+test diff::tests::risky_less_restrictive_change_is_detected ... ok
+test effective_policy::tests::pg_cutover_identity_chain_preserves_mysql ... ok
+test gate::digest_tests::content_digest_fixed_complete_evaluation_fixture ... ok
+test validator::tests::missing_version_returns_invalid ... ok
+test validator::tests::unknown_action_returns_invalid ... ok
+test loader::tests::loader_fails_closed_on_unknown_risk_signal ... ok
+test validator::tests::duplicate_rule_ids_return_invalid ... ok
+test validator::tests::dangerous_prod_wildcard_allow_returns_warning ... ok
+test validator::tests::valid_policy_returns_valid_true ... ok
+test validator::tests::unknown_sql_shape_behavior_is_detected ... ok
+test validator::tests::unknown_risk_signal_is_a_loading_error ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gate.rs (target/debug/build/axis-policy/3f1376a44a4bb971/out/gate-3f1376a44a4bb971)
+
+running 7 tests
+test either_epoch_mismatch_rejects_mint ... ok
+test digest_is_stable_and_covers_result_content_and_both_epochs ... ok
+test block_approval_and_tightened_results_never_mint_or_advance_sequence ... ok
+test allow_mints_verbatim_bytes_and_bound_metadata_with_increasing_sequence ... ok
+test sealing_preserves_existing_evaluation_in_every_mode ... ok
+test salted_approval_receipt_binds_exact_bytes_and_salt ... ok
+test approved_mint_checks_wire_session_decision_and_epochs_without_advancing_on_failure ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gate_ui.rs (target/debug/build/axis-policy/cad185fa1edff07f/out/gate_ui-cad185fa1edff07f)
+
+running 1 test
+   Compiling axis-policy-tests v0.0.0 (<repo>/target/tests/trybuild/axis-policy)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+
+
+test tests/ui/gate/adapter_decision_clone.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_decision_constructor.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_decision_fields.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_decision_mutate.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_mint_twice.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_clone.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_constructor.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_fields.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_permit_twice.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_result_conversion.rs [should fail to compile] ... ok
+test tests/ui/gate/adapter_skeleton_fields.rs [should fail to compile] ... ok
+test tests/ui/gate/fake_approval_receipt.rs [should fail to compile] ... ok
+test tests/ui/gate_pass/adapter_evaluates_and_consumes.rs [should pass] ... ok
+
+
+test adapter_cannot_forge_or_reuse_gate_capabilities ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+
+     Running tests/phase5a3_identity.rs (target/debug/build/axis-policy/7ab238cdcbb68eca/out/phase5a3_identity-7ab238cdcbb68eca)
+
+running 1 test
+test protocol_identity_tracks_mysql_history_and_pg_function_gate ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/protocol-mysql/de771d29eacb4d75/out/protocol_mysql-de771d29eacb4d75)
+
+running 191 tests
+test audit::tests::approval_timeout_event_marks_connection_closed ... ok
+test audit::tests::implicit_commit_boundary_event_is_separately_typed ... ok
+test audit::tests::engine_tag_display ... ok
+test approval::tests::cancel_makes_waiter_time_out ... ok
+test approval::tests::bounded_pending_per_connection ... ok
+test binary_params::tests::decode_date ... ok
+test binary_params::tests::decode_long ... ok
+test binary_params::tests::decode_null_bitmap ... ok
+test binary_params::tests::decode_string_blob ... ok
+test binary_params::tests::decode_tiny ... ok
+test approval::tests::reject_path ... ok
+test audit::tests::e2_breaker_events_are_separately_typed ... ok
+test binary_params::tests::hash_known ... ok
+test catalog_effects::tests::phase5a2_constraint_rows_parse_fail_closed ... ok
+test charset::tests::decode_latin1 ... ok
+test charset::tests::decode_utf8 ... ok
+test charset::tests::decode_latin1_vs_utf8_mismatch ... ok
+test classifier::tests::call_is_routine_call ... ok
+test classifier::tests::create_user_is_dcl ... ok
+test classifier::tests::first_word_check_forbidden ... ok
+test catalog_effects::tests::phase5a2_alias_delete_keeps_its_own_reason ... ok
+test classifier::tests::grant_is_dcl ... ok
+test classifier::tests::load_data_local_is_file_io ... ok
+test classifier::tests::normal_select_is_read ... ok
+test classifier::tests::select_into_dumpfile_is_file_io ... ok
+test classifier::tests::select_into_not_inside_string ... ok
+test classifier::tests::select_into_outfile_is_file_io_not_read ... ok
+test catalog_effects::tests::phase5a2_opaque_engine_keeps_write_closure_unknown ... ok
+test catalog_effects::tests::phase5a2_self_referential_write_keeps_operation_projection ... ok
+test catalog_effects::tests::phase5a2_referential_write_is_evaluated_as_update_and_delete ... ok
+test catalog_effects::tests::phase5a2_cascade_targets_are_reported_transitively ... ok
+test catalog_effects::tests::phase5a2_write_closure_requires_complete_constraint_evidence ... ok
+test builtin_functions::tests::phase5a3_closed_list_has_a_specimen_for_every_name ... ok
+test com_query::tests::select_into_outfile_blocked ... ok
+test command::tests::known_commands_roundtrip ... ok
+test com_query::tests::charset_utf8_rejects_latin1_byte ... ok
+test command::tests::prompt_hex_verification_snapshot ... ok
+test command::tests::recognized_from_payload_empty ... ok
+test command::tests::recognized_unknown_flag ... ok
+test command::tests::unknown_command_returns_none ... ok
+test connection_state::tests::capability_mismatch_helper ... ok
+test connection_state::tests::change_user_reauth_path ... ok
+test connection_state::tests::classify_packet_routing ... ok
+test connection_state::tests::command_ready_allows_commands ... ok
+test connection_state::tests::direct_handshake_without_tls ... ok
+test approval::tests::phase5a_approval_token_binds_each_field_and_is_single_use ... ok
+test connection_state::tests::is_ssl_request_detection ... ok
+test connection_state::tests::handshake_mint_requires_expected_turn_complete_shape_and_sequence ... ok
+test com_query::tests::multi_disabled_does_not_split ... ok
+test com_query::tests::select_into_dumpfile_blocked ... ok
+test connection_state::tests::parse_auth_switch_plugin ... ok
+test connection_state::tests::multifactor_auth_counter ... ok
+test com_query::tests::multi_statement_scope_transition_is_attributed_and_denied ... ok
+test connection_state::tests::phase_violation_on_command_before_auth ... ok
+test connection_state::tests::reset_connection_stays_ready ... ok
+test connection_state::tests::single_factor_more_data_not_counted ... ok
+test connection_state::tests::tls_upgrade_sequence ... ok
+test connection_state::tests::tcp_accepted_only_server_handshake ... ok
+test com_query::tests::charset_latin1_decode ... ok
+test com_query::tests::call_requires_approval_or_block ... ok
+test com_query::tests::multi_statement_approval_is_sticky ... ok
+test engine_metadata::tests::e2_breaker_cached_errors_count_towards_threshold ... ok
+test engine_metadata::tests::e2_breaker_halfopen_probe_failed_reopens ... ok
+test engine_metadata::tests::e2_table_not_visible_resets_streak_and_dedicated_probe ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test engine_metadata::tests::e2_breaker_is_open_helper_covers_halfopen ... ok
+test com_query::tests::select_with_unresolved_relation_requires_approval ... ok
+test com_query::tests::multi_statement_chain_middle_block ... ok
+test engine_metadata::tests::e2_breaker_success_cache_immune_while_open ... ok
+test engine_metadata::tests::engine_category_mapping ... ok
+test engine_metadata::tests::e2_breaker_health_log_bounded_and_resolution_source_strings ... ok
+test engine_metadata::tests::e2_breaker_trips_after_n_consecutive_failures_and_emits_health ... ok
+test engine_metadata::tests::e8_resolve_fresh_degrades_to_cache_while_breaker_open ... ok
+test engine_metadata::tests::cache_ttl_expiry_and_invalidation ... ok
+test engine_metadata::tests::missing_credentials_fail_closed ... ok
+test engine_metadata::tests::e8_resolve_fresh_bypasses_success_cache ... ok
+test engine_safety::tests::assess_escalates_on_nontransactional ... ok
+test engine_safety::tests::assess_innodb_alone_does_not_escalate ... ok
+test com_query::tests::sql_mode_write_in_a_batch_is_blocked ... ok
+test engine_safety::tests::assess_mixed_with_tracker ... ok
+test engine_safety::tests::assess_unknown_engine_fails_closed ... ok
+test engine_metadata::tests::e2_breaker_open_fast_fails_without_backend_and_stats ... ok
+test engine_safety::tests::extract_ddl_tables ... ok
+test engine_safety::tests::extract_ignores_select_into_outfile_target ... ok
+test engine_safety::tests::extract_dml_tables ... ok
+test engine_safety::tests::tracker_mixed_detection ... ok
+test error::tests::err_packet_roundtrip ... ok
+test engine_safety::tests::extract_select_joins_and_lists ... ok
+test error::tests::policy_block_synthetic ... ok
+test framing::tests::continuation_flag_set ... ok
+test framing::tests::decode_incomplete_header_returns_none ... ok
+test framing::tests::decode_incomplete_payload_returns_none ... ok
+test framing::tests::decode_multiple_concatenated_packets ... ok
+test framing::tests::max_logical_message_exceeded ... ok
+test framing::tests::sequence_mismatch_returns_error ... ok
+test framing::tests::wrapping_sequence ... ok
+test framing::tests::zero_length_payload_allowed ... ok
+test engine_metadata::tests::phase5a2_breaker_keeps_write_dependencies_unknown ... ok
+test implicit_commit::tests::admin_and_replication_groups ... ok
+test implicit_commit::tests::locking_group ... ok
+test implicit_commit::tests::ddl_statements_are_implicit_commit ... ok
+test implicit_commit::tests::non_implicit_statements ... ok
+test implicit_commit::tests::system_table_group ... ok
+test implicit_commit::tests::temporary_table_exception ... ok
+test implicit_commit::tests::transaction_control_group ... ok
+test masking::tests::masks_literals_and_drops_mysql_comments ... ok
+test masking::tests::backslash_requires_known_sql_mode ... ok
+test observed_event::tests::non_command_phase_nulls_command ... ok
+test masking::tests::empty_input_matches_historical_transport_placeholder ... ok
+test observed_event::tests::server_to_client_never_unknown ... ok
+test observed_event::tests::json_schema_matches_spec ... ok
+test observed_event::tests::unknown_command_flags ... ok
+test engine_metadata::tests::phase5a1_breaker_keeps_warm_cache_out_of_effect_proofs ... ok
+test mysql_signed_audit::receipt_channel_tests::block_observation_queue_loss_is_noncritical ... ok
+test prepare_only::tests::blocked_prepare_cannot_be_admitted ... ok
+test policy_bridge::tests::missing_policy_fails_closed ... ok
+test policy_bridge::tests::unknown_mysql_signal_fails_loading ... ok
+test prepare_only::tests::non_prepare_frame_cannot_be_admitted ... ok
+test prepared_enforce::tests::drift_detection ... ok
+test prepare_only::tests::write_prepare_mints_prepare_only_for_exact_frame ... ok
+test prepare_only::tests::swapped_bytes_fail_without_consuming_sequence ... ok
+test prepared_enforce::tests::prepare_outfile_block ... ok
+test prepared_enforce::tests::sql_mode_change_is_scope_drift ... ok
+test prepared_registry::tests::clear ... ok
+test prepared_registry::tests::insert_get_remove ... ok
+test prepared_enforce::tests::prepare_safe_value_placeholder_allow ... ok
+test policy_bridge::tests::allow_all_cannot_enable_file_io_or_replication ... ok
+test prepared_registry::tests::long_data_mint_requires_existing_authorized_prepare_without_consuming_failure_seq ... ok
+test prepared_registry::tests::max_capacity ... ok
+test security::parse_state_tests::charset_family_covers_the_decodable_families_only ... ok
+test security::parse_state_tests::known_flag_sets_do_not_overlap ... ok
+test security::parse_state_tests::prepared_sql_mode_text_is_scanned_one_level_deeper ... ok
+test security::parse_state_tests::parse_affecting_flags_are_denied_in_every_allowed_spelling ... ok
+test security::parse_state_tests::proven_parse_neutral_writes_stay_allowed ... ok
+test security::parse_state_tests::statements_that_do_not_write_sql_mode_are_ignored ... ok
+test prepared_enforce::tests::prepare_admits_write_and_ddl_but_not_invariant_denies ... ok
+test security::parse_state_tests::unresolved_values_are_denied_fail_closed ... ok
+test security::tests::file_io_hidden_positions ... ok
+test security::tests::load_data_any_covers_both ... ok
+test security::tests::local_infile_request_marker ... ok
+test security::tests::load_data_local_forms ... ok
+test security::tests::replication_commands_covered ... ok
+test security::tests::server_handshake_strip ... ok
+test security::tests::strip_caps_helpers ... ok
+test session::tests::multi_statements_flag ... ok
+test session::tests::parse_handshake_response_basic ... ok
+test policy_bridge::tests::allow_all_cannot_enable_parse_affecting_session_state ... ok
+test policy_bridge::tests::baseline_loads_and_has_mysql_identity ... ok
+test prepared_enforce::tests::execute_missing_registry ... ok
+test com_query::tests::parse_neutral_sql_mode_write_still_allowed ... ok
+test policy_bridge::tests::com_query_approval_overrides_test_allow_without_authorizing_prepared_writes ... ok
+test tap::tests::control_set_option_batch_rejection_independent_of_server_option ... ok
+test prepared_enforce::tests::execute_blocks_on_sql_mode_drift_after_prepare ... ok
+test com_query::tests::parse_affecting_sql_mode_write_is_blocked ... ok
+test mysql_signed_audit::receipt_channel_tests::queue_full_writer_stopped_and_timeout_return_no_receipt ... ok
+test tap::tests::database_allowed_block ... ok
+test tap::tests::control_quit_forward_audit ... ok
+test tap::tests::control_set_option_forward_audit ... ok
+test tap::tests::session_apply_and_reset ... ok
+test tap::tests::unknown_command_flags_in_tap ... ok
+test tap::tests::cancelled_session_discloses_acknowledged_unused_receipt ... ok
+test policy_bridge::tests::phase5a_monotonic_effect_set_policy ... ok
+test tap::tests::decoder_error_closes_without_raw_relay ... ok
+test tap::tests::relay_transparent_bytes_unchanged ... ok
+test approval::tests::hold_then_approve_forwards ... ok
+test tap::tests::control_statistics_forward_audit ... ok
+test tls::tests::load_fails_closed_on_bad_upstream_server_name ... ok
+test tls::tests::load_fails_closed_on_missing_server_cert ... ok
+test tokenizer::tests::split_backtick ... ok
+test tokenizer::tests::split_disabled_returns_single ... ok
+test tokenizer::tests::split_double_quotes ... ok
+test tls::tests::load_fails_closed_on_garbage_key ... ok
+test tokenizer::tests::split_enabled_three_statements ... ok
+test tokenizer::tests::split_respects_comments ... ok
+test tokenizer::tests::split_respects_string_literal ... ok
+test tls::tests::load_mtls_enforcement_flag ... ok
+test upstream_channel::tests::permitted_bytes_are_verbatim_and_reader_is_read_only ... ok
+test tls::tests::load_ok_and_accessors ... ok
+test tls::tests::load_sni_certs_registered ... ok
+test upstream_channel::tests::upstream_reset_after_consumption_never_reuses_sequence ... ok
+test tls::tests::load_fails_closed_on_missing_upstream_ca ... ok
+test tap::tests::control_empty_rejected ... ok
+test tap::tests::control_debug_hard_deny ... ok
+test tap::tests::control_process_kill_matches_sql_kill ... ok
+test approval::tests::timeout_is_denial_not_allow ... ok
+test tap::tests::control_unknown_rejected ... ok
+test digest::tests::dictionary_without_salt_fails_and_runs_differ ... ok
+test tap::tests::writer_fault_windows_preserve_forward_and_sequence_coverage ... ok
+test upstream_channel::tests::wrong_session_equal_and_decreasing_sequences_write_nothing ... ok
+test tap::tests::control_hard_denies_ignore_policy_and_engine_config ... ok
+test tap::tests::control_malformed_forwardable_commands_rejected ... ok
+test tap::tests::control_field_list_read_policy ... ok
+
+test result: ok. 190 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running unittests src/bin/mysql-generate-golden-corpus.rs (target/debug/build/protocol-mysql/06b946e56f49a561/out/mysql_generate_golden_corpus-06b946e56f49a561)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/approval_receipt_boundary.rs (target/debug/build/protocol-mysql/7ac542cee530edc1/out/approval_receipt_boundary-7ac542cee530edc1)
+
+running 1 test
+   Compiling libc v0.2.191
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling pkg-config v0.3.34
+    Checking memchr v2.8.3
+    Checking smallvec v1.16.6
+    Checking bytes v1.12.2
+    Checking log v0.4.35
+   Compiling vcpkg v0.2.15
+   Compiling parking_lot_core v0.9.12
+   Compiling serde_core v1.0.229
+    Checking futures-core v0.3.34
+    Checking scopeguard v1.2.0
+   Compiling num-traits v0.2.19
+   Compiling getrandom v0.4.3
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+    Checking lock_api v0.4.14
+    Checking rand_core v0.10.1
+    Checking stable_deref_trait v1.2.1
+   Compiling fs_extra v1.3.0
+    Checking futures-sink v0.3.34
+   Compiling bitflags v2.13.2
+    Checking cmov v0.5.4
+   Compiling glob v0.3.4
+   Compiling cfg-if v1.0.5
+    Checking const-oid v0.10.3
+    Checking futures-task v0.3.34
+    Checking futures-io v0.3.34
+    Checking slab v0.4.12
+    Checking tracing-core v0.1.36
+   Compiling dunce v1.0.5
+    Checking ctutils v0.4.8
+    Checking percent-encoding v2.3.2
+   Compiling regex-syntax v0.8.12
+   Compiling minimal-lexical v0.2.1
+   Compiling equivalent v1.0.3
+   Compiling hashbrown v0.17.2
+   Compiling libloading v0.8.9
+    Checking digest v0.11.3
+    Checking litemap v0.8.3
+    Checking untrusted v0.9.0
+    Checking utf_types v1.0.0
+   Compiling clang-sys v1.9.1
+   Compiling either v1.19.0
+    Checking writeable v0.6.4
+   Compiling icu_properties_data v2.4.0
+   Compiling aws-lc-rs v1.19.0
+   Compiling icu_normalizer_data v2.4.0
+    Checking utf8_iter v1.1.0
+   Compiling num-conv v0.2.2
+   Compiling time-core v0.1.9
+    Checking sha2 v0.11.2
+    Checking http v1.5.0
+   Compiling anyhow v1.0.105
+   Compiling crossbeam-utils v0.8.23
+   Compiling nom v7.1.3
+    Checking powerfmt v0.2.1
+   Compiling time-macros v0.2.32
+   Compiling indexmap v2.14.2
+   Compiling zerocopy v0.8.66
+    Checking deranged v0.5.9
+   Compiling itertools v0.14.0
+    Checking num-integer v0.1.47
+   Compiling jobserver v0.1.35
+    Checking errno v0.3.15
+    Checking mio v1.2.5
+    Checking parking_lot v0.12.5
+    Checking signal-hook-registry v1.4.8
+    Checking socket2 v0.6.5
+    Checking getrandom v0.2.17
+   Compiling cc v1.12.0
+    Checking http-body v1.1.0
+    Checking tinyvec v1.13.3
+   Compiling heck v0.5.0
+    Checking foldhash v0.2.0
+   Compiling prettyplease v0.2.37
+    Checking byteorder v1.5.0
+   Compiling rustversion v1.0.23
+   Compiling crc32fast v1.5.6
+    Checking num-bigint v0.4.8
+    Checking unicode-normalization v0.1.26
+   Compiling regex-automata v0.4.19
+    Checking form_urlencoded v1.2.3
+    Checking aho-corasick v1.1.5
+    Checking futures-channel v0.3.34
+   Compiling cexpr v0.6.0
+   Compiling rustls v0.23.46
+    Checking serde_json v1.0.157
+    Checking uuid v1.29.3
+   Compiling rustix v0.38.44
+   Compiling cmake v0.1.58
+    Checking time v0.3.55
+   Compiling strsim v0.11.1
+   Compiling winnow v1.0.5
+   Compiling fnv v1.0.7
+    Checking tower-service v0.3.3
+   Compiling ident_case v1.0.1
+   Compiling frunk_core v0.5.0
+   Compiling rustix v1.1.6
+   Compiling httparse v1.10.1
+   Compiling bindgen v0.73.2
+   Compiling darling_core v0.20.11
+    Checking rand_core v0.6.4
+    Checking chacha20 v0.10.2
+    Checking unicode-properties v0.1.5
+   Compiling linux-raw-sys v0.4.15
+   Compiling thiserror v2.0.21
+   Compiling openssl v0.10.82
+   Compiling synstructure v0.14.0
+   Compiling regex v1.13.2
+   Compiling toml_parser v1.1.7+spec-1.1.0
+    Checking try-lock v0.2.5
+    Checking base64 v0.23.1
+   Compiling crossbeam-epoch v0.9.21
+    Checking unicode-bidi v0.3.18
+   Compiling ring v0.17.14
+   Compiling aws-lc-sys v0.47.0
+   Compiling openssl-sys v0.9.118
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling libz-sys v1.1.33
+   Compiling frunk_proc_macro_helpers v0.1.5
+   Compiling linux-raw-sys v0.12.1
+   Compiling radium v0.7.0
+   Compiling rustc-hash v2.1.3
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+    Checking foreign-types-shared v0.1.1
+   Compiling zstd-safe v7.4.2
+   Compiling libm v0.2.16
+    Checking foreign-types v0.3.2
+   Compiling toml_edit v0.25.21+spec-1.1.0
+    Checking stringprep v0.1.5
+    Checking want v0.3.2
+    Checking rand v0.10.4
+   Compiling subprocess v0.2.15
+    Checking ppv-lite86 v0.2.21
+   Compiling thiserror v1.0.69
+    Checking md-5 v0.11.0
+    Checking hmac v0.13.0
+    Checking rand_chacha v0.3.1
+    Checking sync_wrapper v1.0.2
+   Compiling proc-macro-error-attr2 v2.0.0
+   Compiling bigdecimal v0.4.11
+    Checking lazy_static v1.5.1
+   Compiling once_cell v1.21.4
+   Compiling zeroize_derive v1.5.0
+   Compiling tracing-attributes v0.1.31
+   Compiling thiserror-impl v1.0.69
+   Compiling prost-derive v0.13.5
+   Compiling openssl-macros v0.1.1
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling zerofrom-derive v0.1.8
+   Compiling tokio-macros v2.7.2
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling serde_derive v1.0.229
+    Checking zeroize v1.9.2
+   Compiling futures-macro v0.3.34
+   Compiling displaydoc v0.2.7
+    Checking rustls-pki-types v1.16.0
+    Checking tokio v1.54.1
+   Compiling async-trait v0.1.92
+   Compiling darling_macro v0.20.11
+   Compiling thiserror-impl v2.0.21
+    Checking futures-util v0.3.34
+    Checking tap v1.0.1
+    Checking atomic-waker v1.1.2
+    Checking tracing v0.1.44
+    Checking siphasher v1.0.4
+    Checking zlib-rs v0.6.9
+    Checking fallible-iterator v0.2.0
+    Checking tower-layer v0.3.3
+    Checking httpdate v1.0.3
+   Compiling bindgen v0.66.1
+   Compiling prost v0.13.5
+   Compiling rust_decimal v1.43.0
+   Compiling fixedbitset v0.5.9
+   Compiling home v0.5.12
+   Compiling native-tls v0.2.18
+    Checking zerofrom v0.1.8
+   Compiling crossbeam-deque v0.8.8
+    Checking yoke v0.8.4
+   Compiling fastrand v2.5.0
+   Compiling prost-types v0.13.5
+   Compiling petgraph v0.7.1
+   Compiling which v4.4.2
+    Checking postgres-protocol v0.6.12
+    Checking zerovec v0.11.9
+    Checking zerotrie v0.2.5
+   Compiling tempfile v3.27.0
+    Checking phf_shared v0.13.1
+    Checking wyz v0.5.1
+   Compiling darling v0.20.11
+    Checking curve25519-dalek v5.1.0
+   Compiling proc-macro-error2 v2.0.1
+    Checking flate2 v1.1.11
+   Compiling der_derive v0.7.3
+   Compiling frunk_derives v0.4.4
+    Checking tinystr v0.8.5
+    Checking potential_utf v0.1.6
+    Checking icu_locale_core v2.4.0
+    Checking icu_collections v2.4.0
+   Compiling frunk_proc_macros v0.1.5
+    Checking rand v0.8.8
+   Compiling proc-macro-crate v3.5.0
+    Checking pem v3.0.6
+   Compiling peeking_take_while v0.1.2
+   Compiling rustc-hash v1.1.0
+    Checking openssl-probe v0.2.2
+   Compiling shlex v1.3.0
+    Checking ipnet v2.12.3
+    Checking flagset v0.4.7
+   Compiling termcolor v1.4.1
+    Checking const-oid v0.9.6
+    Checking allocator-api2 v0.2.22
+    Checking foldhash v0.1.5
+    Checking icu_provider v2.4.0
+    Checking frunk_core v0.4.4
+   Compiling multimap v0.10.1
+    Checking funty v2.0.0
+    Checking arrayvec v0.7.9
+    Checking icu_normalizer v2.4.0
+    Checking icu_properties v2.4.0
+   Compiling lazycell v1.3.0
+    Checking hashbrown v0.15.5
+   Compiling prost-build v0.13.5
+    Checking serde v1.0.229
+    Checking bitvec v1.1.1
+    Checking ed25519-dalek v3.0.0
+    Checking simple_asn1 v0.6.4
+    Checking phf v0.13.1
+    Checking chrono v0.4.45
+    Checking postgres-types v0.2.14
+    Checking der v0.7.10
+   Compiling mysql-common-derive v0.31.2
+    Checking tokio-util v0.7.20
+    Checking hyper v1.13.0
+    Checking tower v0.5.3
+    Checking idna_adapter v1.2.2
+    Checking idna v1.1.0
+    Checking url v2.5.9
+   Compiling pin-project-internal v1.2.0
+   Compiling libsqlite3-sys v0.40.0
+    Checking frunk v0.4.4
+   Compiling constant_time_eq v0.6.2
+    Checking sha1 v0.10.7
+    Checking axis-contract v0.1.0 (<repo>/crates/axis-contract)
+    Checking crossbeam-queue v0.3.14
+    Checking crossbeam-channel v0.5.17
+    Checking http-body-util v0.1.5
+    Checking whoami v2.1.3
+    Checking btoi v0.4.3
+    Checking static_assertions v1.1.0
+    Checking hyper-util v0.1.21
+    Checking base64 v0.21.7
+    Checking ryu v1.0.23
+    Checking saturating v0.1.0
+    Checking tokio-postgres v0.7.18
+    Checking serde_urlencoded v0.7.1
+    Checking twox-hash v1.6.3
+    Checking spki v0.7.3
+    Checking tokio-native-tls v0.3.1
+    Checking jsonwebtoken v9.3.1
+    Checking crossbeam v0.8.5
+    Checking lru v0.12.5
+    Checking keyed_priority_queue v0.4.2
+    Checking webpki-roots v1.0.12
+   Compiling sqlparser_derive v0.3.0
+    Checking socket2 v0.5.10
+    Checking bumpalo v3.20.4
+    Checking simd-adler32 v0.3.10
+    Checking axis-audit v0.1.0 (<repo>/crates/axis-audit)
+    Checking mime v0.3.18
+    Checking x509-cert v0.2.5
+    Checking zopfli v0.8.4
+    Checking sqlparser v0.53.0
+    Checking itertools v0.10.5
+    Checking axum-core v0.4.5
+    Checking tower-http v0.6.11
+    Checking axis-identity v0.1.0 (<repo>/crates/axis-identity)
+    Checking pin-project v1.2.0
+    Checking bb8 v0.8.6
+   Compiling axum-macros v0.4.2
+    Checking sharded-slab v0.1.7
+    Checking matchers v0.2.0
+    Checking serde_path_to_error v0.1.20
+    Checking axis-policy v0.1.0 (<repo>/crates/axis-policy)
+    Checking hashlink v0.12.2
+    Checking tracing-log v0.2.0
+    Checking thread_local v1.1.10
+    Checking unicode-script v0.5.9
+    Checking matchit v0.7.3
+   Compiling varux-db-guard v0.1.0 (<repo>)
+    Checking fallible-iterator v0.3.0
+    Checking fallible-streaming-iterator v0.1.9
+    Checking nu-ansi-term v0.50.3
+    Checking typed-path v0.13.0
+    Checking bb8-postgres v0.8.1
+    Checking unicode-security v0.1.3
+    Checking yasna v0.6.0
+   Compiling mysql_common v0.32.4
+    Checking pem v4.0.0
+    Checking dotenvy v0.15.7
+    Checking tracing-subscriber v0.3.23
+    Checking rcgen v0.14.10
+    Checking zip v9.9.0
+    Checking zstd v0.13.6
+    Checking axum v0.7.9
+   Compiling pg_query v6.2.1
+    Checking mysql_async v0.34.2
+    Checking rusqlite v0.43.0
+    Checking rustls-webpki v0.103.17
+    Checking tokio-rustls v0.26.6
+    Checking hyper-rustls v0.27.10
+    Checking protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+    Checking tokio-postgres-rustls v0.14.0
+    Checking reqwest v0.12.28
+    Checking protocol-mysql-tests v0.0.0 (<repo>/target/tests/trybuild/protocol-mysql)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 32.15s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+
+
+test tests/ui/approval_receipt/forged_sink.rs ... ok
+
+
+test forged_ack_must_not_produce_receipt ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 40.27s
+
+     Running tests/axis_contract.rs (target/debug/build/protocol-mysql/775096ab6c58b999/out/axis_contract-775096ab6c58b999)
+
+running 2 tests
+test legacy_mysql_paths_reexport_the_canonical_types ... ok
+test mysql_persistent_audit_output_remains_string_based ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/byte_conservation.rs (target/debug/build/protocol-mysql/1624f457d3d47f50/out/byte_conservation-1624f457d3d47f50)
+
+running 2 tests
+test residual_multi_statement_drop_is_blocked_without_capability_and_fully_committed ... ok
+test seven_row_byte_conservation_gate ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/e2e_mysql_tap.rs (target/debug/build/protocol-mysql/48652be891c3b973/out/e2e_mysql_tap-48652be891c3b973)
+
+running 1 test
+test e2e_real_mysql_via_tap ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/execution_evidence.rs (target/debug/build/protocol-mysql/445e023569a4c986/out/execution_evidence-445e023569a4c986)
+
+running 5 tests
+test killed_run_child ... ok
+test sigkill_subprocess_is_prior_run_unclean ... ok
+test write_prepare_only_frame_forwarded_execute_denied_with_zero_bytes ... ok
+test approval_commit_failure_and_late_timeout_never_forward_and_disclose_unused_approval ... ok
+test real_frames_equal_all_four_permit_classes_and_consumed_sequences ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/framing_vectors.rs (target/debug/build/protocol-mysql/957483b4183b912f/out/framing_vectors-957483b4183b912f)
+
+running 14 tests
+test vector_capability_mismatch ... ok
+test vector_capability_mismatch_realistic ... ok
+test vector_unknown_command ... ok
+test vector_malformed_length_no_panic ... ok
+test vector_unknown_command_phase_violation_if_in_wrong_phase ... ok
+test vector_tls_upgrade_sequence ... ok
+test vector_tls_without_upgrade_direct ... ok
+test vector_split_packet_reassembly ... ok
+test vector_max_payload_continuation_flag ... ok
+test vector_unknown_command_observed_event ... ok
+test vector_max_payload_boundary ... ok
+test vector_sequence_mismatch ... ok
+test vector_tls_violation_if_command_before_handshake ... ok
+test vector_relay_transparent_integration ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gate_ui.rs (target/debug/build/protocol-mysql/4d27d2ca73b2b9b3/out/gate_ui-4d27d2ca73b2b9b3)
+
+running 1 test
+   Compiling memchr v2.8.3
+   Compiling smallvec v1.16.6
+   Compiling bytes v1.12.2
+   Compiling log v0.4.35
+   Compiling futures-core v0.3.34
+   Compiling scopeguard v1.2.0
+   Compiling rand_core v0.10.1
+   Compiling libc v0.2.191
+   Compiling stable_deref_trait v1.2.1
+   Compiling serde_core v1.0.229
+   Compiling futures-sink v0.3.34
+   Compiling zeroize v1.9.2
+   Compiling zerofrom v0.1.8
+   Compiling num-traits v0.2.19
+   Compiling cmov v0.5.4
+   Compiling lock_api v0.4.14
+   Compiling futures-io v0.3.34
+   Compiling slab v0.4.12
+   Compiling const-oid v0.10.3
+   Compiling yoke v0.8.4
+   Compiling futures-task v0.3.34
+   Compiling tracing-core v0.1.36
+   Compiling percent-encoding v2.3.2
+   Compiling untrusted v0.9.0
+   Compiling utf_types v1.0.0
+   Compiling writeable v0.6.4
+   Compiling ctutils v0.4.8
+   Compiling litemap v0.8.3
+   Compiling rustls-pki-types v1.16.0
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling bitflags v2.13.2
+   Compiling num-conv v0.2.2
+   Compiling powerfmt v0.2.1
+   Compiling digest v0.11.3
+   Compiling utf8_iter v1.1.0
+   Compiling time-core v0.1.9
+   Compiling deranged v0.5.9
+   Compiling icu_properties_data v2.4.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling tracing v0.1.44
+   Compiling futures-util v0.3.34
+   Compiling sha2 v0.11.2
+   Compiling aws-lc-sys v0.47.0
+   Compiling http v1.5.0
+   Compiling tinyvec v1.13.3
+   Compiling num-integer v0.1.47
+   Compiling byteorder v1.5.0
+   Compiling foldhash v0.2.0
+   Compiling aho-corasick v1.1.5
+   Compiling crossbeam-utils v0.8.23
+   Compiling hashbrown v0.17.2
+   Compiling zerocopy v0.8.66
+   Compiling form_urlencoded v1.2.3
+   Compiling num-bigint v0.4.8
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling unicode-normalization v0.1.26
+   Compiling futures-channel v0.3.34
+   Compiling icu_collections v2.4.0
+   Compiling parking_lot_core v0.9.12
+   Compiling errno v0.3.15
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling getrandom v0.2.17
+   Compiling signal-hook-registry v1.4.8
+   Compiling getrandom v0.4.3
+   Compiling parking_lot v0.12.5
+   Compiling ring v0.17.14
+   Compiling icu_locale_core v2.4.0
+   Compiling time v0.3.55
+   Compiling http-body v1.1.0
+   Compiling aws-lc-rs v1.19.0
+   Compiling tower-service v0.3.3
+   Compiling equivalent v1.0.3
+   Compiling regex-syntax v0.8.12
+   Compiling rand_core v0.6.4
+   Compiling tokio v1.54.1
+   Compiling crc32fast v1.5.6
+   Compiling chacha20 v0.10.2
+   Compiling try-lock v0.2.5
+   Compiling base64 v0.23.1
+   Compiling unicode-bidi v0.3.18
+   Compiling foreign-types-shared v0.1.1
+   Compiling unicode-properties v0.1.5
+   Compiling foreign-types v0.3.2
+   Compiling want v0.3.2
+   Compiling rand v0.10.4
+   Compiling thiserror v1.0.69
+   Compiling libz-sys v1.1.33
+   Compiling httparse v1.10.1
+   Compiling openssl-sys v0.9.118
+   Compiling stringprep v0.1.5
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.157
+   Compiling icu_provider v2.4.0
+   Compiling uuid v1.29.3
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling md-5 v0.11.0
+   Compiling hmac v0.13.0
+   Compiling rustls-webpki v0.103.17
+   Compiling sync_wrapper v1.0.2
+   Compiling atomic-waker v1.1.2
+   Compiling siphasher v1.0.4
+   Compiling fallible-iterator v0.2.0
+   Compiling tower-layer v0.3.3
+   Compiling httpdate v1.0.3
+   Compiling lazy_static v1.5.1
+   Compiling tap v1.0.1
+   Compiling zlib-rs v0.6.9
+   Compiling phf_shared v0.13.1
+   Compiling wyz v0.5.1
+   Compiling chrono v0.4.45
+   Compiling postgres-protocol v0.6.12
+   Compiling thiserror v2.0.21
+   Compiling regex-automata v0.4.19
+   Compiling openssl v0.10.82
+   Compiling curve25519-dalek v5.1.0
+   Compiling rustls v0.23.46
+   Compiling zstd-safe v7.4.2
+   Compiling radium v0.7.0
+   Compiling libm v0.2.16
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling crossbeam-epoch v0.9.21
+   Compiling indexmap v2.14.2
+   Compiling pem v3.0.6
+   Compiling frunk_core v0.4.4
+   Compiling funty v2.0.0
+   Compiling url v2.5.9
+   Compiling openssl-probe v0.2.2
+   Compiling ipnet v2.12.3
+   Compiling flagset v0.4.7
+   Compiling arrayvec v0.7.9
+   Compiling const-oid v0.9.6
+   Compiling allocator-api2 v0.2.22
+   Compiling ppv-lite86 v0.2.21
+   Compiling foldhash v0.1.5
+   Compiling rust_decimal v1.43.0
+   Compiling bigdecimal v0.4.11
+   Compiling bitvec v1.1.1
+   Compiling axis-contract v0.1.0 (<repo>/crates/axis-contract)
+   Compiling hashbrown v0.15.5
+   Compiling rand_chacha v0.3.1
+   Compiling crossbeam-deque v0.8.8
+   Compiling ed25519-dalek v3.0.0
+   Compiling rand v0.8.8
+   Compiling zstd v0.13.6
+   Compiling postgres-types v0.2.14
+   Compiling simple_asn1 v0.6.4
+   Compiling der v0.7.10
+   Compiling phf v0.13.1
+   Compiling sha1 v0.10.7
+   Compiling http-body-util v0.1.5
+   Compiling crossbeam-queue v0.3.14
+   Compiling frunk v0.4.4
+   Compiling crossbeam-channel v0.5.17
+   Compiling whoami v2.1.3
+   Compiling btoi v0.4.3
+   Compiling static_assertions v1.1.0
+   Compiling ryu v1.0.23
+   Compiling base64 v0.21.7
+   Compiling saturating v0.1.0
+   Compiling twox-hash v1.6.3
+   Compiling serde_urlencoded v0.7.1
+   Compiling pin-project v1.2.0
+   Compiling jsonwebtoken v9.3.1
+   Compiling crossbeam v0.8.5
+   Compiling axis-audit v0.1.0 (<repo>/crates/axis-audit)
+   Compiling lru v0.12.5
+   Compiling keyed_priority_queue v0.4.2
+   Compiling socket2 v0.5.10
+   Compiling webpki-roots v1.0.12
+   Compiling either v1.19.0
+   Compiling bumpalo v3.20.4
+   Compiling mime v0.3.18
+   Compiling simd-adler32 v0.3.10
+   Compiling itertools v0.10.5
+   Compiling sqlparser v0.53.0
+   Compiling tokio-util v0.7.20
+   Compiling hyper v1.13.0
+   Compiling flate2 v1.1.11
+   Compiling regex v1.13.2
+   Compiling tower v0.5.3
+   Compiling native-tls v0.2.18
+   Compiling tokio-postgres v0.7.18
+   Compiling spki v0.7.3
+   Compiling axis-identity v0.1.0 (<repo>/crates/axis-identity)
+   Compiling tokio-native-tls v0.3.1
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
+   Compiling mysql_common v0.32.4
+   Compiling x509-cert v0.2.5
+   Compiling tower-http v0.6.11
+   Compiling matchers v0.2.0
+   Compiling hyper-util v0.1.21
+   Compiling zopfli v0.8.4
+   Compiling bb8 v0.8.6
+   Compiling axum-core v0.4.5
+   Compiling constant_time_eq v0.6.2
+   Compiling tokio-rustls v0.26.6
+   Compiling libsqlite3-sys v0.40.0
+   Compiling sharded-slab v0.1.7
+   Compiling serde_path_to_error v0.1.20
+   Compiling hashlink v0.12.2
+   Compiling prost v0.13.5
+   Compiling tracing-log v0.2.0
+   Compiling thread_local v1.1.10
+   Compiling matchit v0.7.3
+   Compiling typed-path v0.13.0
+   Compiling fallible-iterator v0.3.0
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling unicode-script v0.5.9
+   Compiling nu-ansi-term v0.50.3
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling pg_query v6.2.1
+   Compiling rusqlite v0.43.0
+   Compiling hyper-rustls v0.27.10
+   Compiling tracing-subscriber v0.3.23
+   Compiling reqwest v0.12.28
+   Compiling unicode-security v0.1.3
+   Compiling yasna v0.6.0
+   Compiling pem v4.0.0
+   Compiling dotenvy v0.15.7
+   Compiling tokio-postgres-rustls v0.14.0
+   Compiling bb8-postgres v0.8.1
+   Compiling axum v0.7.9
+   Compiling zip v9.9.0
+   Compiling rcgen v0.14.10
+   Compiling mysql_async v0.34.2
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling protocol-mysql-tests v0.0.0 (<repo>/target/tests/trybuild/protocol-mysql)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 25.03s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+
+
+test tests/ui/channel/command_tls.rs [should fail to compile] ... ok
+test tests/ui/channel/deref.rs [should fail to compile] ... ok
+test tests/ui/channel/external_write.rs [should fail to compile] ... ok
+test tests/ui/channel/get_mut.rs [should fail to compile] ... test upstream_transport_and_typestate_are_sealed has been running for over 60 seconds
+ok
+test tests/ui/channel/handshake_literal.rs [should fail to compile] ... ok
+test tests/ui/channel/handshake_permit.rs [should fail to compile] ... ok
+test tests/ui/channel/into_inner.rs [should fail to compile] ... ok
+test tests/ui/channel/long_data_literal.rs [should fail to compile] ... ok
+test tests/ui/channel/private_stream.rs [should fail to compile] ... ok
+test tests/ui/channel/private_writer.rs [should fail to compile] ... ok
+test tests/ui/channel/reader_unsplit.rs [should fail to compile] ... ok
+test tests/ui/channel_pass/transitions.rs [should pass] ... ok
+
+
+test upstream_transport_and_typestate_are_sealed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 132.76s
+
+     Running tests/golden_decision_corpus.rs (target/debug/build/protocol-mysql/8c3e10ae1ac391a2/out/golden_decision_corpus-8c3e10ae1ac391a2)
+
+running 4 tests
+test golden_mysql_security_expectations ... ok
+test golden_mysql_unsupported_inputs_fail_closed ... ok
+test golden_mysql_covers_every_evaluate_policy_branch_and_reachable_category ... ok
+test golden_mysql_preserved_behavior ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/masking_conformance_mysql.rs (target/debug/build/protocol-mysql/e7afc7e7a520a46f/out/masking_conformance_mysql-e7afc7e7a520a46f)
+
+running 1 test
+test mysql_masker_passes_shared_conformance_suite ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/part1_factor_gate.rs (target/debug/build/protocol-mysql/9a91edcb2b2377fd/out/part1_factor_gate-9a91edcb2b2377fd)
+
+running 4 tests
+test part1_community_rejects_two_password_factors ... ignored, requires AXIS_E2E=1 and the MySQL Community lab on port 3307
+test part1_single_cold ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test part1_single_fast ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test part1_two_factor_synthetic ... ok
+
+test result: ok. 1 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/part2_com_query.rs (target/debug/build/protocol-mysql/8ba4e2e470c4c86d/out/part2_com_query-8ba4e2e470c4c86d)
+
+running 6 tests
+test part2_allowed_select ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test part2_block_dumpfile ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test part2_block_outfile ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test part2_multi_statement_middle_block ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test part2_charset_latin1_vector ... ok
+test part2_mutation_bypass_attempt ... ok
+
+test result: ok. 2 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/phase5a1_catalog.rs (target/debug/build/protocol-mysql/61f4902f30a4b536/out/phase5a1_catalog-61f4902f30a4b536)
+
+running 4 tests
+test phase5a1_live_base_view_trigger_and_visibility ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A1_MYSQL_PORT
+test phase5a1_live_fresh_write_observes_new_trigger ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A1_MYSQL_PORT
+test phase5a1_live_golden_unknown_inventory ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A1_MYSQL_PORT
+test phase5a1_live_wire_allows_base_table_without_approval ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A1_MYSQL_PORT
+
+test result: ok. 0 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase5a2_catalog.rs (target/debug/build/protocol-mysql/770e682f9d69f9f6/out/phase5a2_catalog-770e682f9d69f9f6)
+
+running 10 tests
+test phase5a2_live_cascade_targets_are_written ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase5a2_live_fresh_write_observes_new_foreign_key ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase5a2_live_golden_unknown_inventory ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase5a2_live_legitimate_corpus ... ignored, requires disposable MySQL fixture and PyMySQL on PYTHONPATH
+test phase5a2_live_plain_table_writes_allow ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase5a2_live_restrict_constraints_add_no_uncertainty ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase5a2_live_self_reference_checks_update_policy ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase5a2_live_unproven_dependencies_stay_unknown ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase5a2_live_wire_plain_writes_without_approval ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A2_MYSQL_PORT
+test phase612_live_flag_corpus_comparison ... ignored, requires disposable MySQL 8.4 catalog fixture and PyMySQL
+
+test result: ok. 0 passed; 0 failed; 10 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase5a3_explain.rs (target/debug/build/protocol-mysql/d9fe7954ef43aa2b/out/phase5a3_explain-d9fe7954ef43aa2b)
+
+running 1 test
+test phase5a3_explain_resolves_aliases_and_counts_no_evidence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase5a3_functions.rs (target/debug/build/protocol-mysql/cfe73a5983702973/out/phase5a3_functions-cfe73a5983702973)
+
+running 16 tests
+test phase5a3_live_native_catalog_and_negative_wire ... ignored, requires disposable MySQL 8.4.11 fixture, AXIS_PHASE5A2_MYSQL_PORT and PyMySQL 1.1.2
+test phase5a3_parser_ast_normalizes_call_gaps ... ok
+test phase5a3_load_file_stays_file_io_blocked ... ok
+test phase5a3_metadata_policy_matches_schema_and_object ... ok
+test phase5a3_mysql_schema_and_user_views_stay_normal_relations ... ok
+test phase5a3_unqualified_native_call_has_no_routine_target ... ok
+test phase5a3_call_stays_opaque_even_with_native_name ... ok
+test phase5a3_quoted_native_name_stays_opaque ... ok
+test phase5a3_qualified_native_name_stays_opaque ... ok
+test phase5a3_unlisted_name_stays_opaque ... ok
+test phase5a3_permissive_policy_cannot_open_phase_f_or_engine_denies ... ok
+test phase5a3_system_catalog_reads_are_metadata ... ok
+test phase5a3_separated_calls_stay_opaque ... ok
+test phase5a3_system_writes_cannot_be_opened_by_permissive_policy ... ok
+test phase5a3_aggregate_and_scalar_have_identical_relation_effects ... ok
+test phase5a3_batch_scope_and_boundary_gaps_are_preserved ... ok
+
+test result: ok. 15 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/phase5a_effects.rs (target/debug/build/protocol-mysql/819fa622bbb0374a/out/phase5a_effects-819fa622bbb0374a)
+
+running 8 tests
+test phase5a_live_catalog_keeps_view_dependencies_opaque ... ignored, requires disposable MySQL fixture at AXIS_PHASE5A_MYSQL_PORT
+test phase5a_noop_and_unknown ... ok
+test phase5a_multi_independent_decisions ... ok
+test phase5a_soundness_parse_tree_oracle ... ok
+test phase7c_masked_review_requires_identity_and_durable_reveal ... ok
+test phase5a_closure_block_wire ... ok
+test phase5a_closure_approval_wire ... ok
+test phase7c_block_observation_is_signed_masked_and_fail_open ... ok
+
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/phase6_control_commands.rs (target/debug/build/protocol-mysql/a3d0e10f9d0a8162/out/phase6_control_commands-a3d0e10f9d0a8162)
+
+running 4 tests
+test empty_command_denied_zero_upstream_bytes ... ignored, requires AXIS_E2E=1, MySQL 8.4 on 3307, and PyMySQL 1.1.2
+test process_kill_denied_victim_alive ... ignored, requires AXIS_E2E=1, MySQL 8.4 on 3307, and PyMySQL 1.1.2
+test set_option_with_handshake_multi_still_denies_batch ... ignored, requires AXIS_E2E=1, MySQL 8.4 on 3307, and PyMySQL 1.1.2
+test set_option_without_handshake_multi_still_denies_batch ... ignored, requires AXIS_E2E=1, MySQL 8.4 on 3307, and PyMySQL 1.1.2
+
+test result: ok. 0 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase_d_closing.rs (target/debug/build/protocol-mysql/e5e8c879f184ef6c/out/phase_d_closing-e5e8c879f184ef6c)
+
+running 7 tests
+test item2_com_init_db_real_via_pymysql ... ignored, requires AXIS_E2E=1, PyMySQL, and the MySQL lab on port 3307
+test item3_commit_proves_insert ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test item3_proves_isolation_global_still_blocked ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test item3_rollback_proves_undo ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test item2_com_init_db_mock_wire_blocked ... ok
+test item2_com_init_db_mock_wire_allowed ... ok
+test item2_com_init_db_synthetic_observed_event ... ok
+
+test result: ok. 3 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/phase_d_session.rs (target/debug/build/protocol-mysql/5df5744bfde3f6d2/out/phase_d_session-5df5744bfde3f6d2)
+
+running 7 tests
+test phase_d_change_user_deny ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test phase_d_init_db_denied ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test phase_d_init_db_success ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test phase_d_reset_clears_registry ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test phase_d_set_names_latin1 ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test phase_d_transaction_state ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test phase_d_com_init_db_mock ... ok
+
+test result: ok. 1 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/phase_e_e2e.rs (target/debug/build/protocol-mysql/d1c6fa9f318d38e2/out/phase_e_e2e-d1c6fa9f318d38e2)
+
+running 22 tests
+test e11_ambiguous_marker_on_failed_implicit_commit ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e1_engine_resolution_and_sync_invalidation ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e1_hard_deny_multi_statement_packet ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e1_hard_deny_unsupported_statement ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2_mixed_engine_detection_in_one_transaction ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2_single_engine_transaction_no_escalation ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2b_breaker_open_denies_write_zero_bytes_and_conn_alive ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2b_breaker_open_fails_closed_for_relation_statements ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2b_breaker_recovery_halfopen_to_closed ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e2b_breaker_trip_and_health ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e3_breaker_connection_failure_still_trips ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e3_breaker_grant_missing_does_not_trip ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e3_breaker_recovery_with_grant_missing_first_request ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e3_control_rollback_without_ddl_is_effective ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e3_implicit_commit_makes_rollback_ineffective ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e3b_empirical_implicit_commit_on_failed_ddl ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e4_engine_escalation_hold_zero_bytes_myisam ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e4_policy_hold_zero_bytes_until_approval ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e4_reject_denies_but_keeps_connection_alive ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e4_timeout_denies_and_closes_connection ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e8_oof_alter_visible_to_write_path ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test e8_tx_write_resolution_is_authoritative_per_statement ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+
+test result: ok. 0 passed; 0 failed; 22 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase_e_engine.rs (target/debug/build/protocol-mysql/8b61034df3093cd3/out/phase_e_engine-8b61034df3093cd3)
+
+running 11 tests
+test blocker1_hard_deny_contract_takes_no_policy_input ... ok
+test e1_engine_categories_are_fail_closed ... ok
+test e3_classifications_match_15_3_3 ... ok
+test review_cte_forms_extraction_and_classification ... ok
+test e_audit_events_are_typed_json ... ok
+test e2_extraction_is_statement_type_independent ... ok
+test e2_mixed_detection_requires_two_categories_in_one_tx ... ok
+test e4_gate_hold_resolve_and_bounds ... ok
+test e1_resolver_without_credentials_fails_closed_fast ... ok
+test review_multi_statement_packet_engine_safety_gap ... ok
+test e4_gate_timeout_is_denial ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/phase_f_hardening.rs (target/debug/build/protocol-mysql/56aad8b190832226/out/phase_f_hardening-56aad8b190832226)
+
+running 13 tests
+test f1_load_data_local_blocked_zero_bytes_upstream ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test f1_load_data_local_prepare_blocked ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test f2_file_io_stays_blocked_with_grant_worker ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test f2_file_io_stays_blocked_with_reject_worker ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test f2_into_outfile_blocked_default ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test f3_replication_sql_blocked ... ignored, requires AXIS_E2E=1 and the MySQL lab on port 3307
+test f3_real_replication_api_scope_disclosure ... ok
+test f1_unit_local_infile_detection_and_caps ... ok
+test f3_unit_replication_commands_recognized ... ok
+test f2_unit_hidden_positions_and_obfuscation ... ok
+test f1_downstream_local_infile_request_blocked ... FAILED
+test f1_capability_stripping_both_legs ... FAILED
+test f3_replication_commands_blocked_synthetic ... FAILED
+
+failures:
+
+---- f1_downstream_local_infile_request_blocked stdout ----
+
+thread 'f1_downstream_local_infile_request_blocked' (184347) panicked at crates/protocol-mysql/tests/phase_f_hardening.rs:620:10:
+called `Result::unwrap()` on an `Err` value: Custom { kind: UnexpectedEof, error: "early eof" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- f1_capability_stripping_both_legs stdout ----
+F1 RAW caps: before 0x00a782a7 after 0x00a78227 (LOCAL bit cleared)
+
+thread 'f1_capability_stripping_both_legs' (184346) panicked at crates/protocol-mysql/tests/phase_f_hardening.rs:582:10:
+called `Result::unwrap()` on an `Err` value: Custom { kind: UnexpectedEof, error: "early eof" }
+
+---- f3_replication_commands_blocked_synthetic stdout ----
+F3 RAW synthetic: sent COM_BINLOG_DUMP (0x12)
+F3 RAW synthetic COM_BINLOG_DUMP: client got seq 1 first_byte 0xff
+F3 RAW synthetic COM_BINLOG_DUMP: upstream bytes after block: true
+
+thread 'f3_replication_commands_blocked_synthetic' (184351) panicked at crates/protocol-mysql/tests/phase_f_hardening.rs:997:14:
+called `Result::unwrap()` on an `Err` value: Custom { kind: UnexpectedEof, error: "early eof" }
+
+
+failures:
+    f1_capability_stripping_both_legs
+    f1_downstream_local_infile_request_blocked
+    f3_replication_commands_blocked_synthetic
+
+test result: FAILED. 4 passed; 3 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+error: test failed, to rerun pass `-p protocol-mysql --test phase_f_hardening`

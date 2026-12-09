@@ -1,0 +1,118 @@
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.37s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/phase_g_compat.rs (target/debug/build/protocol-mysql/f05f8b1e6b271c93/out/phase_g_compat-f05f8b1e6b271c93)
+
+running 11 tests
+test g1_batch_rewrite_vs_multistatement_e2e ... [tap] client connected 127.0.0.1:51780
+G1 RAW batch rewrite (single multi-value INSERT) => ALLOW+forward (not accidentally blocked)
+G1 RAW multi-statement => BLOCK engine.multi_statement_hard_deny, 0 bytes (explicit friction)
+G1 RAW EngineSafetyHardDeny(multi_statement) audit present, conn alive
+G1 RAW answer: rewriteBatchedStatements NOT blocked; allowMultiQueries IS hard-denied (engine_safety on)
+ok
+test g1_hikari_pool_startup_burst_e2e ... G1 RAW hikari pool conn 1 init burst ok (version 8.4.11)
+G1 RAW hikari pool conn 3 init burst ok (version 8.4.11)
+G1 RAW hikari pool conn 4 init burst ok (version 8.4.11)
+G1 RAW hikari pool conn 0 init burst ok (version 8.4.11)
+G1 RAW hikari pool conn 2 init burst ok (version 8.4.11)
+G1 RAW hikari pool burst: 5/5 conns, all metadata queries passed (0 BLOCK)
+ok
+test g1_jdbc_lifecycle_replay_e2e ... [tap] client connected 127.0.0.1:35616
+G1 RAW: connect+auth via tap OK (mysql_async handshake through AXIS)
+G1 RAW handshake ALLOW ok: SET NAMES utf8mb4
+G1 RAW handshake ALLOW ok: SELECT @@version
+G1 RAW handshake ALLOW ok: SHOW VARIABLES LIKE 'max_allowed_packet'
+G1 RAW handshake ALLOW ok: SELECT 1
+G1 RAW handshake ALLOW ok: SELECT DATABASE()
+G1 RAW CRUD INSERT ok (allow-override models permissive policy)
+G1 RAW CRUD SELECT ok rows=1
+G1 RAW CRUD UPDATE ok
+G1 RAW PreparedStatement SELECT ? + ? => 42 ok
+
+thread 'g1_jdbc_lifecycle_replay_e2e' (209868) panicked at crates/protocol-mysql/tests/phase_g_compat.rs:759:5:
+G1 RAW prepared INSERT must BLOCK at PREPARE (Faz C invariant, explicit friction)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test g2_prisma_introspection_replay_e2e ... [tap] client connected 127.0.0.1:34360
+G2 RAW introspection ALLOW ok (1 rows): SELECT @@version
+G2 RAW introspection ALLOW ok (1 rows): SELECT DATABASE()
+G2 RAW introspection ALLOW ok (5 rows): SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE()
+G2 RAW introspection ALLOW ok (1 rows): SHOW CREATE TABLE `g2_prisma_209855_445805758`
+G2 RAW introspection ALLOW ok (1 rows): SHOW INDEX FROM `g2_prisma_209855_445805758`
+G2 RAW introspection ALLOW ok (5 rows): SHOW TABLES
+G2 RAW introspection ALLOW ok (5 rows): SHOW FULL TABLES
+G2 RAW introspection ALLOW ok (1 rows): SELECT @@lower_case_table_names
+G2 RAW DESCRIBE => ALLOW (G.1.1 fix verified e2e)
+G2 RAW introspection: 8 queries passed without BLOCK/REQUIRE_APPROVAL
+G2 RAW service-account resolve: EngineResolution { schema: "testdb", table: "g2_prisma_209855_445805758", engine: Some("InnoDB"), category: Transactional, source: Introspection, elapsed_ms: 3, relation: Some(RelationEvidence { kind: BaseTable, triggers: Absent, foreign_keys: Visible { writing_children: [] }, session_init_empty: true }) }
+G2 RAW separate-paths proven: client introspection (READ/ALLOW) vs service-account resolve (introspection conn)
+ok
+test g2_prisma_migration_ddl_hold_and_boundary_e2e ... [tap] client connected 127.0.0.1:46884
+G2 RAW migration DDL held 258.91885ms then approved (REQUIRE_APPROVAL path)
+G2 RAW ImplicitCommitBoundary present (E3 compat): [ImplicitCommitBoundary { statement_class: "ddl", statement_digest: "40253f427cfc54214444201d6d0f3466a141f739e4011f0d2e99deed1989bbba", transaction_was_active: true, new_transaction_started: false, active_database: Some("testdb") }]
+G2 RAW rollback ineffective after DDL (id=7 present) — Prisma migrate implicit-commit uyumu PASS
+ok
+test g2_prisma_nested_write_transaction_replay_e2e ... [tap] client connected 127.0.0.1:42196
+G2 RAW nested write + $transaction COMMIT ok (2 tables, 1 tx)
+G2 RAW 0 ApprovalRequested (single-engine InnoDB, no mixed escalation)
+G2 RAW server-side rows parent=1 child=1
+ok
+test g3_dotnet_startup_replay_e2e ... [tap] client connected 127.0.0.1:44922
+G3 RAW dotnet startup ALLOW ok: SELECT CONNECTION_ID()
+G3 RAW dotnet startup ALLOW ok: SHOW VARIABLES
+G3 RAW dotnet startup ALLOW ok: SET SESSION sql_mode='STRICT_TRANS_TABLES'
+G3 RAW dotnet startup ALLOW ok: SELECT DATABASE()
+G3 RAW dotnet startup ALLOW ok: SELECT 1
+G3 RAW dotnet startup ALLOW ok: SET NAMES utf8mb4
+G3 RAW dotnet CRUD+prepared-SELECT ok (42)
+G3 RAW dotnet txn ROLLBACK ok; server-side rows=1 expected
+ok
+test g3_go_modes_replay_e2e ... [tap] client connected 127.0.0.1:53012
+G3 RAW go DSN default SET NAMES utf8mb4 ok
+G3 RAW go interpolate=ON (COM_QUERY interpolated) => forwarded with allow-override
+
+thread 'g3_go_modes_replay_e2e' (209978) panicked at crates/protocol-mysql/tests/phase_g_compat.rs:1263:5:
+G3 RAW go interpolate=OFF prepared INSERT must BLOCK at PREPARE
+FAILED
+test g3_pymysql_real_e2e ... G3 RAW tap addr 127.0.0.1:40743, script /tmp/g3_pymysql_run_209855_712739096.py
+G3 RAW pymysql stdout:
+
+G3 RAW pymysql stderr:
+Traceback (most recent call last):
+  File "/tmp/g3_pymysql_run_209855_712739096.py", line 1, in <module>
+    import pymysql, sys
+ModuleNotFoundError: No module named 'pymysql'
+
+
+thread 'g3_pymysql_real_e2e' (209981) panicked at crates/protocol-mysql/tests/phase_g_compat.rs:1194:5:
+G3 RAW PyMySQL script must exit 0 (real driver through AXIS)
+FAILED
+test g_friction_call_and_fileio_e2e ... [tap] client connected 127.0.0.1:51324
+G RAW CALL result is_err=true elapsed=204.2354ms
+G RAW CALL default REQUIRE_APPROVAL hold proven (ORM stored-proc friction, OPEN ITEM G-CALL)
+G RAW CALL bytes before=176 after=206 (forwarded only after approval)
+[tap] client connected 127.0.0.1:44202
+G RAW file-io BLOCK ok: LOAD DATA LOCAL INFILE '/tmp/g_never.csv' INTO TABLE g_fric_209855_748171218 => 1142
+G RAW file-io BLOCK ok: SELECT * FROM g_fric_209855_748171218 INTO OUTFILE '/tmp/g_never_out.txt' => 1142
+G RAW LOAD DATA LOCAL + INTO OUTFILE BLOCK, 0 bytes, conn alive (bulk/export friction, OPEN ITEMS G-LOAD/G-OUTFILE)
+ok
+test g_friction_replication_and_change_user_e2e ... [tap] client connected 127.0.0.1:33714
+G RAW replication SQL BLOCK ok: CHANGE REPLICATION SOURCE TO SOURCE_HOST='127.0.0.1'
+G RAW replication SQL BLOCK ok: START REPLICA
+G RAW replication reject (CDC friction, OPEN ITEM G-REPL) + conn alive
+G RAW COM_CHANGE_USER deny ok (driver must reconnect, OPEN ITEM G-CHGUSER)
+G RAW COM_CHANGE_USER 0 bytes upstream (pool reconnect friction documented)
+ok
+
+failures:
+
+failures:
+    g1_jdbc_lifecycle_replay_e2e
+    g3_go_modes_replay_e2e
+    g3_pymysql_real_e2e
+
+test result: FAILED. 8 passed; 3 failed; 0 ignored; 0 measured; 5 filtered out; finished in 5.77s
+
+error: test failed, to rerun pass `-p protocol-mysql --test phase_g_compat`

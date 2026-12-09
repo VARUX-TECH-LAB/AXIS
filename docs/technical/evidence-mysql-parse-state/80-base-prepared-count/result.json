@@ -1,0 +1,15 @@
+{
+  "command": [
+    "cargo",
+    "+stable",
+    "run",
+    "--offline",
+    "--manifest-path",
+    "work/prepared-count-base-check/Cargo.toml",
+    "--",
+    "<home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/prepared-count-base-evidence"
+  ],
+  "exit_code": 0,
+  "base_commit": "600c6fb",
+  "CARGO_BUILD_JOBS": "2"
+}

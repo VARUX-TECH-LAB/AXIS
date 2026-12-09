@@ -1,0 +1,30 @@
+   Compiling glob v0.3.4
+   Compiling time v0.3.55
+   Compiling regex-automata v0.4.19
+   Compiling termcolor v1.4.1
+   Compiling axis-contract v0.1.0 (<repo>/crates/axis-contract)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling tracing-subscriber v0.3.23
+   Compiling clang-sys v1.9.1
+   Compiling mysql-common-derive v0.31.2
+   Compiling bindgen v0.73.2
+   Compiling bindgen v0.66.1
+   Compiling axis-audit v0.1.0 (<repo>/crates/axis-audit)
+   Compiling simple_asn1 v0.6.4
+   Compiling regex v1.13.2
+   Compiling jsonwebtoken v9.3.1
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
+   Compiling axis-identity v0.1.0 (<repo>/crates/axis-identity)
+   Compiling pg_query v6.2.1
+   Compiling mysql_common v0.32.4
+   Compiling mysql_async v0.34.2
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling axis-prepared-count-check v0.1.0 (<home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/prepared-count-check)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 28.84s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running `work/base-check-target/debug/axis-prepared-count-check <home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/prepared-count-evidence`
+
+thread 'main' (12174) panicked at src/main.rs:11:105:
+called `Result::unwrap()` on an `Err` value: Io(Io(Os { code: 111, kind: ConnectionRefused, message: "Connection refused" }))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

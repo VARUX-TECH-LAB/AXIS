@@ -1,0 +1,39 @@
+{
+  "mysql_facts": [
+    "8.4.11",
+    "NO_BACKSLASH_ESCAPES,STRICT_TRANS_TABLES",
+    ""
+  ],
+  "upstream_port": 32768,
+  "cases": [
+    {
+      "case": "missing_credentials",
+      "credentials_configured": false,
+      "global_sql_mode": "STRICT_TRANS_TABLES",
+      "exit_code": 1,
+      "refused_before_listening": true,
+      "error": "Error: MySQL engine safety is on: AXIS_MYSQL_INTROSPECTION_USER and AXIS_MYSQL_INTROSPECTION_PASSWORD are required; refusing to start"
+    },
+    {
+      "case": "global_nbe",
+      "credentials_configured": true,
+      "global_sql_mode": "NO_BACKSLASH_ESCAPES,STRICT_TRANS_TABLES",
+      "session_rejected": true,
+      "error": "(1142, 'BLOCKED by AXIS policy: parse_state_startup_gate (mysql.invariant.parse_state_hard_deny)')"
+    },
+    {
+      "case": "neutral",
+      "credentials_configured": true,
+      "global_sql_mode": "STRICT_TRANS_TABLES",
+      "session_allowed": true,
+      "select_1": [
+        1
+      ],
+      "legitimate_statements_passed": [
+        "SET sql_mode='STRICT_TRANS_TABLES'",
+        "SET NAMES utf8mb4",
+        "SET autocommit=0"
+      ]
+    }
+  ]
+}

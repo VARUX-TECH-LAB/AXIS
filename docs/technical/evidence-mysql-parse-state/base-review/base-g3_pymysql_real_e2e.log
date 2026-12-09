@@ -1,0 +1,35 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/phase_g_compat.rs (<home>/Documents/Codex/2026-12-09/devam-i-i-worktree-home-vl3/work/base-check-target/debug/build/protocol-mysql/15d374f434978ec8/out/phase_g_compat-15d374f434978ec8)
+
+running 1 test
+test g3_pymysql_real_e2e ... G3 RAW tap addr 127.0.0.1:45655, script /tmp/g3_pymysql_run_228364_62679271.py
+[tap] client connected 127.0.0.1:39490
+[tap] relay session ended
+G3 RAW pymysql stdout:
+PY DBG connecting to 127.0.0.1:45655
+PY RAW connect+auth ok
+PY RAW SET NAMES ok
+PY RAW version: 8.4.11
+PY RAW SHOW VARIABLES rows: 1
+PY RAW SELECT 1 ok
+PY RAW INSERT ok
+PY RAW SELECT ok
+PY RAW prepared-style SELECT %s ok: (1, 'py-alice')
+PY RAW UPDATE ok
+PY RAW COMMIT ok
+PY RAW ROLLBACK ok
+PY RAW rollback-effective ok
+PY RAW DELETE+COMMIT ok
+PY RAW close ok
+PY REAL DRIVER PASS
+
+G3 RAW pymysql stderr:
+
+G3 RAW server-side total rows after PyMySQL run (must be 0): 0
+G3 RAW PyMySQL REAL driver PASS (connect+CRUD+prepared-style+txn+close through AXIS)
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.41s
+

@@ -1,0 +1,24 @@
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.81s
+warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/build/protocol-mysql/5e46d848217a1c3a/out/protocol_mysql-5e46d848217a1c3a)
+
+running 1 test
+
+thread 'effects::parse_context_guard_tests::ambiguous_parse_context_is_blocked_before_extraction' (49903) panicked at crates/protocol-mysql/src/effects.rs:853:13:
+assertion `left == right` failed: SELECT 'a\b'
+  left: Allow
+ right: Block
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test effects::parse_context_guard_tests::ambiguous_parse_context_is_blocked_before_extraction ... FAILED
+
+failures:
+
+failures:
+    effects::parse_context_guard_tests::ambiguous_parse_context_is_blocked_before_extraction
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 193 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p protocol-mysql --lib`
