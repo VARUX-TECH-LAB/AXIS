@@ -264,8 +264,13 @@
         "scope": ["single"],
         "risk_signals": ["scope_has_tenant_id", "scope_has_id"]
       },
-      "decision": "ALLOW",
-      "reason_code": "write_allowed"
+      "decision": "REQUIRE_APPROVAL",
+      "reason_code": "scoped_update_requires_approval",
+      "approval": {
+        "approver_group": "dba_oncall",
+        "timeout_sec": 900,
+        "quorum": 1
+      }
     },
     {
       "id": "baseline.delete.scoped_approval",

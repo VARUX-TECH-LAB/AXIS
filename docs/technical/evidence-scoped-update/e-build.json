@@ -1,0 +1,10 @@
+{
+  "command": [
+    "cargo",
+    "build",
+    "--locked",
+    "--bins"
+  ],
+  "exit_code": 0,
+  "seconds": 6.8
+}

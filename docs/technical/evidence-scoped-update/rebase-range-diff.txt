@@ -1,0 +1,2 @@
+1:  2cfacf2 = 1:  6ae99c8 chore: pin Rust 1.95.0 with rustfmt and clippy
+2:  97af4dd = 2:  e64cb29 fix(policy): require approval for baseline scoped updates

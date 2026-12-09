@@ -1,0 +1,41 @@
+{
+  "base": {
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0,
+    "stdout": "2b9768ac7a37b8e3bd86b47db782f286a8ecc934\n",
+    "stderr": ""
+  },
+  "branch": {
+    "command": [
+      "git",
+      "branch",
+      "--show-current"
+    ],
+    "exit_code": 0,
+    "stdout": "fix/baseline-scoped-update-approval\n",
+    "stderr": ""
+  },
+  "rustup": {
+    "command": [
+      "rustup",
+      "show"
+    ],
+    "exit_code": 0,
+    "stdout": "Default host: x86_64-unknown-linux-gnu\nrustup home:  /home/vl3/.rustup\n\ninstalled toolchains\n--------------------\nstable-x86_64-unknown-linux-gnu (active, default)\n1.95.0-x86_64-unknown-linux-gnu\n\nactive toolchain\n----------------\nname: stable-x86_64-unknown-linux-gnu\nactive because: it's the default toolchain\ninstalled targets:\n  x86_64-unknown-linux-gnu\n",
+    "stderr": ""
+  },
+  "rustc": {
+    "command": [
+      "rustc",
+      "+1.95.0",
+      "--version"
+    ],
+    "exit_code": 0,
+    "stdout": "rustc 1.95.0 (59807616e 2026-04-14)\n",
+    "stderr": ""
+  }
+}

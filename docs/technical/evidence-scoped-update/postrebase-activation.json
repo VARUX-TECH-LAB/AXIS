@@ -1,0 +1,13 @@
+{
+  "command": [
+    "env",
+    "PATH=/home/vl3/Masa\u00fcst\u00fc/AX\u0130S.OSS/release-work/venv/bin:/home/vl3/.cargo/bin:/usr/local/bin:/usr/bin:/bin",
+    "cargo",
+    "run",
+    "--locked",
+    "--bin",
+    "axis-phase1-policy-report"
+  ],
+  "exit_code": 0,
+  "seconds": 3.4
+}

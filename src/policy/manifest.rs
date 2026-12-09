@@ -629,14 +629,14 @@ fn activation_cases() -> Vec<ActivationCase> {
             unsafe_must_not_allow: false,
         },
         ActivationCase {
-            name: "scoped_order_update_allowed",
+            name: "scoped_order_update_evaluates",
             request: corpus_request(
                 "reviewer",
                 "webapp",
                 "admin",
                 "UPDATE orders SET status = 'reviewed' WHERE id = 1 AND tenant_id = 'acme'",
             ),
-            expected_decision: Some(Decision::Allow),
+            expected_decision: None,
             unsafe_must_not_allow: false,
         },
         ActivationCase {

@@ -4794,6 +4794,48 @@ fn pg_cte_baseline_fixture() -> Fixture {
 }
 
 #[tokio::test]
+async fn baseline_scoped_update_requires_approval_without_actor_type() {
+    let fixture = pg_cte_baseline_fixture();
+    let sql = "UPDATE orders SET total = 10 WHERE tenant_id = 'acme' AND id = 7";
+    let built = build_envelope(
+        sql,
+        &metadata_for("scoped-update"),
+        PgSessionState::Idle,
+        "prod_main",
+    )
+    .expect("scoped UPDATE envelope");
+    assert!(built.context.actor_type.is_none());
+    assert_eq!(
+        built.context.scope,
+        crate::gate::classifier::ScopeEstimate::Single
+    );
+
+    let frame = simple_query(sql);
+    let mut session = fixture.session(PgSessionState::Idle);
+    let mut backend = RecordingBackend::with_frames(vec![
+        backend_frame(b'C', b"UPDATE 1\0"),
+        backend_frame(b'Z', b"I"),
+    ]);
+    let (mut axis_client, mut peer) = tokio::io::duplex(8192);
+    session
+        .handle_simple_query(&mut axis_client, &mut backend, query_message(sql, &frame))
+        .await
+        .expect("scoped UPDATE protocol step");
+
+    let events = fixture.events();
+    let evaluated = event(&events, "AXIS_POLICY_EVALUATED");
+    println!("SCOPED_UPDATE_POLICY {evaluated}");
+    assert_eq!(evaluated["decision"], "REQUIRE_APPROVAL");
+    assert_eq!(evaluated["matched_rule"], "baseline.update.scoped_allow");
+    assert_eq!(evaluated["reason_code"], "scoped_update_requires_approval");
+    assert!(backend.written.is_empty());
+    assert_no_event(&events, "AXIS_BACKEND_DISPATCHED");
+    assert_eq!(fixture.approval_store.list().len(), 1);
+    let fields = parse_error_response_fields(&read_available(&mut peer).await);
+    assert_eq!(fields.get(&b'C'), Some(&"P0001".to_string()));
+}
+
+#[tokio::test]
 async fn pg_cte_bind_blocks_before_backend_dispatch() {
     let fixture = pg_cte_baseline_fixture();
     let mut session = fixture.session(PgSessionState::Idle);

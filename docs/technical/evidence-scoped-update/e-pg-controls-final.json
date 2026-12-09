@@ -1,0 +1,13 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--test",
+    "pg_dml_write_cte",
+    "--test",
+    "pg_function_gate"
+  ],
+  "exit_code": 0,
+  "seconds": 18.48
+}

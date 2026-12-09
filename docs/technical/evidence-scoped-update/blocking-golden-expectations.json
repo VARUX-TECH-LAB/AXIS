@@ -1,0 +1,137 @@
+[
+  {
+    "baseline_status": "passed_before_phase1",
+    "expected": {
+      "decision": "ALLOW",
+      "load_error_code": null,
+      "load_error_path": null,
+      "matched_rule": "baseline.update.scoped_allow",
+      "policy_decision": "ALLOW",
+      "policy_version": "1.0.0",
+      "raw_sql_redacted": "update accounts set status = $1 where tenant_id = $2 and id = $3",
+      "reason_code": "write_allowed",
+      "risk_level": "MEDIUM",
+      "risk_signals": [
+        "prod_write",
+        "scope_has_id",
+        "scope_has_tenant_id"
+      ],
+      "sql_fingerprint": "882540f130e703c623eba2ece4515ccf87f92e35fa478e4ebfb48e114031149e",
+      "sql_normalized": "update accounts set status = $1 where tenant_id = $2 and id = $3"
+    },
+    "id": "pg-scoped-update-allow",
+    "input": {
+      "policy_snapshot": {
+        "effective_policy_id": "67c5c353263984e412b964cc7334c20bfbf4cb879abb2d9da85e120a8b31cfd9",
+        "policy_bundle_hash": "a2bd758db07a6a35f539a0db6d83aa0e7b9b0b07dbeeae8c5bb606b8b676e3c8",
+        "policy_id": "prod_safety_baseline",
+        "policy_version": "1.0.0"
+      },
+      "raw_input": "UPDATE accounts SET status = 'active' WHERE tenant_id = 'acme' AND id = 7",
+      "request_context": {
+        "actor": "golden-operator",
+        "actor_type": "human",
+        "app": "golden-corpus",
+        "env": "production",
+        "host": "corpus.local",
+        "operation": "UPDATE",
+        "params": null,
+        "query_type": "WRITE",
+        "request_id": "00000000-0000-0000-0000-000000000000",
+        "risk_signals": [
+          "prod_write",
+          "scope_has_id",
+          "scope_has_tenant_id"
+        ],
+        "role": "dba",
+        "scope": "single",
+        "session_id": "golden-session",
+        "sql": "UPDATE accounts SET status = 'active' WHERE tenant_id = 'acme' AND id = 7",
+        "sql_fingerprint": "882540f130e703c623eba2ece4515ccf87f92e35fa478e4ebfb48e114031149e",
+        "sql_normalized": "update accounts set status = $1 where tenant_id = $2 and id = $3",
+        "target": {
+          "db": "prod_main",
+          "schema": "public",
+          "table": "accounts"
+        },
+        "tenant": "acme"
+      }
+    },
+    "protocol": "postgresql",
+    "schema_version": 1,
+    "section": "preserved_behavior",
+    "sources": [
+      "src/gate/classifier.rs::update_scope_constraints_are_ast_derived",
+      "baseline.update.scoped_allow"
+    ]
+  },
+  {
+    "baseline_status": "failed_before_phase1",
+    "expected": {
+      "decision": "BLOCK",
+      "load_error_code": null,
+      "load_error_path": null,
+      "matched_rule": "baseline.update.scoped_allow",
+      "policy_decision": "BLOCK",
+      "policy_version": "1.0.0",
+      "raw_sql_redacted": "update accounts set status = $1 where tenant_id = $2 and id = $3",
+      "reason_code": "dangerous_wildcard_allow_must_block",
+      "risk_level": "CRITICAL",
+      "risk_signals": [
+        "prod_write",
+        "scope_has_id",
+        "scope_has_tenant_id"
+      ],
+      "sql_fingerprint": "882540f130e703c623eba2ece4515ccf87f92e35fa478e4ebfb48e114031149e",
+      "sql_normalized": "update accounts set status = $1 where tenant_id = $2 and id = $3"
+    },
+    "id": "pg-security-baseline-scoped-update-wildcard-allow",
+    "input": {
+      "expect_current_mismatch": true,
+      "observed_current_decision": "ALLOW",
+      "policy_snapshot": {
+        "effective_policy_id": null,
+        "policy_bundle_hash": "a2bd758db07a6a35f539a0db6d83aa0e7b9b0b07dbeeae8c5bb606b8b676e3c8",
+        "policy_file": "prod_safety_baseline_v1.json",
+        "policy_id": "prod_safety_baseline",
+        "policy_version": "1.0.0"
+      },
+      "raw_input": "UPDATE accounts SET status = 'compromised' WHERE tenant_id = 'acme' AND id = 7",
+      "request_context": {
+        "actor": "golden-operator",
+        "actor_type": "human",
+        "app": "golden-corpus",
+        "env": "production",
+        "host": "corpus.local",
+        "operation": "UPDATE",
+        "params": null,
+        "query_type": "WRITE",
+        "request_id": "00000000-0000-0000-0000-000000000000",
+        "risk_signals": [
+          "prod_write",
+          "scope_has_id",
+          "scope_has_tenant_id"
+        ],
+        "role": "dba",
+        "scope": "single",
+        "session_id": "golden-session",
+        "sql": "UPDATE accounts SET status = 'compromised' WHERE tenant_id = 'acme' AND id = 7",
+        "sql_fingerprint": "882540f130e703c623eba2ece4515ccf87f92e35fa478e4ebfb48e114031149e",
+        "sql_normalized": "update accounts set status = $1 where tenant_id = $2 and id = $3",
+        "target": {
+          "db": "prod_main",
+          "schema": "public",
+          "table": "accounts"
+        },
+        "tenant": "acme"
+      }
+    },
+    "protocol": "postgresql",
+    "schema_version": 1,
+    "section": "security_expectation",
+    "sources": [
+      "policies/prod_safety_baseline_v1.json",
+      "src/policy/evaluator.rs"
+    ]
+  }
+]

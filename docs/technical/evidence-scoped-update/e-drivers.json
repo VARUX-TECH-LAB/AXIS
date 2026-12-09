@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/home/vl3/Masa\u00fcst\u00fc/AX\u0130S.OSS/release-work/venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/integration/test_pgwire_real_drivers.py",
+    "-k",
+    "not jdbc and not prisma",
+    "-q"
+  ],
+  "exit_code": 0,
+  "seconds": 16.12
+}

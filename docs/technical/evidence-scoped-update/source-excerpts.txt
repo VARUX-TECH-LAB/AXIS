@@ -1,0 +1,398 @@
+## crates/axis-policy/src/evaluator.rs:154
+154:     }
+155: 
+156:     fn evaluate_policy(&self, context: &RequestContext) -> EvaluationResult {
+157:         for rule in self.policy.write_rules.iter().filter(|rule| rule.enabled) {
+158:             if !self.rule_matches(rule, context) {
+159:                 continue;
+160:             }
+161: 
+162:             let reason_code = rule.reason_code.clone();
+163:             return EvaluationResult {
+164:                 decision: rule.decision,
+165:                 policy_decision: rule.decision,
+166:                 reason_code: reason_code.clone(),
+167:                 policy_version: self.policy.version().to_string(),
+168:                 policy_id: self.policy_id.map(ToString::to_string),
+169:                 policy_sha256: self.policy_sha256.map(ToString::to_string),
+170:                 effective_policy_id: self.effective_policy_id.clone(),
+171:                 matched_rule: rule.id.clone(),
+172:                 risk_level: risk_level_for_context(context, rule.decision, &reason_code),
+173:                 explanation: explanation_for_context(context, rule.decision, &reason_code),
+174:                 classification: context.classification_summary(),
+175:                 risk_tags: self.context_risk_tags(context),
+176:                 matched_rule_id: Some(rule.id.clone()),
+177:                 approval: rule.approval.clone(),
+178:                 operating_mode: OperatingMode::Enforce,
+179:             };
+180:         }
+181: 
+
+## crates/axis-policy/src/evaluator.rs:215
+215:             risk_tags: self.context_risk_tags(context),
+216:             matched_rule_id: None,
+217:             approval,
+218:             operating_mode: OperatingMode::Enforce,
+219:         }
+220:     }
+221: 
+222:     fn rule_matches(&self, rule: &WriteRule, context: &RequestContext) -> bool {
+223:         let match_rule = &rule.match_rule;
+224:         matches_string(&match_rule.actor, &context.actor)
+225:             && matches_actor_type(&match_rule.actor_type, context.actor_type)
+226:             && matches_string(&match_rule.app, &context.app)
+227:             && matches_string(&match_rule.tenant, &context.tenant)
+228:             && matches_string(&match_rule.role, &context.role)
+229:             && matches_string(&match_rule.env, &context.env)
+230:             && matches_operation(&match_rule.operation, context.operation)
+231:             && matches_scope(&match_rule.scope, context.scope)
+232:             && matches_target(&match_rule.target, &context.target)
+233:             && matches_risk_signals(&match_rule.risk_signals, &context.risk_signals)
+
+## crates/axis-policy/src/evaluator.rs:262
+262: fn matches_actor_type(allowed: &Option<Vec<ActorType>>, actual: Option<ActorType>) -> bool {
+263:     allowed
+264:         .as_ref()
+265:         .is_none_or(|values| actual.is_some_and(|actual| values.contains(&actual)))
+266: }
+267: 
+
+## src/pgwire/envelope.rs:220
+220: fn request_context(
+221:     request_id: Uuid,
+222:     sql: &str,
+223:     metadata: &PgwireSessionMetadata,
+224:     analysis: SqlAnalysis,
+225:     default_db: &str,
+226: ) -> RequestContext {
+227:     let claimed_user = metadata
+228:         .unauthenticated_claimed_db_user
+229:         .clone()
+230:         .unwrap_or_else(|| "unknown".to_string());
+231:     RequestContext {
+232:         request_id,
+233:         actor: format!("pgwire-unauthenticated:{claimed_user}"),
+234:         actor_type: None,
+235:         app: metadata
+236:             .application_name_client_claimed
+237:             .clone()
+238:             .unwrap_or_else(|| "pgwire-lab-client".to_string()),
+239:         tenant: "unknown".to_string(),
+240:         role: claimed_user,
+241:         host: metadata.client_addr.clone(),
+242:         env: "prod".to_string(),
+243:         session_id: Some(metadata.session_id.clone()),
+244:         prepared_statement: None,
+245:         sql: sql.to_string(),
+246:         sql_normalized: analysis.sql_normalized,
+247:         sql_fingerprint: analysis.sql_fingerprint,
+248:         query_type: analysis.query_type,
+249:         operation: analysis.operation,
+250:         target: if analysis.target.db.is_some() {
+251:             analysis.target
+252:         } else {
+253:             SqlTarget {
+254:                 db: Some(default_db.to_string()),
+255:                 ..analysis.target
+256:             }
+257:         },
+
+## crates/protocol-mysql/src/policy_bridge.rs:483
+483: fn request_context(
+484:     classification: &MysqlClassification,
+485:     sql: &str,
+486:     phase: MysqlDecisionPhase,
+487:     effects: EffectSet,
+488: ) -> RequestContext {
+489:     RequestContext {
+490:         request_id: uuid::Uuid::new_v4(),
+491:         actor: "mysql-client".to_string(),
+492:         actor_type: Some(ActorType::Service),
+493:         app: phase.app().to_string(),
+494:         tenant: "mysql".to_string(),
+495:         role: "mysql-client".to_string(),
+496:         host: "mysql-tap".to_string(),
+497:         env: "mysql".to_string(),
+498:         session_id: None,
+499:         prepared_statement: None,
+500:         sql: sql.to_string(),
+501:         sql_normalized: classification.sql_normalized.clone(),
+502:         sql_fingerprint: format!("{:x}", Sha256::digest(sql.trim().as_bytes())),
+503:         query_type: classification.query_type,
+504:         operation: classification.operation,
+505:         target: effects,
+506:         scope: classification.scope,
+507:         risk_signals: classification.risk_signals.clone(),
+508:         params: None,
+509:         trusted_context: None,
+510:         identity_conflicts: Vec::new(),
+511:     }
+512: }
+513: 
+514: fn append_test_policy_signals(
+515:     risk_signals: &mut Vec<String>,
+516:     category: MysqlCategory,
+
+## src/gate/listener.rs:2948
+2948: fn authenticate_and_apply_query_context(
+2949:     state: &AppState,
+2950:     headers: &HeaderMap,
+2951:     request: &mut QueryRequest,
+2952: ) -> Result<(), axum::response::Response> {
+2953:     match authenticate_query_request(&state.auth_config, headers) {
+2954:         Ok(Some(trusted)) => {
+2955:             let conflicts = detect_identity_conflicts(request, &trusted);
+2956:             request.actor = trusted.actor.clone();
+2957:             request.actor_type = trusted.actor_type;
+2958:             request.app = trusted.app.clone();
+2959:             request.tenant = trusted.tenant.clone();
+2960:             request.role = trusted.role.clone();
+2961:             request.host = trusted.host.clone();
+2962:             request.env = Some(trusted.environment.clone());
+2963:             request.identity_conflicts = conflicts;
+2964:             request.trusted_context = Some(trusted);
+2965:             Ok(())
+2966:         }
+2967:         Ok(None) => Ok(()),
+2968:         Err(error) => Err(query_auth_error(state, error)),
+2969:     }
+2970: }
+
+## src/gate/listener.rs:3189
+3189:     let context = RequestContext {
+3190:         request_id,
+3191:         actor: request.actor,
+3192:         actor_type: request.actor_type,
+3193:         app: request.app,
+3194:         tenant: request.tenant,
+3195:         role: request.role,
+3196:         host: request.host,
+3197:         env,
+3198:         session_id: request.session_id,
+3199:         prepared_statement: None,
+3200:         sql: request.sql,
+
+## src/gate/listener.rs:5558
+5558: fn rejected_context(
+5559:     request_id: Uuid,
+5560:     request: QueryRequest,
+5561:     env: String,
+5562:     default_db: &str,
+5563: ) -> RequestContext {
+5564:     let sql = request.sql.clone();
+5565:     rejected_context_with_sql(request_id, request, env, default_db, sql, None)
+5566: }
+5567: 
+5568: fn rejected_context_with_sql(
+5569:     request_id: Uuid,
+5570:     request: QueryRequest,
+5571:     env: String,
+5572:     default_db: &str,
+5573:     sql: String,
+5574:     params: Option<serde_json::Value>,
+5575: ) -> RequestContext {
+5576:     let sql_normalized = normalize_sql(&sql);
+5577:     RequestContext {
+5578:         request_id,
+5579:         actor: request.actor,
+5580:         actor_type: request.actor_type,
+5581:         app: request.app,
+5582:         tenant: request.tenant,
+5583:         role: request.role,
+5584:         host: request.host,
+5585:         env,
+5586:         session_id: request.session_id,
+5587:         prepared_statement: None,
+5588:         sql,
+5589:         sql_fingerprint: fingerprint_sql(&sql_normalized),
+5590:         sql_normalized,
+
+## src/gate/listener.rs:5608
+5608:     env: String,
+5609:     effective_sql: String,
+5610:     analysis: SqlAnalysis,
+5611:     prepared_statement: Option<PreparedStatementContext>,
+5612: ) -> RequestContext {
+5613:     RequestContext {
+5614:         request_id,
+5615:         actor: request.actor,
+5616:         actor_type: request.actor_type,
+5617:         app: request.app,
+5618:         tenant: request.tenant,
+5619:         role: request.role,
+5620:         host: request.host,
+5621:         env,
+5622:         session_id: request.session_id,
+5623:         prepared_statement,
+5624:         sql: effective_sql,
+5625:         sql_normalized: analysis.sql_normalized,
+5626:         sql_fingerprint: analysis.sql_fingerprint,
+5627:         query_type: analysis.query_type,
+5628:         operation: analysis.operation,
+5629:         target: analysis.target,
+5630:         scope: analysis.scope,
+5631:         risk_signals: analysis.risk_signals,
+5632:         params: request.params,
+5633:         trusted_context: request.trusted_context,
+5634:         identity_conflicts: request.identity_conflicts,
+5635:     }
+5636: }
+5637: 
+5638: fn metadata_context(
+5639:     request_id: Uuid,
+5640:     request: QueryRequest,
+5641:     env: String,
+5642:     default_db: &str,
+5643:     prepared_statement: Option<PreparedStatementContext>,
+5644: ) -> RequestContext {
+5645:     let sql_normalized = normalize_sql(&request.sql);
+5646:     RequestContext {
+5647:         request_id,
+5648:         actor: request.actor,
+5649:         actor_type: request.actor_type,
+5650:         app: request.app,
+5651:         tenant: request.tenant,
+5652:         role: request.role,
+5653:         host: request.host,
+5654:         env,
+5655:         session_id: request.session_id,
+
+## src/gate/listener.rs:6194
+6194:     if is_production_env(env) && request.actor_type.is_none() {
+6195:         return Err(validation_error_with_rule(
+6196:             StatusCode::BAD_REQUEST,
+6197:             "missing_actor_type",
+6198:             "request.missing_actor_type",
+6199:             RiskLevel::Critical,
+6200:             "actor_type is required for production requests.",
+6201:         ));
+6202:     }
+6203: 
+6204:     if request.sql.len() > max_sql_bytes {
+
+## src/policy/dry_run.rs:279
+279:     let context = RequestContext {
+280:         request_id: Uuid::new_v4(),
+281:         actor: request.actor,
+282:         actor_type: request.actor_type,
+283:         app: request.app,
+284:         tenant: request.tenant,
+285:         role: request.role,
+286:         host: request.host,
+
+## src/policy/dry_run.rs:410
+410:     let context = RequestContext {
+411:         request_id: Uuid::new_v4(),
+412:         actor: request.actor,
+413:         actor_type: request.actor_type,
+414:         app: request.app,
+415:         tenant: request.tenant,
+416:         role: request.role,
+417:         host: request.host,
+
+## tests/golden_decision_corpus.rs:58
+58: #[test]
+59: fn golden_pg_unsupported_inputs_fail_closed() {
+60:     run_section("unsupported_fail_closed");
+61: }
+62: 
+63: fn run_section(section: &str) {
+64:     let active = active_policy();
+65:     let cases = corpus_cases(section);
+66:     assert!(!cases.is_empty(), "missing PG corpus section {section}");
+67: 
+68:     let mut failures = Vec::new();
+69:     for case in cases {
+70:         let id = case["id"].as_str().expect("case id");
+71:         let actual = if case["input"]["expect_privacy_normalization"] == true {
+72:             replay_privacy_normalization(&case)
+73:         } else if case["expected"]["load_error_code"].is_string() {
+74:             replay_policy_validation(&case)
+75:         } else if case["input"]["expect_classification_failure"] == true {
+76:             replay_classification_failure(&case, &active)
+77:         } else {
+78:             replay_decision(&case, &active)
+79:         };
+80:         println!(
+81:             "GOLDEN_PG id={id} section={section} comparison={} actual={actual}",
+82:             if case["input"]["expect_current_mismatch"] == true {
+83:                 "documented_current_mismatch"
+84:             } else {
+85:                 "exact"
+86:             }
+87:         );
+88:         if case["input"]["expect_current_mismatch"] == true {
+89:             let observed = case["input"]["observed_current_decision"]
+90:                 .as_str()
+91:                 .expect("observed current decision");
+92:             if actual == case["expected"]
+93:                 || actual["decision"] != observed
+94:                 || actual["matched_rule"] != case["expected"]["matched_rule"]
+95:             {
+96:                 failures.push(format!(
+97:                     "{id}: expected documented current mismatch; security_expected={} actual={actual}",
+98:                     case["expected"]
+99:                 ));
+100:             }
+101:         } else if actual != case["expected"] {
+102:             failures.push(format!(
+103:                 "{id}: expected={} actual={}",
+104:                 case["expected"], actual
+105:             ));
+106:         }
+107:     }
+108:     assert!(
+109:         failures.is_empty(),
+110:         "golden PG {section} failures:\n{}",
+111:         failures.join("\n")
+112:     );
+
+## .github/workflows/ci.yml:1
+1: name: Preview checks
+2: on:
+3:   push:
+4:   pull_request:
+5: permissions:
+6:   contents: read
+7: jobs:
+8:   offline:
+9:     runs-on: ubuntu-latest
+10:     timeout-minutes: 30
+11:     steps:
+12:       - uses: actions/checkout@v4
+13:       - uses: dtolnay/rust-toolchain@1.95.0
+14:         with:
+15:           components: rustfmt, clippy
+16:       - uses: Swatinem/rust-cache@v2
+17:       - run: sudo apt-get update && sudo apt-get install -y clang libclang-dev libssl-dev pkg-config
+18:       - uses: actions/setup-python@v5
+19:         with:
+20:           python-version: '3.12'
+21:       - run: python -m pip install PyMySQL==1.1.2
+22:       - run: cargo fmt --all -- --check
+23:       - run: cargo clippy --locked --workspace -- -D warnings
+24:       - run: cargo build --locked --bins
+25:       - run: cargo test --locked --workspace --no-fail-fast
+26:       - run: python3 scripts/testing/check_build_provenance.py
+27:       - run: cargo install cargo-audit --locked
+28:       - run: cargo audit
+29:   postgres-drivers:
+30:     runs-on: ubuntu-latest
+31:     timeout-minutes: 30
+32:     steps:
+33:       - uses: actions/checkout@v4
+34:       - uses: dtolnay/rust-toolchain@1.95.0
+35:       - uses: Swatinem/rust-cache@v2
+36:       - run: sudo apt-get update && sudo apt-get install -y clang libclang-dev libssl-dev pkg-config
+37:       - uses: actions/setup-python@v5
+38:         with:
+39:           python-version: '3.12'
+40:       - run: python -m pip install pytest psycopg[binary] asyncpg
+41:       - run: cargo build --locked --bins
+42:       - run: python -m pytest tests/integration/test_pgwire_real_drivers.py -k 'not jdbc and not prisma' -q
+43:   deny:
+44:     runs-on: ubuntu-latest
+45:     timeout-minutes: 15
+46:     steps:
+47:       - uses: actions/checkout@v4
+48:       - uses: EmbarkStudios/cargo-deny-action@v2

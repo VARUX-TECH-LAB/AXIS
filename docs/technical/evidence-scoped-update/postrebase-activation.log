@@ -1,0 +1,110 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.33s
+     Running `target/debug/axis-phase1-policy-report`
+[
+  {
+    "dry_run": {
+      "failed_cases": 0,
+      "failures": [],
+      "passed": true,
+      "policy_id": "prod_main.json",
+      "policy_sha256": "bb52a53875920d9467b4f1933db3d530d2d14dd6462e51c416d4f9ae6fe4d2b2",
+      "policy_version": "prod_main@2026-05-01.1",
+      "total_cases": 8
+    },
+    "errors": [],
+    "file": "prod_main.json",
+    "summary": {
+      "allow_rules": 1,
+      "approval_rules": 4,
+      "deny_rules": 1,
+      "rules_count": 6,
+      "version": "prod_main@2026-05-01.1"
+    },
+    "valid": true,
+    "warnings": [
+      {
+        "code": "dangerous_wildcard_allow",
+        "message": "Rule 'allow_webapp_single_order_update' allows production write/delete/DDL behavior with broad identity or target scope.",
+        "path": "write_rules[5]",
+        "severity": "warning"
+      }
+    ]
+  },
+  {
+    "dry_run": {
+      "failed_cases": 0,
+      "failures": [],
+      "passed": true,
+      "policy_id": "prod_safety_baseline",
+      "policy_sha256": "c6ffc0042aa83d1047ef9c3821e98d232a93ecad4c356628a5b7d91527bc7e46",
+      "policy_version": "1.0.0",
+      "total_cases": 8
+    },
+    "errors": [],
+    "file": "prod_safety_baseline_v1.json",
+    "summary": {
+      "allow_rules": 1,
+      "approval_rules": 8,
+      "deny_rules": 15,
+      "rules_count": 24,
+      "version": "1.0.0"
+    },
+    "valid": true,
+    "warnings": [
+      {
+        "code": "dangerous_wildcard_allow",
+        "message": "Rule 'baseline.insert.low_risk_allow' allows production write/delete/DDL behavior with broad identity or target scope.",
+        "path": "write_rules[19]",
+        "severity": "warning"
+      }
+    ]
+  },
+  {
+    "dry_run": {
+      "failed_cases": 0,
+      "failures": [],
+      "passed": true,
+      "policy_id": "gt_e2e_test",
+      "policy_sha256": "20fb603f9ae26b00692279d30c98b8d5383ce5db7fd0e475abbc40bd901e15d5",
+      "policy_version": "1.0.0",
+      "total_cases": 8
+    },
+    "errors": [],
+    "file": "gt_e2e_test.json",
+    "summary": {
+      "allow_rules": 4,
+      "approval_rules": 1,
+      "deny_rules": 5,
+      "rules_count": 10,
+      "version": "1.0.0"
+    },
+    "valid": true,
+    "warnings": [
+      {
+        "code": "dangerous_wildcard_allow",
+        "message": "Rule 'gt_e2e.ddl.allow' allows production write/delete/DDL behavior with broad identity or target scope.",
+        "path": "write_rules[2]",
+        "severity": "warning"
+      },
+      {
+        "code": "dangerous_wildcard_allow",
+        "message": "Rule 'gt_e2e.insert.user_allow' allows production write/delete/DDL behavior with broad identity or target scope.",
+        "path": "write_rules[3]",
+        "severity": "warning"
+      },
+      {
+        "code": "dangerous_wildcard_allow",
+        "message": "Rule 'gt_e2e.update.scoped_allow' allows production write/delete/DDL behavior with broad identity or target scope.",
+        "path": "write_rules[4]",
+        "severity": "warning"
+      },
+      {
+        "code": "dangerous_wildcard_allow",
+        "message": "Rule 'gt_e2e.delete.scoped_allow' allows production write/delete/DDL behavior with broad identity or target scope.",
+        "path": "write_rules[5]",
+        "severity": "warning"
+      }
+    ]
+  }
+]

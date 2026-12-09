@@ -1,0 +1,3 @@
+PASS: branch ref update refreshes the embedded commit
+PASS: packed refs retain the correct commit
+PASS: source archive is labeled honestly; explicit source revision is honored

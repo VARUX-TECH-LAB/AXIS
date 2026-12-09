@@ -1,0 +1,24 @@
+   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.19s
+     Running unittests src/lib.rs (target/debug/deps/varux_db_guard-f5e0d84bb2247894)
+
+running 16 tests
+test policy::manifest::tests::missing_manifest_fails ... ok
+test policy::manifest::tests::missing_policy_file_fails ... ok
+test policy::manifest::tests::policy_checksum_preserves_every_other_byte ... ok
+test policy::manifest::tests::checksum_mismatch_fails ... ok
+test policy::manifest::tests::missing_required_field_fails ... ok
+test policy::manifest::tests::invalid_active_policy_path_fails ... ok
+test policy::manifest::tests::missing_policy_version_fails ... ok
+test policy::manifest::tests::policy_version_mismatch_fails ... ok
+test policy::manifest::tests::unsupported_manifest_version_fails ... ok
+test policy::manifest::tests::unsafe_candidate_dry_run_fails ... ok
+test policy::manifest::tests::reload_failure_keeps_old_policy ... ok
+test policy::manifest::tests::manifest_parse_success ... ok
+test policy::manifest::tests::crlf_policy_matches_lf_manifest ... ok
+test policy::manifest::tests::reload_disabled_keeps_old_policy ... ok
+test policy::manifest::tests::candidate_dry_run_does_not_mutate_active_policy ... ok
+test policy::manifest::tests::reload_success_swaps_policy ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 474 filtered out; finished in 0.01s
+
