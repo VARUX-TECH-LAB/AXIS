@@ -1,0 +1,16 @@
+{
+  "command": [
+    "env",
+    "PATH=/home/vl3/Masa\u00fcst\u00fc/AX\u0130S.OSS/release-work/venv/bin:/home/vl3/.cargo/bin:/usr/local/bin:/usr/bin:/bin",
+    "cargo",
+    "test",
+    "--locked",
+    "--workspace",
+    "--test",
+    "golden_decision_corpus",
+    "--",
+    "--nocapture"
+  ],
+  "exit_code": 0,
+  "seconds": 7.54
+}

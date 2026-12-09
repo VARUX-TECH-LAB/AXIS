@@ -222,7 +222,7 @@ ortak aktivasyon korpusuyla uyumlu (8/8).
 `rust-toolchain.toml`: channel 1.95.0, profile minimal,
 components rustfmt + clippy. CI ile aynı sürüm. `rustc --version`:
 `rustc 1.95.0 (59807616e 2026-04-14)`.
-Ayrı commit: `2cfacf2` (rebase öncesi), yalnız bu dosyayı içerir.
+Ayrı commit: `6ae99c8` (rebase öncesi `2cfacf2`), yalnız bu dosyayı içerir.
 
 ## E — Kapanış kontrolleri
 
@@ -276,4 +276,30 @@ kapanışta ayrıca çalıştırılmadı.
 
 ## origin/main rebase
 
-E kontrolleri bitince `600c6fb` üzerine uygulanacak. Push/PR yapılmadı.
+E kontrollerinden sonra `git rebase origin/main` **çatışmasız tamamlandı**.
+Taban: `600c6fb0c20b06b2504bdd6fab45710931a28f2e`.
+Toolchain commit'i `2cfacf2` → `6ae99c8`, düzeltme commit'i
+`97af4dd` → `e64cb29`; range-diff iki patch için de `=` gösteriyor.
+Rebase öncesi/sonrası ağaç farkı yalnız upstream JDBC/Prisma bağımlılık
+üçlüsü; Rust/policy patch'leri aynı.
+[Rebase kanıtı](evidence-scoped-update/rebase-verification.json),
+[range-diff](evidence-scoped-update/rebase-range-diff.txt).
+
+### Rebase sonrası library kontrolü
+
+Root library **490/490, exit 0**; manifest ve 88 pgwire testi dahil.
+[Kanıt](evidence-scoped-update/postrebase-lib.log).
+
+### Rebase sonrası üç aktivasyon
+
+Baseline, prod_main, gt_e2e: **passed=true, 8/8**, failures=[].
+[Son sonuçlar](evidence-scoped-update/postrebase-activation-results.json).
+
+### Rebase sonrası golden kontrolü
+
+Suite exit 0; PG 50 ve MySQL 12 kanonik satırı rebase öncesi sonra çıktısıyla
+bayt eşit. Hash'ler yukarıdakiyle aynı.
+[Kanıt](evidence-scoped-update/postrebase-golden.log).
+
+Kod/rapor whitespace denetimi temiz. Ham stdout ve kaynak kesitlerinin
+son boşlukları kanıt dosyalarında aynen korundu. Push/PR yapılmadı.

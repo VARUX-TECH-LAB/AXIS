@@ -1,0 +1,12 @@
+{
+  "pre_rebase_head": "97af4ddfa3b9e27a7c4c2717a093c796ff906037",
+  "target": "600c6fb0c20b06b2504bdd6fab45710931a28f2e",
+  "post_rebase_head": "e64cb292493f77345a3e5dd645732417b5544f98",
+  "tree_differences": [
+    "tests/jdbc-axis-test/pom.xml",
+    "tests/prisma-axis-test/package-lock.json",
+    "tests/prisma-axis-test/package.json"
+  ],
+  "conflicts": false,
+  "range_diff": "1:  2cfacf2 = 1:  6ae99c8 chore: pin Rust 1.95.0 with rustfmt and clippy\n2:  97af4dd = 2:  e64cb29 fix(policy): require approval for baseline scoped updates\n"
+}
