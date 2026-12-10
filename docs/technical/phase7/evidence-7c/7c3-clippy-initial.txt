@@ -1,6 +1,6 @@
 $ cargo clippy --locked --workspace -- -D warnings
-    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Checking protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
 error[E0308]: mismatched types
     --> crates/protocol-mysql/src/tap.rs:2371:63
      |

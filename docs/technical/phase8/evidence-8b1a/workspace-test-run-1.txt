@@ -1,6 +1,6 @@
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
 warning: variable does not need to be mutable
    --> crates/protocol-mysql/tests/phase_d_closing.rs:412:14
     |
@@ -258,7 +258,7 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/receipt_ui.rs (target/debug/build/axis-audit/229bd5d1126f4d92/out/receipt_ui-229bd5d1126f4d92)
 
 running 1 test
-    Checking axis-audit-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-audit)
+    Checking axis-audit-tests v0.0.0 (<repo>/target/tests/trybuild/axis-audit)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
 
 
@@ -339,8 +339,8 @@ test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/gate_ui.rs (target/debug/build/axis-policy/65931eba921f4b23/out/gate_ui-65931eba921f4b23)
 
 running 1 test
-   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
-   Compiling axis-policy-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-policy)
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
+   Compiling axis-policy-tests v0.0.0 (<repo>/target/tests/trybuild/axis-policy)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.81s
 
 
@@ -565,10 +565,10 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/approval_receipt_boundary.rs (target/debug/build/protocol-mysql/e73db79185cf18e4/out/approval_receipt_boundary-e73db79185cf18e4)
 
 running 1 test
-    Checking axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
-    Checking protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+    Checking axis-policy v0.1.0 (<repo>/crates/axis-policy)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+    Checking protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+    Checking protocol-mysql-tests v0.0.0 (<repo>/target/tests/trybuild/protocol-mysql)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.67s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
@@ -638,10 +638,10 @@ test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
      Running tests/gate_ui.rs (target/debug/build/protocol-mysql/dd6efc41d341da8b/out/gate_ui-dd6efc41d341da8b)
 
 running 1 test
-   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-   Compiling protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling protocol-mysql-tests v0.0.0 (<repo>/target/tests/trybuild/protocol-mysql)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.67s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
@@ -918,7 +918,7 @@ Python path configuration:
   sys.exec_prefix = '/tmp/appimage_extracted_c86da5b440a6cc7669b1098d93c2e672/usr/'
   sys.path = [
     '/tmp/appimage_extracted_c86da5b440a6cc7669b1098d93c2e672/usr/share/pyshared',
-    '/home/vl3/Masa\xfcst\xfc/AX\u0130S.OSS/release-work/AXIS-public/crates/protocol-mysql',
+    '<repo>/crates/protocol-mysql',
     '/tmp/appimage_extracted_c86da5b440a6cc7669b1098d93c2e672/usr/lib/python314.zip',
     '/tmp/appimage_extracted_c86da5b440a6cc7669b1098d93c2e672/usr/lib/python3.14',
     '/tmp/appimage_extracted_c86da5b440a6cc7669b1098d93c2e672/usr/lib/python3.14/lib-dynload',

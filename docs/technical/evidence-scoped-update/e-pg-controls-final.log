@@ -1,4 +1,4 @@
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 18.36s
      Running tests/pg_dml_write_cte.rs (target/debug/deps/pg_dml_write_cte-f86690f13868854d)
 

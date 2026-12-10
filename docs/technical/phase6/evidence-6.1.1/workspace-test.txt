@@ -1,6 +1,6 @@
 PATH=<release-work/venv>/bin:$PATH cargo test --workspace --locked
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
 warning: unused import: `Value`
  --> crates/protocol-mysql/tests/prepared_e2e.rs:7:30
   |

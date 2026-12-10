@@ -1,11 +1,11 @@
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
      Running tests/gate_ui.rs (target/debug/build/protocol-mysql/00bee7ef363221be/out/gate_ui-00bee7ef363221be)
 
 running 1 test
-   Compiling protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+   Compiling protocol-mysql-tests v0.0.0 (<repo>/target/tests/trybuild/protocol-mysql)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

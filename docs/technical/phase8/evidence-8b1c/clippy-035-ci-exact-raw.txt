@@ -1,5 +1,5 @@
-    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Checking protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
 error: this expression creates a reference which is immediately dereferenced by the compiler
     --> src/gate/listener.rs:4079:33
      |

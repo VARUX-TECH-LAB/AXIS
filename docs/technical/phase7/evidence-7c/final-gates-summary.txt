@@ -27,14 +27,14 @@ R4 mysql-run/audit.wal tracing_or_unrevealed_raw_markers=0 literal_4711_tokens=0
 R4 mysql-run/epochs.log tracing_or_unrevealed_raw_markers=0 literal_4711_tokens=0
 R4 mysql-run/tap.stdout tracing_or_unrevealed_raw_markers=0 literal_4711_tokens=0
 R4 mysql-run/tap.stderr tracing_or_unrevealed_raw_markers=0 literal_4711_tokens=0
-PASS wal=/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/docs/technical/phase7/evidence-7c/mysql-run/audit.wal verified_events=310 last_event_hash=1a84e6cdad6b574205224915ea4d1bc1dce059d05b63b479c560a4ae5d095730
+PASS wal=<repo>/docs/technical/phase7/evidence-7c/mysql-run/audit.wal verified_events=310 last_event_hash=1a84e6cdad6b574205224915ea4d1bc1dce059d05b63b479c560a4ae5d095730
 EXIT=0
 mysql-run final_event run_closed_clean
 R4 mysql-reveal-run/audit.wal tracing_or_unrevealed_raw_markers=0 literal_4711_tokens=0
 R4 mysql-reveal-run/epochs.log tracing_or_unrevealed_raw_markers=0 literal_4711_tokens=0
 R4 mysql-reveal-run/tap.stdout tracing_or_unrevealed_raw_markers=0 literal_4711_tokens=0
 R4 mysql-reveal-run/tap.stderr tracing_or_unrevealed_raw_markers=0 literal_4711_tokens=0
-PASS wal=/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/docs/technical/phase7/evidence-7c/mysql-reveal-run/audit.wal verified_events=42 last_event_hash=9f686d7da9bf224af11c47dcdf2fccbfab27ca471019dec6f3a77224fc5d6cbf
+PASS wal=<repo>/docs/technical/phase7/evidence-7c/mysql-reveal-run/audit.wal verified_events=42 last_event_hash=9f686d7da9bf224af11c47dcdf2fccbfab27ca471019dec6f3a77224fc5d6cbf
 EXIT=0
 mysql-reveal-run final_event run_closed_clean
 $ git diff --check

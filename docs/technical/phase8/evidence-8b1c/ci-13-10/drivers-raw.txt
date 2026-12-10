@@ -33,8 +33,8 @@ E             DETAIL:  axis_request_id=69b8bf3a-adf3-46cf-...ket_id=dd0f773d-50f
 E             HINT:  Submit approval out-of-band and retry after approval is granted.')}
 E           assert False
 E            +  where False = isinstance(RaiseException('AXIS policy requires approval before execution\nDETAIL:  axis_request_id=69b8bf3a-adf3-46cf-a7ea-4eef9...cket_id=dd0f773d-50f1-457f-9d2e-001edc4443ae\nHINT:  Submit approval out-of-band and retry after approval is granted.'), <class 'psycopg.errors.QueryCanceled'>)
-E            +    where <class 'psycopg.errors.QueryCanceled'> = <module 'psycopg.errors' from '/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/psycopg/errors.py'>.QueryCanceled
-E            +      where <module 'psycopg.errors' from '/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/psycopg/errors.py'> = psycopg.errors
+E            +    where <class 'psycopg.errors.QueryCanceled'> = <module 'psycopg.errors' from '~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/psycopg/errors.py'>.QueryCanceled
+E            +      where <module 'psycopg.errors' from '~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/psycopg/errors.py'> = psycopg.errors
 
 tests/integration/test_pgwire_real_drivers.py:461: AssertionError
 _______________ test_psycopg3_parameterized_insert_through_proxy _______________

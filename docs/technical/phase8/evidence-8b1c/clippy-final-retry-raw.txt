@@ -1,8 +1,8 @@
-    Checking axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
-    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
-    Checking axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
-    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
-    Checking varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+    Checking axis-contract v0.1.0 (<repo>/crates/axis-contract)
+    Checking axis-audit v0.1.0 (<repo>/crates/axis-audit)
+    Checking axis-policy v0.1.0 (<repo>/crates/axis-policy)
+    Checking protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+    Checking varux-db-guard v0.1.0 (<repo>)
 error: field assignment outside of initializer for an instance created with Default::default()
  --> crates/protocol-mysql/tests/byte_conservation.rs:8:9
   |

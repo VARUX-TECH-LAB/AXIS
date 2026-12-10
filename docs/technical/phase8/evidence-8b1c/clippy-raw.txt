@@ -1,8 +1,8 @@
-    Checking axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
-    Checking axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
-    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+    Checking axis-contract v0.1.0 (<repo>/crates/axis-contract)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+    Checking axis-audit v0.1.0 (<repo>/crates/axis-audit)
+    Checking axis-policy v0.1.0 (<repo>/crates/axis-policy)
+    Checking protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
 error: unused import: `protocol_mysql::observed_event::ObservedEvent`
   --> crates/protocol-mysql/tests/framing_vectors.rs:18:5
    |

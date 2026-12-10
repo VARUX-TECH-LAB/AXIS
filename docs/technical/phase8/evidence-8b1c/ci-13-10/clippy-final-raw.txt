@@ -183,7 +183,7 @@
     Checking crossbeam-deque v0.8.8
    Compiling prost-types v0.13.5
     Checking regex v1.13.2
-    Checking axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+    Checking axis-contract v0.1.0 (<repo>/crates/axis-contract)
     Checking frunk v0.4.4
     Checking ed25519-dalek v3.0.0
     Checking sha1 v0.10.7
@@ -208,7 +208,7 @@
    Compiling prost-build v0.13.5
     Checking postgres-types v0.2.14
     Checking keyed_priority_queue v0.4.2
-    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+    Checking axis-audit v0.1.0 (<repo>/crates/axis-audit)
    Compiling libsqlite3-sys v0.40.0
     Checking http-body-util v0.1.5
     Checking socket2 v0.5.10
@@ -229,7 +229,7 @@
     Checking constant_time_eq v0.6.2
     Checking tower-http v0.6.11
     Checking bb8 v0.8.6
-    Checking axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Checking axis-policy v0.1.0 (<repo>/crates/axis-policy)
     Checking sharded-slab v0.1.7
     Checking serde_path_to_error v0.1.20
     Checking hashlink v0.12.2
@@ -239,7 +239,7 @@
     Checking tracing-log v0.2.0
     Checking thread_local v1.1.10
     Checking jsonwebtoken v9.3.1
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
     Checking unicode-script v0.5.9
     Checking fallible-streaming-iterator v0.1.9
     Checking typed-path v0.13.0
@@ -250,7 +250,7 @@
     Checking bb8-postgres v0.8.1
     Checking tracing-subscriber v0.3.23
     Checking dotenvy v0.15.7
-    Checking axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
+    Checking axis-identity v0.1.0 (<repo>/crates/axis-identity)
     Checking zip v9.9.0
     Checking axum v0.7.9
    Compiling mysql_common v0.32.4
@@ -264,7 +264,7 @@
     Checking rustls-webpki v0.103.17
     Checking tokio-rustls v0.26.6
     Checking hyper-rustls v0.27.10
-    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+    Checking protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
     Checking tokio-postgres-rustls v0.14.0
     Checking reqwest v0.12.28
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 34.48s

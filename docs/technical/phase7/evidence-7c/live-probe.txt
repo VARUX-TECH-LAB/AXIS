@@ -17,7 +17,7 @@ LIVE_PREPARE_ERR {"ok": false, "error": "(1146, \"Table 'testdb.table_missing7c'
 LIVE_FILE_IO {"ok": false, "error": "(1142, 'BLOCKED by AXIS policy: file_io_blocked (mysql.file_io_block)')"}
 LIVE_TTY masked_default=true raw_marker_before_reveal=0 reveal_requested=False
 LIVE_TTY action=reject result={"ok": false, "error": "(1142, 'BLOCKED by AXIS: approval REJECTED (engine.unknown_engine_write)')"}
-PASS wal=/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/docs/technical/phase7/evidence-7c/mysql-run/audit.wal verified_events=310 last_event_hash=1a84e6cdad6b574205224915ea4d1bc1dce059d05b63b479c560a4ae5d095730
+PASS wal=<repo>/docs/technical/phase7/evidence-7c/mysql-run/audit.wal verified_events=310 last_event_hash=1a84e6cdad6b574205224915ea4d1bc1dce059d05b63b479c560a4ae5d095730
 LIVE_NO_RAW mysql-run/audit.wal marker_count=0
 LIVE_NO_RAW mysql-run/epochs.log marker_count=0
 LIVE_NO_RAW mysql-run/tap.stdout marker_count=0
@@ -30,7 +30,7 @@ LIVE_PIN mysql-reveal-run {"ok": true, "rows": []}
 LIVE_TTY masked_default=true raw_marker_before_reveal=0 reveal_requested=True
 LIVE_TTY raw_visible_only_after_signed_reveal=true
 LIVE_TTY action=approve result={"ok": true, "rows": []}
-PASS wal=/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/docs/technical/phase7/evidence-7c/mysql-reveal-run/audit.wal verified_events=42 last_event_hash=9f686d7da9bf224af11c47dcdf2fccbfab27ca471019dec6f3a77224fc5d6cbf
+PASS wal=<repo>/docs/technical/phase7/evidence-7c/mysql-reveal-run/audit.wal verified_events=42 last_event_hash=9f686d7da9bf224af11c47dcdf2fccbfab27ca471019dec6f3a77224fc5d6cbf
 LIVE_NO_RAW mysql-reveal-run/audit.wal marker_count=0
 LIVE_NO_RAW mysql-reveal-run/epochs.log marker_count=0
 LIVE_NO_RAW mysql-reveal-run/tap.stdout marker_count=0

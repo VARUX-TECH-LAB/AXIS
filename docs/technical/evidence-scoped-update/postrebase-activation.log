@@ -1,4 +1,4 @@
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.33s
      Running `target/debug/axis-phase1-policy-report`
 [

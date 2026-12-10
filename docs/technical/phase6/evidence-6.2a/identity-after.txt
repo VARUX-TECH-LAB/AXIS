@@ -1,4 +1,4 @@
-   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
      Running tests/phase5a3_identity.rs (target/debug/build/axis-policy/53fc62fb07d4c35a/out/phase5a3_identity-53fc62fb07d4c35a)
 

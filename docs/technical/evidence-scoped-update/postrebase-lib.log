@@ -1,4 +1,4 @@
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 3.58s
      Running unittests src/lib.rs (target/debug/deps/varux_db_guard-f5e0d84bb2247894)
 

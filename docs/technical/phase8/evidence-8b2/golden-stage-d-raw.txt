@@ -1,6 +1,6 @@
 # command: env -u AXIS_PG_CATALOG_SOCKET cargo test --locked -p varux-db-guard -p protocol-mysql --test golden_decision_corpus -- --nocapture (stage D)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 8.85s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

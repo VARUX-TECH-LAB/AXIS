@@ -1,5 +1,5 @@
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 4.41s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
@@ -7,9 +7,9 @@ note: to see what the problems were, use the option `--future-incompat-report`, 
 
 running 4 tests
 test empty_command_denied_zero_upstream_bytes ... Traceback (most recent call last):
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 65, in <module>
+  File "<repo>/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 65, in <module>
     conn = connect(port, multi=scenario == "set_option_multi")
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 17, in connect
+  File "<repo>/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 17, in connect
     return pymysql.connect(host="127.0.0.1", port=target_port, user="testuser",
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
                            password="testpass", database="testdb", ssl_disabled=True,
@@ -18,17 +18,17 @@ test empty_command_denied_zero_upstream_bytes ... Traceback (most recent call la
                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
                            client_flag=CLIENT.MULTI_STATEMENTS if multi else 0)
                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 365, in __init__
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 365, in __init__
     self.connect()
     ~~~~~~~~~~~~^^
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 681, in connect
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 681, in connect
     self._request_authentication()
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 980, in _request_authentication
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 980, in _request_authentication
     auth_packet = _auth.caching_sha2_password_auth(self, auth_packet)
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 271, in caching_sha2_password_auth
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 271, in caching_sha2_password_auth
     data = sha2_rsa_encrypt(conn.password, conn.salt, conn.server_public_key)
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 144, in sha2_rsa_encrypt
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 144, in sha2_rsa_encrypt
     raise RuntimeError(
     ...<2 lines>...
     )
@@ -39,9 +39,9 @@ assertion failed: child.wait().await.unwrap().success()
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 FAILED
 test process_kill_denied_victim_alive ... Traceback (most recent call last):
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 65, in <module>
+  File "<repo>/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 65, in <module>
     conn = connect(port, multi=scenario == "set_option_multi")
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 17, in connect
+  File "<repo>/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 17, in connect
     return pymysql.connect(host="127.0.0.1", port=target_port, user="testuser",
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
                            password="testpass", database="testdb", ssl_disabled=True,
@@ -50,17 +50,17 @@ test process_kill_denied_victim_alive ... Traceback (most recent call last):
                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
                            client_flag=CLIENT.MULTI_STATEMENTS if multi else 0)
                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 365, in __init__
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 365, in __init__
     self.connect()
     ~~~~~~~~~~~~^^
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 681, in connect
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 681, in connect
     self._request_authentication()
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 980, in _request_authentication
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 980, in _request_authentication
     auth_packet = _auth.caching_sha2_password_auth(self, auth_packet)
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 271, in caching_sha2_password_auth
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 271, in caching_sha2_password_auth
     data = sha2_rsa_encrypt(conn.password, conn.salt, conn.server_public_key)
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 144, in sha2_rsa_encrypt
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 144, in sha2_rsa_encrypt
     raise RuntimeError(
     ...<2 lines>...
     )
@@ -70,10 +70,10 @@ thread 'process_kill_denied_victim_alive' (107819) panicked at crates/protocol-m
 assertion failed: child.wait().await.unwrap().success()
 FAILED
 test set_option_with_handshake_multi_still_denies_batch ... Traceback (most recent call last):
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 55, in <module>
+  File "<repo>/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 55, in <module>
     with connect(3307) as direct:
          ~~~~~~~^^^^^^
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 17, in connect
+  File "<repo>/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 17, in connect
     return pymysql.connect(host="127.0.0.1", port=target_port, user="testuser",
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
                            password="testpass", database="testdb", ssl_disabled=True,
@@ -82,17 +82,17 @@ test set_option_with_handshake_multi_still_denies_batch ... Traceback (most rece
                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
                            client_flag=CLIENT.MULTI_STATEMENTS if multi else 0)
                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 365, in __init__
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 365, in __init__
     self.connect()
     ~~~~~~~~~~~~^^
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 681, in connect
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 681, in connect
     self._request_authentication()
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 980, in _request_authentication
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 980, in _request_authentication
     auth_packet = _auth.caching_sha2_password_auth(self, auth_packet)
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 271, in caching_sha2_password_auth
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 271, in caching_sha2_password_auth
     data = sha2_rsa_encrypt(conn.password, conn.salt, conn.server_public_key)
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 144, in sha2_rsa_encrypt
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 144, in sha2_rsa_encrypt
     raise RuntimeError(
     ...<2 lines>...
     )
@@ -102,10 +102,10 @@ thread 'set_option_with_handshake_multi_still_denies_batch' (107822) panicked at
 assertion failed: child.wait().await.unwrap().success()
 FAILED
 test set_option_without_handshake_multi_still_denies_batch ... Traceback (most recent call last):
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 55, in <module>
+  File "<repo>/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 55, in <module>
     with connect(3307) as direct:
          ~~~~~~~^^^^^^
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 17, in connect
+  File "<repo>/crates/protocol-mysql/../../tests/fixtures/phase6_control_commands.py", line 17, in connect
     return pymysql.connect(host="127.0.0.1", port=target_port, user="testuser",
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
                            password="testpass", database="testdb", ssl_disabled=True,
@@ -114,17 +114,17 @@ test set_option_without_handshake_multi_still_denies_batch ... Traceback (most r
                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
                            client_flag=CLIENT.MULTI_STATEMENTS if multi else 0)
                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 365, in __init__
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 365, in __init__
     self.connect()
     ~~~~~~~~~~~~^^
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 681, in connect
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 681, in connect
     self._request_authentication()
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 980, in _request_authentication
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/connections.py", line 980, in _request_authentication
     auth_packet = _auth.caching_sha2_password_auth(self, auth_packet)
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 271, in caching_sha2_password_auth
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 271, in caching_sha2_password_auth
     data = sha2_rsa_encrypt(conn.password, conn.salt, conn.server_public_key)
-  File "/home/vl3/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 144, in sha2_rsa_encrypt
+  File "~/Masaüstü/AXİS.OSS/release-work/venv/lib/python3.14/site-packages/pymysql/_auth.py", line 144, in sha2_rsa_encrypt
     raise RuntimeError(
     ...<2 lines>...
     )

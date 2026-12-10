@@ -1,16 +1,16 @@
     Checking serde_json v1.0.157
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-    Checking axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+    Checking axis-contract v0.1.0 (<repo>/crates/axis-contract)
     Checking jsonwebtoken v9.3.1
     Checking mysql_common v0.32.4
     Checking reqwest v0.12.28
     Checking pg_query v6.2.1
     Checking axum v0.7.9
-    Checking axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
-    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
-    Checking axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Checking axis-identity v0.1.0 (<repo>/crates/axis-identity)
+    Checking axis-audit v0.1.0 (<repo>/crates/axis-audit)
+    Checking axis-policy v0.1.0 (<repo>/crates/axis-policy)
     Checking mysql_async v0.34.2
-    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+    Checking protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.84s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

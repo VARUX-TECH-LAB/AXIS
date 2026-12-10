@@ -1,11 +1,11 @@
    Compiling mysql_common v0.32.4
    Compiling mysql_async v0.34.2
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 21.55s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
-     Running tests/pg_effects_shadow.rs (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/debug/build/varux-db-guard/92b3cfa13364b15d/out/pg_effects_shadow-92b3cfa13364b15d)
+     Running tests/pg_effects_shadow.rs (<repo>/target/debug/build/varux-db-guard/92b3cfa13364b15d/out/pg_effects_shadow-92b3cfa13364b15d)
 
 running 1 test
 CATALOG_FINAL policy=baseline id=golden:pg-read-default-allow class=equal legacy=Allow ir=Allow cutover=Allow legacy_reason=read_allowed ir_reason=read_allowed unavailable=false cleared={"dependency_closure_not_queried": 1, "view_resolution_required": 1} added={} sql=SELECT id FROM accounts WHERE tenant_id = 'acme'

@@ -1,5 +1,5 @@
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
 warning: variable does not need to be mutable
    --> crates/protocol-mysql/tests/prepared_lifecycle.rs:410:9
     |
@@ -310,7 +310,7 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/gate_ui.rs (target/debug/build/axis-policy/4a14a80c2ed4ba9f/out/gate_ui-4a14a80c2ed4ba9f)
 
 running 1 test
-   Compiling axis-policy-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-policy)
+   Compiling axis-policy-tests v0.0.0 (<repo>/target/tests/trybuild/axis-policy)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
 
 

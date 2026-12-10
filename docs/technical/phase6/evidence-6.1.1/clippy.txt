@@ -199,7 +199,7 @@
     Checking lru v0.12.5
     Checking phf v0.13.1
     Checking postgres-types v0.2.14
-    Checking axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+    Checking axis-contract v0.1.0 (<repo>/crates/axis-contract)
     Checking keyed_priority_queue v0.4.2
    Compiling prost-build v0.13.5
    Compiling libsqlite3-sys v0.40.0
@@ -220,7 +220,7 @@
     Checking bumpalo v3.20.4
     Checking itertools v0.10.5
     Checking axum-core v0.4.5
-    Checking axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Checking axis-policy v0.1.0 (<repo>/crates/axis-policy)
     Checking zopfli v0.8.4
     Checking ed25519 v3.0.0
     Checking spki v0.7.3
@@ -238,7 +238,7 @@
     Checking nu-ansi-term v0.50.3
     Checking matchit v0.7.3
     Checking unicode-script v0.5.9
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
     Checking fallible-iterator v0.3.0
     Checking fallible-streaming-iterator v0.1.9
     Checking typed-path v0.13.0
@@ -250,7 +250,7 @@
     Checking axum v0.7.9
     Checking jsonwebtoken v9.3.1
     Checking zip v9.9.0
-    Checking axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
+    Checking axis-identity v0.1.0 (<repo>/crates/axis-identity)
    Compiling mysql_common v0.32.4
    Compiling pg_query v6.2.1
    Compiling zstd-safe v7.4.2
@@ -262,7 +262,7 @@
     Checking rustls-webpki v0.103.17
     Checking tokio-rustls v0.26.6
     Checking hyper-rustls v0.27.10
-    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+    Checking protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
     Checking tokio-postgres-rustls v0.14.0
     Checking reqwest v0.12.28
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 54.54s

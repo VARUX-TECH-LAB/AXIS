@@ -1,7 +1,7 @@
 # command: cargo test --workspace --no-fail-fast   (ILK KOSUM, kapanis)
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
-   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
+   Compiling varux-db-guard v0.1.0 (<repo>)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 38.34s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
@@ -15,9 +15,9 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/receipt_ui.rs (target/debug/build/axis-audit/cf37a858bf1f17f5/out/receipt_ui-cf37a858bf1f17f5)
 
 running 1 test
-    Checking axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
-    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
-    Checking axis-audit-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-audit)
+    Checking axis-contract v0.1.0 (<repo>/crates/axis-contract)
+    Checking axis-audit v0.1.0 (<repo>/crates/axis-audit)
+    Checking axis-audit-tests v0.0.0 (<repo>/target/tests/trybuild/axis-audit)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.93s
 
 
@@ -100,7 +100,7 @@ test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/gate_ui.rs (target/debug/build/axis-policy/cad185fa1edff07f/out/gate_ui-cad185fa1edff07f)
 
 running 1 test
-   Compiling axis-policy-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-policy)
+   Compiling axis-policy-tests v0.0.0 (<repo>/target/tests/trybuild/axis-policy)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
 
 
@@ -326,21 +326,21 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 1 test
    Compiling ring v0.17.14
-    Checking axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-    Checking axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
-    Checking axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+    Checking axis-contract v0.1.0 (<repo>/crates/axis-contract)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+    Checking axis-audit v0.1.0 (<repo>/crates/axis-audit)
+    Checking axis-policy v0.1.0 (<repo>/crates/axis-policy)
    Compiling rustls v0.23.46
     Checking rustls-webpki v0.103.17
     Checking jsonwebtoken v9.3.1
     Checking rcgen v0.14.10
-    Checking axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
+    Checking axis-identity v0.1.0 (<repo>/crates/axis-identity)
     Checking tokio-rustls v0.26.6
     Checking hyper-rustls v0.27.10
     Checking tokio-postgres-rustls v0.14.0
-    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+    Checking protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
     Checking reqwest v0.12.28
-    Checking protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+    Checking protocol-mysql-tests v0.0.0 (<repo>/target/tests/trybuild/protocol-mysql)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.30s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
@@ -411,19 +411,19 @@ test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 
 running 1 test
    Compiling ring v0.17.14
-   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
    Compiling rustls-webpki v0.103.17
    Compiling jsonwebtoken v9.3.1
    Compiling rcgen v0.14.10
    Compiling rustls v0.23.46
-   Compiling axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
+   Compiling axis-identity v0.1.0 (<repo>/crates/axis-identity)
    Compiling tokio-rustls v0.26.6
    Compiling hyper-rustls v0.27.10
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
    Compiling tokio-postgres-rustls v0.14.0
    Compiling reqwest v0.12.28
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-   Compiling protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling protocol-mysql-tests v0.0.0 (<repo>/target/tests/trybuild/protocol-mysql)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.55s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
@@ -1558,18 +1558,18 @@ test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 1 test
    Compiling ring v0.17.14
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
    Compiling rustls v0.23.46
    Compiling rustls-webpki v0.103.17
    Compiling jsonwebtoken v9.3.1
    Compiling rcgen v0.14.10
-   Compiling axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
+   Compiling axis-identity v0.1.0 (<repo>/crates/axis-identity)
    Compiling tokio-rustls v0.26.6
    Compiling hyper-rustls v0.27.10
    Compiling tokio-postgres-rustls v0.14.0
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
    Compiling reqwest v0.12.28
-   Compiling varux-db-guard-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/varux-db-guard)
+   Compiling varux-db-guard-tests v0.0.0 (<repo>/target/tests/trybuild/varux-db-guard)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.29s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

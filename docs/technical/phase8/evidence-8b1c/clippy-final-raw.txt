@@ -1,4 +1,4 @@
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
 error[E0599]: no variant, associated function, or constant named `SearchPathUnknown` found for enum `axis_contract::UnknownReason` in the current scope
    --> src/gate/pg_catalog.rs:795:36
     |

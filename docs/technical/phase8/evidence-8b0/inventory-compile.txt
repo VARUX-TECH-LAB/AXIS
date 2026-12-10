@@ -5,7 +5,7 @@ error[E0514]: found crate `serde_json` compiled by an incompatible version of ru
   |     ^^^^^^^^^^
   |
   = note: the following crate versions were found:
-          crate `serde_json` compiled by <unknown rustc version>: /home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/debug/deps/libserde_json-a2d6948ba36d1242.rlib
+          crate `serde_json` compiled by <unknown rustc version>: <repo>/target/debug/deps/libserde_json-a2d6948ba36d1242.rlib
   = help: please recompile that crate using this compiler (rustc 1.100.0 (0ef1bc386 2026-11-09)) (consider running `cargo clean` first)
 
 error: aborting due to 1 previous error

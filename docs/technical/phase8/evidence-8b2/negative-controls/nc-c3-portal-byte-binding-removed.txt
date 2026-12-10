@@ -1,7 +1,7 @@
 # NEGATIVE CONTROL nc-c3-portal-byte-binding-removed
 # patch: env -u PYTHONHOME -u PYTHONPATH python3 docs/technical/phase8/evidence-8b2/nc-c3.py
 # command: cargo test --lib -- mints_refuse
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 3.77s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

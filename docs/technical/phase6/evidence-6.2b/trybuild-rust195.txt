@@ -2,7 +2,7 @@
      Running tests/gate_ui.rs (target/debug/deps/gate_ui-342376b4cffef6e9)
 
 running 1 test
-   Compiling protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+   Compiling protocol-mysql-tests v0.0.0 (<repo>/target/tests/trybuild/protocol-mysql)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
 
 

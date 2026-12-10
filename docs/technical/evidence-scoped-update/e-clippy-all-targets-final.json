@@ -1,7 +1,7 @@
 {
   "command": [
     "env",
-    "PATH=/home/vl3/Masa\u00fcst\u00fc/AX\u0130S.OSS/release-work/venv/bin:/home/vl3/.cargo/bin:/usr/local/bin:/usr/bin:/bin",
+    "PATH=~/Masa\u00fcst\u00fc/AX\u0130S.OSS/release-work/venv/bin:~/.cargo/bin:/usr/local/bin:/usr/bin:/bin",
     "cargo",
     "clippy",
     "--locked",
