@@ -7,6 +7,8 @@ AXIS is an open-source database security proxy written in Rust and developed by 
 
 > **Experimental developer preview — not production-ready.** Use disposable databases and synthetic data. Do not place this preview in a production enforcement path or connect it to sensitive data. See the [release status](docs/technical/RELEASE_STATUS.md) for the verified scope and remaining gaps.
 
+> **Active development continues privately.** This repository reflects the latest public preview (`v0.3.0-preview`).
+
 [How it works](#how-it-works) · [Repository](#repository-structure) · [Quick start](#quick-start) · [Build](#build) · [Limitations](#limitations-and-compatibility) · [Contributing](#security-and-contributing) · [License](#license)
 
 ## How it works
