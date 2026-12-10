@@ -1,7 +1,7 @@
 # NEGATIVE CONTROL nc-b3-no-phase-guard
 # patch: perl -0pi -e 's/        if !permit\.kind\(\)\.allowed_in\(self\.phase\) \{.*?\n        \}\n//s' src/pgwire/forwarder.rs
 # command: cargo test --lib -- channel_phase_rejects
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
 warning: method `allowed_in` is never used
   --> src/pgwire/upstream_permit.rs:81:19
    |

@@ -9,9 +9,9 @@ name = "bb8"
 version = "0.8.6"
 
 ## kaynak dosya sha256
-5e748545585a50418f79c436f9979e22ef2964e4276f98b9ecd2e035a900a817  /home/vl3/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bb8-postgres-0.8.1/src/lib.rs
-c7dd2c8259d306144ba60e0acabd210eada65cd88631aaa9e8e350620d880e4d  /home/vl3/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-postgres-0.7.18/src/connection.rs
-f2f8cf1f87c5787cdc1b6cb3f862381954d8f7cd84b98c9b4070ce8d4ae16348  /home/vl3/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-postgres-0.7.18/src/client.rs
+5e748545585a50418f79c436f9979e22ef2964e4276f98b9ecd2e035a900a817  ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bb8-postgres-0.8.1/src/lib.rs
+c7dd2c8259d306144ba60e0acabd210eada65cd88631aaa9e8e350620d880e4d  ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-postgres-0.7.18/src/connection.rs
+f2f8cf1f87c5787cdc1b6cb3f862381954d8f7cd84b98c9b4070ce8d4ae16348  ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-postgres-0.7.18/src/client.rs
 
 ## bb8-postgres 0.8.1 src/lib.rs — ManageConnection (satir 50-75)
 where

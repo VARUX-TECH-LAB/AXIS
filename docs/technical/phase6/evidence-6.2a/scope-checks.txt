@@ -2,8 +2,8 @@ Adapter/root source, axis-contract, policies: git diff HEAD empty
 Version source and PG corpus bytes: identical to HEAD
 Added Rust source: no #[allow]
 trybuild: dev-dependency only (absent from axis-policy normal dependency tree)
-axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
-├── axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+axis-policy v0.1.0 (<repo>/crates/axis-policy)
+├── axis-contract v0.1.0 (<repo>/crates/axis-contract)
 │   ├── chrono v0.4.45
 │   │   ├── iana-time-zone v0.1.65
 │   │   ├── num-traits v0.2.19

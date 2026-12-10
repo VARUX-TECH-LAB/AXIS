@@ -1,6 +1,6 @@
 $ cargo test --locked -p axis-audit fixed_wal_bytes -- --nocapture
-   Compiling axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
-   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
+   Compiling axis-contract v0.1.0 (<repo>/crates/axis-contract)
+   Compiling axis-audit v0.1.0 (<repo>/crates/axis-audit)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 2.65s
      Running unittests src/lib.rs (target/debug/build/axis-audit/88b26ca733c80537/out/axis_audit-88b26ca733c80537)
 

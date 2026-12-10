@@ -1,15 +1,15 @@
 # NEGATIVE CONTROL nc-b4-stream-regains-asyncwrite
 # patch: sed -i 's/^pub trait BackendStream: AsyncRead + Unpin + Send {/pub trait BackendStream: AsyncRead + AsyncWrite + Unpin + Send {/' src/pgwire/upstream.rs && sed -i 's/^use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};/use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};/' src/pgwire/upstream.rs
 # command: cargo test --test pg_upstream_channel
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 7.79s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
      Running tests/pg_upstream_channel.rs (target/debug/build/varux-db-guard/19baf41a27554c23/out/pg_upstream_channel-19baf41a27554c23)
 
 running 1 test
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-   Compiling varux-db-guard-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/varux-db-guard)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling varux-db-guard-tests v0.0.0 (<repo>/target/tests/trybuild/varux-db-guard)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.49s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
@@ -33,7 +33,7 @@ failures:
 
 ---- pg_upstream_transport_is_sealed stdout ----
 
-thread 'pg_upstream_transport_is_sealed' (84921) panicked at /home/vl3/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/trybuild-1.0.126/src/run.rs:104:13:
+thread 'pg_upstream_transport_is_sealed' (84921) panicked at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/trybuild-1.0.126/src/run.rs:104:13:
 1 of 8 tests failed
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 

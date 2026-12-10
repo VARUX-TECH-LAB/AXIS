@@ -1,4 +1,4 @@
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
 warning: unused imports: `decode_bind_payload` and `decode_parse_payload`
  --> tests/pg_function_gate.rs:7:50
   |

@@ -1,13 +1,13 @@
 # command: cargo clippy --locked --workspace --all-targets -- -D warnings
-    Checking varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+    Checking varux-db-guard v0.1.0 (<repo>)
+    Checking protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.04s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
 EXIT=0
 # command: cargo clippy --locked --workspace --all-targets -- -D warnings (stage C)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+    Checking protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
 error: this creates an owned instance just for comparison
     --> src/pgwire/tests.rs:5558:47
      |

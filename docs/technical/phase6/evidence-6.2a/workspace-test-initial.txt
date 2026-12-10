@@ -2,7 +2,7 @@
     Blocking waiting for file lock on package cache
     Blocking waiting for file lock on package cache
    Compiling clang-sys v1.9.1
-   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
    Compiling mysql-common-derive v0.31.2
    Compiling trybuild v1.0.126
    Compiling bindgen v0.73.2
@@ -10,8 +10,8 @@
    Compiling pg_query v6.2.1
    Compiling mysql_common v0.32.4
    Compiling mysql_async v0.34.2
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
 warning: named argument `port` is not used by name
    --> crates/protocol-mysql/tests/phase_g1_fixes.rs:758:9
     |
@@ -322,7 +322,7 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/gate_ui.rs (target/debug/build/axis-policy/4a14a80c2ed4ba9f/out/gate_ui-4a14a80c2ed4ba9f)
 
 running 1 test
-   Compiling axis-policy-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-policy)
+   Compiling axis-policy-tests v0.0.0 (<repo>/target/tests/trybuild/axis-policy)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
 
 

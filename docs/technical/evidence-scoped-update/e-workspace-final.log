@@ -1,5 +1,5 @@
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 22.23s
      Running unittests src/lib.rs (target/debug/deps/axis_audit-4feda0cdfaa9e7ae)
 
@@ -11,7 +11,7 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/receipt_ui.rs (target/debug/deps/receipt_ui-c1315bef231209af)
 
 running 1 test
-    Checking axis-audit-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-audit)
+    Checking axis-audit-tests v0.0.0 (<repo>/target/tests/trybuild/axis-audit)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.69s
 
 
@@ -94,7 +94,7 @@ test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/gate_ui.rs (target/debug/deps/gate_ui-f9491832fb925296)
 
 running 1 test
-   Compiling axis-policy-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-policy)
+   Compiling axis-policy-tests v0.0.0 (<repo>/target/tests/trybuild/axis-policy)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
 
 
@@ -320,18 +320,18 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 1 test
    Compiling ring v0.17.14
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
    Compiling rustls v0.23.46
     Checking rustls-webpki v0.103.17
     Checking jsonwebtoken v9.3.1
     Checking rcgen v0.14.10
-    Checking axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
+    Checking axis-identity v0.1.0 (<repo>/crates/axis-identity)
     Checking tokio-rustls v0.26.6
     Checking hyper-rustls v0.27.10
     Checking tokio-postgres-rustls v0.14.0
-    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+    Checking protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
     Checking reqwest v0.12.28
-    Checking protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+    Checking protocol-mysql-tests v0.0.0 (<repo>/target/tests/trybuild/protocol-mysql)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.22s
 
 
@@ -400,18 +400,18 @@ test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 
 running 1 test
    Compiling ring v0.17.14
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
    Compiling rustls-webpki v0.103.17
    Compiling jsonwebtoken v9.3.1
    Compiling rcgen v0.14.10
    Compiling rustls v0.23.46
-   Compiling axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
+   Compiling axis-identity v0.1.0 (<repo>/crates/axis-identity)
    Compiling tokio-rustls v0.26.6
    Compiling hyper-rustls v0.27.10
    Compiling tokio-postgres-rustls v0.14.0
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
    Compiling reqwest v0.12.28
-   Compiling protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+   Compiling protocol-mysql-tests v0.0.0 (<repo>/target/tests/trybuild/protocol-mysql)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.28s
 
 
@@ -1574,18 +1574,18 @@ test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 1 test
    Compiling ring v0.17.14
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
    Compiling rustls v0.23.46
    Compiling rustls-webpki v0.103.17
    Compiling jsonwebtoken v9.3.1
    Compiling rcgen v0.14.10
-   Compiling axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
+   Compiling axis-identity v0.1.0 (<repo>/crates/axis-identity)
    Compiling tokio-rustls v0.26.6
    Compiling hyper-rustls v0.27.10
    Compiling tokio-postgres-rustls v0.14.0
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
    Compiling reqwest v0.12.28
-   Compiling varux-db-guard-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/varux-db-guard)
+   Compiling varux-db-guard-tests v0.0.0 (<repo>/target/tests/trybuild/varux-db-guard)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.90s
 
 

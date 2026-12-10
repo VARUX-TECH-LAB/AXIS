@@ -1,6 +1,6 @@
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
-   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
+   Compiling varux-db-guard v0.1.0 (<repo>)
 warning: unused import: `protocol_mysql::observed_event::ObservedEvent`
   --> crates/protocol-mysql/tests/framing_vectors.rs:18:5
    |
@@ -313,8 +313,8 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 1 test
     Blocking waiting for file lock on build directory
-   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
-   Compiling axis-policy-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/axis-policy)
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
+   Compiling axis-policy-tests v0.0.0 (<repo>/target/tests/trybuild/axis-policy)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.63s
 
 
@@ -555,9 +555,9 @@ test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
      Running tests/gate_ui.rs (target/debug/build/protocol-mysql/eb032b0ed5134932/out/gate_ui-eb032b0ed5134932)
 
 running 1 test
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-   Compiling protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling protocol-mysql-tests v0.0.0 (<repo>/target/tests/trybuild/protocol-mysql)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.22s
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

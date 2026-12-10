@@ -38,8 +38,8 @@
    Compiling serde_derive v1.0.229
    Compiling chrono v0.4.45
    Compiling trybuild v1.0.126
-   Compiling axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
-   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling axis-contract v0.1.0 (<repo>/crates/axis-contract)
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 5.83s
      Running tests/gate_ui.rs (/tmp/axis-phase6-2a-rust195-target/debug/deps/gate_ui-d3051c9dfb5bd399)
 
@@ -75,8 +75,8 @@ running 1 test
    Compiling serde_derive v1.0.229
    Compiling thiserror-impl v1.0.69
    Compiling chrono v0.4.45
-   Compiling axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
-   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling axis-contract v0.1.0 (<repo>/crates/axis-contract)
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
    Compiling axis-policy-tests v0.0.0 (/tmp/axis-phase6-2a-rust195-target/tests/trybuild/axis-policy)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.34s
 
@@ -142,7 +142,7 @@ failures:
 
 ---- adapter_cannot_forge_or_reuse_gate_capabilities stdout ----
 
-thread 'adapter_cannot_forge_or_reuse_gate_capabilities' (222547) panicked at /home/vl3/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/trybuild-1.0.126/src/run.rs:104:13:
+thread 'adapter_cannot_forge_or_reuse_gate_capabilities' (222547) panicked at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/trybuild-1.0.126/src/run.rs:104:13:
 1 of 12 tests failed
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 

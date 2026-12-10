@@ -1,7 +1,7 @@
-   Compiling axis-audit v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-audit)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling axis-audit v0.1.0 (<repo>/crates/axis-audit)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
 warning: unused imports: `decode_bind_payload` and `decode_parse_payload`
  --> tests/phase8b0_stop_probe.rs:7:50
   |

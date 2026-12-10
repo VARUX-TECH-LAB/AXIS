@@ -268,7 +268,7 @@
    Compiling twox-hash v1.6.3
    Compiling hyper-util v0.1.21
    Compiling prost-build v0.13.5
-   Compiling axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+   Compiling axis-contract v0.1.0 (<repo>/crates/axis-contract)
    Compiling crossbeam v0.8.5
    Compiling pin-project v1.2.0
    Compiling jsonwebtoken v9.3.1
@@ -291,9 +291,9 @@
    Compiling sqlparser v0.53.0
    Compiling serde_urlencoded v0.7.1
    Compiling tokio-postgres v0.7.18
-   Compiling axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
+   Compiling axis-identity v0.1.0 (<repo>/crates/axis-identity)
    Compiling curve25519-dalek-derive v0.1.1
-   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
    Compiling target-tuple v1.0.2
    Compiling mime v0.3.18
    Compiling bumpalo v3.20.4
@@ -317,7 +317,7 @@
    Compiling thread_local v1.1.10
    Compiling fallible-iterator v0.3.0
    Compiling zstd v0.13.6
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
    Compiling matchit v0.7.3
    Compiling fallible-streaming-iterator v0.1.9
    Compiling typed-path v0.13.0
@@ -341,7 +341,7 @@
    Compiling rusqlite v0.43.0
    Compiling rustls-webpki v0.103.17
    Compiling tokio-rustls v0.26.6
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
    Compiling hyper-rustls v0.27.10
    Compiling tokio-postgres-rustls v0.14.0
    Compiling reqwest v0.12.28
@@ -635,7 +635,7 @@ running 1 test
    Compiling serde_urlencoded v0.7.1
    Compiling jsonwebtoken v9.3.1
    Compiling tokio-postgres v0.7.18
-   Compiling axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
+   Compiling axis-contract v0.1.0 (<repo>/crates/axis-contract)
    Compiling spki v0.7.3
    Compiling tokio-native-tls v0.3.1
    Compiling lru v0.12.5
@@ -655,9 +655,9 @@ running 1 test
    Compiling x509-cert v0.2.5
    Compiling zstd v0.13.6
    Compiling sqlparser v0.53.0
-   Compiling axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
+   Compiling axis-identity v0.1.0 (<repo>/crates/axis-identity)
    Compiling pin-project v1.2.0
-   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
    Compiling tower-http v0.6.11
    Compiling bb8 v0.8.6
    Compiling sharded-slab v0.1.7
@@ -669,7 +669,7 @@ running 1 test
    Compiling thread_local v1.1.10
    Compiling nu-ansi-term v0.50.3
    Compiling typed-path v0.13.0
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
    Compiling fallible-streaming-iterator v0.1.9
    Compiling unicode-script v0.5.9
    Compiling fallible-iterator v0.3.0
@@ -691,9 +691,9 @@ running 1 test
    Compiling tokio-rustls v0.26.6
    Compiling hyper-rustls v0.27.10
    Compiling tokio-postgres-rustls v0.14.0
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
    Compiling reqwest v0.12.28
-   Compiling protocol-mysql-tests v0.0.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/target/tests/trybuild/protocol-mysql)
+   Compiling protocol-mysql-tests v0.0.0 (<repo>/target/tests/trybuild/protocol-mysql)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 55.57s
 
 
@@ -767,7 +767,7 @@ failures:
 
 ---- upstream_transport_and_typestate_are_sealed stdout ----
 
-thread 'upstream_transport_and_typestate_are_sealed' (54429) panicked at /home/vl3/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/trybuild-1.0.126/src/run.rs:104:13:
+thread 'upstream_transport_and_typestate_are_sealed' (54429) panicked at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/trybuild-1.0.126/src/run.rs:104:13:
 2 of 10 tests failed
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 

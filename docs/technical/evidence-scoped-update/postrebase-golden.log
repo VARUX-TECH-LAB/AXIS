@@ -1,5 +1,5 @@
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 7.20s
      Running tests/golden_decision_corpus.rs (target/debug/deps/golden_decision_corpus-46418842eb5e8ce4)
 

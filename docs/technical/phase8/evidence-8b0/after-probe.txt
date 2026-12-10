@@ -1,6 +1,6 @@
-   Compiling axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
-   Compiling protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling axis-policy v0.1.0 (<repo>/crates/axis-policy)
+   Compiling protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
+   Compiling varux-db-guard v0.1.0 (<repo>)
 warning: unused import: `NodeRef`
  --> src/gate/classifier.rs:1:42
   |
@@ -27,7 +27,7 @@ error[E0277]: the trait bound `pg_query::protobuf::FuncCall: serde::de::Deserial
              and 329 others
      = note: required for `pg_query::protobuf::FuncCall` to implement `DeserializeOwned`
 note: required by a bound in `serde_json::from_value`
-    --> /home/vl3/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.154/src/value/mod.rs:1039:8
+    --> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.154/src/value/mod.rs:1039:8
      |
 1037 | pub fn from_value<T>(value: Value) -> Result<T, Error>
 1038 | where

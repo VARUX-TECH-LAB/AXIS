@@ -1,4 +1,4 @@
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.66s
     Blocking waiting for file lock on package cache
 warning: the following packages contain code that will be rejected by a future version of Rust: proc-macro-error2 v2.0.1

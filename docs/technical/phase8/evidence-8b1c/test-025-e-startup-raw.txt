@@ -1,4 +1,4 @@
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
 error[E0369]: binary operation `==` cannot be applied to type `OperatingMode`
    --> src/config/pg_catalog.rs:51:17
     |

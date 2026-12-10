@@ -1,7 +1,7 @@
 # NEGATIVE CONTROL nc-b1-mint-ignores-allow
 # patch: sed -i 's|require_allow(sealed)?;|/* NC: guard removed */;|' src/pgwire/upstream_permit.rs
 # command: cargo test --lib -- mints_refuse non_allow
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
 warning: unnecessary trailing semicolon
    --> src/pgwire/upstream_permit.rs:370:28
     |

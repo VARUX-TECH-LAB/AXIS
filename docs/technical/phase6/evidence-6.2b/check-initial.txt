@@ -1,7 +1,7 @@
-    Checking axis-contract v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-contract)
-    Checking axis-identity v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-identity)
-    Checking axis-policy v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/axis-policy)
-    Checking protocol-mysql v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public/crates/protocol-mysql)
+    Checking axis-contract v0.1.0 (<repo>/crates/axis-contract)
+    Checking axis-identity v0.1.0 (<repo>/crates/axis-identity)
+    Checking axis-policy v0.1.0 (<repo>/crates/axis-policy)
+    Checking protocol-mysql v0.1.0 (<repo>/crates/protocol-mysql)
 error[E0599]: no method named `get_ref` found for struct `tokio::io::ReadHalf<T>` in the current scope
    --> crates/protocol-mysql/src/upstream_channel.rs:229:16
     |

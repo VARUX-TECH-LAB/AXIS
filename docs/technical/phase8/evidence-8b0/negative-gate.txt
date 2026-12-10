@@ -1,5 +1,5 @@
 $ cargo test --test pg_function_gate -- --nocapture
-   Compiling varux-db-guard v0.1.0 (/home/vl3/Masaüstü/AXİS.OSS/release-work/AXIS-public)
+   Compiling varux-db-guard v0.1.0 (<repo>)
 warning: function `scan_function_calls` is never used
     --> src/gate/classifier.rs:1490:4
      |
